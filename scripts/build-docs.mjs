@@ -4,11 +4,13 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { componentDocSchema } from "../src/lib/component-doc-schema.ts";
+import { componentCategories } from "../src/lib/component-categories.ts";
 import {
   getDemoNames,
   getDocFiles as getDocFilesLib,
   readRegistry,
   GENERATED_DIR,
+  root,
 } from "./lib/docs.mjs";
 
 const outputPath = path.join(GENERATED_DIR, "component-index.ts");
@@ -69,9 +71,38 @@ const demoMapOutput =
   `export const demos = {\n${demoEntries}\n} as const;\n\n` +
   `export type DemoName = keyof typeof demos;\n`;
 
+// The agent skill lists every component between these markers, grouped by
+// category, so the list agents read first can never drift from the docs.
+const skillPath = path.join(root, "skills", "kick-ui", "SKILL.md");
+const SKILL_START = "<!-- components:start -->";
+const SKILL_END = "<!-- components:end -->";
+const skillList = componentCategories
+  .map(({ id, label }) => {
+    const items = docs
+      .filter((doc) => doc.category === id)
+      .sort((a, b) => a.slug.localeCompare(b.slug))
+      .map((doc) => `- \`${doc.slug}\` — ${doc.description}`);
+    return items.length ? `### ${label}\n\n${items.join("\n")}` : null;
+  })
+  .filter(Boolean)
+  .join("\n\n");
+const skillSource = fs.readFileSync(skillPath, "utf8");
+const skillStart = skillSource.indexOf(SKILL_START);
+const skillEnd = skillSource.indexOf(SKILL_END);
+if (skillStart === -1 || skillEnd < skillStart) {
+  throw new Error(
+    `${path.relative(root, skillPath)} needs ${SKILL_START} and ${SKILL_END} markers.`,
+  );
+}
+const skillOutput =
+  skillSource.slice(0, skillStart + SKILL_START.length) +
+  `\n\n${skillList}\n\n` +
+  skillSource.slice(skillEnd);
+
 const outputs = [
   { path: outputPath, content: output, label: "component index" },
   { path: demoMapPath, content: demoMapOutput, label: "demo map" },
+  { path: skillPath, content: skillOutput, label: "skills/kick-ui/SKILL.md" },
 ];
 
 if (process.argv.includes("--check")) {
@@ -95,4 +126,5 @@ if (process.argv.includes("--check")) {
   }
   console.log(`✓ Generated component index with ${docs.length} documents`);
   console.log(`✓ Generated demo map with ${demoNames.length} demos`);
+  console.log(`✓ Synced the agent skill's component list`);
 }
