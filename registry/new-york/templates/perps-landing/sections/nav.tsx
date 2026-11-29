@@ -424,6 +424,11 @@ export function Nav() {
                 padding: "0.5rem",
               }}
               className="border-foreground bg-background z-50 border"
+              // Following a link closes the panel, even though focus stays
+              // on that link inside the header.
+              onClick={(event) => {
+                if ((event.target as Element).closest("a")) setActiveMenu(null);
+              }}
             >
               <span
                 aria-hidden="true"
@@ -518,9 +523,11 @@ export function Nav() {
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="border-border overflow-hidden border-t min-[810px]:hidden"
           >
+            {/* Below the 4rem sticky bar the menu scrolls on its own, so long
+                menus stay reachable on short screens. */}
             <nav
               aria-label="Mobile"
-              className="flex flex-col px-5 pt-2 pb-4 sm:px-8"
+              className="flex max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto px-5 pt-2 pb-4 sm:px-8"
             >
               {navMenus.map((menu) => {
                 const expanded = mobileOpen === menu.label;

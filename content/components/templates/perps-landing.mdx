@@ -41,9 +41,12 @@ inline SVG, so the template makes no network requests.
 
 The lists the sections render live in `components/perps-landing/data.ts`:
 markets, layers, features, vaults, fee tiers, FAQ entries and footer links.
-Change them there and the sections follow. Section headings and button labels,
-such as the hero's "Trade perps." headline, are written in each section file
-under `components/perps-landing/sections/`, so edit those files for that copy.
+Change them there and the sections follow. The hero's copy is there too, in
+`hero`: `title` is the headline, split into two lines at its line break, plus
+the lead paragraph and both button labels and links (the nav's Launch app
+button reuses `hero.primary`). Other section headings are written in each
+section file under `components/perps-landing/sections/`, so edit those files
+for that copy.
 
 ## Rebranding
 

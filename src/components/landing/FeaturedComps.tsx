@@ -241,9 +241,11 @@ const FeaturedComps = () => {
     getMinWidth1440,
     getMinWidth1440Server,
   );
-  if (!isLarge) return null;
+  // The section's layout is server-rendered (and CSS-hidden below 1440px) so
+  // nothing shifts after hydration; only the demos mount, on large screens,
+  // which keeps their code off smaller devices.
   return (
-    <section className="pb-12">
+    <section className="hidden pb-12 min-[1440px]:block">
       {/* Section header */}
       <div className="mx-auto px-4 text-left">
         <h2 className="mt-2 max-w-3xl text-3xl leading-tight font-medium md:text-5xl lg:text-6xl">
@@ -271,7 +273,7 @@ const FeaturedComps = () => {
                   : `border ${box.color} text-lg font-semibold tabular-nums md:text-2xl`,
               )}
             >
-              {box.content ?? box.id}
+              {box.content ? (isLarge ? box.content : null) : box.id}
             </div>
           ))}
           {/* Interior dashed separators — inset so they never touch the outer border. */}

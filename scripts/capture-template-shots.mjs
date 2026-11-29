@@ -11,7 +11,8 @@
  * changes, and template-shots.ts records each crop's CSS-pixel size.
  *
  * Run: bun run templates:shots [slug...]
- * Partial runs write generated entries only for the captured slugs.
+ * A partial run (slug arguments) updates only those entries and keeps the
+ * others; a full run rewrites the file, dropping templates that are gone.
  * Env: BASE_URL, SHOT_WAIT_MS, SHOT_TIMEOUT_MS, BROWSER_PATH.
  */
 
@@ -20,6 +21,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import matter from "gray-matter";
 import { getDocFiles, root } from "./lib/docs.mjs";
 
@@ -62,6 +64,8 @@ let browser;
 let tempDir;
 let hardTimer;
 let cleaning;
+// Set by the timeout and signal handlers; nothing is published after it.
+let cancelled = false;
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -97,9 +101,8 @@ function collectJobs() {
         Array.isArray(data.screenshots) &&
         data.screenshots.length > 0,
     )
-    .map(({ slug, data, filePath }) => ({
-      slug,
-      sections: data.screenshots.map((entry) => {
+    .map(({ slug, data, filePath }) => {
+      const sections = data.screenshots.map((entry) => {
         const section = entry?.section;
         if (typeof section !== "string" || !/^[a-z0-9-]+$/.test(section)) {
           throw new Error(
@@ -107,8 +110,16 @@ function collectJobs() {
           );
         }
         return section;
-      }),
-    }));
+      });
+      // Each section is one crop, one metadata entry and one React key.
+      const duplicate = sections.find((id, i) => sections.indexOf(id) !== i);
+      if (duplicate) {
+        throw new Error(
+          `Duplicate screenshots.section "${duplicate}" in ${filePath}`,
+        );
+      }
+      return { slug, sections };
+    });
 
   if (args.length === 0) return jobs;
 
@@ -454,9 +465,14 @@ async function captureTheme(browserPort, job, theme, view) {
       };
       cdp.on(listener);
     });
-    await cdp.send("Page.navigate", {
+    const navigation = await cdp.send("Page.navigate", {
       url: `${baseUrl}/preview/${encodeURIComponent(job.slug)}?t=${theme}`,
     });
+    if (navigation.errorText) {
+      throw new Error(
+        `Could not load /preview/${job.slug}: ${navigation.errorText}`,
+      );
+    }
     // Fall back after 30s if the load event never fires; clear the timer
     // either way so it cannot outlive this capture.
     let loadTimer;
@@ -612,7 +628,11 @@ async function captureSlug(browserPort, job) {
 function stopChild(child) {
   if (!child || child.exitCode !== null) return Promise.resolve();
   return new Promise((resolve) => {
-    child.once("close", resolve);
+    const fallback = setTimeout(resolve, 5000);
+    child.once("close", () => {
+      clearTimeout(fallback);
+      resolve();
+    });
     if (process.platform === "win32") {
       spawn("taskkill", ["/pid", `${child.pid}`, "/T", "/F"], {
         stdio: "ignore",
@@ -624,7 +644,6 @@ function stopChild(child) {
         child.kill("SIGKILL");
       }
     }
-    setTimeout(resolve, 5000);
   });
 }
 
@@ -644,6 +663,7 @@ for (const [signal, code] of [
   ["SIGTERM", 143],
 ]) {
   process.once(signal, async () => {
+    cancelled = true;
     await cleanup();
     process.exit(code);
   });
@@ -663,10 +683,22 @@ try {
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "kickui-templates-"));
   hardTimer = setTimeout(() => {
     console.error(`✗ Timed out after ${hardTimeoutMs / 1000}s.`);
+    cancelled = true;
     void cleanup().finally(() => process.exit(1));
   }, hardTimeoutMs);
 
   const browserPort = await startBrowser(path.join(tempDir, "browser-profile"));
+  // Partial runs start from the existing metadata so other slugs survive.
+  const generatedPath = path.join(
+    root,
+    "src",
+    "generated",
+    "template-shots.ts",
+  );
+  let existing = {};
+  if (args.length > 0 && fs.existsSync(generatedPath)) {
+    existing = (await import(pathToFileURL(generatedPath).href)).templateShots;
+  }
   const results = {};
   for (const job of jobs) {
     results[job.slug] = await captureSlug(browserPort, job);
@@ -692,13 +724,17 @@ export type TemplateSectionShot = {
 
 export type TemplateShot = { sections: TemplateSectionShot[] };
 
-export const templateShots: Record<string, TemplateShot> = ${JSON.stringify(results, null, 2)};
+export const templateShots: Record<string, TemplateShot> = ${JSON.stringify({ ...existing, ...results }, null, 2)};
 `;
-  fs.writeFileSync(
-    path.join(root, "src", "generated", "template-shots.ts"),
-    generated,
-  );
-  // Prune only once the metadata points at the new files.
+  if (cancelled) throw new Error("Cancelled before publishing metadata.");
+  // Write beside the target, then rename: a failed write leaves the current
+  // module intact.
+  const tempPath = `${generatedPath}.${process.pid}.tmp`;
+  fs.writeFileSync(tempPath, generated);
+  fs.renameSync(tempPath, generatedPath);
+  // Prune only once the metadata points at the new files, and never after
+  // a cancel.
+  if (cancelled) throw new Error("Cancelled before pruning old crops.");
   for (const [slug, shot] of Object.entries(results)) {
     pruneStaleCrops(slug, shot);
   }

@@ -404,6 +404,11 @@ export function ShaderBackground({ className }: { className?: string }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // A quick remount (e.g. StrictMode) reclaims the context right away;
+    // waiting for the idle start would let the queued release kill it first.
+    const pendingRelease = pendingContextReleases.get(canvas);
+    if (pendingRelease !== undefined) window.clearTimeout(pendingRelease);
+    pendingContextReleases.delete(canvas);
     let cancelled = false;
     let stop: (() => void) | undefined;
     const run = () => {
@@ -452,11 +457,8 @@ function startShader(
   setColorsRef: ColorsSetter,
   recipeRef: RecipeRef,
 ): (() => void) | undefined {
-  const pendingRelease = pendingContextReleases.get(canvas);
-  if (pendingRelease !== undefined) window.clearTimeout(pendingRelease);
-  pendingContextReleases.delete(canvas);
   const gl = canvas.getContext("webgl", { antialias: false });
-  if (!gl) return;
+  if (!gl || gl.isContextLost()) return;
   // Enabled before compiling, so the driver can compile and link off the main
   // thread; without it, setup below simply runs synchronously.
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
@@ -488,7 +490,8 @@ function startShader(
   if (parallel) {
     const check = () => {
       poll = 0;
-      if (stopped) return;
+      // A lost context never completes; give up instead of polling forever.
+      if (stopped || gl.isContextLost()) return;
       if (gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) go();
       else poll = requestAnimationFrame(check);
     };

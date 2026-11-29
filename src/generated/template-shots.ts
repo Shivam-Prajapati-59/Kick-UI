@@ -63,7 +63,7 @@ export const templateShots: Record<string, TemplateShot> = {
           "width": 390,
           "height": 520,
           "light": "vaults-light-mobile.3666cdf8.webp",
-          "dark": "vaults-dark-mobile.4b999874.webp"
+          "dark": "vaults-dark-mobile.bda2bceb.webp"
         }
       }
     ]

@@ -14,7 +14,8 @@ const heights: number[][] = [
 ];
 
 function slab(index: number): IsoBoxSpec[] {
-  return heights[index].map((h, i) => ({
+  // Vaults added in data.ts beyond these height maps reuse them in turn.
+  return heights[index % heights.length].map((h, i) => ({
     x: i % 3,
     y: Math.floor(i / 3),
     z: 0,

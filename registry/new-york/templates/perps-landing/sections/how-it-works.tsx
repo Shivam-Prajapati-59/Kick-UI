@@ -59,7 +59,8 @@ function buildScene(): Plate[] {
   return layers.map((_, i) => {
     const z = i * GAP;
     const base: IsoBoxSpec = { x: 0, y: 0, z, w: PLATE, d: PLATE, h: 0.3 };
-    const items = props[i].map((p) => ({ ...p, z: z + 0.3 }));
+    // Layers added in data.ts beyond these props reuse them in turn.
+    const items = props[i % props.length].map((p) => ({ ...p, z: z + 0.3 }));
     const stack = (
       plateTone: IsoBoxSpec["tone"],
       propTone: IsoBoxSpec["tone"],
@@ -132,7 +133,8 @@ export function HowItWorks() {
     const top = track.getBoundingClientRect().top + window.scrollY;
     const range = track.offsetHeight - window.innerHeight;
     window.scrollTo({
-      top: top + (index / (layers.length - 1)) * range,
+      // max(1, …) keeps a single-layer list finite.
+      top: top + (index / Math.max(1, layers.length - 1)) * range,
       behavior: "smooth",
     });
   };
@@ -290,7 +292,7 @@ function LayerRow({
   onSelect: () => void;
 }) {
   const item = layers[index];
-  const last = layers.length - 1;
+  const last = Math.max(1, layers.length - 1);
   const peak = index / last;
   const step = 1 / last;
   const open = useTransform(
