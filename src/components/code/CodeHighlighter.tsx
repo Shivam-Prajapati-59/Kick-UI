@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Check, Copy, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
 import { coldarkDarkLike, coldarkLightLike } from "@/lib/code-theme";
 import { unlockSound, useCopyChime } from "@/lib/sound";
 import { toast } from "@/components/feedback/Toaster";

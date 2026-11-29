@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import CodeExample, { type CodeVariants } from "@/components/code/CodeExample";
+import type { CodeVariants } from "@/components/code/CodeExample";
 import {
   Maximize2,
   Minimize2,
@@ -16,6 +17,15 @@ import { useTheme } from "next-themes";
 import PropsTable from "./PropsTable";
 import { getPreviewHeight, type PreviewViewport } from "./preview-sizes";
 import type { PropItem } from "@/lib/types";
+
+const CodeExample = dynamic(() => import("@/components/code/CodeExample"), {
+  loading: () => (
+    <div
+      className="border-border bg-muted/20 h-[420px] animate-pulse rounded-xl border motion-reduce:animate-none"
+      aria-hidden="true"
+    />
+  ),
+});
 
 interface ComponentPreviewClientProps {
   slug: string;

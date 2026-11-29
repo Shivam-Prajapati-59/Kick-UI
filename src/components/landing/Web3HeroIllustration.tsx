@@ -1,7 +1,6 @@
-"use client";
-
-import { useEffect, useId, useRef } from "react";
+import { useId } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import HexScramble from "./HexScramble";
 
 /**
  * Web3Hero — isometric hero illustration for a web3 UI component library.
@@ -569,9 +568,7 @@ const MG = 6; // margin between tiles and the cube edge
 const SX = 3 * T + 2 * G + 2 * MG; // cube width (x)
 const SY = 3 * TR + 2 * G + 2 * MG; // cube depth (y)
 const SH = 3 * T + 2 * G + 2 * MG; // cube height
-const HEX = "0123456789ABCDEF";
 const FINAL = ["7F", "A3", "9C"];
-const rnd = () => HEX[(Math.random() * 16) | 0] + HEX[(Math.random() * 16) | 0];
 
 const TOP: TileDef[] = [
   ["lime", "cursor"],
@@ -607,16 +604,15 @@ const RIGHT: TileDef[] = [
   ["ink", "plug"],
 ];
 
-type RegisterHex = (index: number) => (el: SVGTextElement | null) => void;
-
 interface TileIconProps {
   kind: string;
   arg?: string | number;
   lime: string;
-  registerHex: RegisterHex;
+  animated?: boolean;
+  speed?: number;
 }
 
-function TileIcon({ kind, arg, lime, registerHex }: TileIconProps) {
+function TileIcon({ kind, arg, lime, animated, speed }: TileIconProps) {
   const c = T / 2;
   switch (kind) {
     case "cursor":
@@ -632,8 +628,14 @@ function TileIcon({ kind, arg, lime, registerHex }: TileIconProps) {
       );
     case "hex":
       return (
-        <text
-          ref={registerHex(Number(arg))}
+        <HexScramble
+          index={Number(arg)}
+          final={FINAL[Number(arg)] ?? FINAL[0]}
+          animated={animated}
+          speed={speed}
+          scrambleStart={0.15}
+          scrambleEndBase={0.24}
+          scrambleEndStep={0.04}
           x={c}
           y={c + 5}
           textAnchor="middle"
@@ -641,9 +643,7 @@ function TileIcon({ kind, arg, lime, registerHex }: TileIconProps) {
           fontSize="15"
           fontWeight="800"
           fill={INK}
-        >
-          {FINAL[Number(arg)] ?? FINAL[0]}
-        </text>
+        />
       );
     case "toggle":
       return (
@@ -890,7 +890,8 @@ function tileFill(name: string, lime: string) {
 interface TileGridProps {
   tiles: TileDef[];
   lime: string;
-  registerHex: RegisterHex;
+  animated?: boolean;
+  speed?: number;
   wave?: number;
   tw?: number;
   th?: number;
@@ -900,7 +901,8 @@ interface TileGridProps {
 function TileGrid({
   tiles,
   lime,
-  registerHex,
+  animated,
+  speed,
   wave = 0,
   tw = T,
   th = T,
@@ -931,7 +933,8 @@ function TileGrid({
               kind={t[1]}
               arg={t[2]}
               lime={lime}
-              registerHex={registerHex}
+              animated={animated}
+              speed={speed}
             />
           </g>
           <path
@@ -1281,33 +1284,7 @@ export default function Web3Hero({
 }: Web3HeroProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (n: string) => `${n}-${uid}`;
-  const hexRefs = useRef<Array<SVGTextElement | null>>([]);
-  // Ref registration factory: children call it to stash their <text> node.
-  // The write happens in React's commit phase, never during render.
-  const registerHex = (index: number) => (el: SVGTextElement | null) => {
-    hexRefs.current[index] = el;
-  };
   const LIME = accent;
-
-  useEffect(() => {
-    const set = (arr: string[]) =>
-      hexRefs.current.forEach((el, i) => {
-        if (el) el.textContent = arr[i] ?? "";
-      });
-    set(FINAL);
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!animated || reduce) return undefined;
-    const cyc = 6000 / speed;
-    const t0 = performance.now();
-    const iv = setInterval(() => {
-      const ph = ((performance.now() - t0) % cyc) / cyc;
-      set(FINAL.map((f, i) => (ph > 0.15 && ph < 0.24 + i * 0.04 ? rnd() : f)));
-    }, 80);
-    return () => clearInterval(iv);
-  }, [animated, speed]);
 
   // ---- world layout ----
   const FL = 172; // floor half-size (base platform the whole scene stands on)
@@ -1880,7 +1857,8 @@ export default function Web3Hero({
           <TileGrid
             tiles={LEFT}
             lime={LIME}
-            registerHex={registerHex}
+            animated={animated}
+            speed={speed}
             wave={1.2}
             shade={0.03}
           />
@@ -1889,7 +1867,8 @@ export default function Web3Hero({
           <TileGrid
             tiles={RIGHT}
             lime={LIME}
-            registerHex={registerHex}
+            animated={animated}
+            speed={speed}
             wave={1.45}
             tw={TR}
             shade={0.13}
@@ -1899,7 +1878,8 @@ export default function Web3Hero({
           <TileGrid
             tiles={TOP}
             lime={LIME}
-            registerHex={registerHex}
+            animated={animated}
+            speed={speed}
             wave={0.95}
             th={TR}
           />

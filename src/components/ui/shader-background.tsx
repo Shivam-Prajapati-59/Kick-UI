@@ -366,6 +366,18 @@ const UNIFORMS = {
 
 const pendingContextReleases = new WeakMap<HTMLCanvasElement, number>();
 
+/** Drop the GL context on the next task, unless a remount reclaims it first. */
+function releaseContext(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
+  const releaseTimer = window.setTimeout(() => {
+    if (pendingContextReleases.get(canvas) !== releaseTimer) return;
+    pendingContextReleases.delete(canvas);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    canvas.width = 1;
+    canvas.height = 1;
+  }, 0);
+  pendingContextReleases.set(canvas, releaseTimer);
+}
+
 export function ShaderBackground({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { resolvedTheme } = useTheme();
@@ -386,284 +398,33 @@ export function ShaderBackground({ className }: { className?: string }) {
     setColorsRef.current?.(recipeRef.current);
   }, [resolvedTheme]);
 
+  // Compiling this shader is a long main-thread task, so GL starts only once
+  // the page is idle after load and links in parallel where supported; the
+  // canvas fades in on its first frame.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const pendingRelease = pendingContextReleases.get(canvas);
-    if (pendingRelease !== undefined) window.clearTimeout(pendingRelease);
-    pendingContextReleases.delete(canvas);
-    const gl = canvas.getContext("webgl", { antialias: false });
-    if (!gl) return;
-
-    const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    const run = () => {
+      idle = 0;
+      if (!cancelled) stop = startShader(canvas, setColorsRef, recipeRef);
     };
-    const program = gl.createProgram()!;
-    const vertexShader = compile(gl.VERTEX_SHADER, VERT);
-    const fragmentShader = compile(gl.FRAGMENT_SHADER, FRAG);
-    gl.attachShader(program, vertexShader);
-    gl.attachShader(program, fragmentShader);
-    gl.linkProgram(program);
-    gl.deleteShader(vertexShader);
-    gl.deleteShader(fragmentShader);
-    gl.useProgram(program);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW,
-    );
-    const loc = gl.getAttribLocation(program, "a_position");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-    const uni = {
-      colors: gl.getUniformLocation(program, "u_colors"),
-      scene: gl.getUniformLocation(program, "u_scene"),
-      shape: gl.getUniformLocation(program, "u_shape"),
-      surface: gl.getUniformLocation(program, "u_surface"),
-      finish: gl.getUniformLocation(program, "u_finish"),
-      transform: gl.getUniformLocation(program, "u_transform"),
-      space: gl.getUniformLocation(program, "u_space"),
-      cursor: gl.getUniformLocation(program, "u_cursor"),
+    const requestIdle =
+      window.requestIdleCallback ??
+      ((callback: () => void) => window.setTimeout(callback, 1));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    let idle = 0;
+    const schedule = () => {
+      idle = requestIdle(run, { timeout: 2000 });
     };
-    gl.uniform3fv(uni.colors, new Float32Array(UNIFORMS.colors.flat()));
-    gl.uniform4f(
-      uni.shape,
-      UNIFORMS.scale,
-      UNIFORMS.intensity,
-      UNIFORMS.paramA,
-      UNIFORMS.warp,
-    );
-    gl.uniform4f(
-      uni.surface,
-      UNIFORMS.detail,
-      UNIFORMS.contrast,
-      UNIFORMS.brightness,
-      UNIFORMS.saturation,
-    );
-    gl.uniform4f(
-      uni.finish,
-      UNIFORMS.hue,
-      UNIFORMS.vignette,
-      UNIFORMS.blur,
-      UNIFORMS.grain,
-    );
-    gl.uniform4f(
-      uni.transform,
-      UNIFORMS.seed,
-      UNIFORMS.rotate,
-      UNIFORMS.drift,
-      UNIFORMS.oklab,
-    );
-    gl.uniform4f(
-      uni.cursor,
-      0,
-      UNIFORMS.cursorEffect,
-      UNIFORMS.cursorStrength,
-      UNIFORMS.cursorRadius,
-    );
-
-    let targetX = 0;
-    let targetY = 0;
-    let targetPresence = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-    let cursorPresence = 0;
-    let pointerKnown = false;
-    let pointerClientX = 0;
-    let pointerClientY = 0;
-    let bounds = canvas.getBoundingClientRect();
-    let raf = 0;
-    let lastNow: number | null = null;
-    let visible = document.visibilityState === "visible";
-    let inView = true;
-    let disposed = false;
-    const start = performance.now();
-    const timeAnimated = Math.abs(UNIFORMS.timeScale) > 0.0001;
-
-    const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rawWidth = Math.max(1, Math.round(bounds.width * dpr));
-      const rawHeight = Math.max(1, Math.round(bounds.height * dpr));
-      const pixelScale = Math.min(
-        1,
-        Math.sqrt(2_000_000 / Math.max(1, rawWidth * rawHeight)),
-      );
-      const width = Math.max(1, Math.round(rawWidth * pixelScale));
-      const height = Math.max(1, Math.round(rawHeight * pixelScale));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-        gl.viewport(0, 0, width, height);
-      }
-    };
-
-    function requestRender() {
-      if (!disposed && visible && inView && raf === 0) {
-        raf = requestAnimationFrame(render);
-      }
-    }
-
-    setColorsRef.current = (recipe: Recipe) => {
-      if (disposed) return;
-      gl.uniform3fv(uni.colors, new Float32Array(padRecipe(recipe).flat()));
-      requestRender();
-    };
-
-    const updatePointerTarget = () => {
-      if (!pointerKnown) return;
-      if (bounds.width === 0 || bounds.height === 0) return;
-      const inside =
-        pointerClientX >= bounds.left &&
-        pointerClientX <= bounds.right &&
-        pointerClientY >= bounds.top &&
-        pointerClientY <= bounds.bottom;
-      if (!inside) {
-        targetPresence = 0;
-        requestRender();
-        return;
-      }
-      const nextX = ((pointerClientX - bounds.left) / bounds.width) * 2 - 1;
-      const nextY = -(((pointerClientY - bounds.top) / bounds.height) * 2 - 1);
-      if (targetPresence === 0 && cursorPresence < 0.01) {
-        mouseX = nextX;
-        mouseY = nextY;
-      }
-      targetX = nextX;
-      targetY = nextY;
-      targetPresence = 1;
-      requestRender();
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      pointerKnown = true;
-      pointerClientX = event.clientX;
-      pointerClientY = event.clientY;
-      bounds = canvas.getBoundingClientRect();
-      updatePointerTarget();
-    };
-    const onPointerLeave = () => {
-      pointerKnown = false;
-      targetPresence = 0;
-      requestRender();
-    };
-    const updateLayout = () => {
-      bounds = canvas.getBoundingClientRect();
-      resizeCanvas();
-      updatePointerTarget();
-      requestRender();
-    };
-    window.addEventListener("resize", updateLayout);
-    if (UNIFORMS.cursorEnabled) {
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      window.addEventListener("pointerleave", onPointerLeave);
-      window.addEventListener("scroll", updateLayout, true);
-      window.addEventListener("blur", onPointerLeave);
-      document.documentElement.addEventListener("pointerleave", onPointerLeave);
-    }
-
-    const resizeObserver = new ResizeObserver(updateLayout);
-    resizeObserver.observe(canvas);
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      inView = entry?.isIntersecting ?? true;
-      if (inView) requestRender();
-      else if (raf !== 0) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-        lastNow = null;
-      }
-    });
-    intersectionObserver.observe(canvas);
-    const onVisibilityChange = () => {
-      visible = document.visibilityState === "visible";
-      if (visible) requestRender();
-      else if (raf !== 0) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-        lastNow = null;
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    const render = (now: number) => {
-      raf = 0;
-      if (disposed || !visible || !inView) return;
-      const dt = lastNow === null ? 0 : Math.min((now - lastNow) / 1000, 0.1);
-      lastNow = now;
-      const follow = 1 - Math.exp(-12 * dt);
-      mouseX += (targetX - mouseX) * follow;
-      mouseY += (targetY - mouseY) * follow;
-      cursorPresence += (targetPresence - cursorPresence) * follow;
-      resizeCanvas();
-      const width = canvas.width;
-      const height = canvas.height;
-      gl.uniform4f(
-        uni.scene,
-        width,
-        height,
-        ((now - start) / 1000) * UNIFORMS.timeScale,
-        UNIFORMS.colorCount,
-      );
-      gl.uniform4f(
-        uni.space,
-        UNIFORMS.offsetX,
-        UNIFORMS.offsetY,
-        mouseX,
-        mouseY,
-      );
-      gl.uniform4f(
-        uni.cursor,
-        UNIFORMS.cursorEnabled ? cursorPresence : 0,
-        UNIFORMS.cursorEffect,
-        UNIFORMS.cursorStrength,
-        UNIFORMS.cursorRadius,
-      );
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const pointerSettling =
-        Math.abs(targetX - mouseX) > 0.001 ||
-        Math.abs(targetY - mouseY) > 0.001 ||
-        Math.abs(targetPresence - cursorPresence) > 0.001;
-      if (timeAnimated || pointerSettling) requestRender();
-      else lastNow = null;
-    };
-    // The setup upload above used the dark default; apply the active recipe
-    // (light-mode first paint included) here — everything, including `render`,
-    // is initialized past this point.
-    setColorsRef.current?.(recipeRef.current);
-    requestRender();
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
     return () => {
-      disposed = true;
-      setColorsRef.current = null;
-      cancelAnimationFrame(raf);
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("resize", updateLayout);
-      if (UNIFORMS.cursorEnabled) {
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerleave", onPointerLeave);
-        window.removeEventListener("scroll", updateLayout, true);
-        window.removeEventListener("blur", onPointerLeave);
-        document.documentElement.removeEventListener(
-          "pointerleave",
-          onPointerLeave,
-        );
-      }
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(program);
-      const releaseTimer = window.setTimeout(() => {
-        if (pendingContextReleases.get(canvas) !== releaseTimer) return;
-        pendingContextReleases.delete(canvas);
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
-        canvas.width = 1;
-        canvas.height = 1;
-      }, 0);
-      pendingContextReleases.set(canvas, releaseTimer);
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      if (idle) cancelIdle(idle);
+      stop?.();
     };
   }, []);
 
@@ -671,7 +432,333 @@ export function ShaderBackground({ className }: { className?: string }) {
     <canvas
       ref={canvasRef}
       className={className}
-      style={{ display: "block", width: "100%", height: "100%" }}
+      style={{
+        display: "block",
+        width: "100%",
+        height: "100%",
+        opacity: 0,
+        transition: "opacity 600ms ease",
+      }}
     />
   );
+}
+
+type ColorsSetter = { current: ((recipe: Recipe) => void) | null };
+type RecipeRef = { current: Recipe };
+
+/** Create the context and link the program, then run it once linked. */
+function startShader(
+  canvas: HTMLCanvasElement,
+  setColorsRef: ColorsSetter,
+  recipeRef: RecipeRef,
+): (() => void) | undefined {
+  const pendingRelease = pendingContextReleases.get(canvas);
+  if (pendingRelease !== undefined) window.clearTimeout(pendingRelease);
+  pendingContextReleases.delete(canvas);
+  const gl = canvas.getContext("webgl", { antialias: false });
+  if (!gl) return;
+  // Enabled before compiling, so the driver can compile and link off the main
+  // thread; without it, setup below simply runs synchronously.
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+
+  const compile = (type: number, src: string) => {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  const program = gl.createProgram()!;
+  const vertexShader = compile(gl.VERTEX_SHADER, VERT);
+  const fragmentShader = compile(gl.FRAGMENT_SHADER, FRAG);
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  gl.deleteShader(vertexShader);
+  gl.deleteShader(fragmentShader);
+
+  // With the extension, poll for completion instead of blocking on the first
+  // program query.
+  let stopped = false;
+  let poll = 0;
+  let teardown: (() => void) | undefined;
+  const go = () => {
+    if (!stopped)
+      teardown = runShader(canvas, gl, program, setColorsRef, recipeRef);
+  };
+  if (parallel) {
+    const check = () => {
+      poll = 0;
+      if (stopped) return;
+      if (gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) go();
+      else poll = requestAnimationFrame(check);
+    };
+    check();
+  } else {
+    go();
+  }
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(poll);
+    if (teardown) {
+      teardown();
+    } else {
+      // Stopped while still linking: nothing ran yet, so free it here.
+      gl.deleteProgram(program);
+      releaseContext(canvas, gl);
+    }
+  };
+}
+
+/** Everything after linking: uniforms, observers, the render loop. */
+function runShader(
+  canvas: HTMLCanvasElement,
+  gl: WebGLRenderingContext,
+  program: WebGLProgram,
+  setColorsRef: ColorsSetter,
+  recipeRef: RecipeRef,
+): () => void {
+  gl.useProgram(program);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+  const loc = gl.getAttribLocation(program, "a_position");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uni = {
+    colors: gl.getUniformLocation(program, "u_colors"),
+    scene: gl.getUniformLocation(program, "u_scene"),
+    shape: gl.getUniformLocation(program, "u_shape"),
+    surface: gl.getUniformLocation(program, "u_surface"),
+    finish: gl.getUniformLocation(program, "u_finish"),
+    transform: gl.getUniformLocation(program, "u_transform"),
+    space: gl.getUniformLocation(program, "u_space"),
+    cursor: gl.getUniformLocation(program, "u_cursor"),
+  };
+  gl.uniform3fv(uni.colors, new Float32Array(UNIFORMS.colors.flat()));
+  gl.uniform4f(
+    uni.shape,
+    UNIFORMS.scale,
+    UNIFORMS.intensity,
+    UNIFORMS.paramA,
+    UNIFORMS.warp,
+  );
+  gl.uniform4f(
+    uni.surface,
+    UNIFORMS.detail,
+    UNIFORMS.contrast,
+    UNIFORMS.brightness,
+    UNIFORMS.saturation,
+  );
+  gl.uniform4f(
+    uni.finish,
+    UNIFORMS.hue,
+    UNIFORMS.vignette,
+    UNIFORMS.blur,
+    UNIFORMS.grain,
+  );
+  gl.uniform4f(
+    uni.transform,
+    UNIFORMS.seed,
+    UNIFORMS.rotate,
+    UNIFORMS.drift,
+    UNIFORMS.oklab,
+  );
+  gl.uniform4f(
+    uni.cursor,
+    0,
+    UNIFORMS.cursorEffect,
+    UNIFORMS.cursorStrength,
+    UNIFORMS.cursorRadius,
+  );
+
+  let targetX = 0;
+  let targetY = 0;
+  let targetPresence = 0;
+  let mouseX = 0;
+  let mouseY = 0;
+  let cursorPresence = 0;
+  let pointerKnown = false;
+  let pointerClientX = 0;
+  let pointerClientY = 0;
+  let bounds = canvas.getBoundingClientRect();
+  let raf = 0;
+  let lastNow: number | null = null;
+  let visible = document.visibilityState === "visible";
+  let inView = true;
+  let disposed = false;
+  const start = performance.now();
+  const timeAnimated = Math.abs(UNIFORMS.timeScale) > 0.0001;
+
+  const resizeCanvas = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rawWidth = Math.max(1, Math.round(bounds.width * dpr));
+    const rawHeight = Math.max(1, Math.round(bounds.height * dpr));
+    const pixelScale = Math.min(
+      1,
+      Math.sqrt(2_000_000 / Math.max(1, rawWidth * rawHeight)),
+    );
+    const width = Math.max(1, Math.round(rawWidth * pixelScale));
+    const height = Math.max(1, Math.round(rawHeight * pixelScale));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
+    }
+  };
+
+  function requestRender() {
+    if (!disposed && visible && inView && raf === 0) {
+      raf = requestAnimationFrame(render);
+    }
+  }
+
+  setColorsRef.current = (recipe: Recipe) => {
+    if (disposed) return;
+    gl.uniform3fv(uni.colors, new Float32Array(padRecipe(recipe).flat()));
+    requestRender();
+  };
+
+  const updatePointerTarget = () => {
+    if (!pointerKnown) return;
+    if (bounds.width === 0 || bounds.height === 0) return;
+    const inside =
+      pointerClientX >= bounds.left &&
+      pointerClientX <= bounds.right &&
+      pointerClientY >= bounds.top &&
+      pointerClientY <= bounds.bottom;
+    if (!inside) {
+      targetPresence = 0;
+      requestRender();
+      return;
+    }
+    const nextX = ((pointerClientX - bounds.left) / bounds.width) * 2 - 1;
+    const nextY = -(((pointerClientY - bounds.top) / bounds.height) * 2 - 1);
+    if (targetPresence === 0 && cursorPresence < 0.01) {
+      mouseX = nextX;
+      mouseY = nextY;
+    }
+    targetX = nextX;
+    targetY = nextY;
+    targetPresence = 1;
+    requestRender();
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    pointerKnown = true;
+    pointerClientX = event.clientX;
+    pointerClientY = event.clientY;
+    bounds = canvas.getBoundingClientRect();
+    updatePointerTarget();
+  };
+  const onPointerLeave = () => {
+    pointerKnown = false;
+    targetPresence = 0;
+    requestRender();
+  };
+  const updateLayout = () => {
+    bounds = canvas.getBoundingClientRect();
+    resizeCanvas();
+    updatePointerTarget();
+    requestRender();
+  };
+  window.addEventListener("resize", updateLayout);
+  if (UNIFORMS.cursorEnabled) {
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("scroll", updateLayout, true);
+    window.addEventListener("blur", onPointerLeave);
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+  }
+
+  const resizeObserver = new ResizeObserver(updateLayout);
+  resizeObserver.observe(canvas);
+  const intersectionObserver = new IntersectionObserver(([entry]) => {
+    inView = entry?.isIntersecting ?? true;
+    if (inView) requestRender();
+    else if (raf !== 0) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      lastNow = null;
+    }
+  });
+  intersectionObserver.observe(canvas);
+  const onVisibilityChange = () => {
+    visible = document.visibilityState === "visible";
+    if (visible) requestRender();
+    else if (raf !== 0) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      lastNow = null;
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
+  const render = (now: number) => {
+    raf = 0;
+    if (disposed || !visible || !inView) return;
+    const dt = lastNow === null ? 0 : Math.min((now - lastNow) / 1000, 0.1);
+    lastNow = now;
+    const follow = 1 - Math.exp(-12 * dt);
+    mouseX += (targetX - mouseX) * follow;
+    mouseY += (targetY - mouseY) * follow;
+    cursorPresence += (targetPresence - cursorPresence) * follow;
+    resizeCanvas();
+    const width = canvas.width;
+    const height = canvas.height;
+    gl.uniform4f(
+      uni.scene,
+      width,
+      height,
+      ((now - start) / 1000) * UNIFORMS.timeScale,
+      UNIFORMS.colorCount,
+    );
+    gl.uniform4f(uni.space, UNIFORMS.offsetX, UNIFORMS.offsetY, mouseX, mouseY);
+    gl.uniform4f(
+      uni.cursor,
+      UNIFORMS.cursorEnabled ? cursorPresence : 0,
+      UNIFORMS.cursorEffect,
+      UNIFORMS.cursorStrength,
+      UNIFORMS.cursorRadius,
+    );
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    canvas.style.opacity = "1";
+    const pointerSettling =
+      Math.abs(targetX - mouseX) > 0.001 ||
+      Math.abs(targetY - mouseY) > 0.001 ||
+      Math.abs(targetPresence - cursorPresence) > 0.001;
+    if (timeAnimated || pointerSettling) requestRender();
+    else lastNow = null;
+  };
+  // The setup upload above used the dark default; apply the active recipe
+  // (light-mode first paint included) here — everything, including `render`,
+  // is initialized past this point.
+  setColorsRef.current?.(recipeRef.current);
+  requestRender();
+  return () => {
+    disposed = true;
+    setColorsRef.current = null;
+    cancelAnimationFrame(raf);
+    resizeObserver.disconnect();
+    intersectionObserver.disconnect();
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("resize", updateLayout);
+    if (UNIFORMS.cursorEnabled) {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("scroll", updateLayout, true);
+      window.removeEventListener("blur", onPointerLeave);
+      document.documentElement.removeEventListener(
+        "pointerleave",
+        onPointerLeave,
+      );
+    }
+    gl.deleteBuffer(buf);
+    gl.deleteProgram(program);
+    releaseContext(canvas, gl);
+  };
 }

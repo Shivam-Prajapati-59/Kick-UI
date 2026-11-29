@@ -1,7 +1,6 @@
-"use client";
-
-import { useEffect, useId, useRef } from "react";
+import { useId } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import HexScramble from "./HexScramble";
 
 /**
  * Web3KitHero — isometric hero illustration for a web3 UI component library.
@@ -205,9 +204,7 @@ function Sparkle({ x, y, s = 1, delay = 0, color = INK }: SparkleProps) {
 /* ------------------------------------------------------------------ */
 /* the scene                                                          */
 /* ------------------------------------------------------------------ */
-const HEX = "0123456789ABCDEF";
 const FINAL = ["7F", "A3", "9C", "0E"];
-const rnd = () => HEX[(Math.random() * 16) | 0] + HEX[(Math.random() * 16) | 0];
 
 interface Web3KitHeroProps {
   width?: string | number;
@@ -234,28 +231,6 @@ export default function Web3KitHero({
 }: Web3KitHeroProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (n: string) => `${n}-${uid}`;
-  const hexRefs = useRef<Array<SVGTextElement | null>>([]);
-
-  // hex bytes scramble, then resolve (synced with the CSS loop)
-  useEffect(() => {
-    const set = (arr: string[]) =>
-      hexRefs.current.forEach((el, i) => {
-        if (el) el.textContent = arr[i] ?? "";
-      });
-    set(FINAL);
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!animated || reduce) return undefined;
-    const cyc = 6000 / speed;
-    const t0 = performance.now();
-    const iv = setInterval(() => {
-      const ph = ((performance.now() - t0) % cyc) / cyc;
-      set(FINAL.map((f, i) => (ph > 0.14 && ph < 0.2 + i * 0.035 ? rnd() : f)));
-    }, 80);
-    return () => clearInterval(iv);
-  }, [animated, speed]);
 
   const LIME = accent;
   const ox = 360;
@@ -898,10 +873,14 @@ export default function Web3KitHero({
                   stroke={INK}
                   strokeWidth="2.4"
                 />
-                <text
-                  ref={(el) => {
-                    hexRefs.current[i] = el;
-                  }}
+                <HexScramble
+                  index={i}
+                  final={FINAL[i]}
+                  animated={animated}
+                  speed={speed}
+                  scrambleStart={0.14}
+                  scrambleEndBase={0.2}
+                  scrambleEndStep={0.035}
                   x="15.5"
                   y="22.5"
                   textAnchor="middle"
@@ -909,9 +888,7 @@ export default function Web3KitHero({
                   fontSize="14"
                   fontWeight="800"
                   fill={INK}
-                >
-                  {FINAL[i]}
-                </text>
+                />
               </g>
             ))}
           </Slab>

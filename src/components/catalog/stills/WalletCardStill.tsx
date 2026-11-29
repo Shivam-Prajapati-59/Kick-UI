@@ -28,7 +28,7 @@ export function WalletCardStill() {
           </p>
           <p className="text-foreground mt-1 text-xl leading-none font-semibold tracking-tight">
             $18,240
-            <span className="text-muted-foreground/60">.35</span>
+            <span className="text-muted-foreground/80">.35</span>
           </p>
           <p className="mt-1 text-[9px] leading-none font-medium text-emerald-500">
             +$480.35 +2.70%

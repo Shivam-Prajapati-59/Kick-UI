@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { motion, useTime, useTransform } from "motion/react";
 
 const IntroduceText = ({
   text,
@@ -12,16 +11,6 @@ const IntroduceText = ({
   href?: string;
   badge?: string;
 }) => {
-  const time = useTime();
-  const rotate = useTransform(time, [0, 4000], [0, 360], {
-    clamp: false,
-  });
-
-  // Pink to Purple gradient "snake" effect
-  const rotatingBg = useTransform(rotate, (r) => {
-    return `conic-gradient(from ${r}deg, transparent 0deg, transparent 280deg, #ff2975 320deg, #8c1eff 360deg)`;
-  });
-
   // Pill content — extracted so it can be wrapped in a Link when `href` is set.
   const pill = (
     <div className="group relative w-fit">
@@ -30,11 +19,14 @@ const IntroduceText = ({
 
       {/* BORDER CONTAINER */}
       <div className="relative overflow-hidden rounded-[11px] p-px">
-        {/* The Rotating Gradient Layer */}
-        <motion.div
-          className="absolute inset-[0%] top-[-150%] left-[-150%] h-[400%] w-[400%]"
+        {/* The Rotating Gradient Layer — static conic-gradient rotated via CSS
+            so it stays compositor-only (no per-frame style recalc). A centred
+            square twice the pill's width covers its border at every angle. */}
+        <div
+          className="absolute top-1/2 left-1/2 aspect-square w-[200%] -translate-x-1/2 -translate-y-1/2 animate-[spin_4s_linear_infinite] motion-reduce:animate-none"
           style={{
-            background: rotatingBg,
+            background:
+              "conic-gradient(from 0deg, transparent 0deg, transparent 280deg, #ff2975 320deg, #8c1eff 360deg)",
           }}
         />
 
@@ -74,7 +66,11 @@ const IntroduceText = ({
       {href ? (
         // No aria-label: the accessible name must come from the visible
         // content (badge + text) so they match (WCAG 2.5.3 Label in Name).
-        <Link href={href} className="group/pill rounded-[11px]">
+        <Link
+          href={href}
+          prefetch={false}
+          className="group/pill rounded-[11px]"
+        >
           {pill}
         </Link>
       ) : (
