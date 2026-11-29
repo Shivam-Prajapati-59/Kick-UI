@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState, useId, useSyncExternalStore } from "react";
-import Image from "next/image";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "next-view-transitions";
-import { motion, AnimatePresence } from "motion/react";
 import { Github, Search, Star } from "lucide-react";
 
 // Internal Config & Components
@@ -11,7 +9,8 @@ import { navbarConfig } from "@/config/Navbar";
 import { formatStarCount } from "@/lib/github-stars";
 import Container from "../common/Container";
 import { ThemeToggleButton } from "../custom/ThemeToggle";
-import { Button } from "../ui/button";
+import { KickButton } from "../custom/KickButton";
+import { KickMark } from "../svgs/brand/KickMark";
 import { MobileNav } from "./MobileNav";
 import { useCommandMenu } from "../command/CommandMenu";
 
@@ -31,13 +30,23 @@ export default function Navbar({
   starCount?: number | null;
 }) {
   const { setOpen: setMenuOpen } = useCommandMenu();
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  // Desktop nav hover pill: measured from the hovered/focused link so a single
+  // element can slide between them with a CSS transition instead of a
+  // shared-layout animation. It keeps its last position while hidden and only
+  // slides when moving between links; appearing, it fades in where it lands.
+  const [pill, setPill] = useState({
+    left: 0,
+    width: 0,
+    visible: false,
+    slide: false,
+  });
+  const hidePill = () =>
+    setPill((current) => ({ ...current, visible: false, slide: false }));
   const shortcutModifier = useSyncExternalStore(
     subscribeToPlatform,
     getShortcutModifier,
     () => "Ctrl",
   );
-  const hoverPillId = useId();
   // Blur the navbar only once the page scrolls — at rest it stays fully
   // transparent so the hero gradient shows through cleanly.
   const [scrolled, setScrolled] = useState(false);
@@ -49,8 +58,16 @@ export default function Navbar({
     return () => window.removeEventListener("scroll", update);
   }, []);
 
+  const showPill = (element: HTMLElement) =>
+    setPill((current) => ({
+      left: element.offsetLeft,
+      width: element.offsetWidth,
+      visible: true,
+      slide: current.visible,
+    }));
+
   return (
-    <motion.nav
+    <nav
       className={`fixed top-0 left-0 z-50 w-full transition-[backdrop-filter] duration-300 ${
         scrolled
           ? "[@media(prefers-reduced-transparency:reduce)]:bg-background contrast-more:border-border contrast-more:bg-background backdrop-blur-xl backdrop-saturate-150 contrast-more:border-b contrast-more:backdrop-blur-none contrast-more:backdrop-saturate-100 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none [@media(prefers-reduced-transparency:reduce)]:backdrop-saturate-100"
@@ -63,58 +80,52 @@ export default function Navbar({
           <div className="flex items-center gap-8">
             {/* Logo */}
             <div>
+              {/* The mark is the "K" of "Kick UI": it sits on the text
+                  baseline and rises a little above the capitals, so it reads
+                  as a logo and as the first letter. */}
               <Link
                 href="/"
                 aria-label="Kick UI home"
-                className="flex items-center"
+                className="group/logo text-foreground flex items-baseline text-xl font-medium tracking-tight"
               >
-                <Image
-                  src={navbarConfig.logo.src}
-                  alt={navbarConfig.logo.alt}
-                  width={navbarConfig.logo.width}
-                  height={navbarConfig.logo.height}
-                  className="-translate-y-1.25 rounded-lg transition-opacity"
-                  priority
-                  loading="eager"
-                />
-                <span className="text-foreground text-xl font-medium tracking-tight">
-                  ick UI
-                </span>
+                <KickMark className="mr-px h-[1.15em] w-auto translate-y-[0.1em] self-baseline" />
+                <span>ick UI</span>
               </Link>
             </div>
 
             {/* Desktop Nav Links */}
             <nav
-              className="hidden items-center gap-1 lg:flex"
-              onMouseLeave={() => setHoveredIndex(null)}
+              className="relative hidden items-center gap-1 lg:flex"
+              onMouseLeave={hidePill}
+              onBlur={(event) => {
+                if (
+                  !event.currentTarget.contains(event.relatedTarget as Node)
+                ) {
+                  hidePill();
+                }
+              }}
             >
-              {navbarConfig.navItems.map((item, index) => (
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0 bottom-0 left-0 rounded-md border bg-transparent motion-reduce:transition-none ${
+                  pill.slide
+                    ? "[transition:transform_300ms_ease-out,width_300ms_ease-out,opacity_200ms_ease-out]"
+                    : "[transition:opacity_200ms_ease-out]"
+                }`}
+                style={{
+                  width: pill.width,
+                  transform: `translateX(${pill.left}px)`,
+                  opacity: pill.visible ? 1 : 0,
+                }}
+              />
+              {navbarConfig.navItems.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseEnter={(event) => showPill(event.currentTarget)}
+                  onFocus={(event) => showPill(event.currentTarget)}
                   className="text-md relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-200"
                 >
-                  <AnimatePresence>
-                    {hoveredIndex === index && (
-                      <motion.span
-                        layoutId={`${hoverPillId}-nav-hover-pill`}
-                        className="absolute inset-0 rounded-md border bg-transparent"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{
-                          // Increased duration to 0.4s for a slower slide
-                          layout: {
-                            type: "tween",
-                            ease: "easeOut",
-                            duration: 0.3,
-                          },
-                          opacity: { duration: 0.2 },
-                        }}
-                      />
-                    )}
-                  </AnimatePresence>
                   <span className="relative z-20">{item.label}</span>
                 </Link>
               ))}
@@ -124,26 +135,31 @@ export default function Navbar({
           {/* Right Side - Actions */}
           <div className="flex items-center gap-2">
             {/* Search Button */}
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               aria-label="Search"
               data-search-trigger
               onClick={() => setMenuOpen(true)}
-              className="group text-muted-foreground hover:text-foreground flex items-center gap-2 py-4"
+              className="kick-well text-muted-foreground hover:text-foreground focus-visible:outline-ring flex h-8 items-center gap-2 rounded-(--kick-radius) pr-1 pl-3 text-sm transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-sm:w-8 max-sm:justify-center max-sm:px-0"
             >
-              <Search className="h-4 w-4" data-icon="inline-start" />
+              <Search className="size-4 shrink-0" />
               <span className="hidden sm:inline">Search Components</span>
-              <kbd className="border-border bg-muted hidden items-center gap-0.5 rounded border px-1.5 py-0.5 text-[10px] sm:flex">
-                <span>{shortcutModifier}</span>K
-              </kbd>
-            </Button>
+              <span aria-hidden="true" className="ml-3 hidden gap-1 sm:flex">
+                <kbd className="kick-key text-foreground grid h-6 min-w-6 place-items-center rounded-[calc(var(--kick-radius)-4px)] px-1.5 font-mono text-[11px]">
+                  {shortcutModifier}
+                </kbd>
+                <kbd className="kick-key text-foreground grid h-6 min-w-6 place-items-center rounded-[calc(var(--kick-radius)-4px)] px-1.5 font-mono text-[11px]">
+                  K
+                </kbd>
+              </span>
+            </button>
 
             {/* GitHub link + star count */}
-            <Button
+            <KickButton
               asChild
-              variant="outline"
+              variant="soft"
               size="sm"
+              bezel
               className="group text-muted-foreground hover:text-foreground hidden items-center gap-2 lg:flex"
             >
               <Link
@@ -180,7 +196,7 @@ export default function Navbar({
                   </>
                 )}
               </Link>
-            </Button>
+            </KickButton>
             <ThemeToggleButton />
 
             <div className="lg:hidden">
@@ -189,6 +205,6 @@ export default function Navbar({
           </div>
         </div>
       </Container>
-    </motion.nav>
+    </nav>
   );
 }

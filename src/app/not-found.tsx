@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { KickButton } from "@/components/custom/KickButton";
 
 /**
  * Chrome sweep for the big "404": grey → white → grey → white down the
@@ -33,25 +33,18 @@ export default function NotFound() {
       </p>
 
       <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-        <Button
-          asChild
-          className="bg-foreground text-background hover:bg-foreground/90 h-11 rounded-md px-6"
-        >
+        <KickButton asChild size="lg">
           <Link href="/">
             <ArrowLeft />
             Go back home
           </Link>
-        </Button>
-        <Button
-          asChild
-          variant="outline"
-          className="border-border/70 hover:bg-secondary/60 h-11 rounded-md bg-transparent px-6 dark:bg-transparent"
-        >
+        </KickButton>
+        <KickButton asChild variant="soft" size="lg" bezel>
           <Link href="/components">
             Browse components
             <ArrowRight />
           </Link>
-        </Button>
+        </KickButton>
       </div>
     </div>
   );

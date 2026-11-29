@@ -1,8 +1,8 @@
 import { Heart } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/site-config";
 import FooterWordmark from "@/components/svgs/brand/FooterWordmark";
+import { KickMark } from "@/components/svgs/brand/KickMark";
 
 const footerLinks = [
   {
@@ -30,16 +30,14 @@ const LandingFooter = () => {
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
           {/* Brand Section */}
           <div className="max-w-sm">
-            <Link href="/" className="flex items-center gap-0">
-              <Image
-                src="/logo1.png"
-                alt="Kick-UI Logo"
-                width={40}
-                height={40}
-                className="rounded-lg"
-              />
-
-              <h2 className="translate-y-2.5 text-2xl font-bold">ick-UI</h2>
+            <Link
+              href="/"
+              aria-label="Kick UI home"
+              className="group/logo flex w-fit items-baseline text-2xl font-bold tracking-tight"
+            >
+              <KickMark className="mr-px h-[1.15em] w-auto translate-y-[0.1em] self-baseline" />
+              {/* Keeps the footer's heading order: column titles are h3. */}
+              <h2>ick UI</h2>
             </Link>
 
             <p className="text-muted-foreground mt-4 max-w-sm text-sm leading-6">
