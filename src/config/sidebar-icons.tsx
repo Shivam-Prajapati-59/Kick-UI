@@ -2,6 +2,7 @@ import {
   Download,
   GalleryHorizontal,
   Layers,
+  LayoutDashboard,
   LayoutTemplate,
   ListTree,
   MousePointerClick,
@@ -51,6 +52,7 @@ export const categoryIcons: Record<ComponentCategory, SidebarIcon> = {
   "backgrounds-effects": Sparkles,
   "navigation-lists": ListTree,
   sections: LayoutTemplate,
+  templates: LayoutDashboard,
 };
 
 /**

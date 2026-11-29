@@ -8,6 +8,7 @@ type ComponentCatalogCardProps = {
   title: string;
   description: string;
   preview: ReactNode;
+  href?: string;
 };
 
 export function ComponentCatalogCard({
@@ -15,9 +16,10 @@ export function ComponentCatalogCard({
   title,
   description,
   preview,
+  href: hrefProp,
 }: ComponentCatalogCardProps) {
   const router = useTransitionRouter();
-  const href = `/components/${slug}`;
+  const href = hrefProp ?? `/components/${slug}`;
 
   function handleCardClick(event: MouseEvent<HTMLElement>) {
     if (

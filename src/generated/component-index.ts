@@ -124,6 +124,12 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "sections"
   },
   {
+    "slug": "perps-landing",
+    "title": "Perps Landing",
+    "description": "A full perpetual futures and yield vault landing page template with isometric illustrations, yield vault cards and fee tiers.",
+    "category": "templates"
+  },
+  {
     "slug": "scramble-text",
     "title": "Scramble Text",
     "description": "A React text animation that scrambles characters on hover, then reveals the original text with a decode sweep.",

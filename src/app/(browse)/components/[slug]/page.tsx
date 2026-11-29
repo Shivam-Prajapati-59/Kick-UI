@@ -1,9 +1,13 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ComponentPreviewClient } from "@/components/docs/ComponentPreviewClient";
 import { JsonLd } from "@/components/common/JsonLd";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
-import { getAllComponentDocs, getComponentDoc } from "@/lib/component-docs";
+import {
+  getAllComponentDocs,
+  getComponentDoc,
+  isTemplate,
+} from "@/lib/component-docs";
 import {
   getCategoryMetadata,
   type ComponentCategory,
@@ -15,6 +19,8 @@ const MAX_RELATED_COMPONENTS = 4;
 
 export const dynamicParams = false;
 
+// Template slugs are generated too, so old /components/<template> links reach
+// the permanent redirect below instead of a 404; unknown slugs still 404.
 export async function generateStaticParams() {
   return getAllComponentDocs().map((component) => ({ slug: component.slug }));
 }
@@ -135,6 +141,7 @@ export default async function ComponentDocPage({
 }) {
   const component = getComponentDoc((await params).slug);
   if (!component) notFound();
+  if (isTemplate(component)) permanentRedirect(`/templates/${component.slug}`);
 
   const relatedComponents = getRelatedComponents(
     component.category,
