@@ -2,6 +2,7 @@ import { componentCategories } from "@/lib/component-categories";
 import { guideHref, guideSections } from "@/config/docs";
 import { componentIndex } from "@/generated/component-index";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { getTemplateDocs, docHref } from "@/lib/component-docs";
 
 export const dynamic = "force-static";
 
@@ -30,8 +31,9 @@ export function GET() {
   lines.push("## Components");
   lines.push("");
   for (const category of componentCategories) {
+    if ((category.id as string) === "templates") continue;
     const items = componentIndex.filter(
-      (item) => item.category === category.id,
+      (item) => (item.category as string) === (category.id as string),
     );
     if (items.length === 0) continue;
     lines.push(`### ${category.label}`);
@@ -39,6 +41,18 @@ export function GET() {
     for (const item of items) {
       lines.push(
         `- [${item.title}](${SITE_CONFIG.url}/components/${item.slug}): ${item.description}`,
+      );
+    }
+    lines.push("");
+  }
+
+  const templates = getTemplateDocs();
+  if (templates.length > 0) {
+    lines.push("## Templates");
+    lines.push("");
+    for (const doc of templates) {
+      lines.push(
+        `- [${doc.title}](${SITE_CONFIG.url}${docHref(doc)}): ${doc.description}`,
       );
     }
     lines.push("");

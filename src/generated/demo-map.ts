@@ -12,6 +12,7 @@ export const demos = {
   "holder-testimonials": lazy(() => import("@/demos/holder-testimonials")),
   "mag-dock": lazy(() => import("@/demos/mag-dock")),
   "nft-carousel": lazy(() => import("@/demos/nft-carousel")),
+  "perps-landing": lazy(() => import("@/demos/perps-landing")),
   "perspective-grid": lazy(() => import("@/demos/perspective-grid")),
   "pill-button": lazy(() => import("@/demos/pill-button")),
   "pill-card": lazy(() => import("@/demos/pill-card")),

@@ -42,6 +42,14 @@ const baseComponentDocSchema = z.object({
     .default([]),
   fullPreview: z.boolean().default(false),
   seoTitle: z.string().min(1).optional(),
+  screenshots: z
+    .array(
+      z.object({
+        section: z.string().regex(/^[a-z0-9-]+$/),
+        alt: z.string().min(1),
+      }),
+    )
+    .default([]),
 });
 
 export const componentDocSchema = baseComponentDocSchema;

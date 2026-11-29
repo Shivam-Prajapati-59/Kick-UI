@@ -18,16 +18,16 @@ export interface SidebarCategory {
   items: SidebarItem[];
 }
 
-export const sidebarCategories: SidebarCategory[] = componentCategories.map(
-  (category) => ({
+export const sidebarCategories: SidebarCategory[] = componentCategories
+  .filter((category) => (category.id as string) !== "templates")
+  .map((category) => ({
     category: category.id,
     title: category.label,
     basePath: "/components",
     items: componentIndex
       .filter((component) => component.category === category.id)
       .map((component) => ({ label: component.title, slug: component.slug })),
-  }),
-);
+  }));
 
 export function getActiveCategories() {
   return sidebarCategories.filter((category) => category.items.length > 0);

@@ -49,14 +49,16 @@ export function TimeframeTabs({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        role="tablist"
-        aria-label={label}
         className={cn(
           "inline-flex max-w-full items-center gap-1 rounded-lg border bg-transparent p-1",
           className,
         )}
       >
-        <div className="flex min-w-0 scroll-px-1 scrollbar-none items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          role="tablist"
+          aria-label={label}
+          className="flex min-w-0 scroll-px-1 scrollbar-none items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        >
           <AnimatePresence initial={false}>
             {items.map((item) => {
               const isActive = value === item;

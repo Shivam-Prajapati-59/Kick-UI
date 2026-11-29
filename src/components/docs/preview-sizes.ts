@@ -25,11 +25,17 @@ const previewHeights: Record<
   "nft-carousel": { desktop: 760, tablet: 760, mobile: 640 },
 };
 
+import { componentIndex } from "@/generated/component-index";
+
 export function getPreviewHeight(
   slug: string,
   viewport: PreviewViewport,
   fullPreview: boolean,
 ) {
+  const isTemplate = componentIndex.some(
+    (item) => item.slug === slug && (item.category as string) === "templates",
+  );
+  if (isTemplate) return viewport === "mobile" ? 1100 : 900;
   if (fullPreview) return 640;
   return previewHeights[slug]?.[viewport] ?? 350;
 }

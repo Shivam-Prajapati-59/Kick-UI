@@ -1,0 +1,64 @@
+---
+title: Perps Landing
+seoTitle: Perps DEX & Yield Vault Landing Page Template for React
+description: A full perpetual futures and yield vault landing page template with isometric illustrations, yield vault cards and fee tiers.
+category: templates
+fullPreview: true
+usage: |
+  import PerpsLanding from "@/components/perps-landing/perps-landing";
+
+  export default function Page() {
+    return <PerpsLanding />;
+  }
+props: []
+screenshots:
+  - section: hero
+    alt: "Serif headline beside an isometric BTC-PERP candle chart with a live mark price"
+  - section: metrics
+    alt: "Dark section with an isometric volume bar chart"
+  - section: vaults
+    alt: "Four yield vault cards"
+---
+
+## Install
+
+```bash
+npx shadcn@latest add https://www.kickui.xyz/r/perps-landing.json
+```
+
+The command writes `app/perps/page.tsx` plus every section under
+`components/perps-landing/`. Visit `/perps` to see the page; move the route
+folder if you want a different URL.
+
+## What's included
+
+Twelve sections: sticky nav, hero with an isometric candle chart, a market
+ticker, how-it-works, feature grid, a typographic statement, metrics, vault
+cards, a trader quote, fee tiers, an FAQ and the footer. All art is CSS or
+inline SVG, so the template makes no network requests.
+
+## Editing content
+
+The lists the sections render live in `components/perps-landing/data.ts`:
+markets, layers, features, vaults, fee tiers, FAQ entries and footer links.
+Change them there and the sections follow. Section headings and button labels,
+such as the hero's "Trade perps." headline, are written in each section file
+under `components/perps-landing/sections/`, so edit those files for that copy.
+
+## Rebranding
+
+The page defines three CSS variables on its root element in
+`components/perps-landing/perps-landing.tsx`: `--halyard-accent`,
+`--halyard-long` and `--halyard-short`. Change those lines to rebrand. Every
+other colour comes from shadcn tokens, so light and dark mode both work.
+
+## Fonts and motion
+
+The installed `app/perps/page.tsx` loads one font, Fraunces, through
+`next/font` and exposes it as `--font-display` for the serif headlines. Delete
+those lines and the headlines fall back to your site font. Everything else
+inherits your app's `--font-sans` and `--font-mono`. The illustrations are
+isometric SVG drawn from `iso.tsx`, so they follow your theme. Scroll reveals,
+the mobile menu and the ticker all respect `prefers-reduced-motion`; with it
+on, the ticker renders as a static wrapped list and sections only fade in,
+without any movement.

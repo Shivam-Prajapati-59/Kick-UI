@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   buildCommandEntries,
   filterCommandEntries,
-} from "../src/components/command/CommandMenu";
+} from "../src/components/command/CommandMenuDialog";
 
 describe("buildCommandEntries", () => {
   test("covers pages, every registry component, guides, and actions", () => {

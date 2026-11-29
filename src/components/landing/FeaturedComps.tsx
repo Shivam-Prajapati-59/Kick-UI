@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import StackedCarouselDemo from "@/demos/stacked-carousel";
-import AnimatedListDemo from "@/demos/animated-list";
+import { KickButton } from "../custom/KickButton";
+const StackedCarouselDemo = dynamic(() => import("@/demos/stacked-carousel"));
+const AnimatedListDemo = dynamic(() => import("@/demos/animated-list"));
 
 const ScrambleText = dynamic(
   () => import("@registry/new-york/components/scramble-text/scramble-text"),
@@ -225,9 +227,23 @@ const DashedSeparator = ({
   );
 };
 
+const subscribeMinWidth1440 = (cb: () => void) => {
+  const mq = window.matchMedia("(min-width: 1440px)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const getMinWidth1440 = () => window.matchMedia("(min-width: 1440px)").matches;
+const getMinWidth1440Server = () => false;
+
 const FeaturedComps = () => {
+  const isLarge = useSyncExternalStore(
+    subscribeMinWidth1440,
+    getMinWidth1440,
+    getMinWidth1440Server,
+  );
+  if (!isLarge) return null;
   return (
-    <section className="hidden pb-12 min-[1440px]:block">
+    <section className="pb-12">
       {/* Section header */}
       <div className="mx-auto px-4 text-left">
         <h2 className="mt-2 max-w-3xl text-3xl leading-tight font-medium md:text-5xl lg:text-6xl">
@@ -300,13 +316,12 @@ const FeaturedComps = () => {
 
       {/* Section footer — link to full catalog */}
       <div className="mt-10 flex justify-center">
-        <Link
-          href="/components"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 items-center justify-center gap-2 rounded-md px-6 text-sm font-medium transition-all"
-        >
-          View all components
-          <ArrowUpRight className="size-4" />
-        </Link>
+        <KickButton asChild size="lg">
+          <Link href="/components">
+            View all components
+            <ArrowUpRight />
+          </Link>
+        </KickButton>
       </div>
     </section>
   );

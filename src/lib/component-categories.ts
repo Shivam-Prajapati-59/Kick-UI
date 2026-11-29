@@ -40,6 +40,11 @@ export const componentCategories = [
     label: "Sections",
     description: "Complete page sections and layouts.",
   },
+  {
+    id: "templates",
+    label: "Templates",
+    description: "Full pages built from Kick UI components.",
+  },
 ] as const;
 
 export type ComponentCategory = (typeof componentCategories)[number]["id"];

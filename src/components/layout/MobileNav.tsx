@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import { KickButton } from "@/components/custom/KickButton";
 import {
   Sheet,
   SheetContent,
@@ -34,17 +34,17 @@ export function MobileNav({
   return (
     <Sheet open={open} onOpenChange={setOpen} modal={false}>
       <SheetTrigger asChild>
-        <Button
-          variant="outline"
+        <KickButton
+          variant="soft"
           className={cn("group/toggle flex flex-col gap-1.5", className)}
-          size="icon"
+          size="icon-sm"
           aria-label="Open navigation menu"
         >
           <span className="bg-foreground flex h-0.5 w-5 transform rounded-[1px] transition-transform group-data-[state=open]/toggle:translate-y-2 group-data-[state=open]/toggle:rotate-45" />
           <span className="bg-foreground flex h-0.5 w-5 transform rounded-[1px] transition-opacity group-data-[state=open]/toggle:opacity-0" />
           <span className="bg-foreground flex h-0.5 w-5 transform rounded-[1px] transition-transform group-data-[state=open]/toggle:-translate-y-2 group-data-[state=open]/toggle:-rotate-45" />
           <span className="sr-only">Toggle Menu</span>
-        </Button>
+        </KickButton>
       </SheetTrigger>
 
       <SheetContent

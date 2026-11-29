@@ -1,6 +1,7 @@
 import {
   getAllComponentDocs,
   getComponentDoc,
+  isTemplate,
   type ComponentDoc,
 } from "@/lib/component-docs";
 import { generateInstallCommands } from "@/lib/cli-commands";
@@ -10,7 +11,9 @@ export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAllComponentDocs().map((component) => ({ slug: component.slug }));
+  return getAllComponentDocs()
+    .filter((component) => !isTemplate(component))
+    .map((component) => ({ slug: component.slug }));
 }
 
 function buildComponentMarkdown(component: ComponentDoc) {
@@ -92,7 +95,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   const component = getComponentDoc(slug);
-  if (!component) {
+  if (!component || isTemplate(component)) {
     return new Response("Not Found", {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8" },

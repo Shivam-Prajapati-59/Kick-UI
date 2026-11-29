@@ -1,7 +1,11 @@
 import { componentCategories } from "@/lib/component-categories";
 import { guideHref, guideSections } from "@/config/docs";
 import { componentIndex } from "@/generated/component-index";
-import { getComponentDoc } from "@/lib/component-docs";
+import {
+  getComponentDoc,
+  getTemplateDocs,
+  docHref,
+} from "@/lib/component-docs";
 import {
   EXAMPLE_COMPONENT_NAME,
   EXAMPLE_INSTALL_COMMAND,
@@ -48,8 +52,9 @@ export function GET() {
   lines.push("## Components");
   lines.push("");
   for (const category of componentCategories) {
+    if ((category.id as string) === "templates") continue;
     const items = componentIndex.filter(
-      (item) => item.category === category.id,
+      (item) => (item.category as string) === (category.id as string),
     );
     if (items.length === 0) continue;
     lines.push(`### ${category.label}`);
@@ -64,6 +69,33 @@ export function GET() {
       const commands = generateInstallCommands({
         registryUrl:
           doc.registryUrl ?? `${SITE_CONFIG.url}/r/${item.slug}.json`,
+        dependencies: doc.dependencies,
+      });
+      lines.push(`- Install: \`${commands.shadcn.npm}\``);
+      lines.push(`- Dependencies: ${doc.dependencies.join(", ") || "none"}`);
+      lines.push("");
+      if (doc.usage.trim().length > 0) {
+        lines.push("- Usage:");
+        lines.push("");
+        lines.push("```tsx");
+        lines.push(doc.usage.trim());
+        lines.push("```");
+        lines.push("");
+      }
+    }
+  }
+
+  const templateDocs = getTemplateDocs();
+  if (templateDocs.length > 0) {
+    lines.push("## Templates");
+    lines.push("");
+    for (const doc of templateDocs) {
+      lines.push(`#### ${doc.title}`);
+      lines.push("");
+      lines.push(`- URL: ${SITE_CONFIG.url}${docHref(doc)}`);
+      lines.push(`- Description: ${doc.description}`);
+      const commands = generateInstallCommands({
+        registryUrl: doc.registryUrl ?? `${SITE_CONFIG.url}/r/${doc.slug}.json`,
         dependencies: doc.dependencies,
       });
       lines.push(`- Install: \`${commands.shadcn.npm}\``);

@@ -53,6 +53,10 @@ review exposes fuzziness.
   catalog card instead of the demo. It may react to hover, but never
   fetches data, runs timers or takes the component's props. A component
   with no still shows its live demo on purpose.
+- **Template** — a full page built from Kick UI pieces, shipped as one
+  registry item that installs a route page plus its section files. Its doc
+  sits in the `templates` category and is listed under `/templates`, never
+  among components.
 
 ## Load-bearing conventions
 

@@ -372,6 +372,98 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "perps-landing",
+      "type": "registry:block",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/new-york/templates/perps-landing/page.tsx",
+          "type": "registry:page",
+          "target": "app/perps/page.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/perps-landing.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/perps-landing.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/data.ts",
+          "type": "registry:component",
+          "target": "components/perps-landing/data.ts"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/primitives.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/primitives.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/iso.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/iso.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/nav.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/nav.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/hero.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/hero.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/ticker.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/ticker.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/how-it-works.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/how-it-works.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/features.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/features.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/statement.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/statement.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/metrics.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/metrics.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/vaults.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/vaults.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/traders.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/traders.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/fees.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/fees.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/faq.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/faq.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-landing/sections/footer.tsx",
+          "type": "registry:component",
+          "target": "components/perps-landing/sections/footer.tsx"
+        }
+      ]
     }
   ]
 }

@@ -98,12 +98,27 @@ export function getComponentDoc(slug: string): ComponentDoc | undefined {
   return getAllComponentDocs().find((doc) => doc.slug === slug);
 }
 
+export const TEMPLATE_CATEGORY = "templates";
+
+export function isTemplate(doc: { category: string }) {
+  return doc.category === TEMPLATE_CATEGORY;
+}
+
+export function getTemplateDocs(): ComponentDoc[] {
+  return getAllComponentDocs().filter(isTemplate);
+}
+
+export function docHref(doc: { slug: string; category: string }): string {
+  return isTemplate(doc) ? `/templates/${doc.slug}` : `/components/${doc.slug}`;
+}
+
 export function getComponentDocsByCategory() {
   const groups = Object.fromEntries(
     componentCategories.map((category) => [category.id, [] as ComponentDoc[]]),
   ) as Record<ComponentCategory, ComponentDoc[]>;
   return getAllComponentDocs().reduce((acc, doc) => {
-    acc[doc.category].push(doc);
+    if (isTemplate(doc)) return acc;
+    if (acc[doc.category]) acc[doc.category].push(doc);
     return acc;
   }, groups);
 }

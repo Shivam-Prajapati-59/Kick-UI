@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
     "/md/components/[slug]": DOC_FILES,
   },
   images: {
+    // 90 keeps the template captures crisp; everything else uses the default.
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: "https",

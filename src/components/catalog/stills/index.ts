@@ -12,6 +12,7 @@ import { MagDockStill } from "./MagDockStill";
 import { NftCarouselStill } from "./NftCarouselStill";
 import { FeatureShowcaseStill } from "./FeatureShowcaseStill";
 import { PerspectiveGridStill } from "./PerspectiveGridStill";
+import { PerpsLandingStill } from "./PerpsLandingStill";
 import { PillCardStill } from "./PillCardStill";
 import { PixelImageStill } from "./PixelImageStill";
 import { RouteTrackerStill } from "./RouteTrackerStill";
@@ -50,4 +51,5 @@ export const stillPreviewComponents: Partial<Record<DemoName, ComponentType>> =
     "snap-swap": SnapSwapStill,
     "cursor-web-fluid": CursorWebFluidStill,
     "text-focus": TextFocusStill,
+    "perps-landing": PerpsLandingStill,
   };

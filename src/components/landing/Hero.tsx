@@ -1,6 +1,4 @@
-"use client";
-
-import { Button } from "../ui/button";
+import { KickButton } from "../custom/KickButton";
 import { ShaderBackground } from "../ui/shader-background";
 import Web3Hero from "./Web3HeroIllustration";
 import Container from "../common/Container";
@@ -59,15 +57,15 @@ const Hero = () => {
 
             {/* CTAs */}
             <div className="flex flex-col gap-4 sm:flex-row">
-              <Button asChild>
+              <KickButton asChild>
                 <Link href={cta.primary.href}>{cta.primary.label}</Link>
-              </Button>
-              <Button variant="outline" asChild>
+              </KickButton>
+              <KickButton variant="soft" bezel asChild>
                 <Link href={cta.secondary.href}>
                   <Download className="size-4" />
                   {cta.secondary.label}
                 </Link>
-              </Button>
+              </KickButton>
             </div>
 
             {/* Tech Stack & Animations */}

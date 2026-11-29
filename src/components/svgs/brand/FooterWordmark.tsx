@@ -5,7 +5,12 @@ import { Space_Grotesk } from "next/font/google";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: "700" });
+// Below the fold, so it loads on render instead of competing with first paint.
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: "700",
+  preload: false,
+});
 
 interface FooterWordmarkProps {
   text?: string;

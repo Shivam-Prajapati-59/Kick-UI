@@ -54,50 +54,52 @@ export default function ComponentsPage() {
         </p>
       </header>
 
-      {componentCategories.map((category) => {
-        const docs = docsByCategory[category.id] ?? [];
-        if (!docs.length) return null;
-        return (
-          <section
-            key={category.id}
-            aria-labelledby={category.id}
-            className="space-y-5"
-          >
-            <div>
-              <h2 id={category.id} className="text-2xl font-semibold">
-                {category.label}
-              </h2>
-              <p className="text-muted-foreground text-[15px]">
-                {category.description}
-              </p>
-            </div>
-            <div className="grid max-w-6xl gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {docs.map((doc) => {
-                const StillPreview =
-                  stillPreviewComponents[
-                    doc.slug as keyof typeof stillPreviewComponents
-                  ];
+      {componentCategories
+        .filter((category) => (category.id as string) !== "templates")
+        .map((category) => {
+          const docs = docsByCategory[category.id] ?? [];
+          if (!docs.length) return null;
+          return (
+            <section
+              key={category.id}
+              aria-labelledby={category.id}
+              className="space-y-5"
+            >
+              <div>
+                <h2 id={category.id} className="text-2xl font-semibold">
+                  {category.label}
+                </h2>
+                <p className="text-muted-foreground text-[15px]">
+                  {category.description}
+                </p>
+              </div>
+              <div className="grid max-w-6xl gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {docs.map((doc) => {
+                  const StillPreview =
+                    stillPreviewComponents[
+                      doc.slug as keyof typeof stillPreviewComponents
+                    ];
 
-                return (
-                  <ComponentCatalogCard
-                    key={doc.slug}
-                    slug={doc.slug}
-                    title={doc.title}
-                    description={doc.description}
-                    preview={
-                      StillPreview ? (
-                        <StillPreview />
-                      ) : (
-                        <CatalogPreview slug={doc.slug} title={doc.title} />
-                      )
-                    }
-                  />
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+                  return (
+                    <ComponentCatalogCard
+                      key={doc.slug}
+                      slug={doc.slug}
+                      title={doc.title}
+                      description={doc.description}
+                      preview={
+                        StillPreview ? (
+                          <StillPreview />
+                        ) : (
+                          <CatalogPreview slug={doc.slug} title={doc.title} />
+                        )
+                      }
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
     </div>
   );
 }
