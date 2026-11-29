@@ -12,6 +12,7 @@ import {
   AnimatePresence,
   motion,
   MotionConfig,
+  useReducedMotion,
   type Variants,
 } from "motion/react";
 import {
@@ -82,7 +83,9 @@ export interface SnapSwapProps {
   colors?: SnapSwapColors;
   className?: string;
   /** Live quote source; on failure or when omitted the component uses its local estimate.
-   *  Reject with an Error named "NoRouteError" or "PrecisionError" to show those states. */
+   *  Reject with an Error named "NoRouteError" or "PrecisionError" to show those states.
+   *  An inline function is fine: the latest one is always called, and a re-render alone
+   *  never restarts the request. Change `quoteSource` to switch providers. */
   getQuote?: (req: SnapSwapQuoteRequest) => Promise<SnapSwapQuote>;
   /** Name shown in the live badge, e.g. "Jupiter". */
   quoteSource?: string;
@@ -479,6 +482,11 @@ export default function SnapSwap({
   intro = true,
 }: SnapSwapProps) {
   const uid = useId();
+  const reduceMotion = useReducedMotion();
+  const hasQuote = !!getQuote;
+  // Quotes are keyed by source name, not function identity, so a parent that
+  // re-creates `getQuote` each render keeps its quote and its debounce.
+  const provider = hasQuote ? (quoteSource ?? "custom") : "";
 
   // Defaults must exist in `tokens`, and the two sides start distinct.
   const [paySymbol, setPaySymbol] = useState<string>(
@@ -516,8 +524,12 @@ export default function SnapSwap({
     FALLBACK_TOKEN;
 
   const latestTokens = useRef({ pay, receive });
-  // eslint-disable-next-line react-hooks/refs
-  latestTokens.current = { pay, receive };
+  const latestGetQuote = useRef(getQuote);
+
+  useEffect(() => {
+    latestTokens.current = { pay, receive };
+    latestGetQuote.current = getQuote;
+  });
 
   const pair = JSON.stringify([pay.symbol, receive.symbol]);
 
@@ -536,6 +548,7 @@ export default function SnapSwap({
     amountText: string;
     pair: string;
     slippage: number;
+    provider: string;
   } | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<{
@@ -577,7 +590,7 @@ export default function SnapSwap({
 
   // live quote effect (only when getQuote is provided and mode is "market")
   useEffect(() => {
-    if (!getQuote || mode !== "market") {
+    if (!hasQuote || mode !== "market") {
       return;
     }
     let cancelled = false;
@@ -590,6 +603,13 @@ export default function SnapSwap({
     const amountText = typed ? amount : "1";
 
     const doFetch = (background: boolean) => {
+      const tokens = latestTokens.current;
+      const fetchQuote = latestGetQuote.current;
+      if (
+        !fetchQuote ||
+        JSON.stringify([tokens.pay.symbol, tokens.receive.symbol]) !== pair
+      )
+        return;
       // A refresh never cancels a request that is still running.
       if (cancelled || inFlight) return;
       const c = new AbortController();
@@ -601,7 +621,7 @@ export default function SnapSwap({
         if (!cancelled) {
           setQuoteError({
             kind: "failed",
-            key: `${pair}|${amountText}|${slippage}`,
+            key: `${provider}|${pair}|${amountText}|${slippage}`,
           });
           setQuoteLoading(false);
         }
@@ -611,9 +631,9 @@ export default function SnapSwap({
       // Promise.resolve().then also routes a synchronous throw to .catch.
       Promise.resolve()
         .then(() =>
-          getQuote({
-            pay: latestTokens.current.pay,
-            receive: latestTokens.current.receive,
+          fetchQuote({
+            pay: tokens.pay,
+            receive: tokens.receive,
             amount: requestAmount,
             amountText,
             slippage,
@@ -628,6 +648,7 @@ export default function SnapSwap({
             amountText,
             pair,
             slippage,
+            provider,
           });
           setQuoteError(null);
           setQuoteLoading(false);
@@ -643,7 +664,7 @@ export default function SnapSwap({
                 : null;
           setQuoteError({
             kind: kind ?? "failed",
-            key: `${pair}|${amountText}|${slippage}`,
+            key: `${provider}|${pair}|${amountText}|${slippage}`,
           });
           setQuoteLoading(false);
           console.debug("SnapSwap quote failed", err);
@@ -674,7 +695,7 @@ export default function SnapSwap({
       setQuoteLoading(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getQuote, mode, pay.symbol, receive.symbol, amount, slippage]);
+  }, [hasQuote, provider, mode, pay.symbol, receive.symbol, amount, slippage]);
 
   const amountIn = Number.parseFloat(amount) || 0;
   const hasAmount = amountIn > 0;
@@ -691,7 +712,7 @@ export default function SnapSwap({
   // slippage (and, for amounts, the same amount). It stays live through a
   // background refresh because those inputs do not change.
   const requestText = hasAmount ? amount : "1";
-  const requestKey = `${pair}|${requestText}|${slippage}`;
+  const requestKey = `${provider}|${pair}|${requestText}|${slippage}`;
   const failedHere =
     !!getQuote && mode === "market" && quoteError?.key === requestKey;
   const live =
@@ -700,7 +721,8 @@ export default function SnapSwap({
     !failedHere &&
     !!liveQuote &&
     liveQuote.pair === pair &&
-    liveQuote.slippage === slippage;
+    liveQuote.slippage === slippage &&
+    liveQuote.provider === provider;
   const quoteFresh =
     live && !!liveQuote && liveQuote.amountText === requestText;
   const amountsMatch = quoteFresh && hasAmount;
@@ -799,10 +821,10 @@ export default function SnapSwap({
                 ? "No route found"
                 : activeError === "precision"
                   ? "Too many decimals"
-                  : !quoteReady
-                    ? "Enter an amount"
-                    : awaitingQuote
-                      ? "Fetching quote…"
+                  : awaitingQuote
+                    ? "Fetching quote…"
+                    : !quoteReady
+                      ? "Enter an amount"
                       : mode === "limit"
                         ? `Place limit order · ${expiry}`
                         : "Swap";
@@ -1053,12 +1075,13 @@ export default function SnapSwap({
               <button
                 type="button"
                 aria-pressed={slippageMode === "auto"}
+                disabled={status === "pending"}
                 onClick={() => {
                   setSlippageMode("auto");
                   setSlippage(0.5);
                 }}
                 className={cn(
-                  "relative rounded-full px-1.5 py-0.5 text-[13px] font-medium transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97]",
+                  "relative rounded-full px-1.5 py-0.5 text-[13px] font-medium transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
                   FOCUS,
                   slippageMode === "auto"
                     ? "text-white"
@@ -1081,12 +1104,13 @@ export default function SnapSwap({
                     key={preset}
                     type="button"
                     aria-pressed={active}
+                    disabled={status === "pending"}
                     onClick={() => {
                       setSlippageMode("preset");
                       setSlippage(preset);
                     }}
                     className={cn(
-                      "relative rounded-full px-1.5 py-0.5 text-[13px] font-medium transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97]",
+                      "relative rounded-full px-1.5 py-0.5 text-[13px] font-medium transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
                       FOCUS,
                       active ? "text-white" : "text-neutral-950/85",
                     )}
@@ -1111,6 +1135,7 @@ export default function SnapSwap({
                   />
                   <input
                     ref={slippageInputRef}
+                    readOnly={status === "pending"}
                     value={customSlippage}
                     onChange={(e) => {
                       const raw = parseDecimalInput(e.target.value);
@@ -1137,6 +1162,7 @@ export default function SnapSwap({
                 <button
                   type="button"
                   aria-pressed={false}
+                  disabled={status === "pending"}
                   aria-label="Custom slippage"
                   title="Custom slippage"
                   onClick={() => {
@@ -1532,7 +1558,9 @@ export default function SnapSwap({
                 })()}
                 <span className="sr-only">
                   {hops.length === 0
-                    ? "Loading route"
+                    ? quoteFresh
+                      ? "Route details unavailable"
+                      : "Loading route"
                     : `${quoteFresh ? "Live route" : "Estimated route"}: ${hops
                         .map((h) =>
                           h.share === 100
@@ -1651,7 +1679,7 @@ export default function SnapSwap({
               initial={{ y: "100%", opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: "100%", opacity: 0 }}
-              transition={SHEET_SPRING}
+              transition={reduceMotion ? { duration: 0 } : SHEET_SPRING}
               className="absolute inset-0 z-50 flex flex-col overflow-hidden rounded-[14px] bg-neutral-950 text-white"
             >
               <div className="flex items-center justify-between gap-2 px-4 pt-4">

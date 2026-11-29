@@ -19,6 +19,17 @@ function namedError(name: string, message: string) {
   return error;
 }
 
+/** Convert an integer base-units string to a decimal number without floating point loss. */
+function fromBaseUnits(raw: string | undefined, decimals: number): number {
+  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return NaN;
+  const padded = raw.padStart(decimals + 1, "0");
+  if (decimals <= 0) return Number(padded);
+  const whole = padded.slice(0, -decimals);
+  const fraction = padded.slice(-decimals).replace(/0+$/, "");
+  const decimalString = fraction ? `${whole}.${fraction}` : whole;
+  return Number(decimalString);
+}
+
 /** Exact decimal string -> integer base units, no floating point. */
 function toBaseUnits(text: string, decimals: number) {
   if (!/^\d*\.?\d*$/.test(text) || !/\d/.test(text)) {
@@ -68,8 +79,8 @@ export async function fetchJupiterQuote(
     throw new Error(message);
   }
   const outDecimals = receiveToken.decimals;
-  const amountOut = Number(body.outAmount) / 10 ** outDecimals;
-  const minReceived = Number(body.otherAmountThreshold) / 10 ** outDecimals;
+  const amountOut = fromBaseUnits(body.outAmount, outDecimals);
+  const minReceived = fromBaseUnits(body.otherAmountThreshold, outDecimals);
   const priceImpact = Number(body.priceImpactPct) * 100;
   if (
     !Number.isFinite(amountOut) ||
