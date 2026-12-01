@@ -82,7 +82,7 @@ export function Features() {
           >
             <div className="flex h-32 items-center justify-center">
               <IsoScene
-                boxes={scenes[index]}
+                boxes={scenes[index % scenes.length]}
                 scale={22}
                 lift
                 className="h-full w-auto max-w-full"

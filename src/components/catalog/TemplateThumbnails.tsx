@@ -20,7 +20,7 @@ type TemplateThumbnailsProps = {
 };
 
 // Below Tailwind's `sm`, cards use the phone-width crop.
-const PHONE = "(max-width: 639px)";
+const PHONE = "(width < 40rem)";
 
 // The screenshot magnifies slightly inside its frame on hover.
 const EASE =

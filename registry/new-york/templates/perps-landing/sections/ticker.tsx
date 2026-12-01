@@ -45,12 +45,13 @@ function TickerTrack() {
   const loopWidth = useRef(0);
   const regionRef = useRef<HTMLDivElement>(null);
   const inView = useInView(regionRef);
-  // Hover, keyboard focus and an explicit pause are tracked separately; the
-  // strip moves only when none of them holds it.
+  // Hover and the explicit pause are tracked separately; the strip moves only
+  // when neither holds it. Focus is not a pause source: the only focusable
+  // thing here is the button, and focusing it must not undo Play.
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
-  const paused = hovered || focused || userPaused;
+  const paused = hovered || userPaused;
+  const lastPointer = useRef("");
 
   useEffect(() => {
     const element = copyRef.current;
@@ -74,20 +75,30 @@ function TickerTrack() {
 
   return (
     // Moving content must be stoppable: the button pauses it until resumed,
-    // and hover, keyboard focus or a tap also hold it.
+    // and hover or a tap also hold it.
     <div
       ref={regionRef}
       role="region"
       aria-label="Market prices"
       className="border-border bg-muted/30 flex border-t"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
+      // Real mouse hover only: a tap's emulated mouseenter would otherwise
+      // leave the strip held after Play.
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setHovered(false);
+      }}
     >
+      {/* A completed tap toggles; a scroll or swipe never fires click. */}
       <div
         className="min-w-0 flex-1 overflow-hidden"
-        onTouchStart={() => setUserPaused((value) => !value)}
+        onPointerDown={(event) => {
+          lastPointer.current = event.pointerType;
+        }}
+        onClick={() => {
+          if (lastPointer.current === "touch") setUserPaused((value) => !value);
+        }}
       >
         <motion.div style={{ x }} className="flex w-max">
           <ul ref={copyRef} className="flex shrink-0">

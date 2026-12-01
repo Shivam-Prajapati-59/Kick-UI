@@ -21,9 +21,10 @@ export interface TimeframeTabsProps {
   label?: string;
   className?: string;
   /**
-   * Anything rendered after the pill row — a divider, a dropdown menu,
-   * a shadcn Tabs trigger, an icon button, whatever the consumer needs.
-   * This is what makes the component reusable beyond just timeframes.
+   * Trailing actions rendered after the pill row — a divider, a dropdown
+   * menu, an icon button. They sit outside the tablist, so put tabs in
+   * `items`, not here. This is what makes the component reusable beyond
+   * just timeframes.
    */
   children?: React.ReactNode;
 }

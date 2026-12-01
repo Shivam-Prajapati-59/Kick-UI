@@ -37,7 +37,8 @@ const LandingFooter = () => {
             >
               <KickMark className="mr-px h-[1.15em] w-auto translate-y-[0.1em] self-baseline" />
               {/* Keeps the footer's heading order: column titles are h3. */}
-              <h2>ick UI</h2>
+              {/* The mark is the visible "K"; the heading still reads in full. */}
+              <h2 aria-label="Kick UI">ick UI</h2>
             </Link>
 
             <p className="text-muted-foreground mt-4 max-w-sm text-sm leading-6">

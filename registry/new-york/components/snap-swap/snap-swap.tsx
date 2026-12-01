@@ -485,8 +485,13 @@ export default function SnapSwap({
   const reduceMotion = useReducedMotion();
   const hasQuote = !!getQuote;
   // Quotes are keyed by source name, not function identity, so a parent that
-  // re-creates `getQuote` each render keeps its quote and its debounce.
-  const provider = hasQuote ? (quoteSource ?? "custom") : "";
+  // re-creates `getQuote` each render keeps its quote and its debounce. The
+  // prefix keeps an omitted source distinct from any explicit name.
+  const provider = !hasQuote
+    ? ""
+    : quoteSource === undefined
+      ? "default"
+      : `source:${quoteSource}`;
 
   // Defaults must exist in `tokens`, and the two sides start distinct.
   const [paySymbol, setPaySymbol] = useState<string>(
@@ -555,6 +560,14 @@ export default function SnapSwap({
     kind: "noRoute" | "precision" | "failed";
     key: string;
   } | null>(null);
+  // A provider switch drops the previous answer, so switching back never
+  // revives an old quote; re-renders and background refreshes keep it.
+  const [quoteProvider, setQuoteProvider] = useState(provider);
+  if (quoteProvider !== provider) {
+    setQuoteProvider(provider);
+    setLiveQuote(null);
+    setQuoteError(null);
+  }
   const [picker, setPicker] = useState<Side | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [flips, setFlips] = useState(0);

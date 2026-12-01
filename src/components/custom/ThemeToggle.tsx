@@ -99,17 +99,23 @@ export const ThemeToggleButton = ({
   };
 
   // `icon-sm` (size-8) matches the navbar's other h-8 controls. The
-  // pre-hydration placeholder uses the same size so nothing resizes later.
+  // pre-hydration placeholder uses the same size and reserves the label, so
+  // nothing resizes once the theme is known.
   if (!mounted) {
     return (
       <KickButton
         variant="soft"
-        size="icon-sm"
+        size={showLabel ? "default" : "icon-sm"}
         bezel
-        className={className}
+        className={cn(showLabel && "gap-2 px-4", className)}
         disabled
       >
-        <span className="size-[1.1rem]" />
+        <span className="size-[1.15rem]" />
+        {showLabel && (
+          <span aria-hidden="true" className="invisible text-sm font-medium">
+            Light
+          </span>
+        )}
       </KickButton>
     );
   }
