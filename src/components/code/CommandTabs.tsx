@@ -88,6 +88,7 @@ export default function CommandTabs({
       <PkgManagerTabs
         value={packageManager}
         onValueChange={setPackageManager}
+        showIcons
       />
       <CodeHighlighter
         language="bash"

@@ -69,7 +69,7 @@ export function GET() {
     `- [Full documentation](${SITE_CONFIG.url}/llms-full.txt): Every component with description, install command, dependencies and usage.`,
   );
   lines.push(
-    `- [shadcn CLI](${SITE_CONFIG.url}/docs/cli): Install components with the shadcn CLI or the shadcn MCP (\`npx shadcn@latest mcp init\`).`,
+    `- [Use with AI agents](${SITE_CONFIG.url}/docs/ai): shadcn MCP setup (\`npx shadcn@latest mcp init\`) and the Kick UI agent skill (\`npx skills add Shivam-Prajapati-59/Kick-UI\`).`,
   );
   lines.push(
     "- Markdown component pages: each component page has a markdown version at `/components/<slug>.md`.",

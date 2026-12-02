@@ -470,6 +470,30 @@ Do you want to use CSS variables for colors? yes`,
             ],
           },
           {
+            heading: "AI agents and MCP",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Coding agents can search and install Kick UI components for you through the shadcn MCP server and the Kick UI agent skill. See [Use with AI Agents](/docs/ai) for the setup. For the full command reference, see the [shadcn CLI docs](https://ui.shadcn.com/docs/cli).",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "AI & Agents",
+    pages: [
+      {
+        slug: "ai",
+        title: "Use with AI Agents",
+        description:
+          "Let coding agents find and install Kick UI components: the shadcn MCP server, the Kick UI agent skill, and LLM-readable docs.",
+        tagline:
+          "Give your coding agent the registry, the skill and the docs it needs to build with Kick UI.",
+        sections: [
+          {
             heading: "MCP server",
             blocks: [
               {
@@ -478,11 +502,7 @@ Do you want to use CSS variables for colors? yes`,
               },
               {
                 kind: "paragraph",
-                text: "For example: “Build a landing page using components from the Kick UI registry” or “Find me a carousel from the Kick UI registry”.",
-              },
-              {
-                kind: "paragraph",
-                text: "Add the Kick UI registry to your project's components.json file as shown above, then add the MCP server:",
+                text: "Add the Kick UI registry to your project's components.json file, then add the MCP server for your coding agent:",
               },
               {
                 kind: "snippet",
@@ -500,12 +520,45 @@ Do you want to use CSS variables for colors? yes`,
                 kind: "command",
                 command: {
                   command: "shadcn@latest mcp init",
-                  snippetId: "cli-mcp",
+                  snippetId: "ai-mcp",
                 },
               },
               {
                 kind: "paragraph",
-                text: "For example: “Add @kick-ui/pill-button to my project.” For the full command reference, see the [shadcn CLI docs](https://ui.shadcn.com/docs/cli).",
+                text: "Then ask, for example: “Find me a carousel from the Kick UI registry” or “Add @kick-ui/pill-button to my project.” See the [shadcn MCP docs](https://ui.shadcn.com/docs/mcp) for client-specific setup.",
+              },
+            ],
+          },
+          {
+            heading: "Agent skill",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "The Kick UI skill teaches coding agents such as Claude Code, Cursor and Codex where the live component list lives, how to install components and templates, and which components to combine for common screens like a swap or a deposit flow. Install it into your project:",
+              },
+              {
+                kind: "snippet",
+                snippet: {
+                  mode: "terminal",
+                  code: "npx skills add Shivam-Prajapati-59/Kick-UI",
+                },
+              },
+              {
+                kind: "paragraph",
+                text: "The skill's component list is generated from these docs on every release, so it stays in step with the catalog.",
+              },
+            ],
+          },
+          {
+            heading: "LLM-readable docs",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Agents that browse the web can read the docs directly: [llms.txt](https://www.kickui.xyz/llms.txt) is a compact index, [llms-full.txt](https://www.kickui.xyz/llms-full.txt) has every component in one file, and [registry.json](https://www.kickui.xyz/r/registry.json) is the machine-readable registry.",
+              },
+              {
+                kind: "paragraph",
+                text: "Every component page also has a markdown version at `/components/<slug>.md` with its install command, dependencies, props and usage.",
               },
             ],
           },

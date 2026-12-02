@@ -1,10 +1,9 @@
 import { Link } from "next-view-transitions";
 import type { ReactNode } from "react";
-import CodeBlock from "./CodeBlock";
 import { FileLabel } from "../code/CodeOptions";
+import CodeHighlighter from "../code/CodeHighlighter";
 import CommandTabs from "../code/CommandTabs";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
-import { terminalTokens } from "@/lib/code-tokens";
 import {
   getGuidePage,
   type GuideBlock,
@@ -66,16 +65,15 @@ function GuideBlockView({ block }: { block: GuideBlock }) {
         <p className="text-muted-foreground">{parseGuideInline(block.text)}</p>
       );
     case "snippet": {
-      const code =
-        block.snippet.mode === "terminal" ? (
-          <CodeBlock tokens={terminalTokens}>{block.snippet.code}</CodeBlock>
-        ) : block.snippet.mode === "text" ? (
-          <CodeBlock>{block.snippet.code}</CodeBlock>
-        ) : (
-          <CodeBlock language={block.snippet.mode}>
-            {block.snippet.code}
-          </CodeBlock>
-        );
+      const { mode, code: source } = block.snippet;
+      const code = (
+        <CodeHighlighter
+          codeString={source}
+          language={mode === "terminal" ? "bash" : mode}
+          showLineNumbers={false}
+          className="my-0"
+        />
+      );
       // Label and code stay paired in one tight unit so section rhythm
       // never wedges them apart.
       return (

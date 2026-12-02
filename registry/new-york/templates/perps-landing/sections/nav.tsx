@@ -307,6 +307,11 @@ export function Nav() {
         const next = event.relatedTarget as Node | null;
         if (!next || !headerRef.current?.contains(next)) setActiveMenu(null);
       }}
+      // Following any link in the header closes its open menu, even though
+      // focus stays on that link.
+      onClick={(event) => {
+        if ((event.target as Element).closest("a")) setActiveMenu(null);
+      }}
       className="border-border bg-background/85 sticky top-0 z-50 border-b backdrop-blur-md"
     >
       <div className="relative flex h-16 items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
@@ -424,11 +429,6 @@ export function Nav() {
                 padding: "0.5rem",
               }}
               className="border-foreground bg-background z-50 border"
-              // Following a link closes the panel, even though focus stays
-              // on that link inside the header.
-              onClick={(event) => {
-                if ((event.target as Element).closest("a")) setActiveMenu(null);
-              }}
             >
               <span
                 aria-hidden="true"

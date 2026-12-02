@@ -1,4 +1,5 @@
 import {
+  Bot,
   Download,
   GalleryHorizontal,
   Layers,
@@ -65,4 +66,5 @@ export const categoryIcons: Record<ComponentCategory, SidebarIcon> = {
 export const staticSectionIcons: Partial<Record<string, SidebarIcon>> = {
   "Follow for Updates": XIcon,
   Installation: Download,
+  "AI & Agents": Bot,
 };
