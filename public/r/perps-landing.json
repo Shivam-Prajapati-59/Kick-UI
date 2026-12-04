@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "perps-landing",
   "title": "Perps Landing",
-  "description": "A full perpetual futures and yield vault landing page template with isometric illustrations, yield vault cards and fee tiers.",
+  "description": "Perps DEX landing page template for React with an isometric candle chart hero, a market ticker, four yield vault cards, fee tiers and an FAQ.",
   "dependencies": [
     "lucide-react",
     "motion"

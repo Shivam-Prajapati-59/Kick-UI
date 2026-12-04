@@ -42,8 +42,8 @@ const LandingFooter = () => {
             </Link>
 
             <p className="text-muted-foreground mt-4 max-w-sm text-sm leading-6">
-              Beautiful animated UI components for React, built to be copied,
-              customized, and shipped fast.
+              Animated React components for onchain apps. MIT licensed and
+              installed as source through the shadcn CLI.
             </p>
           </div>
 

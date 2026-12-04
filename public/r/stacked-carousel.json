@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stacked-carousel",
   "title": "Stacked Carousel",
-  "description": "An automatically advancing React card carousel with fly-up transitions that pauses on hover or focus.",
+  "description": "A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
   "dependencies": [
     "motion"
   ],

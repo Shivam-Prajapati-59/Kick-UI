@@ -6,9 +6,9 @@ import { CatalogPreview } from "@/components/catalog/CatalogPreview";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { stillPreviewComponents } from "@/components/catalog/stills";
 
-const title = "Animated React & Web3 UI Components";
+const title = "Animated React & Web3 Components";
 const description =
-  "Browse animated React and Web3 UI components for wallets, trading dashboards, and dapps. Preview and install with shadcn.";
+  "Find animated React and Web3 components for wallets, trading apps, and dapps. Preview each component, then install its source with the shadcn CLI.";
 const url = `${SITE_CONFIG.url}/components`;
 const socialTitle = `${title} | ${SITE_CONFIG.name}`;
 const image = `${SITE_CONFIG.url}/og-image.png`;
@@ -46,11 +46,11 @@ export default function ComponentsPage() {
     <div className="space-y-12 pb-4">
       <header className="max-w-3xl space-y-4">
         <h1 className="text-4xl font-bold tracking-tight">
-          Animated React & Web3 UI Components
+          Animated React & Web3 Components
         </h1>
         <p className="text-muted-foreground text-lg">
-          Accessible, customizable React components you can preview, copy, and
-          install.
+          Preview animated components for wallets, trading apps, and dapps, then
+          install and customize their source in your project.
         </p>
       </header>
 

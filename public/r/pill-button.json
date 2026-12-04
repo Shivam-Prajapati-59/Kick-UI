@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pill-button",
   "title": "Pill Button",
-  "description": "A glass-style React pill button with animated edge glows, expanding hover shadows, and a ripple on press.",
+  "description": "A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.",
   "dependencies": [
     "motion"
   ],

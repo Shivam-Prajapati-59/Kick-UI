@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "wave-carousel",
   "title": "Wave Carousel",
-  "description": "A hero section with two horizontal rows of square image tiles drifting in an endless loop, each tile's vertical offset following a travelling sine wave, plus a centred heading and description.",
+  "description": "A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.",
   "dependencies": [
     "motion"
   ],

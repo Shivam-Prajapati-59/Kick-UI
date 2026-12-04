@@ -1,7 +1,7 @@
 ---
 title: Timeframe Tabs
 seoTitle: React Timeframe Tabs for Trading Charts
-description: Scrollable React timeframe tabs for trading charts with an animated active state, controlled selection, and optional trailing actions.
+description: A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.
 category: web3-widgets
 usage: |
   "use client";
@@ -26,13 +26,13 @@ usage: |
 props:
   - name: items
     type: string[]
-    description: The pills to render, in order.
+    description: Timeframe labels rendered as tabs, in display order.
   - name: value
     type: string
-    description: Currently active pill.
+    description: Value of the selected tab.
   - name: onValueChange
     type: "(value: string) => void"
-    description: Called with the pill value when the user clicks one.
+    description: Called with the selected tab value.
   - name: label
     type: string
     default: '"Tabs"'
@@ -42,5 +42,5 @@ props:
     description: Additional classes for the root wrapper.
   - name: children
     type: React.ReactNode
-    description: Anything rendered after the pill row — a divider, a dropdown menu, or other trailing actions.
+    description: Content rendered after the tab row, such as a divider or menu.
 ---

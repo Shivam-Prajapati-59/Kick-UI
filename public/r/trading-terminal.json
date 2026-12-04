@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "trading-terminal",
   "title": "Trading Terminal",
-  "description": "A full-screen crypto token trading terminal template with live Hyperliquid prices and candles, market stats, a buy/sell order panel and a saved demo account, plus sample holder and swap activity.",
+  "description": "Full-screen token trading terminal for React with live Hyperliquid prices, candles and CoinGecko stats, a buy/sell ticket and a saved demo account.",
   "dependencies": [
     "lightweight-charts",
     "lightweight-charts@^5.3.0",

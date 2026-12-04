@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "deposit-modal",
   "title": "Deposit Modal",
-  "description": "An accessible React modal for crypto deposits with token and network details, a copyable address, minimum deposit guidance, and expiry handling.",
+  "description": "A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.",
   "dependencies": [
     "lucide-react",
     "motion"

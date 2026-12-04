@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "route-tracker",
   "title": "Route Tracker",
-  "description": "A React card that tracks a multi-hop swap or bridge route live, with a snake-shaped token map, directional animated connectors and a step timeline.",
+  "description": "A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.",
   "dependencies": [
     "lucide-react",
     "motion"

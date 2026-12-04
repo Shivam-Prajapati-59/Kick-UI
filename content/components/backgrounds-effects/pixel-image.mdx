@@ -1,7 +1,7 @@
 ---
 title: Pixel Image
 seoTitle: Pixel Dissolve Image Effect for React
-description: A React image transition that reveals a second image through a pixelated hover dissolve.
+description: A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.
 category: backgrounds-effects
 usage: |
   import PixelImage from "@/components/ui/pixel-image";
@@ -17,8 +17,10 @@ usage: |
 props:
   - name: defaultImage
     type: string
-    description: Image shown initially.
+    description: Source shown before the pointer enters the image.
   - name: hoverImage
     type: string
-    description: Image revealed on hover.
+    description: Source revealed through the pixel-tile transition on hover.
 ---
+
+PixelImage divides the image into tiles and reveals the hover source in a randomized wave. The effect responds to pointer entry and respects reduced-motion preferences.

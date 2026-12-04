@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "scramble-text",
   "title": "Scramble Text",
-  "description": "A React text animation that scrambles characters on hover, then reveals the original text with a decode sweep.",
+  "description": "A React text link that swaps characters for technical glyphs on hover, then restores the original text with a left-to-right decode sweep.",
   "dependencies": [
     "motion"
   ],

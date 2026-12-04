@@ -1,7 +1,7 @@
 ---
 title: Slide Text Button
 seoTitle: Animated Slide Text Button for React
-description: A React button with sliding text or icon content and an expanding background on hover or keyboard focus.
+description: A React button that slides from its initial content to a second label or icon while its circular background expands on hover or focus.
 category: buttons
 usage: |
   import SlideTextButton from "@/components/ui/slide-text-button";
@@ -12,8 +12,10 @@ usage: |
 props:
   - name: initialText
     type: React.ReactNode
-    description: Content shown before hover or focus.
+    description: Content shown in the resting state.
   - name: hoverText
     type: React.ReactNode
-    description: Content shown on hover or focus.
+    description: Content shown after hover or keyboard focus.
 ---
+
+SlideTextButton changes between two React nodes in a vertical slide and expands a circular background when the button is hovered or focused.

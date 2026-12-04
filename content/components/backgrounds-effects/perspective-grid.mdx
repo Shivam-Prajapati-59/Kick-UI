@@ -1,7 +1,7 @@
 ---
 title: Perspective Grid
 seoTitle: 3D Web3 Chain Grid for React
-description: A perspective-tilted React grid for displaying blockchain networks with animated chain cards and a customizable heading.
+description: A React perspective grid for blockchain networks that animates chain cards into view and accepts custom logos, symbols, headings, and subtitles.
 category: backgrounds-effects
 usage: |
   import type { Chain } from "@/components/ui/perspective-grid";
@@ -26,13 +26,15 @@ usage: |
 props:
   - name: chains
     type: Chain[]
-    description: Items displayed in the grid.
+    description: Chain records rendered as cards in the grid.
   - name: title
     type: React.ReactNode
     default: '"Any transaction on any chain, Aside executes it."'
-    description: Heading rendered above the chain grid.
+    description: Content rendered as the heading above the grid.
   - name: subtitle
     type: React.ReactNode
     default: '"Multi-chain ecosystem"'
-    description: Supporting text rendered below the title.
+    description: Supporting content rendered above the heading.
 ---
+
+Use `Chain` records to render logos for known networks or a symbol fallback when a logo is unavailable. Cards animate into view and lift slightly on hover.

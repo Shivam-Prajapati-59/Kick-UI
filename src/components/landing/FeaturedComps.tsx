@@ -249,12 +249,12 @@ const FeaturedComps = () => {
       {/* Section header */}
       <div className="mx-auto px-4 text-left">
         <h2 className="mt-2 max-w-3xl text-3xl leading-tight font-medium md:text-5xl lg:text-6xl">
-          Featured Components
+          Featured components
         </h2>
 
         <p className="text-muted-foreground mt-4 max-w-2xl text-base md:text-lg">
-          Try the newest interactive effects. Every preview below is the real
-          component — hover, focus, and tap it, then copy the source.
+          Every preview below is the live component. Hover, focus or tap it,
+          then install the source.
         </p>
       </div>
 

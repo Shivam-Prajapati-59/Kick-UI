@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "swap-panel",
   "title": "Swap Panel",
-  "description": "An accessible React token swap card with market and limit tabs, a token picker, live rate countdowns, slippage settings, and a soft gradient primary action.",
+  "description": "A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.",
   "dependencies": [
     "lucide-react",
     "motion"

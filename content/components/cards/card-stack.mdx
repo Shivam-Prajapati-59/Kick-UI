@@ -1,7 +1,7 @@
 ---
 title: Card Stack
 seoTitle: Animated Card Stack for React
-description: An animated React card stack that spreads overlapping cards into a fan layout.
+description: Overlapping cards that fan out into a row on load and lift on hover. Ships with six token cards, and takes any items you pass.
 category: cards
 usage: |
   import CardStack from "@/components/ui/card-stack";
@@ -16,8 +16,12 @@ usage: |
 props:
   - name: items
     type: CardItem[]
-    description: Cards and their positions.
+    description: Cards to render. Each is `{ id, name, image, position }`, where position holds the `x`, `y` and `rotate` of the card once fanned out. Defaults to six token cards.
   - name: className
     type: string
     description: Additional container classes.
 ---
+
+The cards start stacked, fan out after 600ms and lift on hover. Below 768px only the first card renders, with no fan or hover. With reduced motion enabled the intro is skipped and the cards appear fanned out.
+
+Card images use `next/image`. The default token icons load from the CoinGecko CDN, so add that host to `images.remotePatterns` in `next.config.ts` or swap in your own images.

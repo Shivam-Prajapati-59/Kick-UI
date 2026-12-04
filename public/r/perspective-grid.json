@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "perspective-grid",
   "title": "Perspective Grid",
-  "description": "A perspective-tilted React grid for displaying blockchain networks with animated chain cards and a customizable heading.",
+  "description": "A React perspective grid for blockchain networks that animates chain cards into view and accepts custom logos, symbols, headings, and subtitles.",
   "dependencies": [
     "motion"
   ],

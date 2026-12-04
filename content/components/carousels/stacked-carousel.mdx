@@ -1,7 +1,7 @@
 ---
 title: Stacked Carousel
 seoTitle: Animated Stacked Card Carousel for React
-description: An automatically advancing React card carousel with fly-up transitions that pauses on hover or focus.
+description: A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
 category: carousels
 usage: |
   import type { ReactNode } from "react";
@@ -37,11 +37,11 @@ props:
   - name: advanceDelay
     type: number
     default: "400"
-    description: Duration of the fly-up animation before the card cycles.
+    description: Milliseconds the front card spends flying up before it moves to the back of the stack.
   - name: containerHeight
     type: number
     default: "220"
-    description: Height reserved for the stack container.
+    description: Height in pixels of the stack container.
   - name: onAdvance
     type: "(index: number) => void"
     description: Called with the index of the card that just became active.
@@ -52,3 +52,5 @@ props:
     type: string
     description: Additional classes applied to every card.
 ---
+
+Each item becomes one card, and `renderItem` draws its content. If items are objects with an `id`, it is used as the React key. With fewer than two items, or with reduced motion enabled, the stack stays still.

@@ -1,7 +1,7 @@
 ---
 title: Feature Showcase
 seoTitle: Animated Feature Showcase Section for React
-description: An animated React feature section with selectable content and synchronized visual states.
+description: An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.
 category: sections
 usage: |
   import FeatureShowcase from "@/components/ui/feature-showcase";
@@ -19,21 +19,23 @@ usage: |
 props:
   - name: items
     type: "FeatureShowcaseItem[]"
-    description: Features displayed in the section.
+    description: Feature rows and their associated mockup images.
   - name: title
     type: string
-    description: Section heading rendered above the feature list.
+    description: Heading rendered above the feature rows.
   - name: subtitle
     type: string
-    description: Supporting copy under the heading.
+    description: Supporting text rendered below the heading.
   - name: defaultActiveId
     type: number
-    description: The initially active item id (defaults to the first item).
+    description: ID of the row active on first render. Defaults to the first item's ID.
   - name: activeColor
     type: string
     default: '"text-blue-600"'
-    description: Tailwind color class applied to the active accent.
+    description: Tailwind class applied to the active row accent.
   - name: className
     type: string
-    description: Additional classes for the root element.
+    description: Additional classes merged onto the root element.
 ---
+
+FeatureShowcase pairs each selectable row with a main image and an optional overlay image. The active row controls the displayed mockup, link, and call to action.

@@ -1,7 +1,7 @@
 ---
 title: MagDock
 seoTitle: "MagDock: Animated React Dock Menu"
-description: A spring-animated React dock with icons, tooltips, and active states for app navigation.
+description: A React dock menu with spring magnification, icon tooltips, and item callbacks for compact app navigation.
 category: navigation-lists
 usage: |
   import {
@@ -27,5 +27,7 @@ usage: |
 props:
   - name: items
     type: MagDockItem[]
-    description: Dock icon definitions.
+    description: Icons, labels, and optional click callbacks rendered in the dock.
 ---
+
+MagDock scales and lifts the icon nearest the pointer, then shows its label in a tooltip. Pass an `onClick` callback on an item to connect the dock to navigation.

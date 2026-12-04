@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "feature-showcase",
   "title": "Feature Showcase",
-  "description": "An animated React feature section with selectable content and synchronized visual states.",
+  "description": "An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.",
   "dependencies": [
     "lucide-react",
     "motion"

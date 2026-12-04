@@ -8,7 +8,7 @@ export const SITE_CONFIG = {
   url: "https://www.kickui.xyz",
   tagline: "Animated Web3 UI you can copy, own, and ship.",
   description:
-    "Kick UI is a shadcn-compatible registry of animated React components for onchain products — wallets, trading interfaces, vaults and dapps — with source you own.",
+    "Kick UI is a free, MIT-licensed shadcn registry of animated React components for wallets, trading interfaces and vaults. The source installs into your repo.",
   github: "https://github.com/Shivam-Prajapati-59/Kick-UI",
   twitter: "https://x.com/Shivamp69_",
   twitterHandle: "@Shivamp69_",

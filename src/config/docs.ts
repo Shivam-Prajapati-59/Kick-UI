@@ -62,9 +62,9 @@ export const guideSections: GuideSection[] = [
         slug: "nextjs",
         title: "Install Next.js",
         description:
-          "Create a Next.js project with everything Kick UI components expect: App Router, TypeScript, and Tailwind CSS.",
+          "Set up a Next.js app for Kick UI components with the App Router, TypeScript, and Tailwind CSS. Follow the prompts and start the dev server.",
         tagline:
-          "Scaffold the App Router foundation that every Kick UI example assumes.",
+          "Create a Next.js App Router project with the settings used by Kick UI examples.",
         sections: [
           {
             heading: "Create a new project",
@@ -83,7 +83,7 @@ export const guideSections: GuideSection[] = [
             blocks: [
               {
                 kind: "paragraph",
-                text: "Accept the recommended defaults — they match the Kick UI setup exactly:",
+                text: "Choose the recommended defaults to enable TypeScript, ESLint, Tailwind CSS, and the App Router:",
               },
               {
                 kind: "snippet",
@@ -140,9 +140,9 @@ npm run dev`,
         slug: "tailwind-css",
         title: "Install Tailwind CSS",
         description:
-          "Add Tailwind CSS with the design tokens and theme variables that power every Kick UI component.",
+          "Install Tailwind CSS v4 and configure its PostCSS plugin and CSS import for Kick UI components. Add theme tokens to match your app.",
         tagline:
-          "Kick UI targets Tailwind CSS v4 — one import, zero config files.",
+          "Configure Tailwind CSS v4 for Kick UI with its PostCSS plugin, CSS import, and theme tokens.",
         sections: [
           {
             heading: "Install the packages",
@@ -259,9 +259,9 @@ export default config;`,
         slug: "utilities",
         title: "Add Utilities",
         description:
-          "Add the shared class-merging utility and helpers that Kick UI components import in every example.",
+          "Install clsx, tailwind-merge, and Motion, then add the `cn` utility used in Kick UI examples to merge conditional Tailwind classes.",
         tagline:
-          "Three small packages power conditional classes and animation across every Kick UI example.",
+          "Add the class-merging helper and Motion dependency used by Kick UI examples.",
         sections: [
           {
             heading: "Install dependencies",
@@ -340,8 +340,9 @@ export function Example({ active }: { active: boolean }) {
         slug: "cli",
         title: "Install Components with shadcn CLI",
         description:
-          "Install Kick UI React components with the shadcn CLI. Add only what you need, keep the source code, and customize it in your project.",
-        tagline: "Add a component to your project with one command.",
+          "Install Kick UI React components with the shadcn CLI. Use a registry URL or namespace command, then edit the source in your project.",
+        tagline:
+          "Install a Kick UI component from its registry URL or namespace.",
         sections: [
           {
             heading: "Initialization",
@@ -489,9 +490,9 @@ Do you want to use CSS variables for colors? yes`,
         slug: "ai",
         title: "Use with AI Agents",
         description:
-          "Let coding agents find and install Kick UI components: the shadcn MCP server, the Kick UI agent skill, and LLM-readable docs.",
+          "Set up coding agents to find and install Kick UI components with the shadcn MCP server, Kick UI agent skill, and LLM-readable docs.",
         tagline:
-          "Give your coding agent the registry, the skill and the docs it needs to build with Kick UI.",
+          "Connect coding agents to the Kick UI registry, setup skill, and component documentation.",
         sections: [
           {
             heading: "MCP server",

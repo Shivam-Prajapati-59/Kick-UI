@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cursor-web-fluid",
   "title": "Cursor Web Fluid",
-  "description": "A cursor-following fluid effect for React with adjustable color, trail fade, cursor force, and vorticity.",
+  "description": "A React cursor fluid effect that turns pointer movement into a GPU-rendered trail with theme colors, blend modes, and tunable dissipation.",
   "dependencies": [
     "three"
   ],
