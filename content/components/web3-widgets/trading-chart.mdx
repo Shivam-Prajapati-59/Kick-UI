@@ -157,7 +157,7 @@ props:
     description: Candles to render. Append a new entry (or replace the last) to stream live data.
   - name: volumes
     type: HistogramData<UTCTimestamp>[]
-    description: Matching volumes. Omit to hide the volume pane.
+    description: Volumes, matched to candles by time. Omit to hide the volume pane.
   - name: dataKey
     type: string
     description: Dataset identity. A change performs a full resync instead of a last-bar update — change it whenever you supply replacement history (e.g. a revision counter bumped on every history load); keep it stable for streaming last-bar updates.
@@ -172,6 +172,14 @@ props:
   - name: logoSrc
     type: string
     description: Coin/logo image URL shown next to the symbol. Hidden when omitted.
+  - name: upColor
+    type: string
+    default: '"#26a69a"'
+    description: Candle body and wick colour for up bars.
+  - name: downColor
+    type: string
+    default: '"#ef5350"'
+    description: Candle body and wick colour for down bars.
   - name: timeframes
     type: "{ id: string; label: string }[]"
     default: 1m, 5m, 15m, 1H, 4H, 1D
@@ -208,4 +216,40 @@ props:
   - name: className
     type: string
     description: Additional classes for the root card.
+  - name: priceLines
+    type: "{ price: number; color: string; title?: string; style?: 'solid' | 'dashed' }[]"
+    default: "undefined"
+    description: Optional price lines to display on the chart. Each line renders a horizontal price level with the given price, colour, and optional title. Prices must be finite and greater than zero; other entries are skipped, in linear and log scale alike. Lines are recreated when the prop changes.
+  - name: showChartToolbar
+    type: boolean
+    default: "false"
+    description: Show the chart toolbar (chart type, indicators, log scale, auto-fit, screenshot, fullscreen).
+  - name: chartType
+    type: ChartType
+    description: Chart type to render. Overrides defaultChartType when set.
+  - name: defaultChartType
+    type: ChartType
+    default: '"candles"'
+    description: Initial chart type.
+  - name: onChartTypeChange
+    type: "(type: ChartType) => void"
+    description: Called with the next chart type when the user picks one.
+  - name: indicators
+    type: IndicatorId[]
+    description: Indicators visible on the chart, with or without the toolbar.
+  - name: defaultIndicators
+    type: IndicatorId[]
+    default: "[]"
+    description: Initial indicators.
+  - name: onIndicatorsChange
+    type: "(ids: IndicatorId[]) => void"
+    description: Called with the next indicators on toggle.
 ---
+
+The optional chart toolbar (behind `showChartToolbar`) adds a compact row of
+pro charting controls inside the chart card: chart type switching (candles,
+hollow candles, OHLC bars, line, area, Heikin Ashi), multi-select indicators
+(MA, EMA, Bollinger Bands, VWAP on the main pane; RSI and MACD in sub-panes),
+log scale, auto-fit, PNG screenshot, and fullscreen. All of it is opt-in; pass
+`showChartToolbar` to enable it and drive the chart type or indicator selection
+through the controlled props.
