@@ -87,6 +87,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Web3 Widgets
 
 - `deposit-modal` — An accessible React modal for crypto deposits with token and network details, a copyable address, minimum deposit guidance, and expiry handling.
+- `order-book` — A React order book ladder with cumulative depth bars, spread, a bid/ask imbalance meter and clickable price levels that fits as many levels as its height allows.
 - `route-tracker` — A React card that tracks a multi-hop swap or bridge route live, with a snake-shaped token map, directional animated connectors and a step timeline.
 - `snap-swap` — An interlocking puzzle-block token swap card for React with market and limit orders, slippage presets, a token picker, optional live quote routing and spring motion.
 - `swap-panel` — An accessible React token swap card with market and limit tabs, a token picker, live rate countdowns, slippage settings, and a soft gradient primary action.
@@ -139,5 +140,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Templates
 
 - `perps-landing` — A full perpetual futures and yield vault landing page template with isometric illustrations, yield vault cards and fee tiers.
+- `perps-terminal` — A full-screen perpetual futures terminal template with live public Hyperliquid market data, a candlestick chart, an order book and a simulated account with an order ticket.
+- `trading-terminal` — A full-screen crypto token trading terminal template with live Hyperliquid prices and candles, market stats, a buy/sell order panel and a saved demo account, plus sample holder and swap activity.
 
 <!-- components:end -->

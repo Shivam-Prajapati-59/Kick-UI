@@ -130,6 +130,18 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "templates"
   },
   {
+    "slug": "perps-terminal",
+    "title": "Perps Terminal",
+    "description": "A full-screen perpetual futures terminal template with live public Hyperliquid market data, a candlestick chart, an order book and a simulated account with an order ticket.",
+    "category": "templates"
+  },
+  {
+    "slug": "trading-terminal",
+    "title": "Trading Terminal",
+    "description": "A full-screen crypto token trading terminal template with live Hyperliquid prices and candles, market stats, a buy/sell order panel and a saved demo account, plus sample holder and swap activity.",
+    "category": "templates"
+  },
+  {
     "slug": "scramble-text",
     "title": "Scramble Text",
     "description": "A React text animation that scrambles characters on hover, then reveals the original text with a decode sweep.",
@@ -145,6 +157,12 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "deposit-modal",
     "title": "Deposit Modal",
     "description": "An accessible React modal for crypto deposits with token and network details, a copyable address, minimum deposit guidance, and expiry handling.",
+    "category": "web3-widgets"
+  },
+  {
+    "slug": "order-book",
+    "title": "Order Book",
+    "description": "A React order book ladder with cumulative depth bars, spread, a bid/ask imbalance meter and clickable price levels that fits as many levels as its height allows.",
     "category": "web3-widgets"
   },
   {

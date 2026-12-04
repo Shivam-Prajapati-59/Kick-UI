@@ -67,5 +67,103 @@ export const templateShots: Record<string, TemplateShot> = {
         }
       }
     ]
+  },
+  "trading-terminal": {
+    "sections": [
+      {
+        "id": "chart",
+        "desktop": {
+          "width": 583,
+          "height": 401,
+          "light": "chart-light.78bd039f.webp",
+          "dark": "chart-dark.c98c81db.webp"
+        },
+        "mobile": {
+          "width": 390,
+          "height": 520,
+          "light": "chart-light-mobile.098a8c4b.webp",
+          "dark": "chart-dark-mobile.a416dd35.webp"
+        }
+      },
+      {
+        "id": "order",
+        "desktop": {
+          "width": 442.1818181818182,
+          "height": 304,
+          "light": "order-light.62a7e8b8.webp",
+          "dark": "order-dark.fbbfb7af.webp"
+        },
+        "mobile": {
+          "width": 374,
+          "height": 499,
+          "light": "order-light-mobile.ca5b43fe.webp",
+          "dark": "order-dark-mobile.8f9d28f0.webp"
+        }
+      },
+      {
+        "id": "activity",
+        "desktop": {
+          "width": 583,
+          "height": 332,
+          "light": "activity-light.50b37ff7.webp",
+          "dark": "activity-dark.f91805bf.webp"
+        },
+        "mobile": {
+          "width": 374,
+          "height": 499,
+          "light": "activity-light-mobile.7d66e14e.webp",
+          "dark": "activity-dark-mobile.3e28f7f6.webp"
+        }
+      }
+    ]
+  },
+  "perps-terminal": {
+    "sections": [
+      {
+        "id": "chart",
+        "desktop": {
+          "width": 598,
+          "height": 411,
+          "light": "chart-light.6efa7d6a.webp",
+          "dark": "chart-dark.a930034e.webp"
+        },
+        "mobile": {
+          "width": 390,
+          "height": 520,
+          "light": "chart-light-mobile.6ed8bd1f.webp",
+          "dark": "chart-dark-mobile.fd27952e.webp"
+        }
+      },
+      {
+        "id": "book",
+        "desktop": {
+          "width": 621.0909090909091,
+          "height": 427,
+          "light": "book-light.29aeb142.webp",
+          "dark": "book-dark.f3b345a7.webp"
+        },
+        "mobile": {
+          "width": 390,
+          "height": 520,
+          "light": "book-light-mobile.5b308a99.webp",
+          "dark": "book-dark-mobile.2e94c1eb.webp"
+        }
+      },
+      {
+        "id": "ticket",
+        "desktop": {
+          "width": 770.9090909090909,
+          "height": 530,
+          "light": "ticket-light.1e6c43db.webp",
+          "dark": "ticket-dark.187d3a97.webp"
+        },
+        "mobile": {
+          "width": 390,
+          "height": 520,
+          "light": "ticket-light-mobile.bf2904ae.webp",
+          "dark": "ticket-dark-mobile.6bf876e0.webp"
+        }
+      }
+    ]
   }
 };
