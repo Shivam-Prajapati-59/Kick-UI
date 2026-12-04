@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { usePathname } from "next/navigation";
 import { Check, Copy, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +21,8 @@ import { toast } from "@/components/feedback/Toaster";
 /* ------------------------------------------------------------------ */
 
 const routeExpansionState: Record<string, Record<string, boolean>> = {};
+
+const noopSubscribe = () => () => {};
 
 function hashSnippet(str: string | undefined): string {
   if (!str) return "empty";
@@ -60,7 +68,13 @@ export default function CodeHighlighter({
   const pathname = usePathname();
   const { resolvedTheme } = useTheme();
   const key = snippetId || hashSnippet(codeString + "|" + language);
-  const isDarkTheme = resolvedTheme !== "light";
+  // The theme is unknown on the server; render dark until hydrated.
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+  const isDarkTheme = !mounted || resolvedTheme !== "light";
   const syntaxTheme = isDarkTheme ? coldarkDarkLike : coldarkLightLike;
 
   /* ---- copy state ---- */

@@ -295,6 +295,7 @@ function LayerRow({
   const last = Math.max(1, layers.length - 1);
   const peak = index / last;
   const step = 1 / last;
+  // One row has no next row to hand off to, so it stays open throughout.
   const open = useTransform(
     progress,
     index === 0
@@ -302,7 +303,13 @@ function LayerRow({
       : index === last
         ? [peak - step, 1]
         : [peak - step, peak, peak + step],
-    index === 0 ? [1, 0] : index === last ? [0, 1] : [0, 1, 0],
+    index === 0 && layers.length === 1
+      ? [1, 1]
+      : index === 0
+        ? [1, 0]
+        : index === last
+          ? [0, 1]
+          : [0, 1, 0],
   );
 
   const contentRef = useRef<HTMLDivElement>(null);

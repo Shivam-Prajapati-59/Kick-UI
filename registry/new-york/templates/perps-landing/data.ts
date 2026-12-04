@@ -195,7 +195,9 @@ export const hero = {
   eyebrow: "Halyard · Perps + yield layer",
   title: "Trade perps.\nEarn the other side.",
   lead: "Halyard routes every perpetual through an on-chain book, then hands the other side of the trade to a vault instead of a hidden desk. Funding settles hourly, and depositors collect it.",
-  primary: { label: "Launch app", href: "#" },
+  // Placeholder: point this at your app. A bare "#" re-renders the page
+  // mid-animation in Next.js, so even the placeholder targets an anchor.
+  primary: { label: "Launch app", href: "#top" },
   secondary: { label: "Explore vaults", href: "#vaults" },
 };
 

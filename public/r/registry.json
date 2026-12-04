@@ -380,6 +380,7 @@
       "category": "web3-widgets",
       "dependencies": [
         "lightweight-charts",
+        "lightweight-charts@^5.3.0",
         "lucide-react",
         "motion"
       ],
@@ -389,6 +390,10 @@
       "files": [
         {
           "path": "registry/new-york/components/trading-chart/trading-chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/trading-chart/indicators.ts",
           "type": "registry:ui"
         },
         {
@@ -405,6 +410,20 @@
         },
         {
           "path": "registry/new-york/components/trading-chart/live-feed.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "order-book",
+      "type": "registry:ui",
+      "title": "Order Book",
+      "description": "A React order book ladder with cumulative depth bars, spread, a bid/ask imbalance meter and clickable price levels that fits as many levels as its height allows.",
+      "category": "web3-widgets",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/new-york/components/order-book/order-book.tsx",
           "type": "registry:ui"
         }
       ]
@@ -626,6 +645,210 @@
           "path": "registry/new-york/templates/perps-landing/sections/footer.tsx",
           "type": "registry:component",
           "target": "components/perps-landing/sections/footer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "trading-terminal",
+      "type": "registry:block",
+      "title": "Trading Terminal",
+      "description": "A full-screen crypto token trading terminal template with live Hyperliquid prices and candles, market stats, a buy/sell order panel and a saved demo account, plus sample holder and swap activity.",
+      "category": "templates",
+      "dependencies": [
+        "lightweight-charts",
+        "lightweight-charts@^5.3.0",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/deposit-modal.json",
+        "https://www.kickui.xyz/r/trading-chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/templates/trading-terminal/page.tsx",
+          "type": "registry:page",
+          "target": "app/trade/page.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/trading-terminal.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/trading-terminal.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/data.ts",
+          "type": "registry:component",
+          "target": "components/trading-terminal/data.ts"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/market.ts",
+          "type": "registry:component",
+          "target": "components/trading-terminal/market.ts"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/primitives.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/primitives.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/nav.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/nav.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/token-list.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/token-list.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/token-header.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/token-header.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/chart-panel.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/chart-panel.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/chart-divider.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/chart-divider.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/order-panel.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/order-panel.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/token-stats.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/token-stats.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/activity.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/activity.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/positions.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/positions.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/trading-terminal/sections/status-bar.tsx",
+          "type": "registry:component",
+          "target": "components/trading-terminal/sections/status-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "perps-terminal",
+      "type": "registry:block",
+      "title": "Perps Terminal",
+      "description": "A full-screen perpetual futures terminal template with live public Hyperliquid market data, a candlestick chart, an order book and a simulated account with an order ticket.",
+      "category": "templates",
+      "dependencies": [
+        "lightweight-charts",
+        "lightweight-charts@^5.3.0",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/deposit-modal.json",
+        "https://www.kickui.xyz/r/order-book.json",
+        "https://www.kickui.xyz/r/trading-chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/templates/perps-terminal/page.tsx",
+          "type": "registry:page",
+          "target": "app/perps/trade/page.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/perps-terminal.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/perps-terminal.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/data.ts",
+          "type": "registry:component",
+          "target": "components/perps-terminal/data.ts"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/market.ts",
+          "type": "registry:component",
+          "target": "components/perps-terminal/market.ts"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/engine.ts",
+          "type": "registry:component",
+          "target": "components/perps-terminal/engine.ts"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/primitives.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/primitives.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/nav.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/nav.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/market-bar.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/market-bar.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/chart-panel.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/chart-panel.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/chart-tabs.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/chart-tabs.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/order-book.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/order-book.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/order-ticket.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/order-ticket.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/account-panel.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/account-panel.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/positions-tabs.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/positions-tabs.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/status-bar.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/status-bar.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/toasts.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/toasts.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/funding-chart.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/funding-chart.tsx"
+        },
+        {
+          "path": "registry/new-york/templates/perps-terminal/sections/depth-chart.tsx",
+          "type": "registry:component",
+          "target": "components/perps-terminal/sections/depth-chart.tsx"
         }
       ]
     }

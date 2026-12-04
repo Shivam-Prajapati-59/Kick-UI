@@ -13,6 +13,8 @@ const previewHeights: Record<
   "pixel-image": { desktop: 600, tablet: 600, mobile: 420 },
   "perspective-grid": { desktop: 780, tablet: 780, mobile: 760 },
   "trading-chart": { desktop: 600, tablet: 650, mobile: 720 },
+  "order-book": { desktop: 560, tablet: 560, mobile: 560 },
+  "deposit-modal": { desktop: 448, tablet: 448, mobile: 520 },
   "wallet-card": { desktop: 520, tablet: 520, mobile: 520 },
   "glyph-card": { desktop: 420, tablet: 420, mobile: 420 },
   "folder-card": { desktop: 520, tablet: 520, mobile: 1340 },
@@ -36,6 +38,8 @@ export function getPreviewHeight(
     (item) => item.slug === slug && (item.category as string) === "templates",
   );
   if (isTemplate) return viewport === "mobile" ? 1100 : 900;
+  const height = previewHeights[slug]?.[viewport];
+  if (height != null) return height;
   if (fullPreview) return 640;
-  return previewHeights[slug]?.[viewport] ?? 350;
+  return 350;
 }

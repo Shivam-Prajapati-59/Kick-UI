@@ -1,0 +1,210 @@
+---
+title: Perps Terminal
+seoTitle: Perpetual Futures Trading Terminal Template for React
+description: A full-screen perpetual futures terminal template with live public Hyperliquid market data, a candlestick chart, an order book and a simulated account with an order ticket.
+category: templates
+fullPreview: true
+usage: |
+  import PerpsTerminal from "@/components/perps-terminal/perps-terminal";
+
+  export default function Page() {
+    return <PerpsTerminal />;
+  }
+props:
+  - name: defaultCoin
+    type: string
+    default: '"BTC"'
+    description: Market shown first, as a Hyperliquid coin id such as BTC, xyz:TSLA or @107.
+  - name: defaultInterval
+    type: string
+    default: '"15m"'
+    description: First chart timeframe, one of 1m, 5m, 15m, 1h, 4h or 1d.
+  - name: account
+    type: TerminalAccount
+    description: Your exchange account (state, summary and the place, cancel, close and setTpSl actions). Without it the terminal runs a simulated account saved in localStorage.
+  - name: onDeposit
+    type: () => void
+    description: Opens your deposit flow. A supplied onDeposit is used in demo mode too; without one, a real account hides the Deposit buttons and the simulated account opens the demo deposit modal.
+screenshots:
+  - section: chart
+    alt: "Candlestick chart for the selected perpetual with Price, Funding and Depth tabs, a chart toolbar and timeframe tabs"
+  - section: book
+    alt: "Live order book with depth bars, spread and price grouping next to the trades feed"
+  - section: ticket
+    alt: "Order ticket with margin mode, leverage, order types, size slider, TP/SL and an account panel"
+---
+
+## Install
+
+```bash
+npx shadcn@latest add https://www.kickui.xyz/r/perps-terminal.json
+```
+
+The command writes `app/perps/trade/page.tsx` plus every file under
+`components/perps-terminal/`. Visit `/perps/trade` to see the page (it sits under the Perps Landing route); move the route
+folder if you want a different URL. The command also installs the `trading-chart`, `order-book` and
+`deposit-modal` components alongside it; the order book can also be installed
+on its own. The deposit modal
+renders its token icons with `next/image`, so add `assets.coingecko.com` to
+`images.remotePatterns` in `next.config.ts` for them to load.
+
+## What's included
+
+A full-viewport perpetual futures terminal: a nav with account equity and the
+deposit action; a market bar with a searchable, sortable market selector and
+the selected market's mark, oracle, 24h change, volume, open
+interest, funding and a countdown to the next hourly funding; a chart area
+with Price, Funding and Depth tabs (the price chart has timeframes, chart
+types, indicators, log scale, screenshot, fullscreen, drawing tools and price
+lines for your entry, liquidation, TP/SL and open orders; Funding plots the
+market's hourly funding history; Depth draws cumulative bids and asks from the
+live book); an order book with price grouping,
+depth bars, spread, a coin/USD toggle and a bid/ask imbalance meter, next to a
+live trades feed; an order ticket with cross or isolated margin, leverage,
+market, limit, stop market and stop limit orders, time in force (GTC, IOC,
+post-only), a slippage limit for market orders, long and short, a size slider,
+reduce-only, TP/SL and an estimate of liquidation price, slippage, fees and
+margin usage; a compact account panel with equity, margin and the margin ratio; and tabs for positions, open
+orders, trade history, funding payments and order history. Fills,
+cancellations, TP/SL and liquidations show a short toast, and the browser tab
+title shows the live price. A footer shows whether the live feed is online; it
+has no navigation links until you add them to `footerLinks`.
+
+The market selector lists every Hyperliquid market: main perps, HIP-3 perps
+from the builder-deployed dexes (stocks, indices, commodities) and spot pairs
+quoted in a USD stablecoin (USDC, USDT0, USDH or USDE).
+Tabs filter by All, Favorites, Perps, Spot, Crypto, Tradfi, HIP-3 and Trending;
+Strict hides markets under $50k of 24h volume. Columns sort by price, change,
+8h funding, volume and open interest. Press ⌘K (Ctrl K) to open it and star a
+market to keep it in Favorites (stored in `localStorage`). Spot markets switch
+the ticket to Buy and Sell at 1x with no margin or funding, and markets that
+refuse cross margin lock the ticket to isolated.
+
+The price chart's toolbar switches between candles, hollow candles, bars,
+line, area and Heikin Ashi, and adds MA 20, EMA 50, Bollinger Bands and VWAP
+on the price pane plus RSI 14 and MACD in their own panes. The Funding tab
+shows 1, 7 or 30 days of hourly rates, in 1h, 8h or APR terms, with the
+current, average, minimum and maximum rate.
+
+Clicking a price in the book switches the ticket to a limit order at that
+price. Each panel (market bar, chart, book, ticket, positions) has its own
+error boundary, so a crash in one shows a Try again message there instead of
+blanking the page. On smaller screens the panels stack: chart, book, ticket, account and
+positions.
+
+## Simulated account
+
+Without an `account` prop the terminal runs a simulated account and shows a
+"Demo equity" label in the nav.
+`components/perps-terminal/engine.ts` is a pure TypeScript engine plus one
+`useAccount` hook. It starts with $10,000 of demo USDC and runs one net
+position per market. Orders fill in one of two ways. When the live order book
+is supplied (the market on screen, while its book feed is live), market orders
+and closes walk it up to the max slippage, so slippage comes from real depth
+and anything beyond the cap is not filled, and a limit order that crosses the
+book fills as taker against the depth up to its limit. With only a mark price
+(the book is not live, or you close a position in another market from the
+positions tab), the engine falls back to the mark: a market order or close
+fills in full at the mark moved against you by the slippage cap (the ticket's
+max slippage for orders, 0.05% for closes), and a crossing limit order fills in
+full at the mark. That fallback price is simulated; it does not represent
+observed book liquidity. Orders are still accepted while prices are simulated,
+using the seeded mark, but resting orders, TP/SL, liquidations and funding wait
+for live prices. Limit orders that don't cross rest and fill as maker when the
+mark crosses them. IOC limits fill what crosses and cancel the rest, post-only
+limits are rejected if they would match, and stop orders wait for the mark to
+reach their trigger (a stop market then fills at that mark). Spot buys spend
+USDC (other stablecoin quotes count 1:1) and spot sells are limited to the
+balance you hold. It tracks entry price,
+margin, realised PnL and liquidation price (maintenance margin is half the
+initial margin at max leverage), triggers TP/SL and liquidations from the live
+mark, and applies the live funding rate at every full hour. Fees are 0.045%
+taker and 0.015% maker, set by `TAKER_FEE` and `MAKER_FEE` at the top of
+`engine.ts`. Example data appears only after live prices load:
+`createDemoAccount` seeds example positions, open orders, fills, funding
+payments and order history priced from the live marks, so every tab shows what
+it looks like; it only runs on an untouched account. Drop the `loadDemo` call
+in `perps-terminal.tsx` to start empty. The account is saved in `localStorage`
+under `perps-terminal:account`, so positions and history survive a reload, and
+the Reset button in the account panel clears it back to an empty $10,000
+account.
+
+## Connect your exchange
+
+Pass your own account to trade for real. `TerminalAccount` (exported from
+`engine.ts`) is what the terminal reads and calls; map your venue's positions,
+open orders, fills and funding into its `AccountState` shape and sign orders in
+the actions:
+
+```tsx
+"use client";
+
+import PerpsTerminal from "@/components/perps-terminal/perps-terminal";
+// Your hook: returns a TerminalAccount (the type is exported from engine.ts)
+// and a function that opens your deposit flow.
+import { useExchange } from "@/lib/use-exchange";
+
+export function Trade() {
+  const { account, openDeposit } = useExchange();
+  // account.place(input, ctx) receives the ticket's order and the market's
+  // mark, max leverage and live book; send it to your exchange there.
+  return <PerpsTerminal account={account} onDeposit={openDeposit} />;
+}
+```
+
+Render `<Trade />` in `app/perps/trade/page.tsx` in place of `<PerpsTerminal />`.
+`account` and `onDeposit` carry functions, so build them inside this client
+component; a Server Component page cannot pass them down. `ctx.book` is missing
+while the book is not live, and during a feed outage `ctx.markPx` can be a seeded
+price, so check an order against your venue's own prices before sending it.
+
+The ticket validates orders against the account `state`, the selected
+`MarketCtx` marks, and the engine's fee and margin rules with the same
+`estimateOrder` checks as the simulator before it calls `place`. `summary` is
+display-only; adapters must keep `state` consistent with `summary` so the
+displayed Available amount matches validation. With an `account` passed, the
+simulated account is not saved or seeded and the "Demo" label and Reset button
+are hidden.
+
+Market data comes from `market.ts`. To show another venue's markets, keep the
+hook names and return shapes there (`useMarkets`, `useAssetCtx`,
+`useOrderBook`, `useCandles`, `useTrades`, `useFundingHistory`) and swap their
+REST and WebSocket calls.
+
+## Data sources
+
+`components/perps-terminal/market.ts` holds the public Hyperliquid hooks and
+all of it is keyless:
+
+- REST: `metaAndAssetCtxs` (for the main dex and every `perpDexs` entry),
+  `spotMetaAndAssetCtxs`, `candleSnapshot`, `recentTrades`, `fundingHistory`
+  and `l2Book` on
+  `https://api.hyperliquid.xyz/info`. The market list refreshes every 30
+  seconds, and the order book also polls `l2Book` every second because the
+  WebSocket book only updates every few seconds.
+- WebSocket: `allMids`, `activeAssetCtx`, `l2Book`, `trades` and `candle` on
+  `wss://api.hyperliquid.xyz/ws`.
+
+Market data is real; the account is simulated locally. When the public API is
+unreachable the terminal falls back to the seeded series in
+`components/perps-terminal/data.ts` and reports a simulated feed.
+
+## Rebranding
+
+The terminal's colours live in two blocks at the top of
+`components/perps-terminal/perps-terminal.tsx`: `themeVars` sets
+`--terminal-accent`, `--terminal-long`, `--terminal-short` and `--terminal-subtle`
+for light mode, and `darkThemeVars` remaps those plus the shadcn tokens the
+sections and the chart read, so every surface follows the same palette in dark
+mode. Edit both to rebrand. The brand name and the footer's Docs, Support,
+Terms and Privacy Policy links live in `brand` and `footerLinks` at the top of
+`components/perps-terminal/data.ts`; `footerLinks` starts empty, so the footer
+shows no links until you add yours.
+
+## Fonts
+
+`app/perps/trade/page.tsx` loads the free Google font Figtree and exposes it as
+`--font-terminal`, which the terminal uses for all of its text; the base size
+is 14px at weight 500. To inherit your site's font instead, delete the `Figtree`
+import, the `terminalFont = Figtree(...)` initializer and the
+`terminalFont.variable` class.

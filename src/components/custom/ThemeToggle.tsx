@@ -79,7 +79,15 @@ export const ThemeToggleButton = ({
       });
     });
 
-    await transition.ready;
+    // Busy pages (live charts and feeds) can make the browser abort the
+    // transition; the theme has already switched, so just skip the reveal.
+    transition.updateCallbackDone.catch(() => {});
+    transition.finished.catch(() => {});
+    try {
+      await transition.ready;
+    } catch {
+      return;
+    }
 
     const clipPath = [
       `circle(0px at ${x}px ${y}px)`,

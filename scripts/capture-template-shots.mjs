@@ -55,11 +55,6 @@ const VIEWS = {
 const MAX_WEBP_DIMENSION = 16383;
 const THEMES = ["light", "dark"];
 
-/** CSS px height of a card: its capture width over the card's aspect ratio. */
-function cardHeight(view) {
-  return Math.round(view.width / view.aspect);
-}
-
 let browser;
 let tempDir;
 let hardTimer;
@@ -521,50 +516,76 @@ async function captureTheme(browserPort, job, theme, view) {
     await evaluate(cdp, `window.scrollTo({ top: 0, behavior: "instant" })`);
     await delay(200);
 
-    const positions = await evaluate(
+    const rects = await evaluate(
       cdp,
       `(() => {
       const found = {};
       for (const id of ${JSON.stringify(job.sections)}) {
         const el = document.getElementById(id);
-        if (el) found[id] = Math.round(el.getBoundingClientRect().top + window.scrollY);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          found[id] = {
+            x: Math.round(r.x),
+            y: Math.round(r.top + window.scrollY),
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+          };
+        }
       }
       return found;
     })()`,
     );
     const sections = job.sections.map((id) => {
-      const y = positions?.[id];
-      if (!Number.isFinite(y)) {
+      const rect = rects?.[id];
+      if (
+        !rect ||
+        !Number.isFinite(rect.x) ||
+        !Number.isFinite(rect.y) ||
+        !Number.isFinite(rect.width) ||
+        !Number.isFinite(rect.height)
+      ) {
         throw new Error(`Missing element #${id} on /preview/${job.slug}`);
       }
-      return { id, y };
+      return { id, rect };
     });
 
-    // One crop per section: from its top, as tall as a catalog card shows.
-    const cardPx = cardHeight(view);
+    // One crop per section, following the element's own box.
     const captures = [];
     for (const [index, section] of sections.entries()) {
-      // The first card starts at the very top so the nav stays in frame.
-      const y = index === 0 ? 0 : section.y;
-      const height = Math.min(cardPx, pageHeight - y);
+      const rect = section.rect;
+      const cropW = Math.min(
+        view.width,
+        Math.max(rect.width, rect.height * view.aspect),
+      );
+      const cropH = Math.round(cropW / view.aspect);
+      const x = Math.max(
+        0,
+        Math.min(rect.x + rect.width / 2 - cropW / 2, view.width - cropW),
+      );
+      // The first section starts at the very top only for a full-width band,
+      // so the nav stays in frame; otherwise follow the section's own box.
+      const y = index === 0 && cropW === view.width ? 0 : rect.y;
+      const height = Math.min(cropH, pageHeight - y);
       if (height < 1) {
         throw new Error(
           `#${section.id} on /preview/${job.slug} starts past the page end (y=${y}, height=${pageHeight})`,
         );
       }
 
-      // The page already renders at PIXEL_RATIO, so output pixels = CSS px x
-      // PIXEL_RATIO x clip scale. Shrink the clip scale below 1 only if a
-      // crop would exceed the WebP size limit.
-      const scale = Math.min(1, MAX_WEBP_DIMENSION / (height * PIXEL_RATIO));
+      // Scale so the crop fills the card width in the output, capped by the
+      // WebP size limit.
+      const scale = Math.min(
+        view.width / cropW,
+        MAX_WEBP_DIMENSION / (height * PIXEL_RATIO),
+      );
       const shot = await cdp.send("Page.captureScreenshot", {
         format: "webp",
         quality: 86,
         captureBeyondViewport: true,
         clip: {
-          x: 0,
+          x,
           y,
-          width: view.width,
+          width: cropW,
           height,
           scale,
         },
@@ -584,7 +605,7 @@ async function captureTheme(browserPort, job, theme, view) {
       console.log(
         `✓ ${path.relative(root, outPath).replaceAll(path.sep, "/")} (${fs.statSync(outPath).size} bytes)`,
       );
-      captures.push({ id: section.id, width: view.width, height, file });
+      captures.push({ id: section.id, width: cropW, height, file });
     }
     return captures;
   } finally {

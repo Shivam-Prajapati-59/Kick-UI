@@ -160,10 +160,15 @@ function prepareDemos(appDir) {
       path.join(root, "src", "demos", `${item.name}.tsx`),
       "utf8",
     );
-    const demo = source.replaceAll(
-      /@registry\/new-york\/components\/[a-z0-9-]+\/([a-z0-9-]+)/g,
-      "@/components/ui/$1",
-    );
+    const demo = source
+      .replaceAll(
+        /@registry\/new-york\/components\/[a-z0-9-]+\/([a-z0-9-]+)/g,
+        "@/components/ui/$1",
+      )
+      .replaceAll(
+        /@registry\/new-york\/templates\/([a-z0-9-]+)\/([a-z0-9/-]+)/g,
+        "@/components/$1/$2",
+      );
     fs.writeFileSync(path.join(demosDir, `${item.name}.tsx`), demo);
 
     const page = `"use client";
@@ -684,12 +689,17 @@ try {
   const missing = [];
   for (const item of items) {
     for (const file of item.files) {
-      const target = path.join(
-        appDir,
-        "src/components/ui",
-        path.basename(file.path),
-      );
-      if (!fs.existsSync(target)) missing.push(`${item.name}: ${target}`);
+      // Template files carry explicit targets; shadcn resolves those against
+      // the src dir when the project has one, so accept either root.
+      const expected = file.target
+        ? [
+            path.join(appDir, "src", file.target),
+            path.join(appDir, file.target),
+          ]
+        : [path.join(appDir, "src/components/ui", path.basename(file.path))];
+      if (!expected.some((candidate) => fs.existsSync(candidate))) {
+        missing.push(`${item.name}: ${file.target ?? expected[0]}`);
+      }
     }
   }
   if (missing.length > 0) {
@@ -697,7 +707,7 @@ try {
     throw new Error(`${missing.length} installed file(s) missing.`);
   }
   console.log(
-    `✓ All ${items.length} components installed into src/components/ui`,
+    `✓ All ${items.length} components installed at their expected paths`,
   );
 
   prepareDemos(appDir);

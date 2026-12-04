@@ -1,0 +1,97 @@
+---
+title: Order Book
+seoTitle: React Order Book Component for Trading Interfaces
+description: A React order book ladder with cumulative depth bars, spread, a bid/ask imbalance meter and clickable price levels that fits as many levels as its height allows.
+category: web3-widgets
+usage: |
+  "use client";
+  import { useState } from "react";
+  import { OrderBook } from "@/components/ui/order-book";
+
+  const bids = [
+    { px: 3412.25, sz: 4.2 },
+    { px: 3411.75, sz: 9.8 },
+    { px: 3411.25, sz: 15.1 },
+  ];
+  const asks = [
+    { px: 3412.75, sz: 3.6 },
+    { px: 3413.25, sz: 11.4 },
+    { px: 3413.75, sz: 7.9 },
+  ];
+
+  export function EthBook() {
+    const [price, setPrice] = useState<number | null>(null);
+    return (
+      <div className="flex h-[420px] flex-col rounded-xl border">
+        <OrderBook
+          bids={bids}
+          asks={asks}
+          sizeLabel="ETH"
+          onPriceClick={setPrice}
+          className="flex-1"
+        />
+      </div>
+    );
+  }
+props:
+  - name: bids
+    type: OrderBookLevel[]
+    description: Bid levels as { px, sz }, best (highest) price first.
+  - name: asks
+    type: OrderBookLevel[]
+    description: Ask levels as { px, sz }, best (lowest) price first.
+  - name: sizeLabel
+    type: string
+    default: '"Size"'
+    description: Unit shown in the size and total column headers in base mode, usually the base asset.
+  - name: quoteLabel
+    type: string
+    default: '"USD"'
+    description: Unit shown in the size and total column headers in quote mode.
+  - name: unit
+    type: '"base" | "quote"'
+    default: '"base"'
+    description: Show sizes and running totals in the base asset or as quote notional (price times size).
+  - name: levels
+    type: number
+    description: Levels per side. Leave it out to fit as many as the height allows, up to 25 (at least 1).
+  - name: onPriceClick
+    type: "(px: number) => void"
+    description: Called with a level's price when it is clicked. Rows are buttons only when this is set.
+  - name: showImbalance
+    type: boolean
+    default: "true"
+    description: Show the bid/ask share of visible notional under the book.
+  - name: formatPrice
+    type: "(px: number) => string"
+    description: Price formatter. The default picks decimals from the size of the price.
+  - name: formatSize
+    type: "(sz: number) => string"
+    description: Base size formatter, up to 4 decimals by default.
+  - name: formatNotional
+    type: "(usd: number) => string"
+    description: Quote formatter for the quote unit, compact ($1.2M) by default.
+  - name: bidColor
+    type: string
+    default: "oklch(0.542 0.15 149.3) light / oklch(0.733 0.197 149.3) dark"
+    description: Bid colour. Omitted, it is a theme-aware green; pass any CSS colour, including a variable such as var(--success), to override it.
+  - name: askColor
+    type: string
+    default: "oklch(0.582 0.192 37.7) light / oklch(0.693 0.202 37.7) dark"
+    description: Ask colour. Omitted, it is a theme-aware orange-red; pass any CSS colour, including a variable, to override it.
+  - name: className
+    type: string
+    description: Classes for the root. Give it a height (or flex-1 in a sized parent) so levels can fit.
+---
+
+## Usage notes
+
+The order book only draws what you pass it, so it works with any venue: feed
+it from a WebSocket, a REST poll or a local matching engine. Totals are
+running sums from the spread outward, and each row's bar is its total against
+the deepest visible total, so the bars read as cumulative depth.
+
+Without `levels` it measures its own height and shows as many rows per side
+as fit around the spread row, so give the root a fixed height or `flex-1`
+inside a sized container. The Perps Terminal template uses this component for
+its book.

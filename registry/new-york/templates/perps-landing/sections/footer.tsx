@@ -1,12 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ArrowUp } from "lucide-react";
 import { brand, chains, footerColumns, socials } from "../data";
 import { BrandMark, Button } from "../primitives";
 
+const subscribeNothing = () => () => {};
+const getServerYear = () => null;
+function getMountedYear() {
+  return new Date().getFullYear();
+}
+// The year is a client-only value; the server snapshot keeps prerender and
+// hydration on the year-less copy, then it fills in after mount.
+function useCurrentYear() {
+  return useSyncExternalStore(subscribeNothing, getMountedYear, getServerYear);
+}
+
 export function Footer() {
   const [subscribed, setSubscribed] = useState(false);
+  const year = useCurrentYear();
 
   return (
     <footer className="border-border border-t">
@@ -112,8 +124,9 @@ export function Footer() {
       </p>
 
       <div className="text-muted-foreground flex items-center justify-between gap-4 px-6 py-5 text-xs sm:px-10">
-        <span suppressHydrationWarning>
-          © {new Date().getFullYear()} {brand.name} Labs. Demo content.
+        <span>
+          {year === null ? "© " : `© ${year} `}
+          {brand.name} Labs. Demo content.
         </span>
         <a
           href="#top"
