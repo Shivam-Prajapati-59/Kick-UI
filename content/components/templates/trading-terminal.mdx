@@ -1,7 +1,7 @@
 ---
 title: Trading Terminal
 seoTitle: Crypto Token Trading Terminal Template for React
-description: A full-screen crypto token trading terminal template with live Hyperliquid prices and candles, market stats, a buy/sell order panel and a saved demo account, plus sample holder and swap activity.
+description: "Full-screen token trading terminal for React with live Hyperliquid prices, candles and CoinGecko stats, a buy/sell ticket and a saved demo account."
 category: templates
 fullPreview: true
 usage: |
@@ -208,7 +208,7 @@ terminal, so its candles and volume bars follow both blocks and the theme.
 
 ## Order panel
 
-The ticket has Buy and Sell sides and market orders only — Limit and TP/SL
+The ticket has Buy and Sell sides and market orders only. Limit and TP/SL
 orders live in the Perps Terminal template. It validates the amount and the
 cash balance, and disables the button with the reason shown on it. A fill is
 simulated after 900 ms: cash and the open positions table update, a
@@ -232,6 +232,8 @@ static scrollable row instead of scrolling, its pause control is not rendered,
 the price flash in the token header is suppressed, the order button drops its
 spinner, and Motion animations switch to their reduced variants. Live data
 keeps updating either way; only the motion stops.
+
+## Connect your backend
 
 Orders go through one place, `placeOrder` in
 `components/trading-terminal/trading-terminal.tsx`. Pass `onOrder` to send them

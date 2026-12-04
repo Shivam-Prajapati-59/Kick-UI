@@ -1,7 +1,7 @@
 ---
 title: Scramble Text
 seoTitle: React Scramble Text Hover Animation
-description: A React text animation that scrambles characters on hover, then reveals the original text with a decode sweep.
+description: A React text link that swaps characters for technical glyphs on hover, then restores the original text with a left-to-right decode sweep.
 category: text-animations
 usage: |
   import ScrambleText from "@/components/ui/scramble-text";
@@ -12,9 +12,11 @@ usage: |
 props:
   - name: text
     type: string
-    description: Text to animate.
+    description: Text displayed and decoded on hover.
   - name: className
     type: string
     default: '"text-4xl sm:text-5xl"'
-    description: Classes for size and visual styling.
+    description: Classes merged onto the interactive text element.
 ---
+
+ScrambleText is an accessible link with a stable text layout underneath the animated glyphs. Hover or focus starts the character sweep, while reduced motion keeps the original text visible.

@@ -1,7 +1,7 @@
 ---
 title: Animated List
 seoTitle: Animated React List with Keyboard Navigation
-description: An animated React list with keyboard navigation, automatic scrolling, and a customizable item renderer.
+description: An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.
 category: navigation-lists
 usage: |
   import type { ReactNode } from "react";
@@ -20,8 +20,10 @@ usage: |
 props:
   - name: items
     type: T[]
-    description: Collection rendered by the list.
+    description: Values passed to the item renderer and displayed in order.
   - name: renderItem
     type: function
-    description: Callback that renders each item.
+    description: Callback that renders an item with its index, selection state, and interaction handlers.
 ---
+
+AnimatedList keeps the selected item in view as users move with the arrow keys, and lets each row control its own markup through `renderItem`. Mouse entry and clicks also update selection.

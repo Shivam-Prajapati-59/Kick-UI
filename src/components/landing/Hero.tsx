@@ -31,7 +31,7 @@ const Hero = () => {
       </div>
 
       <Container className="relative z-10 flex min-h-[calc(112svh-var(--navbar-height))] flex-col justify-center pt-[calc(var(--navbar-height)+5rem)] pb-20 text-center lg:text-left">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+        <div className="grid w-full items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="flex flex-col items-center gap-8 lg:items-start">
             {/* Intro Badge — centered on mobile, left on lg */}
             <div className="flex w-full justify-center lg:justify-start">
@@ -44,9 +44,9 @@ const Hero = () => {
 
             {/* Hero Text */}
             <div className="max-w-3xl space-y-4">
-              <h1 className="text-3xl leading-tight font-light md:text-5xl">
+              <h1 className="text-3xl leading-tight font-light md:text-5xl lg:text-4xl xl:text-5xl">
                 <span className="block">{title.line1}</span>
-                <span className="block font-medium md:text-6xl">
+                <span className="block font-medium md:whitespace-nowrap 2xl:text-[3.5rem]">
                   {title.line2}
                 </span>
               </h1>

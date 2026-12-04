@@ -1,7 +1,7 @@
 ---
 title: Deposit Modal
 seoTitle: React Crypto Deposit Modal Component
-description: An accessible React modal for crypto deposits with token and network details, a copyable address, minimum deposit guidance, and expiry handling.
+description: A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.
 category: web3-widgets
 fullPreview: true
 usage: |
@@ -54,10 +54,10 @@ props:
     description: Optional label displayed above the amount.
   - name: token
     type: "{ symbol: string; iconUrl: string }"
-    description: Token symbol and icon URL.
+    description: Token symbol and image URL shown in the deposit ticket.
   - name: network
     type: "{ name: string; iconUrl: string; color?: string }"
-    description: Network name, icon URL, and optional accent color.
+    description: Network name and image URL, with an optional color for the modal accents.
   - name: explorerBaseUrl
     type: string
     default: '"https://solscan.io/account"'
@@ -70,7 +70,7 @@ props:
     description: Expiry timestamp; copy and explorer actions disable after expiry.
   - name: notice
     type: React.ReactNode
-    description: Extra content appended to the deposit warning.
+    description: Content appended after the built-in send-only warning.
   - name: onRefresh
     type: "() => void"
     description: Optional handler used to refresh expired deposit details.

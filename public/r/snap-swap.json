@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "snap-swap",
   "title": "Snap Swap",
-  "description": "An interlocking puzzle-block token swap card for React with market and limit orders, slippage presets, a token picker, optional live quote routing and spring motion.",
+  "description": "A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.",
   "dependencies": [
     "lucide-react",
     "motion"

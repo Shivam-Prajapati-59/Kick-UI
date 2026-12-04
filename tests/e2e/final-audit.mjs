@@ -75,7 +75,7 @@ function metaTags(html) {
   console.log("\n[Metadata quality]");
   for (const [path, expectTitle] of [
     ["/", "Kick UI — Animated Web3 UI you can copy, own, and ship."],
-    ["/components", "Animated React &amp; Web3 UI Components | Kick UI"],
+    ["/components", "Animated React &amp; Web3 Components | Kick UI"],
     [guideHref("cli"), `${getGuidePage("cli").title} | Kick UI`],
     [
       "/components/timeframe-tabs",

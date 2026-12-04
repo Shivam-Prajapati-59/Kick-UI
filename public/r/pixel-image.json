@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pixel-image",
   "title": "Pixel Image",
-  "description": "A React image transition that reveals a second image through a pixelated hover dissolve.",
+  "description": "A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.",
   "dependencies": [
     "motion"
   ],

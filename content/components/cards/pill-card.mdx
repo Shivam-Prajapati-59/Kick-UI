@@ -1,7 +1,7 @@
 ---
 title: Pill Card
 seoTitle: Animated SVG Pill Card for React
-description: A React card with animated SVG paths and synchronized glow effects.
+description: An MCP server card where light trails run along SVG paths to four icons, and each icon glows as its trail arrives. Uses theme tokens.
 category: cards
 usage: |
   import PillCard from "@/components/ui/pill-card";
@@ -18,3 +18,5 @@ props:
     type: string
     description: Additional classes for the card.
 ---
+
+The card has no content props. The header chip, title and description are written in `pill-card.tsx`, so edit them there. The trails loop forever. With reduced motion enabled they play once and the icons stay static.

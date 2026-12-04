@@ -1,7 +1,7 @@
 ---
 title: Holder Testimonials
 seoTitle: Expanding Accordion Testimonial Tabs for Web3 Holders
-description: An expanding-accordion tablist of holder testimonials with horizontal and vertical responsive modes, hover growth, keyboard navigation and reduced-motion support.
+description: Testimonial tabs for token holders that expand like an accordion. Each shows a quote, a copyable wallet address and a holding. Stacks vertically on mobile.
 category: cards
 usage: |
   import HolderTestimonials, {
@@ -36,7 +36,7 @@ props:
     description: Additional classes for the tablist root.
 ---
 
-The `HolderTestimonial` shape: `name` (ENS or display name), `address` (full wallet address, shown truncated and copied on click), `quote` (testimonial body), and the optional `role`, `avatar` (image URL; the holder's initials are used when missing or it fails to load), `chain` (network name), `holding` (`{ amount, symbol }` holder chip), `verified` (shows a verified badge), `since` (shown as "Since <value>"), and `bg` / `text` (hex overrides for the tab colours). By default the colours come from `chain`: a muted take on each network's brand hue (Ethereum, Base, Arc, Bitcoin, Solana; `eth`, `btc` and `sol` work as aliases) with text that keeps 7:1 contrast or better, and a neutral sand for unknown chains. The map is exported as `chainPalettes`.
+The `HolderTestimonial` shape: `name` (ENS or display name), `address` (full wallet address, shown truncated and copied on click), `quote` (testimonial body), and the optional `role`, `avatar` (image URL; the holder's initials are used when missing or it fails to load), `chain` (network name), `holding` (`{ amount, symbol }` holder chip), `verified` (shows a verified badge), `since` (shown as "Since <value>"), and `bg` / `text` (hex overrides for the tab colors). By default the colors come from `chain`: a muted take on each network's brand hue (Ethereum, Base, Arc, Bitcoin, Solana; `eth`, `btc` and `sol` work as aliases) with text that keeps 7:1 contrast or better, and a neutral sand for unknown chains. The map is exported as `chainPalettes`.
 
 Accessibility: the component is a `tablist` with `tab` elements; arrow keys move between tabs (Up/Down in vertical mode), Enter/Space selects, and only the active tab is in the tab order. The address copy button is a real button with keyboard support and announces "Copied" through an aria-live region. The copy button stops propagation so it does not re-select its tab.
 

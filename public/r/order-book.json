@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "order-book",
   "title": "Order Book",
-  "description": "A React order book ladder with cumulative depth bars, spread, a bid/ask imbalance meter and clickable price levels that fits as many levels as its height allows.",
+  "description": "A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.",
   "dependencies": [],
   "files": [
     {

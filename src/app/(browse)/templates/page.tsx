@@ -3,9 +3,9 @@ import { getTemplateDocs } from "@/lib/component-docs";
 import { TemplateShowcaseRow } from "@/components/catalog/TemplateShowcaseRow";
 import { SITE_CONFIG } from "@/lib/site-config";
 
-const title = "Templates";
+const title = "Web3 Page Templates for React Apps";
 const description =
-  "Full-page templates built from Kick UI components. Preview and install with shadcn.";
+  "Browse full-page React templates for Web3 apps. Preview trading interfaces, then install and customize the source with the shadcn CLI.";
 const url = `${SITE_CONFIG.url}/templates`;
 const socialTitle = `${title} | ${SITE_CONFIG.name}`;
 const image = `${SITE_CONFIG.url}/og-image.png`;
@@ -43,10 +43,12 @@ export default function TemplatesPage() {
   return (
     <div className="space-y-8 pb-4">
       <header className="max-w-3xl space-y-3">
-        <h1 className="text-4xl font-bold tracking-tight">Templates</h1>
+        <h1 className="text-4xl font-bold tracking-tight">
+          Web3 Page Templates for React Apps
+        </h1>
         <p className="text-muted-foreground text-lg">
-          Full-page templates built from Kick UI components you can preview,
-          copy, and install.
+          Preview full-page trading interfaces built from Kick UI components,
+          then install and customize the source in your project.
         </p>
       </header>
 

@@ -86,61 +86,61 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 ### Web3 Widgets
 
-- `deposit-modal` — An accessible React modal for crypto deposits with token and network details, a copyable address, minimum deposit guidance, and expiry handling.
-- `order-book` — A React order book ladder with cumulative depth bars, spread, a bid/ask imbalance meter and clickable price levels that fits as many levels as its height allows.
-- `route-tracker` — A React card that tracks a multi-hop swap or bridge route live, with a snake-shaped token map, directional animated connectors and a step timeline.
-- `snap-swap` — An interlocking puzzle-block token swap card for React with market and limit orders, slippage presets, a token picker, optional live quote routing and spring motion.
-- `swap-panel` — An accessible React token swap card with market and limit tabs, a token picker, live rate countdowns, slippage settings, and a soft gradient primary action.
-- `timeframe-tabs` — Scrollable React timeframe tabs for trading charts with an animated active state, controlled selection, and optional trailing actions.
-- `trading-chart` — A React candlestick chart for trading dashboards with live OHLCV data, volume, timeframe tabs, crosshair readouts, and drawing tools.
-- `venue-selector` — An animated React multi-select for trading venues with keyboard navigation, controlled selection, and clear selection feedback.
+- `deposit-modal` — A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.
+- `order-book` — A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.
+- `route-tracker` — A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.
+- `snap-swap` — A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.
+- `swap-panel` — A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.
+- `timeframe-tabs` — A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.
+- `trading-chart` — A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.
+- `venue-selector` — A React multi-select for trading venues with controlled or local selection, keyboard navigation, and a labeled selected-count display.
 
 ### Carousels
 
 - `nft-carousel` — A coverflow carousel for NFT and meme-coin launches, with side cards, autoplay, drag and swipe, bonding-curve progress and keyboard navigation.
-- `stacked-carousel` — An automatically advancing React card carousel with fly-up transitions that pauses on hover or focus.
+- `stacked-carousel` — A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
 - `vault-carousel` — An animated, draggable carousel of isometric illustrated feature cards with filter chips, expandable detail panels, light and dark themes and reduced-motion support.
-- `wave-carousel` — A hero section with two horizontal rows of square image tiles drifting in an endless loop, each tile's vertical offset following a travelling sine wave, plus a centred heading and description.
+- `wave-carousel` — A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.
 
 ### Cards
 
-- `card-stack` — An animated React card stack that spreads overlapping cards into a fan layout.
-- `folder-card` — A React folder card where a 3D object rises out on hover, with noisy gradient backgrounds and spring motion.
+- `card-stack` — Overlapping cards that fan out into a row on load and lift on hover. Ships with six token cards, and takes any items you pass.
+- `folder-card` — A folder card with a big number, title and description. On hover the folder front slides down and an image rises out, over a grainy gradient.
 - `glyph-card` — A React wallet card with a drifting ASCII and pixel-block background, a token balance row, a copyable address and an add-funds button.
-- `holder-testimonials` — An expanding-accordion tablist of holder testimonials with horizontal and vertical responsive modes, hover growth, keyboard navigation and reduced-motion support.
-- `pill-card` — A React card with animated SVG paths and synchronized glow effects.
+- `holder-testimonials` — Testimonial tabs for token holders that expand like an accordion. Each shows a quote, a copyable wallet address and a holding. Stacks vertically on mobile.
+- `pill-card` — An MCP server card where light trails run along SVG paths to four icons, and each icon glows as its trail arrives. Uses theme tokens.
 - `wallet-card` — A React wallet balance card with a 24h chart that draws itself, a copyable address, rewards totals, and a noise-shader border that follows the cursor.
 
 ### Buttons
 
-- `pill-button` — A glass-style React pill button with animated edge glows, expanding hover shadows, and a ripple on press.
-- `slide-text-button` — A React button with sliding text or icon content and an expanding background on hover or keyboard focus.
+- `pill-button` — A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.
+- `slide-text-button` — A React button that slides from its initial content to a second label or icon while its circular background expands on hover or focus.
 
 ### Text Animations
 
-- `scramble-text` — A React text animation that scrambles characters on hover, then reveals the original text with a decode sweep.
-- `text-focus` — A React text effect that brings the hovered word into focus while blurring surrounding words.
+- `scramble-text` — A React text link that swaps characters for technical glyphs on hover, then restores the original text with a left-to-right decode sweep.
+- `text-focus` — A React text effect that frames the hovered word, blurs the other words, and moves the focus corners as the sentence layout changes.
 
 ### Backgrounds & Effects
 
-- `cursor-web-fluid` — A cursor-following fluid effect for React with adjustable color, trail fade, cursor force, and vorticity.
-- `perspective-grid` — A perspective-tilted React grid for displaying blockchain networks with animated chain cards and a customizable heading.
-- `pixel-image` — A React image transition that reveals a second image through a pixelated hover dissolve.
+- `cursor-web-fluid` — A React cursor fluid effect that turns pointer movement into a GPU-rendered trail with theme colors, blend modes, and tunable dissipation.
+- `perspective-grid` — A React perspective grid for blockchain networks that animates chain cards into view and accepts custom logos, symbols, headings, and subtitles.
+- `pixel-image` — A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.
 
 ### Navigation & Lists
 
-- `animated-list` — An animated React list with keyboard navigation, automatic scrolling, and a customizable item renderer.
-- `mag-dock` — A spring-animated React dock with icons, tooltips, and active states for app navigation.
+- `animated-list` — An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.
+- `mag-dock` — A React dock menu with spring magnification, icon tooltips, and item callbacks for compact app navigation.
 
 ### Sections
 
-- `feature-showcase` — An animated React feature section with selectable content and synchronized visual states.
-- `scroll-card` — A scroll-driven React feature section with sticky cards, synchronized image transitions, and text reveals.
+- `feature-showcase` — An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.
+- `scroll-card` — A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.
 
 ### Templates
 
-- `perps-landing` — A full perpetual futures and yield vault landing page template with isometric illustrations, yield vault cards and fee tiers.
-- `perps-terminal` — A full-screen perpetual futures terminal template with live public Hyperliquid market data, a candlestick chart, an order book and a simulated account with an order ticket.
-- `trading-terminal` — A full-screen crypto token trading terminal template with live Hyperliquid prices and candles, market stats, a buy/sell order panel and a saved demo account, plus sample holder and swap activity.
+- `perps-landing` — Perps DEX landing page template for React with an isometric candle chart hero, a market ticker, four yield vault cards, fee tiers and an FAQ.
+- `perps-terminal` — Full-screen perps terminal for React: live Hyperliquid data, candlestick chart, order book and order ticket on a simulated account you can swap for your own.
+- `trading-terminal` — Full-screen token trading terminal for React with live Hyperliquid prices, candles and CoinGecko stats, a buy/sell ticket and a saved demo account.
 
 <!-- components:end -->

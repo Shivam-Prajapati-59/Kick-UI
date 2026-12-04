@@ -12,7 +12,7 @@ const componentCount = componentIndex.length - 1;
 
 export const heroConfig = {
   badgeLabel: "New",
-  badgeText: "Trading Chart is Out",
+  badgeText: "Trading chart with indicators",
   badgeHref: "/components/trading-chart",
 
   title: {
@@ -20,18 +20,18 @@ export const heroConfig = {
     line2: "you can copy, own, and ship.",
   },
   description:
-    `${componentCount}+ animated React components for wallets, trading interfaces, vaults and dapps. ` +
-    "shadcn-compatible — install the source with one command and make it yours.",
+    `${componentCount}+ animated React components for wallets, trading terminals, vaults and swaps. ` +
+    "One shadcn command copies the source into your repo, ready to edit.",
 
   cta: {
     primary: {
-      label: "Browse Components",
+      label: "Browse components",
       href: "/components",
     },
     secondary: {
       // `/templates` never existed — that CTA 404'd. The CLI guide is
       // the real next step after browsing.
-      label: "Installation Guide",
+      label: "Install with the CLI",
       href: "/docs/cli",
     },
   },

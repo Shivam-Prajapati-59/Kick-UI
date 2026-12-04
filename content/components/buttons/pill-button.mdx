@@ -1,7 +1,7 @@
 ---
 title: Pill Button
 seoTitle: React Glass Pill Button with Hover Effects
-description: A glass-style React pill button with animated edge glows, expanding hover shadows, and a ripple on press.
+description: A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.
 category: buttons
 usage: |
   import { PillButton } from "@/components/ui/pill-button";
@@ -24,9 +24,11 @@ props:
     description: Content rendered inside the pill — an icon, a label, or both.
   - name: className
     type: string
-    description: Additional classes merged over the glass defaults.
+    description: Classes merged with the button's default glass styles.
   - name: type
     type: '"button" | "submit" | "reset"'
     default: '"button"'
-    description: Native button type.
+    description: Native button behavior selected for the underlying element.
 ---
+
+PillButton forwards standard motion button props while adding theme-aware glass edges, hover and focus glow, pressed depth, and a ripple from the pointer position.

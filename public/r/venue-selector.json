@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "venue-selector",
   "title": "Venue Selector",
-  "description": "An animated React multi-select for trading venues with keyboard navigation, controlled selection, and clear selection feedback.",
+  "description": "A React multi-select for trading venues with controlled or local selection, keyboard navigation, and a labeled selected-count display.",
   "dependencies": [
     "lucide-react",
     "motion"

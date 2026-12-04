@@ -1,7 +1,7 @@
 ---
 title: Scroll Card
 seoTitle: Scroll-Animated Feature Cards for React
-description: A scroll-driven React feature section with sticky cards, synchronized image transitions, and text reveals.
+description: A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.
 category: sections
 fullPreview: true
 usage: |
@@ -13,9 +13,11 @@ usage: |
 props:
   - name: features
     type: ScrollCardFeature[]
-    description: Items displayed while scrolling.
+    description: Feature titles, descriptions, and images shown in scroll order.
   - name: scrollHeight
     type: string
     default: '"500vh"'
-    description: Scroll distance used by the animation.
+    description: Height of the scroll container that drives the transitions.
 ---
+
+ScrollCard pins the content in the viewport while scroll progress changes the active image and expands its matching description. It uses reduced-motion behavior when requested by the user.

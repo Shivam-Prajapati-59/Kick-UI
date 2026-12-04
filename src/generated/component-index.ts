@@ -12,43 +12,43 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "cursor-web-fluid",
     "title": "Cursor Web Fluid",
-    "description": "A cursor-following fluid effect for React with adjustable color, trail fade, cursor force, and vorticity.",
+    "description": "A React cursor fluid effect that turns pointer movement into a GPU-rendered trail with theme colors, blend modes, and tunable dissipation.",
     "category": "backgrounds-effects"
   },
   {
     "slug": "perspective-grid",
     "title": "Perspective Grid",
-    "description": "A perspective-tilted React grid for displaying blockchain networks with animated chain cards and a customizable heading.",
+    "description": "A React perspective grid for blockchain networks that animates chain cards into view and accepts custom logos, symbols, headings, and subtitles.",
     "category": "backgrounds-effects"
   },
   {
     "slug": "pixel-image",
     "title": "Pixel Image",
-    "description": "A React image transition that reveals a second image through a pixelated hover dissolve.",
+    "description": "A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.",
     "category": "backgrounds-effects"
   },
   {
     "slug": "pill-button",
     "title": "Pill Button",
-    "description": "A glass-style React pill button with animated edge glows, expanding hover shadows, and a ripple on press.",
+    "description": "A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.",
     "category": "buttons"
   },
   {
     "slug": "slide-text-button",
     "title": "Slide Text Button",
-    "description": "A React button with sliding text or icon content and an expanding background on hover or keyboard focus.",
+    "description": "A React button that slides from its initial content to a second label or icon while its circular background expands on hover or focus.",
     "category": "buttons"
   },
   {
     "slug": "card-stack",
     "title": "Card Stack",
-    "description": "An animated React card stack that spreads overlapping cards into a fan layout.",
+    "description": "Overlapping cards that fan out into a row on load and lift on hover. Ships with six token cards, and takes any items you pass.",
     "category": "cards"
   },
   {
     "slug": "folder-card",
     "title": "Folder Card",
-    "description": "A React folder card where a 3D object rises out on hover, with noisy gradient backgrounds and spring motion.",
+    "description": "A folder card with a big number, title and description. On hover the folder front slides down and an image rises out, over a grainy gradient.",
     "category": "cards"
   },
   {
@@ -60,13 +60,13 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "holder-testimonials",
     "title": "Holder Testimonials",
-    "description": "An expanding-accordion tablist of holder testimonials with horizontal and vertical responsive modes, hover growth, keyboard navigation and reduced-motion support.",
+    "description": "Testimonial tabs for token holders that expand like an accordion. Each shows a quote, a copyable wallet address and a holding. Stacks vertically on mobile.",
     "category": "cards"
   },
   {
     "slug": "pill-card",
     "title": "Pill Card",
-    "description": "A React card with animated SVG paths and synchronized glow effects.",
+    "description": "An MCP server card where light trails run along SVG paths to four icons, and each icon glows as its trail arrives. Uses theme tokens.",
     "category": "cards"
   },
   {
@@ -84,7 +84,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "stacked-carousel",
     "title": "Stacked Carousel",
-    "description": "An automatically advancing React card carousel with fly-up transitions that pauses on hover or focus.",
+    "description": "A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
     "category": "carousels"
   },
   {
@@ -96,109 +96,109 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "wave-carousel",
     "title": "Wave Carousel",
-    "description": "A hero section with two horizontal rows of square image tiles drifting in an endless loop, each tile's vertical offset following a travelling sine wave, plus a centred heading and description.",
+    "description": "A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.",
     "category": "carousels"
   },
   {
     "slug": "animated-list",
     "title": "Animated List",
-    "description": "An animated React list with keyboard navigation, automatic scrolling, and a customizable item renderer.",
+    "description": "An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.",
     "category": "navigation-lists"
   },
   {
     "slug": "mag-dock",
     "title": "MagDock",
-    "description": "A spring-animated React dock with icons, tooltips, and active states for app navigation.",
+    "description": "A React dock menu with spring magnification, icon tooltips, and item callbacks for compact app navigation.",
     "category": "navigation-lists"
   },
   {
     "slug": "feature-showcase",
     "title": "Feature Showcase",
-    "description": "An animated React feature section with selectable content and synchronized visual states.",
+    "description": "An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.",
     "category": "sections"
   },
   {
     "slug": "scroll-card",
     "title": "Scroll Card",
-    "description": "A scroll-driven React feature section with sticky cards, synchronized image transitions, and text reveals.",
+    "description": "A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.",
     "category": "sections"
   },
   {
     "slug": "perps-landing",
     "title": "Perps Landing",
-    "description": "A full perpetual futures and yield vault landing page template with isometric illustrations, yield vault cards and fee tiers.",
+    "description": "Perps DEX landing page template for React with an isometric candle chart hero, a market ticker, four yield vault cards, fee tiers and an FAQ.",
     "category": "templates"
   },
   {
     "slug": "perps-terminal",
     "title": "Perps Terminal",
-    "description": "A full-screen perpetual futures terminal template with live public Hyperliquid market data, a candlestick chart, an order book and a simulated account with an order ticket.",
+    "description": "Full-screen perps terminal for React: live Hyperliquid data, candlestick chart, order book and order ticket on a simulated account you can swap for your own.",
     "category": "templates"
   },
   {
     "slug": "trading-terminal",
     "title": "Trading Terminal",
-    "description": "A full-screen crypto token trading terminal template with live Hyperliquid prices and candles, market stats, a buy/sell order panel and a saved demo account, plus sample holder and swap activity.",
+    "description": "Full-screen token trading terminal for React with live Hyperliquid prices, candles and CoinGecko stats, a buy/sell ticket and a saved demo account.",
     "category": "templates"
   },
   {
     "slug": "scramble-text",
     "title": "Scramble Text",
-    "description": "A React text animation that scrambles characters on hover, then reveals the original text with a decode sweep.",
+    "description": "A React text link that swaps characters for technical glyphs on hover, then restores the original text with a left-to-right decode sweep.",
     "category": "text-animations"
   },
   {
     "slug": "text-focus",
     "title": "Text Focus",
-    "description": "A React text effect that brings the hovered word into focus while blurring surrounding words.",
+    "description": "A React text effect that frames the hovered word, blurs the other words, and moves the focus corners as the sentence layout changes.",
     "category": "text-animations"
   },
   {
     "slug": "deposit-modal",
     "title": "Deposit Modal",
-    "description": "An accessible React modal for crypto deposits with token and network details, a copyable address, minimum deposit guidance, and expiry handling.",
+    "description": "A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.",
     "category": "web3-widgets"
   },
   {
     "slug": "order-book",
     "title": "Order Book",
-    "description": "A React order book ladder with cumulative depth bars, spread, a bid/ask imbalance meter and clickable price levels that fits as many levels as its height allows.",
+    "description": "A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.",
     "category": "web3-widgets"
   },
   {
     "slug": "route-tracker",
     "title": "Route Tracker",
-    "description": "A React card that tracks a multi-hop swap or bridge route live, with a snake-shaped token map, directional animated connectors and a step timeline.",
+    "description": "A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.",
     "category": "web3-widgets"
   },
   {
     "slug": "snap-swap",
     "title": "Snap Swap",
-    "description": "An interlocking puzzle-block token swap card for React with market and limit orders, slippage presets, a token picker, optional live quote routing and spring motion.",
+    "description": "A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.",
     "category": "web3-widgets"
   },
   {
     "slug": "swap-panel",
     "title": "Swap Panel",
-    "description": "An accessible React token swap card with market and limit tabs, a token picker, live rate countdowns, slippage settings, and a soft gradient primary action.",
+    "description": "A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.",
     "category": "web3-widgets"
   },
   {
     "slug": "timeframe-tabs",
     "title": "Timeframe Tabs",
-    "description": "Scrollable React timeframe tabs for trading charts with an animated active state, controlled selection, and optional trailing actions.",
+    "description": "A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.",
     "category": "web3-widgets"
   },
   {
     "slug": "trading-chart",
     "title": "Trading Chart",
-    "description": "A React candlestick chart for trading dashboards with live OHLCV data, volume, timeframe tabs, crosshair readouts, and drawing tools.",
+    "description": "A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.",
     "category": "web3-widgets"
   },
   {
     "slug": "venue-selector",
     "title": "Venue Selector",
-    "description": "An animated React multi-select for trading venues with keyboard navigation, controlled selection, and clear selection feedback.",
+    "description": "A React multi-select for trading venues with controlled or local selection, keyboard navigation, and a labeled selected-count display.",
     "category": "web3-widgets"
   }
 ] as ComponentIndexItem[];
