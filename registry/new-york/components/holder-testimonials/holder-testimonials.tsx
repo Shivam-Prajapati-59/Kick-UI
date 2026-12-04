@@ -259,7 +259,7 @@ export function HolderTestimonials({
               tabIndex={active ? 0 : -1}
               onClick={() => select(i)}
               onKeyDown={(e) => handleKeyDown(e, i)}
-              className="absolute inset-0 rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#1490f7]"
+              className="absolute inset-0 rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current focus-visible:outline-solid"
             />
             {/* Expanded content */}
             <div
@@ -276,7 +276,7 @@ export function HolderTestimonials({
               }}
             >
               <motion.div
-                className="absolute top-[22px] right-[22px] bottom-[100px] left-[22px] overflow-hidden"
+                className="absolute top-[22px] right-[22px] bottom-[100px] left-[22px] flex flex-col overflow-hidden"
                 animate={
                   active
                     ? { opacity: 1, y: 0 }
@@ -314,9 +314,12 @@ export function HolderTestimonials({
                 <p
                   className={
                     isVertical
-                      ? "m-0 mt-[22px] line-clamp-7 text-[22px] leading-[1.12] tracking-[-0.03em]"
-                      : "m-0 mt-[22px] line-clamp-6 text-[28px] leading-[1.12] tracking-[-0.03em]"
+                      ? "pointer-events-auto m-0 mt-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain text-[22px] leading-[1.12] tracking-[-0.03em] outline-none focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid"
+                      : "pointer-events-auto m-0 mt-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain text-[28px] leading-[1.12] tracking-[-0.03em] outline-none focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid"
                   }
+                  role="region"
+                  aria-label={`Quote from ${item.name}`}
+                  tabIndex={active ? 0 : -1}
                 >
                   {item.quote}
                 </p>
@@ -338,6 +341,7 @@ export function HolderTestimonials({
                   transition={enter(0.25)}
                 />
                 <HolderAvatar
+                  key={item.avatar ?? "none"}
                   avatar={item.avatar}
                   name={item.name}
                   size={52}
@@ -406,6 +410,7 @@ export function HolderTestimonials({
                 <div className="flex h-[48px] w-full flex-row items-center">
                   <div className="ml-[6px]">
                     <HolderAvatar
+                      key={item.avatar ?? "none"}
                       avatar={item.avatar}
                       name={item.name}
                       size={36}
@@ -431,6 +436,7 @@ export function HolderTestimonials({
                   </div>
                   <div className="absolute bottom-1.5 left-1.5">
                     <HolderAvatar
+                      key={item.avatar ?? "none"}
                       avatar={item.avatar}
                       name={item.name}
                       size={36}

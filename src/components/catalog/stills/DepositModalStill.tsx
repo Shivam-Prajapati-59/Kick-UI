@@ -44,7 +44,7 @@ export function DepositModalStill() {
           <p className="text-muted-foreground text-[10px]">Deposit address</p>
           <div className="flex items-center justify-between gap-2">
             <p className="text-foreground truncate font-mono text-[11px]">
-              4usmCo6F...xa5mh
+              Demo…1111
             </p>
             <Copy className="text-muted-foreground size-3.5 shrink-0" />
           </div>

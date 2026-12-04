@@ -67,7 +67,7 @@ const CSS = `
     radial-gradient(circle var(--n) at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;
   /* Silhouette hairline (right edge included): a plain border would be
      clipped away by the notch masks, so the outline is traced with
-     drop-shadow, which follows the full silhouette â€” straight edges and
+     drop-shadow, which follows the full silhouette: straight edges and
      notch curves alike. No scale animation runs on this panel, so the
      shadow layer never resamples mid-animation. */
   filter:drop-shadow(0 0 1px var(--border));
@@ -83,6 +83,10 @@ const CSS = `
 .dm-stub{
   border-radius:0 0 22px 22px;
   -webkit-mask:var(--m-stub);mask:var(--m-stub);
+}
+/* Below this breakpoint the panel docks to the bottom edge (bottom sheet). */
+@media (max-width:639px){
+  .dm-stub{border-radius:0}
 }
 .dm-grain::after{
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;background-image:${GRAIN};
@@ -185,17 +189,25 @@ const Icon = ({
   );
 };
 
-/** Address with its first and last four characters emphasized. */
+/**
+ * The address on one line with the first and last four characters
+ * emphasized. When it does not fit, the middle is cut with an ellipsis; the
+ * last four always show. Copy and the button label use the full address.
+ */
 const AddressKey = ({ address }: { address: string }) => {
   if (address.length <= 10) return <>{address}</>;
   return (
-    <>
-      <span className="text-foreground font-semibold">
-        {address.slice(0, 4)}
+    <span className="flex min-w-0" title={address}>
+      <span className="min-w-0 truncate">
+        <span className="text-foreground font-semibold">
+          {address.slice(0, 4)}
+        </span>
+        <span className="text-muted-foreground">{address.slice(4, -4)}</span>
       </span>
-      <span className="text-muted-foreground">{address.slice(4, -4)}</span>
-      <span className="text-foreground font-semibold">{address.slice(-4)}</span>
-    </>
+      <span className="text-foreground shrink-0 font-semibold">
+        {address.slice(-4)}
+      </span>
+    </span>
   );
 };
 
@@ -277,9 +289,14 @@ const DepositModal = ({
   }, [address, open]);
 
   // Escape, scroll lock without layout shift, focus in / focus restore.
+  // Waits for `mounted`: a modal that starts open has no panel before it.
   React.useEffect(() => {
-    if (!open) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    if (!open || !mounted) return;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+        ? document.activeElement
+        : null;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onOpenChangeRef.current(false);
     };
@@ -290,13 +307,30 @@ const DepositModal = ({
       document.body.style.overflow = "hidden";
     }
     bodyLockCount += 1;
-    const raf = requestAnimationFrame(() => {
-      if (copyRef.current?.disabled) closeRef.current?.focus();
-      else copyRef.current?.focus();
-    });
+    // Never pull focus into a document that does not already have it: the docs
+    // preview mounts this open inside an iframe, and focusing would steal the
+    // caret from the surrounding page. Wait until this document gains focus.
+    let raf = 0;
+    const focusInitial = () => {
+      // A frame later, so a click or Tab that brought focus here lands first.
+      raf = requestAnimationFrame(() => {
+        // Focus may have left this document during that frame (docs preview
+        // iframe). Wait for the next focus event instead of stealing it.
+        if (!document.hasFocus()) {
+          window.addEventListener("focus", focusInitial, { once: true });
+          return;
+        }
+        if (panelRef.current?.contains(document.activeElement)) return;
+        if (copyRef.current?.disabled) closeRef.current?.focus();
+        else copyRef.current?.focus();
+      });
+    };
+    if (document.hasFocus()) focusInitial();
+    else window.addEventListener("focus", focusInitial, { once: true });
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("focus", focusInitial);
       document.removeEventListener("keydown", onKey);
       bodyLockCount -= 1;
       if (bodyLockCount === 0 && savedBodyOverflow !== null) {
@@ -305,7 +339,7 @@ const DepositModal = ({
       }
       previouslyFocused?.focus?.();
     };
-  }, [open]);
+  }, [open, mounted]);
 
   const trapTab = (e: React.KeyboardEvent) => {
     if (e.key !== "Tab") return;
@@ -353,7 +387,7 @@ const DepositModal = ({
   /* ---- motion ---------------------------------------------------------- */
 
   // Micro open: a short fade-and-nudge tween (no spring, no stagger).
-  // Content appears with the panel â€” no choreographed cascade.
+  // Content appears with the panel, no choreographed cascade.
   // The mobile sheet keeps its standard slide-up.
   const panelMotion = isSheet
     ? {
@@ -398,7 +432,7 @@ const DepositModal = ({
             if (e.target === e.currentTarget && pressStartedOnBackdrop.current)
               close();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm contrast-more:bg-black/80 contrast-more:backdrop-blur-none sm:p-4 [@media(prefers-reduced-transparency:reduce)]:bg-black/80 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm contrast-more:bg-black/80 contrast-more:backdrop-blur-none sm:items-center sm:p-4 [@media(prefers-reduced-transparency:reduce)]:bg-black/80 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
         >
           <style>{CSS}</style>
 
@@ -422,7 +456,7 @@ const DepositModal = ({
               const projected = info.offset.y + projectFlick(info.velocity.y);
               if (projected > height * 0.4) close();
             }}
-            className="max-h-[calc(100dvh-1rem)] w-full max-w-[440px] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-2rem)]"
+            className="max-h-[calc(100dvh-3rem)] w-full max-w-none overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-2rem)] sm:max-w-[440px]"
           >
             <div
               className="dm-root"
@@ -594,10 +628,13 @@ const DepositModal = ({
                       type="button"
                       onClick={copyAddress}
                       disabled={!address.trim() || isExpired}
-                      aria-label="Copy deposit address"
+                      aria-label={`Copy deposit address ${address}`}
                       className="dm-focus bg-foreground/[0.05] hover:bg-foreground/[0.08] flex w-full items-center gap-3 rounded-xl py-2 pr-3 pl-3.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <span className="dm-mono min-w-0 flex-1 text-[13px] leading-6 tracking-wide break-all">
+                      <span
+                        aria-hidden
+                        className="dm-mono min-w-0 flex-1 text-[13px] leading-6 tracking-wide"
+                      >
                         <AddressKey address={address} />
                       </span>
                       <span className="bg-background/70 text-muted-foreground grid size-9 shrink-0 place-items-center rounded-xl">
@@ -644,7 +681,7 @@ const DepositModal = ({
                 </div>
 
                 {/* Footer strip */}
-                <div className="dm-hatch dm-in px-5 py-2">
+                <div className="dm-hatch dm-in px-5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-2">
                   <p className="text-foreground/80 text-[13px] leading-relaxed">
                     Send only{" "}
                     <strong className="font-semibold">{token.symbol}</strong> on{" "}

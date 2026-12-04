@@ -307,10 +307,13 @@ export function Nav() {
         const next = event.relatedTarget as Node | null;
         if (!next || !headerRef.current?.contains(next)) setActiveMenu(null);
       }}
-      // Following any link in the header closes its open menu, even though
-      // focus stays on that link.
+      // Following any link in the header closes its open menu (and the mobile
+      // panel), even though focus stays on that link.
       onClick={(event) => {
-        if ((event.target as Element).closest("a")) setActiveMenu(null);
+        if ((event.target as Element).closest("a")) {
+          setActiveMenu(null);
+          setOpen(false);
+        }
       }}
       className="border-border bg-background/85 sticky top-0 z-50 border-b backdrop-blur-md"
     >

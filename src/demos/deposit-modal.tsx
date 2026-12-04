@@ -51,7 +51,10 @@ function DepositButton({ onClick }: { onClick: () => void }) {
 }
 
 export default function DepositModalDemo() {
-  const [open, setOpen] = React.useState(false);
+  // Open on load so the preview shows the dialog instead of an empty frame.
+  // The modal only takes focus when its document already has focus, so this
+  // does not steal the caret from the docs page; button opens still focus it.
+  const [open, setOpen] = React.useState(true);
 
   return (
     <div className="flex w-full justify-center">
@@ -59,7 +62,7 @@ export default function DepositModalDemo() {
       <DepositModal
         open={open}
         onOpenChange={setOpen}
-        address="4usmCo6FvB7T5jBVSc1rcKRAHAmNgF88MSN7xda5mh"
+        address="DemoDepositAddress1111111111111111111111111"
         amount="125.00"
         amountLabel="Amount to deposit"
         token={{
