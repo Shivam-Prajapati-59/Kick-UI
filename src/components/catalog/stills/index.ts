@@ -10,6 +10,7 @@ import { GlyphCardStill } from "./GlyphCardStill";
 import { HolderTestimonialsStill } from "./HolderTestimonialsStill";
 import { MagDockStill } from "./MagDockStill";
 import { NftCarouselStill } from "./NftCarouselStill";
+import { OrderBookStill } from "./OrderBookStill";
 import { FeatureShowcaseStill } from "./FeatureShowcaseStill";
 import { PerspectiveGridStill } from "./PerspectiveGridStill";
 import { PerpsLandingStill } from "./PerpsLandingStill";
@@ -36,6 +37,7 @@ export const stillPreviewComponents: Partial<Record<DemoName, ComponentType>> =
     "holder-testimonials": HolderTestimonialsStill,
     "mag-dock": MagDockStill,
     "nft-carousel": NftCarouselStill,
+    "order-book": OrderBookStill,
     "route-tracker": RouteTrackerStill,
     "animated-list": AnimatedListStill,
     "deposit-modal": DepositModalStill,
