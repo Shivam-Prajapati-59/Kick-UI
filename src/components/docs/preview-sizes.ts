@@ -10,6 +10,7 @@ const previewHeights: Record<
   "card-stack": { desktop: 580, tablet: 580, mobile: 560 },
   "feature-showcase": { desktop: 1300, tablet: 1300, mobile: 700 },
   "pill-card": { desktop: 540, tablet: 540, mobile: 520 },
+  "pixel-button": { desktop: 260, tablet: 260, mobile: 260 },
   "pixel-image": { desktop: 600, tablet: 600, mobile: 420 },
   "perspective-grid": { desktop: 780, tablet: 780, mobile: 760 },
   "trading-chart": { desktop: 600, tablet: 650, mobile: 720 },

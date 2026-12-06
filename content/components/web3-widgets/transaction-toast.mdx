@@ -70,10 +70,10 @@ props:
     description: Completes the active step and activates the following one; completing the last step marks the toast done, and it closes 4 seconds later unless it is expanded. `patch` lands on the completed step, typically `{ hash, explorerUrl }` (the hash shows once the step is done, and links only with `explorerUrl`), or `durationMs` to override the measured time.
   - name: handle.update(stepId, patch)
     type: "(stepId: string, patch: Partial<TxStep>) => void"
-    description: Patches any step without changing which one is active, such as a new `detail`, or `progress` as `{ current, total, label }` for a confirmation counter, shown while the step is active.
+    description: Patches any step without changing which one is active, such as a new `detail`, or `progress` as `{ current, total, label }` for a confirmation counter, shown while the step is active. It cannot change a step's `id` or `status`.
   - name: handle.fail(stepId, failure)
     type: "(stepId: string, failure: TxFailure) => void"
-    description: Marks a step and the toast failed. `failure` is `{ message, fundsAt?, onRetry?, onWithdraw? }`; `fundsAt` tells the user where their money is now and is shown only when you pass it. Retry re-activates the failed step before calling `onRetry`; Withdraw calls `onWithdraw` and closes the toast. A failed toast stays until dismissed.
+    description: Marks a step and the toast failed. `failure` is `{ message, fundsAt?, onRetry?, onWithdraw? }`; `fundsAt` tells the user where their money is now and is shown only when you pass it. Retry re-activates the failed step before calling `onRetry`; Withdraw calls `onWithdraw` and closes the toast only after it succeeds, staying if it fails. Both may return a promise. A failed toast stays until dismissed.
   - name: handle.dismiss()
     type: "() => void"
     description: Closes the toast. The close button and Sonner's swipe do the same.
@@ -82,7 +82,7 @@ props:
     description: From `lifi-status`. Creates a three-step toast (source transaction, bridge, receive funds) and polls the public LI.FI status API every 5 seconds, backing off to 30 seconds on errors, until the transfer is done, failed or refunded, or until LI.FI still has not indexed the hash after 10 minutes, when it stops and leaves the step open with a note so a reload checks again. The ETA is 90 seconds. `source` swaps the fetcher for your own, e.g. recorded responses; such replays are dismissed, not resumed, after a reload. Pair it with `resumeLifi` inside `onResume` to keep polling after a reload. Passing `fromChain`/`toChain` among 1, 10, 56, 137, 8453, 42161 or LI.FI's Solana id adds named chain chips with logos.
 ---
 
-`TxToaster` bridges a small toast store to shadcn's Sonner, so the cards stack, swipe and position with every other Sonner toast in your app. It renders only a hidden live region: mount shadcn's `<Toaster />` once, and `TxToaster` anywhere on the page. At most three transaction toasts show at once; more wait in a queue and appear as earlier ones close.
+`TxToaster` bridges a small toast store to shadcn's Sonner, so the cards stack, swipe and position with every other Sonner toast in your app. It renders only a hidden live region: mount shadcn's `<Toaster />` once, and `TxToaster` anywhere on the page. The transaction toasts render in Sonner's default (unnamed) `<Toaster />`, so a Toaster with an `id` prop will not show them. At most three transaction toasts show at once; more wait in a queue and appear as earlier ones close.
 
 Collapsed, a toast shows the title, a progress bar, the current step and the remaining time. Clicking it expands the card into a timeline of every step with durations and explorer links. The title, bar and percent glide between the two layouts, the chain logos grow into named chips, and the height follows on a spring with no overshoot. Only one toast is expanded at a time, and a click outside it or Escape collapses it. With reduced motion, the transitions turn into short fades.
 

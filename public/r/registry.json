@@ -474,6 +474,22 @@
       ]
     },
     {
+      "name": "pixel-button",
+      "type": "registry:ui",
+      "title": "Pixel Button",
+      "description": "A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support.",
+      "category": "buttons",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/pixel-button/pixel-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "vault-carousel",
       "type": "registry:ui",
       "title": "Vault Carousel",

@@ -34,6 +34,12 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "buttons"
   },
   {
+    "slug": "pixel-button",
+    "title": "Pixel Button",
+    "description": "A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support.",
+    "category": "buttons"
+  },
+  {
     "slug": "slide-text-button",
     "title": "Slide Text Button",
     "description": "A React button that slides from its initial content to a second label or icon while its circular background expands on hover or focus.",

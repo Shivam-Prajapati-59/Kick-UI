@@ -88,6 +88,7 @@ function Bar({
   className?: string;
   layoutId?: string;
 }) {
+  const reduce = useReducedMotion();
   return (
     <motion.span
       layoutId={layoutId}
@@ -97,6 +98,7 @@ function Bar({
       <motion.span
         initial={false}
         animate={{ width: `${percent}%` }}
+        transition={reduce ? { duration: 0 } : undefined}
         className={cn("block h-full rounded-full", barTint(status))}
       />
     </motion.span>
@@ -120,9 +122,14 @@ function AnimatedPercent({
     const controls = animate(previous.current, value, {
       duration: 0.4,
       ease: "easeOut",
-      onUpdate: (latest) => setDisplay(latest),
+      onUpdate: (latest) => {
+        previous.current = latest;
+        setDisplay(latest);
+      },
+      onComplete: () => {
+        previous.current = value;
+      },
     });
-    previous.current = value;
     return () => controls.stop();
   }, [value]);
 
@@ -519,6 +526,8 @@ function TxToast({
 }) {
   const card = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
   const reduce = useReducedMotion();
   const [now, setNow] = useState(() => Date.now());
   const [height, setHeight] = useState<number | null>(null);
@@ -572,7 +581,12 @@ function TxToast({
       if (!card.current?.contains(event.target as Node)) onToggle();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onToggle();
+      if (event.key === "Escape") {
+        refocus.current = Boolean(
+          card.current?.contains(document.activeElement),
+        );
+        onToggle();
+      }
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -581,6 +595,18 @@ function TxToast({
       document.removeEventListener("keydown", onKey);
     };
   }, [expanded, onToggle]);
+
+  // The header button remounts between layouts; hand focus back after a toggle.
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    headerRef.current?.focus();
+  }, [expanded]);
+
+  const toggle = () => {
+    refocus.current = Boolean(card.current?.contains(document.activeElement));
+    onToggle();
+  };
 
   useEffect(() => {
     if (!data.etaMs || data.status === "success" || data.status === "failed") {
@@ -623,8 +649,9 @@ function TxToast({
   const header = (isExpanded: boolean, live: boolean) => (
     <button
       type="button"
+      ref={live ? headerRef : undefined}
       aria-expanded={isExpanded}
-      onClick={onToggle}
+      onClick={toggle}
       tabIndex={live ? undefined : -1}
       className={cn(
         "focus-visible:ring-ring flex min-w-0 cursor-pointer items-center rounded-lg text-left focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
@@ -941,15 +968,24 @@ function SonnerTxToast({ id }: { id: string }) {
   );
 }
 
+const sonnerId = (id: string) => `tx-toast:${id}`;
+
+// Ids hidden from code: Sonner still fires onDismiss, which must not delete
+// a toast that only moved to the store's queue.
+const closing = new Set<string>();
+
 // Calling custom() again with the same id makes Sonner re-measure the height.
 function show(id: string) {
   if (!getTxToastHandle(id)) return;
   sonner.custom(() => <SonnerTxToast id={id} />, {
-    id,
+    id: sonnerId(id),
     duration: Infinity,
     unstyled: true,
     className: "flex w-(--width) flex-col justify-end",
-    onDismiss: () => dismissToast(id),
+    onDismiss: () => {
+      if (closing.delete(id)) return;
+      dismissToast(id);
+    },
   });
 }
 
@@ -983,12 +1019,16 @@ export default function TxToaster({
     toasts.forEach((toast) => {
       if (shown.current.has(toast.id)) return;
       shown.current.add(toast.id);
+      // Shown again (promoted or recreated): a marker left by an earlier hide
+      // must not swallow this instance's dismissal.
+      closing.delete(toast.id);
       show(toast.id);
     });
     shown.current.forEach((id) => {
       if (live.has(id)) return;
       shown.current.delete(id);
-      sonner.dismiss(id);
+      closing.add(id);
+      sonner.dismiss(sonnerId(id));
     });
   }, [toasts]);
 

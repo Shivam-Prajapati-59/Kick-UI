@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "next-view-transitions";
+import { usePathname } from "next/navigation";
 import { Github, Search, Star } from "lucide-react";
 
 // Internal Config & Components
@@ -13,6 +14,7 @@ import { KickButton } from "../custom/KickButton";
 import { KickMark } from "../svgs/brand/KickMark";
 import { MobileNav } from "./MobileNav";
 import { useCommandMenu } from "../command/CommandMenu";
+import { StarArrow } from "../landing/StarArrow";
 
 // Extract static derivations outside the component to prevent recreation on every render
 const mobileNavItems = navbarConfig.mobileNavItems.map((item) => ({
@@ -30,6 +32,7 @@ export default function Navbar({
   starCount?: number | null;
 }) {
   const { setOpen: setMenuOpen } = useCommandMenu();
+  const isHome = usePathname() === "/";
   // Desktop nav hover pill: measured from the hovered/focused link so a single
   // element can slide between them with a CSS transition instead of a
   // shared-layout animation. It keeps its last position while hidden and only
@@ -155,48 +158,51 @@ export default function Navbar({
             </button>
 
             {/* GitHub link + star count */}
-            <KickButton
-              asChild
-              variant="soft"
-              size="sm"
-              bezel
-              className="group text-muted-foreground hover:text-foreground hidden items-center gap-2 lg:flex"
-            >
-              <Link
-                href={navbarConfig.links.github}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={
-                  starCount === null
-                    ? "View Kick UI on GitHub"
-                    : `View Kick UI on GitHub — ${starCount.toLocaleString()} ${
-                        starCount === 1 ? "star" : "stars"
-                      }`
-                }
+            <div className="relative hidden lg:block">
+              <KickButton
+                asChild
+                variant="soft"
+                size="sm"
+                bezel
+                className="group text-muted-foreground hover:text-foreground flex items-center gap-2"
               >
-                {/* Lucide rather than public/assets/svgs/github1.svg: the
+                <Link
+                  href={navbarConfig.links.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={
+                    starCount === null
+                      ? "View Kick UI on GitHub"
+                      : `View Kick UI on GitHub — ${starCount.toLocaleString()} ${
+                          starCount === 1 ? "star" : "stars"
+                        }`
+                  }
+                >
+                  {/* Lucide rather than public/assets/svgs/github1.svg: the
                     asset hardcodes fill="#161614" and an <image href> cannot
                     inherit currentColor, so it vanishes in dark mode. */}
-                <Github className="h-4 w-4" />
-                {starCount !== null && (
-                  <>
-                    {/* Divider — inset from the button padding so it reads as
+                  <Github className="h-4 w-4" />
+                  {starCount !== null && (
+                    <>
+                      {/* Divider — inset from the button padding so it reads as
                         an internal split rather than an outer border. */}
-                    <span
-                      aria-hidden="true"
-                      className="bg-border mx-0.5 h-4 w-px shrink-0"
-                    />
-                    <Star
-                      className="group-hover:text-primary h-3.5 w-3.5 transition-colors"
-                      data-icon="inline-start"
-                    />
-                    <span className="text-sm font-medium tabular-nums">
-                      {formatStarCount(starCount)}
-                    </span>
-                  </>
-                )}
-              </Link>
-            </KickButton>
+                      <span
+                        aria-hidden="true"
+                        className="bg-border mx-0.5 h-4 w-px shrink-0"
+                      />
+                      <Star
+                        className="group-hover:text-primary h-3.5 w-3.5 transition-colors"
+                        data-icon="inline-start"
+                      />
+                      <span className="text-sm font-medium tabular-nums">
+                        {formatStarCount(starCount)}
+                      </span>
+                    </>
+                  )}
+                </Link>
+              </KickButton>
+              {isHome && <StarArrow show={!scrolled} />}
+            </div>
             <ThemeToggleButton />
 
             <div className="lg:hidden">

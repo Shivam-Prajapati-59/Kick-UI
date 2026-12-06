@@ -18,6 +18,7 @@ export const demos = {
   "perspective-grid": lazy(() => import("@/demos/perspective-grid")),
   "pill-button": lazy(() => import("@/demos/pill-button")),
   "pill-card": lazy(() => import("@/demos/pill-card")),
+  "pixel-button": lazy(() => import("@/demos/pixel-button")),
   "pixel-image": lazy(() => import("@/demos/pixel-image")),
   "route-tracker": lazy(() => import("@/demos/route-tracker")),
   "scramble-text": lazy(() => import("@/demos/scramble-text")),

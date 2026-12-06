@@ -77,7 +77,6 @@ export function ComponentPreviewClient({
   const containerRef = useRef<HTMLDivElement>(null);
   const fullscreenButtonRef = useRef<HTMLButtonElement>(null);
   const exitButtonRef = useRef<HTMLButtonElement>(null);
-  const skipFocusOnMount = useRef(false);
   const fullscreenRequestRef = useRef(false);
   const { resolvedTheme } = useTheme();
   const selectedWidth = viewports.find(
@@ -169,11 +168,12 @@ export function ComponentPreviewClient({
     };
   }, []);
 
+  // Move focus only when fullscreen actually toggles. A "skip first run" flag
+  // breaks under Strict Mode's double-run and focused the button on load.
+  const wasFullscreen = useRef(isFullscreen);
   useEffect(() => {
-    if (!skipFocusOnMount.current) {
-      skipFocusOnMount.current = true;
-      return;
-    }
+    if (wasFullscreen.current === isFullscreen) return;
+    wasFullscreen.current = isFullscreen;
     if (isFullscreen) exitButtonRef.current?.focus();
     else fullscreenButtonRef.current?.focus();
   }, [isFullscreen]);

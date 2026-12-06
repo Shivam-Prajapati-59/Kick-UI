@@ -1,0 +1,29 @@
+---
+title: Pixel Button
+seoTitle: React Pixel Button with Halftone Ripple
+description: "A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support."
+category: buttons
+usage: |
+  import { PixelButton } from "@/components/ui/pixel-button";
+
+  export function PixelButtonDemo() {
+    return <PixelButton>Swap</PixelButton>;
+  }
+props:
+  - name: children
+    type: React.ReactNode
+    description: The button label or other content.
+  - name: className
+    type: string
+    description: Classes merged with the default button styles.
+  - name: type
+    type: '"button" | "submit" | "reset"'
+    default: '"button"'
+    description: Native button behavior selected for the underlying element.
+  - name: --pixel-button-color
+    type: CSS color
+    default: var(--primary)
+    description: Button background and ripple tint; set it with an arbitrary property class.
+---
+
+PixelButton scales on press and draws a halftone ripple from the pointer. Keyboard activation and reduced-motion preferences are supported. Recolor it with `className="[--pixel-button-color:#4f5bff] text-white"`.

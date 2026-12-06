@@ -22,6 +22,7 @@ import { SnapSwapStill } from "./SnapSwapStill";
 import { SwapPanelStill } from "./SwapPanelStill";
 import { TextFocusStill } from "./TextFocusStill";
 import { TradingChartStill } from "./TradingChartStill";
+import { TransactionToastStill } from "./TransactionToastStill";
 import { VaultCarouselStill } from "./VaultCarouselStill";
 import { WaveCarouselStill } from "./WaveCarouselStill";
 import { VenueSelectorStill } from "./VenueSelectorStill";
@@ -46,6 +47,7 @@ export const stillPreviewComponents: Partial<Record<DemoName, ComponentType>> =
     "pixel-image": PixelImageStill,
     "scroll-card": ScrollCardStill,
     "trading-chart": TradingChartStill,
+    "transaction-toast": TransactionToastStill,
     "vault-carousel": VaultCarouselStill,
     "wave-carousel": WaveCarouselStill,
     "venue-selector": VenueSelectorStill,

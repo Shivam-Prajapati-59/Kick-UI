@@ -16,7 +16,7 @@ export type LifiStatus = {
   receiving?: { txHash?: string; txLink?: string; chainId?: number };
 };
 
-export type LifiSource = () => Promise<LifiStatus>;
+export type LifiSource = (signal: AbortSignal) => Promise<LifiStatus>;
 
 const CG = "https://assets.coingecko.com/asset_platforms/images/";
 
@@ -69,8 +69,10 @@ export const LIFI_STEPS = [
 export function lifiSource(txHash: string, fromChain?: number): LifiSource {
   const params = new URLSearchParams({ txHash });
   if (fromChain !== undefined) params.set("fromChain", String(fromChain));
-  return async () => {
-    const response = await fetch(`https://li.quest/v1/status?${params}`);
+  return async (signal) => {
+    const response = await fetch(`https://li.quest/v1/status?${params}`, {
+      signal,
+    });
     // 404 (code 1003) means not indexed yet: normal right after broadcast.
     if (response.status === 404) return { status: "NOT_FOUND" };
     if (!response.ok) throw new Error(`LI.FI status ${response.status}`);
@@ -83,7 +85,8 @@ function stageOf(data: LifiStatus) {
   if (data.status === "DONE") return 3;
   if (
     data.status === "PENDING" &&
-    data.substatus !== "WAIT_SOURCE_CONFIRMATIONS"
+    (data.substatus === "WAIT_DESTINATION_TRANSACTION" ||
+      data.substatus === "REFUND_IN_PROGRESS")
   )
     return 1;
   return 0;
@@ -110,6 +113,7 @@ export function trackLifi(
   let stopped = false;
   const started = Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let activeController: AbortController | undefined;
 
   const advanceTo = (target: number, data: LifiStatus) => {
     while (stage < target) {
@@ -178,7 +182,22 @@ export function trackLifi(
     if (stopped || !getTxToastHandle(handle.id)) return;
     let done = false;
     try {
-      const data = await source();
+      const controller = new AbortController();
+      activeController = controller;
+      let deadline: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        deadline = setTimeout(() => {
+          controller.abort();
+          reject(new Error("LI.FI status request timed out"));
+        }, 15000);
+      });
+      let data: LifiStatus;
+      try {
+        data = await Promise.race([source(controller.signal), timeout]);
+      } finally {
+        if (deadline) clearTimeout(deadline);
+        if (activeController === controller) activeController = undefined;
+      }
       if (stopped) return;
       // Not indexed is not failed: stop polling but leave the step open, so
       // a reload (resumeLifi) checks again.
@@ -200,6 +219,7 @@ export function trackLifi(
   return () => {
     stopped = true;
     clearTimeout(timer);
+    activeController?.abort();
   };
 }
 
@@ -256,7 +276,8 @@ export function resumeLifi(
   const lifi = toast.meta?.lifi as
     { txHash: string; fromChain?: number; replay?: boolean } | undefined;
   // Scripted replays have no real source to poll again.
-  if (!lifi || lifi.replay) return handle.dismiss();
+  if (!lifi) return;
+  if (lifi.replay) return handle.dismiss();
   const active = toast.steps.findIndex((step) => step.status === "active");
   if (active === -1) return;
   trackLifi(handle, lifiSource(lifi.txHash, lifi.fromChain), {
