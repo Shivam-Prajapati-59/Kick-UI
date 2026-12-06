@@ -93,6 +93,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 - `swap-panel` — A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.
 - `timeframe-tabs` — A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.
 - `trading-chart` — A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.
+- `transaction-toast` — A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.
 - `venue-selector` — A React multi-select for trading venues with controlled or local selection, keyboard navigation, and a labeled selected-count display.
 
 ### Carousels
@@ -114,6 +115,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Buttons
 
 - `pill-button` — A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.
+- `pixel-button` — A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support.
 - `slide-text-button` — A React button that slides from its initial content to a second label or icon while its circular background expands on hover or focus.
 
 ### Text Animations

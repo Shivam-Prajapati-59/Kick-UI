@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import FolderCard from "./FolderCard";
 
 export const metadata: Metadata = {
   title: "Playground",
@@ -11,6 +10,6 @@ export const metadata: Metadata = {
 
 export default function PlaygroundPage() {
   return (
-    <div className="bg-background flex min-h-screen flex-wrap items-center justify-center gap-[30px]"></div>
+    <div className="bg-background flex min-h-screen flex-wrap items-center justify-center gap-[30px] p-6" />
   );
 }

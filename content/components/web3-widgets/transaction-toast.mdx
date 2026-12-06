@@ -1,0 +1,91 @@
+---
+title: Transaction Toast
+seoTitle: Animated Multi-Step Transaction Status Toast for React
+description: A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.
+category: web3-widgets
+usage: |
+  "use client";
+
+  import { txToast } from "@/components/ui/transaction-toast-store";
+
+  // Mount once, e.g. in your root layout:
+  // <Toaster position="bottom-right" />  (from "@/components/ui/sonner")
+  // <TxToaster />  (default export of "@/components/ui/transaction-toast")
+
+  // Your own wallet and chain calls.
+  declare function signInWallet(): Promise<void>;
+  declare function swap(): Promise<string>;
+  declare function placeOrder(): Promise<void>;
+
+  export function TradeButton() {
+    const trade = async () => {
+      const toast = txToast({
+        title: "Long BTC 5x · $500",
+        subtitle: "Pay with SOL · Trade on Hyperliquid",
+        steps: [
+          { id: "sign", label: "Sign in wallet" },
+          { id: "swap", label: "Swap SOL → USDC", detail: "Jupiter · Solana" },
+          { id: "order", label: "Place order" },
+        ],
+        etaMs: 20000,
+      });
+      let step = "sign";
+      try {
+        await signInWallet();
+        toast.next();
+        step = "swap";
+        const hash = await swap();
+        toast.next({ hash, explorerUrl: `https://solscan.io/tx/${hash}` });
+        step = "order";
+        await placeOrder();
+        toast.next();
+      } catch {
+        toast.fail(step, { message: "The trade did not go through." });
+      }
+    };
+
+    return <button onClick={trade}>Trade</button>;
+  }
+props:
+  - name: onResume
+    type: "(toast: TxToastData, handle: TxToastHandle) => void"
+    description: Prop of `TxToaster`. Toasts that have not succeeded (running or failed) survive a reload, kept in `localStorage` for 24 hours; successful ones are dropped. On mount each restored toast is passed here with a fresh handle so your app can poll or re-run its flow and keep driving it. Failure callbacks cannot be stored, so re-attach `onRetry`/`onWithdraw` with `handle.fail` if you still want those buttons.
+  - name: txToast(input)
+    type: "(input: TxToastInput) => TxToastHandle"
+    description: Shows a toast and returns its handle. `input` is `{ title, steps, id?, subtitle?, icon?, chains?, etaMs?, paid?, fee?, meta? }`. Each step is `{ id, label, detail? }`; the first starts active. A first step with id `sign` or a label whose first word is "Sign" (any case) makes the status read "Signing". Calling it again with an `id` that is still shown or queued returns the existing handle instead of a duplicate.
+  - name: icon
+    type: string
+    description: Asset logo URL shown left of the title (16px collapsed, 40px expanded). Without it the expanded card shows a neutral swap glyph. Rendered as a plain `<img>`, so any host works without `images.remotePatterns`.
+  - name: chains
+    type: "{ name: string; color: string; icon?: string }[]"
+    description: Chains the transaction touches. Collapsed they stack as small logos; expanded each becomes a logo-and-name chip. `color` fills the dot, which shows the name's first letter when there is no logo.
+  - name: etaMs
+    type: number
+    description: Expected total time. The card counts down "~Ns left" from when the toast was created, then reads "Taking longer than usual".
+  - name: paid / fee
+    type: string
+    description: Pre-formatted amounts shown in the expanded footer ("Paid 2.4 SOL · Fee $0.82"). The row is hidden without `paid`.
+  - name: handle.next(patch?)
+    type: "(patch?: Partial<TxStep>) => void"
+    description: Completes the active step and activates the following one; completing the last step marks the toast done, and it closes 4 seconds later unless it is expanded. `patch` lands on the completed step, typically `{ hash, explorerUrl }` (the hash shows once the step is done, and links only with `explorerUrl`), or `durationMs` to override the measured time.
+  - name: handle.update(stepId, patch)
+    type: "(stepId: string, patch: Partial<TxStep>) => void"
+    description: Patches any step without changing which one is active, such as a new `detail`, or `progress` as `{ current, total, label }` for a confirmation counter, shown while the step is active. It cannot change a step's `id` or `status`.
+  - name: handle.fail(stepId, failure)
+    type: "(stepId: string, failure: TxFailure) => void"
+    description: Marks a step and the toast failed. `failure` is `{ message, fundsAt?, onRetry?, onWithdraw? }`; `fundsAt` tells the user where their money is now and is shown only when you pass it. Retry re-activates the failed step before calling `onRetry`; Withdraw calls `onWithdraw` and closes the toast only after it succeeds, staying if it fails. Both may return a promise. A failed toast stays until dismissed.
+  - name: handle.dismiss()
+    type: "() => void"
+    description: Closes the toast. The close button and Sonner's swipe do the same.
+  - name: lifiToast(input)
+    type: "(input: { txHash, fromChain?, toChain?, title?, intervalMs?, source? }) => TxToastHandle"
+    description: From `lifi-status`. Creates a three-step toast (source transaction, bridge, receive funds) and polls the public LI.FI status API every 5 seconds, backing off to 30 seconds on errors, until the transfer is done, failed or refunded, or until LI.FI still has not indexed the hash after 10 minutes, when it stops and leaves the step open with a note so a reload checks again. The ETA is 90 seconds. `source` swaps the fetcher for your own, e.g. recorded responses; such replays are dismissed, not resumed, after a reload. Pair it with `resumeLifi` inside `onResume` to keep polling after a reload. Passing `fromChain`/`toChain` among 1, 10, 56, 137, 8453, 42161 or LI.FI's Solana id adds named chain chips with logos.
+---
+
+`TxToaster` bridges a small toast store to shadcn's Sonner, so the cards stack, swipe and position with every other Sonner toast in your app. It renders only a hidden live region: mount shadcn's `<Toaster />` once, and `TxToaster` anywhere on the page. The transaction toasts render in Sonner's default (unnamed) `<Toaster />`, so a Toaster with an `id` prop will not show them. At most three transaction toasts show at once; more wait in a queue and appear as earlier ones close.
+
+Collapsed, a toast shows the title, a progress bar, the current step and the remaining time. Clicking it expands the card into a timeline of every step with durations and explorer links. The title, bar and percent glide between the two layouts, the chain logos grow into named chips, and the height follows on a spring with no overshoot. Only one toast is expanded at a time, and a click outside it or Escape collapses it. With reduced motion, the transitions turn into short fades.
+
+Screen readers hear each step as it becomes active, a failure as "Failed at {step}" and a retry as "Retrying {step}", through a visually hidden live region that `TxToaster` renders. Colours come from your theme tokens (`card`, `border`, `foreground`, `muted-foreground`, `ring`), with green, amber, red and blue reserved for status. The card inherits your app's sans font rather than the system font Sonner sets on its toaster.
+
+Logos are plain `<img>` elements, so any host works without `images.remotePatterns`; the LI.FI chain logos load from assets.coingecko.com.
