@@ -240,6 +240,26 @@
       ]
     },
     {
+      "name": "transaction-toast",
+      "type": "registry:ui",
+      "dependencies": ["motion", "lucide-react", "sonner"],
+      "registryDependencies": ["sonner"],
+      "files": [
+        {
+          "path": "registry/new-york/components/transaction-toast/transaction-toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/transaction-toast/transaction-toast-store.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/transaction-toast/lifi-status.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "feature-showcase",
       "type": "registry:ui",
       "dependencies": ["motion", "lucide-react"],

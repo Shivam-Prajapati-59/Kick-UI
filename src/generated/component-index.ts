@@ -196,6 +196,12 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "web3-widgets"
   },
   {
+    "slug": "transaction-toast",
+    "title": "Transaction Toast",
+    "description": "A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.",
+    "category": "web3-widgets"
+  },
+  {
     "slug": "venue-selector",
     "title": "Venue Selector",
     "description": "A React multi-select for trading venues with controlled or local selection, keyboard navigation, and a labeled selected-count display.",

@@ -356,6 +356,35 @@
       ]
     },
     {
+      "name": "transaction-toast",
+      "type": "registry:ui",
+      "title": "Transaction Toast",
+      "description": "A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.",
+      "category": "web3-widgets",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "sonner"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/transaction-toast/transaction-toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/transaction-toast/transaction-toast-store.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/transaction-toast/lifi-status.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "feature-showcase",
       "type": "registry:ui",
       "title": "Feature Showcase",

@@ -21,6 +21,7 @@ const previewHeights: Record<
   "route-tracker": { desktop: 520, tablet: 520, mobile: 760 },
   "swap-panel": { desktop: 720, tablet: 720, mobile: 760 },
   "snap-swap": { desktop: 760, tablet: 760, mobile: 820 },
+  "transaction-toast": { desktop: 640, tablet: 640, mobile: 900 },
   "vault-carousel": { desktop: 880, tablet: 880, mobile: 1100 },
   "holder-testimonials": { desktop: 560, tablet: 560, mobile: 820 },
   "wave-carousel": { desktop: 880, tablet: 880, mobile: 720 },
