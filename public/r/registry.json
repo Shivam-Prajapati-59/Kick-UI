@@ -490,6 +490,22 @@
       ]
     },
     {
+      "name": "gel-button",
+      "type": "registry:ui",
+      "title": "Gel Button",
+      "description": "A React glass button whose border swells toward the pointer, dents on press, and morphs into a spinner and a check for loading and success states.",
+      "category": "buttons",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/gel-button/gel-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "vault-carousel",
       "type": "registry:ui",
       "title": "Vault Carousel",

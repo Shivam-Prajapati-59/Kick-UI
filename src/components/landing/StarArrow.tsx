@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 
-const draw = { duration: 1.1, delay: 0.9, ease: [0.65, 0, 0.35, 1] } as const;
+const draw = { duration: 0.7, delay: 0.2, ease: [0.65, 0, 0.35, 1] } as const;
 
 /** Hand-drawn arrow under the navbar star button, nudging visitors to star the repo. */
 export function StarArrow({ show }: { show: boolean }) {
@@ -17,7 +17,7 @@ export function StarArrow({ show }: { show: boolean }) {
       <motion.span
         initial={reduced ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: reduced ? 0 : 1.8 }}
+        transition={{ duration: 0.4, delay: reduced ? 0 : 0.75 }}
         className="mb-1 text-sm whitespace-nowrap"
       >
         Star the repo
@@ -41,7 +41,7 @@ export function StarArrow({ show }: { show: boolean }) {
           d="M118 19 L128 10 L131 23"
           initial={reduced ? false : { pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 0.25, delay: reduced ? 0 : 1.95 }}
+          transition={{ duration: 0.2, delay: reduced ? 0 : 0.85 }}
         />
       </svg>
     </div>

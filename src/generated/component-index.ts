@@ -28,6 +28,12 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "backgrounds-effects"
   },
   {
+    "slug": "gel-button",
+    "title": "Gel Button",
+    "description": "A React glass button whose border swells toward the pointer, dents on press, and morphs into a spinner and a check for loading and success states.",
+    "category": "buttons"
+  },
+  {
     "slug": "pill-button",
     "title": "Pill Button",
     "description": "A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.",
