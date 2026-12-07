@@ -114,6 +114,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 ### Buttons
 
+- `gel-button` — A React glass button whose border swells toward the pointer, dents on press, and morphs into a spinner and a check for loading and success states.
 - `pill-button` — A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.
 - `pixel-button` — A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support.
 - `slide-text-button` — A React button that slides from its initial content to a second label or icon while its circular background expands on hover or focus.

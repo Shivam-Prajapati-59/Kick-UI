@@ -1,0 +1,33 @@
+---
+title: Gel Button
+seoTitle: React Gel Button with Pointer-Following Swell
+description: "A React glass button whose border swells toward the pointer, dents on press, and morphs into a spinner and a check for loading and success states."
+category: buttons
+usage: |
+  import { GelButton } from "@/components/ui/gel-button";
+
+  export function GelButtonDemo() {
+    return <GelButton>New vault</GelButton>;
+  }
+props:
+  - name: children
+    type: React.ReactNode
+    description: The button label, optionally with an icon.
+  - name: status
+    type: '"idle" | "loading" | "success"'
+    default: '"idle"'
+    description: Loading squeezes the button into a spinner; success stretches it back with a check. Clicks are ignored while not idle.
+  - name: className
+    type: string
+    description: Classes merged with the default button styles.
+  - name: disabled
+    type: boolean
+    default: "false"
+    description: Fades the button and turns off the swell and press.
+  - name: --gel-button-color
+    type: CSS color
+    default: var(--primary)
+    description: Tints the glass, glow, label and shadow; set it with an arbitrary property class.
+---
+
+GelButton draws its outline as one shape, so the border can swell toward the pointer and follow it around the edge. On touch screens, a tap swells the border under the finger. Pressing dents the swell in and releasing springs it out. Recolor it with `className="[--gel-button-color:#2b74ff]"`.

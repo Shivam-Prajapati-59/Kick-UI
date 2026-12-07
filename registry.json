@@ -335,6 +335,17 @@
       ]
     },
     {
+      "name": "gel-button",
+      "type": "registry:ui",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "registry/new-york/components/gel-button/gel-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "vault-carousel",
       "type": "registry:ui",
       "dependencies": ["motion", "lucide-react"],
