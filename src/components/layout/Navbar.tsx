@@ -15,6 +15,7 @@ import { KickMark } from "../svgs/brand/KickMark";
 import { MobileNav } from "./MobileNav";
 import { useCommandMenu } from "../command/CommandMenu";
 import { StarArrow } from "../landing/StarArrow";
+import type { NavBadges } from "@/lib/nav-badges";
 
 // Extract static derivations outside the component to prevent recreation on every render
 const mobileNavItems = navbarConfig.mobileNavItems.map((item) => ({
@@ -28,8 +29,10 @@ const getShortcutModifier = () =>
 
 export default function Navbar({
   starCount = null,
+  badges,
 }: {
   starCount?: number | null;
+  badges: NavBadges;
 }) {
   const { setOpen: setMenuOpen } = useCommandMenu();
   const isHome = usePathname() === "/";
@@ -206,7 +209,7 @@ export default function Navbar({
             <ThemeToggleButton />
 
             <div className="lg:hidden">
-              <MobileNav items={mobileNavItems} />
+              <MobileNav items={mobileNavItems} badges={badges} />
             </div>
           </div>
         </div>

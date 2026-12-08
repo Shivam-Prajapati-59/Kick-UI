@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/sheet";
 import { sidebarCategories, sidebarStaticSections } from "@/config/Sidebar";
 import { categoryIcons, staticSectionIcons } from "@/config/sidebar-icons";
+import { NavBadge } from "@/components/navs/NavBadge";
+import type { NavBadges } from "@/lib/nav-badges";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -22,9 +24,11 @@ type NavItem = {
 
 export function MobileNav({
   items,
+  badges,
   className,
 }: {
   items: NavItem[];
+  badges: NavBadges;
   className?: string;
 }) {
   const pathname = usePathname();
@@ -144,6 +148,9 @@ export function MobileNav({
                           )}
                         >
                           {item.label}
+                          {badges[item.slug] && (
+                            <NavBadge badge={badges[item.slug]} />
+                          )}
                         </Link>
                       );
                     })}

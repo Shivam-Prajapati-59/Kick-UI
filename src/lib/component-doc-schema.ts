@@ -42,6 +42,9 @@ const baseComponentDocSchema = z.object({
     .default([]),
   fullPreview: z.boolean().default(false),
   seoTitle: z.string().min(1).optional(),
+  // Ship / feature dates; src/lib/nav-badges.ts turns recent ones into badges.
+  added: z.coerce.date().optional(),
+  updated: z.coerce.date().optional(),
   screenshots: z
     .array(
       z.object({

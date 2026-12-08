@@ -22,6 +22,8 @@ import {
   type SidebarStaticSection,
 } from "@/config/Sidebar";
 import { categoryIcons, staticSectionIcons } from "@/config/sidebar-icons";
+import type { NavBadges } from "@/lib/nav-badges";
+import { NavBadge } from "./NavBadge";
 
 // ─── Animation Presets ───────────────────────────────────────────────────────
 
@@ -32,6 +34,7 @@ const spring = { type: "spring" as const, stiffness: 380, damping: 28 };
 function NavItem({
   path,
   label,
+  badge,
   isActive,
   isHovered,
   setHoveredPath,
@@ -39,6 +42,7 @@ function NavItem({
 }: {
   path: string;
   label: string;
+  badge?: NavBadges[string];
   isActive: boolean;
   isHovered: boolean;
   setHoveredPath: (p: string | null) => void;
@@ -107,7 +111,10 @@ function NavItem({
         transition={spring}
         className="flex items-center gap-2"
       >
-        <span>{label}</span>
+        <span>
+          {label}
+          {badge && <NavBadge badge={badge} />}
+        </span>
       </motion.div>
     </Link>
   );
@@ -117,12 +124,14 @@ function NavItem({
 
 function CategorySection({
   category,
+  badges,
   pathname,
   hoveredPath,
   setHoveredPath,
   closeMobile,
 }: {
   category: SidebarCategory;
+  badges: NavBadges;
   pathname: string;
   hoveredPath: string | null;
   setHoveredPath: (p: string | null) => void;
@@ -158,6 +167,7 @@ function CategorySection({
                 <NavItem
                   path={path}
                   label={item.label}
+                  badge={badges[item.slug]}
                   isActive={pathname === path}
                   isHovered={hoveredPath === path}
                   setHoveredPath={setHoveredPath}
@@ -224,7 +234,7 @@ function StaticSection({
 
 // ─── Main Sidebar ────────────────────────────────────────────────────────────
 
-export default function Sidebar() {
+export default function Sidebar({ badges }: { badges: NavBadges }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
@@ -287,6 +297,7 @@ export default function Sidebar() {
           <CategorySection
             key={cat.title}
             category={cat}
+            badges={badges}
             pathname={pathname}
             hoveredPath={hoveredPath}
             setHoveredPath={setHoveredPath}

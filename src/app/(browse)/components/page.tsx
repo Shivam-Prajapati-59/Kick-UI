@@ -5,6 +5,7 @@ import { ComponentCatalogCard } from "@/components/catalog/ComponentCatalogCard"
 import { CatalogPreview } from "@/components/catalog/CatalogPreview";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { stillPreviewComponents } from "@/components/catalog/stills";
+import { getNavBadges } from "@/lib/nav-badges";
 
 const title = "Animated React & Web3 Components";
 const description =
@@ -41,6 +42,7 @@ export const metadata: Metadata = {
 };
 export default function ComponentsPage() {
   const docsByCategory = getComponentDocsByCategory();
+  const badges = getNavBadges();
 
   return (
     <div className="space-y-12 pb-4">
@@ -86,6 +88,7 @@ export default function ComponentsPage() {
                       slug={doc.slug}
                       title={doc.title}
                       description={doc.description}
+                      badge={badges[doc.slug]}
                       preview={
                         StillPreview ? (
                           <StillPreview />
