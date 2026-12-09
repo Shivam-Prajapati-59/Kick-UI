@@ -44,8 +44,25 @@ const nextConfig: NextConfig = {
         source: "/docs/:slug\\.md",
         destination: "/md/docs/:slug",
       },
+      // PostHog through our own domain (src/instrumentation-client.ts), so ad
+      // blockers keep it. The static and array routes must precede the catch-all.
+      {
+        source: "/kxp/static/:path*",
+        destination: "https://us-assets.i.posthog.com/static/:path*",
+      },
+      {
+        source: "/kxp/array/:path*",
+        destination: "https://us-assets.i.posthog.com/array/:path*",
+      },
+      {
+        source: "/kxp/:path*",
+        destination: "https://us.i.posthog.com/:path*",
+      },
     ];
   },
+  // PostHog's API paths end in "/" and would otherwise get a 308 redirect.
+  // Every page sets a canonical URL, so "/page/" and "/page" don't compete.
+  skipTrailingSlashRedirect: true,
   async redirects() {
     const legacyHosts = ["kick-ui.vercel.app", "kickui.xyz"];
 
