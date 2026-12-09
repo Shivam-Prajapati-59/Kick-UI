@@ -15,6 +15,7 @@ import { KickMark } from "../svgs/brand/KickMark";
 import { MobileNav } from "./MobileNav";
 import { useCommandMenu } from "../command/CommandMenu";
 import { StarArrow } from "../landing/StarArrow";
+import type { NavBadges } from "@/lib/nav-badges";
 
 // Extract static derivations outside the component to prevent recreation on every render
 const mobileNavItems = navbarConfig.mobileNavItems.map((item) => ({
@@ -28,11 +29,14 @@ const getShortcutModifier = () =>
 
 export default function Navbar({
   starCount = null,
+  badges,
 }: {
   starCount?: number | null;
+  badges: NavBadges;
 }) {
   const { setOpen: setMenuOpen } = useCommandMenu();
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   // Desktop nav hover pill: measured from the hovered/focused link so a single
   // element can slide between them with a CSS transition instead of a
   // shared-layout animation. It keeps its last position while hidden and only
@@ -121,17 +125,28 @@ export default function Navbar({
                   opacity: pill.visible ? 1 : 0,
                 }}
               />
-              {navbarConfig.navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onMouseEnter={(event) => showPill(event.currentTarget)}
-                  onFocus={(event) => showPill(event.currentTarget)}
-                  className="text-md relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-200"
-                >
-                  <span className="relative z-20">{item.label}</span>
-                </Link>
-              ))}
+              {navbarConfig.navItems.map((item) => {
+                const isActive =
+                  !item.href.startsWith("http") &&
+                  (pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`));
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    onMouseEnter={(event) => showPill(event.currentTarget)}
+                    onFocus={(event) => showPill(event.currentTarget)}
+                    className={`text-md relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-200 ${
+                      isActive
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <span className="relative z-20">{item.label}</span>
+                  </Link>
+                );
+              })}
             </nav>
           </div>
 
@@ -206,7 +221,7 @@ export default function Navbar({
             <ThemeToggleButton />
 
             <div className="lg:hidden">
-              <MobileNav items={mobileNavItems} />
+              <MobileNav items={mobileNavItems} badges={badges} />
             </div>
           </div>
         </div>

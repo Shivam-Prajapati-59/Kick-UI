@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "card-stack",
   "title": "Card Stack",
-  "description": "Overlapping cards that fan out into a row on load and lift on hover. Ships with six token cards, and takes any items you pass.",
+  "description": "A React overlapping card stack that fans out on load and lifts on hover, accepting custom item content.",
   "dependencies": [
     "motion"
   ],

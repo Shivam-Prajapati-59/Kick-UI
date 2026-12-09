@@ -6,6 +6,8 @@ export interface ComponentIndexItem {
   title: string;
   description: string;
   category: ComponentCategory;
+  added?: string;
+  updated?: string;
 }
 
 export const componentIndex: ComponentIndexItem[] = [
@@ -31,7 +33,8 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "gel-button",
     "title": "Gel Button",
     "description": "A React glass button whose border swells toward the pointer, dents on press, and morphs into a spinner and a check for loading and success states.",
-    "category": "buttons"
+    "category": "buttons",
+    "added": "2026-12-07"
   },
   {
     "slug": "pill-button",
@@ -43,7 +46,8 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "pixel-button",
     "title": "Pixel Button",
     "description": "A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support.",
-    "category": "buttons"
+    "category": "buttons",
+    "added": "2026-12-06"
   },
   {
     "slug": "slide-text-button",
@@ -54,7 +58,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "card-stack",
     "title": "Card Stack",
-    "description": "Overlapping cards that fan out into a row on load and lift on hover. Ships with six token cards, and takes any items you pass.",
+    "description": "A React overlapping card stack that fans out on load and lifts on hover, accepting custom item content.",
     "category": "cards"
   },
   {
@@ -72,7 +76,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "holder-testimonials",
     "title": "Holder Testimonials",
-    "description": "Testimonial tabs for token holders that expand like an accordion. Each shows a quote, a copyable wallet address and a holding. Stacks vertically on mobile.",
+    "description": "A React testimonial accordion for token holders that shows quotes, copyable wallet addresses, and holdings, and stacks vertically on mobile.",
     "category": "cards"
   },
   {
@@ -175,7 +179,8 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "order-book",
     "title": "Order Book",
     "description": "A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.",
-    "category": "web3-widgets"
+    "category": "web3-widgets",
+    "added": "2026-12-04"
   },
   {
     "slug": "route-tracker",
@@ -205,13 +210,15 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "trading-chart",
     "title": "Trading Chart",
     "description": "A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.",
-    "category": "web3-widgets"
+    "category": "web3-widgets",
+    "updated": "2026-12-04"
   },
   {
     "slug": "transaction-toast",
     "title": "Transaction Toast",
     "description": "A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.",
-    "category": "web3-widgets"
+    "category": "web3-widgets",
+    "added": "2026-12-06"
   },
   {
     "slug": "venue-selector",

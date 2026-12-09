@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
 import Provider from "@/providers/provider";
+import { getNavBadges } from "@/lib/nav-badges";
 import { ThemeProvider } from "@/components/common/theme-provider";
 import { JsonLd } from "@/components/common/JsonLd";
 import { ViewTransitions } from "next-view-transitions";
@@ -131,7 +132,9 @@ export default async function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <Provider starCount={starCount}>{children}</Provider>
+            <Provider starCount={starCount} badges={getNavBadges()}>
+              {children}
+            </Provider>
           </ThemeProvider>
           <SiteJsonLd />
         </body>

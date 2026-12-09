@@ -58,8 +58,8 @@ function Row({
       <span
         className={`relative ${
           side === "bid"
-            ? "text-[oklch(0.542_0.150_149.3)] dark:text-[oklch(0.733_0.197_149.3)]"
-            : "text-[oklch(0.582_0.192_37.7)] dark:text-[oklch(0.693_0.202_37.7)]"
+            ? "text-[oklch(0.509_0.150_149.3)] dark:text-[oklch(0.733_0.197_149.3)]"
+            : "text-[oklch(0.546_0.192_37.7)] dark:text-[oklch(0.693_0.202_37.7)]"
         }`}
       >
         {price(row.px)}
@@ -119,10 +119,10 @@ export function OrderBookStill() {
 
         <div className="px-3 pt-1 pb-1">
           <div className="mb-0.5 flex justify-between text-[6.5px] leading-none tabular-nums">
-            <span className="text-[oklch(0.542_0.150_149.3)] dark:text-[oklch(0.733_0.197_149.3)]">
+            <span className="text-[oklch(0.509_0.150_149.3)] dark:text-[oklch(0.733_0.197_149.3)]">
               B 56%
             </span>
-            <span className="text-[oklch(0.582_0.192_37.7)] dark:text-[oklch(0.693_0.202_37.7)]">
+            <span className="text-[oklch(0.546_0.192_37.7)] dark:text-[oklch(0.693_0.202_37.7)]">
               S 44%
             </span>
           </div>

@@ -42,7 +42,7 @@ const LandingFooter = () => {
             </Link>
 
             <p className="text-muted-foreground mt-4 max-w-sm text-sm leading-6">
-              Animated React components for onchain apps. MIT licensed and
+              Animated React components for Web3 apps. MIT licensed and
               installed as source through the shadcn CLI.
             </p>
           </div>
@@ -87,7 +87,10 @@ const LandingFooter = () => {
             <Heart size={16} className="fill-red-500 text-red-500" />
             <span>by Shivam Prajapati</span>
           </div>
-          <p>© {new Date().getFullYear()} Kick-UI. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {SITE_CONFIG.name}. All rights
+            reserved.
+          </p>
         </div>
       </div>
       {/* Giant wordmark — full viewport bleed, outside the container */}

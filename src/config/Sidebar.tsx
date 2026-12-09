@@ -54,7 +54,7 @@ export const sidebarStaticSections: SidebarStaticSection[] = [
     title: "Follow for Updates",
     items: [
       {
-        label: `Twitter ${SITE_CONFIG.twitterHandle}`,
+        label: `${SITE_CONFIG.twitterHandle} on X`,
         href: SITE_CONFIG.twitter,
       },
     ],

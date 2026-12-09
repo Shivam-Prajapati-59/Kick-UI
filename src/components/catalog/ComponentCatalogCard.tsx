@@ -2,12 +2,15 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import { Link, useTransitionRouter } from "next-view-transitions";
+import { NavBadge } from "@/components/navs/NavBadge";
+import type { NavBadgeKind } from "@/lib/nav-badges";
 
 type ComponentCatalogCardProps = {
   slug: string;
   title: string;
   description: string;
   preview: ReactNode;
+  badge?: NavBadgeKind;
   href?: string;
 };
 
@@ -16,6 +19,7 @@ export function ComponentCatalogCard({
   title,
   description,
   preview,
+  badge,
   href: hrefProp,
 }: ComponentCatalogCardProps) {
   const router = useTransitionRouter();
@@ -54,6 +58,9 @@ export function ComponentCatalogCard({
     >
       <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden p-5">
         {preview}
+        {badge && (
+          <NavBadge badge={badge} className="absolute top-4 right-4 ml-0" />
+        )}
       </div>
 
       <div className="mt-auto space-y-2 px-5 pb-6">
