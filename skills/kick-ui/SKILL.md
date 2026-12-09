@@ -105,10 +105,10 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 ### Cards
 
-- `card-stack` — Overlapping cards that fan out into a row on load and lift on hover. Ships with six token cards, and takes any items you pass.
+- `card-stack` — A React overlapping card stack that fans out on load and lifts on hover, accepting custom item content.
 - `folder-card` — A folder card with a big number, title and description. On hover the folder front slides down and an image rises out, over a grainy gradient.
 - `glyph-card` — A React wallet card with a drifting ASCII and pixel-block background, a token balance row, a copyable address and an add-funds button.
-- `holder-testimonials` — Testimonial tabs for token holders that expand like an accordion. Each shows a quote, a copyable wallet address and a holding. Stacks vertically on mobile.
+- `holder-testimonials` — A React testimonial accordion for token holders that shows quotes, copyable wallet addresses, and holdings, and stacks vertically on mobile.
 - `pill-card` — An MCP server card where light trails run along SVG paths to four icons, and each icon glows as its trail arrives. Uses theme tokens.
 - `wallet-card` — A React wallet balance card with a 24h chart that draws itself, a copyable address, rewards totals, and a noise-shader border that follows the cursor.
 

@@ -125,7 +125,7 @@ export function TemplateThumbnails({
             <p className="flex items-baseline gap-2 px-2 pt-3 pb-1.5 text-[15px] font-semibold">
               <span className="text-muted-foreground font-mono text-xs font-normal tabular-nums">
                 {String(index + 1).padStart(2, "0")}
-              </span>
+              </span>{" "}
               {section.label}
             </p>
           </a>

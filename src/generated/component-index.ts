@@ -58,7 +58,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "card-stack",
     "title": "Card Stack",
-    "description": "Overlapping cards that fan out into a row on load and lift on hover. Ships with six token cards, and takes any items you pass.",
+    "description": "A React overlapping card stack that fans out on load and lifts on hover, accepting custom item content.",
     "category": "cards"
   },
   {
@@ -76,7 +76,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "holder-testimonials",
     "title": "Holder Testimonials",
-    "description": "Testimonial tabs for token holders that expand like an accordion. Each shows a quote, a copyable wallet address and a holding. Stacks vertically on mobile.",
+    "description": "A React testimonial accordion for token holders that shows quotes, copyable wallet addresses, and holdings, and stacks vertically on mobile.",
     "category": "cards"
   },
   {
