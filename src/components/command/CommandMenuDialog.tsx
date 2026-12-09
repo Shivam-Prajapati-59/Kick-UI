@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import posthog from "posthog-js";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpenText,
@@ -136,6 +137,12 @@ export function CommandMenuDialog({
 
   const runEntry = useCallback(
     (entry: CommandEntry) => {
+      posthog.capture("command_menu_entry_selected", {
+        entry_id: entry.id,
+        entry_type: entry.hint.toLowerCase(),
+        query_length: query.trim().length,
+        result_count: matches.length,
+      });
       if (entry.action === "toggle-theme") {
         setTheme(resolvedTheme === "dark" ? "light" : "dark");
       } else if (entry.href) {
@@ -143,7 +150,7 @@ export function CommandMenuDialog({
       }
       close();
     },
-    [close, resolvedTheme, router, setTheme],
+    [close, resolvedTheme, router, setTheme, query, matches.length],
   );
 
   useEffect(() => {

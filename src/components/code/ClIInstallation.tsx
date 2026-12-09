@@ -4,6 +4,7 @@ import { useMemo, useState, useCallback, useRef } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
+import posthog from "posthog-js";
 import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { coldarkDarkLike, coldarkLightLike } from "@/lib/code-theme";
@@ -77,6 +78,11 @@ export default function CliInstallation({
     void unlockSound();
     try {
       await navigator.clipboard.writeText(currentCommand);
+      posthog.capture("install_command_copied", {
+        component_slug: slug,
+        install_mode: mode,
+        package_manager: packageManager,
+      });
       setCopied(true);
       copyChime.chime();
       toast("Copied to clipboard");
@@ -88,7 +94,7 @@ export default function CliInstallation({
     } catch {
       // clipboard unavailable
     }
-  }, [currentCommand, copyChime]);
+  }, [currentCommand, copyChime, slug, mode, packageManager]);
 
   /* ---- guards ---- */
   if (!commands) {
@@ -138,6 +144,9 @@ export default function CliInstallation({
 
         <Button variant="outline" size="sm" asChild>
           <a
+            onClick={() =>
+              posthog.capture("open_in_v0_clicked", { component_slug: slug })
+            }
             href={`https://v0.dev/chat/api/open?url=${encodeURIComponent(
               `${SITE_CONFIG.url}/r/${slug}.json`,
             )}`}

@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { Check, Copy, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
+import posthog from "posthog-js";
 import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
 import { coldarkDarkLike, coldarkLightLike } from "@/lib/code-theme";
 import { unlockSound, useCopyChime } from "@/lib/sound";
@@ -102,6 +103,11 @@ export default function CodeHighlighter({
     void unlockSound();
     try {
       await navigator.clipboard.writeText(codeString);
+      posthog.capture("code_snippet_copied", {
+        language,
+        line_count: codeLines,
+        pathname,
+      });
       setCopied(true);
       copyChime.chime();
       toast("Copied to clipboard");
@@ -113,7 +119,7 @@ export default function CodeHighlighter({
     } catch {
       // clipboard API unavailable — no-op
     }
-  }, [codeString, copyChime]);
+  }, [codeString, copyChime, language, codeLines, pathname]);
 
   /* ---- render ---- */
   if (!codeString) {

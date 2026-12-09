@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Check, Copy, ScanEye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 
 import { KickButton } from "@/components/custom/KickButton";
 import { CatalogPreview } from "@/components/catalog/CatalogPreview";
@@ -32,7 +33,13 @@ function sectionLabel(id: string) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function CopyInstallButton({ command }: { command: string }) {
+function CopyInstallButton({
+  command,
+  slug,
+}: {
+  command: string;
+  slug: string;
+}) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
 
@@ -44,6 +51,9 @@ function CopyInstallButton({ command }: { command: string }) {
     } catch {
       return;
     }
+    posthog.capture("template_install_command_copied", {
+      template_slug: slug,
+    });
     setCopied(true);
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setCopied(false), 1500);
@@ -129,6 +139,7 @@ export function TemplateShowcaseRow({
             <Link href={`/templates/${slug}`}>Get template</Link>
           </KickButton>
           <CopyInstallButton
+            slug={slug}
             command={`npx shadcn@latest add ${REGISTRY_HOMEPAGE}/r/${slug}.json`}
           />
         </div>
