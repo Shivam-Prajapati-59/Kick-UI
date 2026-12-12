@@ -5,6 +5,7 @@ import { AnimatedListStill } from "./AnimatedListStill";
 import { CardStackStill } from "./CardStackStill";
 import { CursorWebFluidStill } from "./CursorWebFluidStill";
 import { DepositModalStill } from "./DepositModalStill";
+import { EmbeddedWalletStill } from "./EmbeddedWalletStill";
 import { FolderCardStill } from "./FolderCardStill";
 import { GlyphCardStill } from "./GlyphCardStill";
 import { HolderTestimonialsStill } from "./HolderTestimonialsStill";
@@ -42,6 +43,7 @@ export const stillPreviewComponents: Partial<Record<DemoName, ComponentType>> =
     "route-tracker": RouteTrackerStill,
     "animated-list": AnimatedListStill,
     "deposit-modal": DepositModalStill,
+    "embedded-wallet": EmbeddedWalletStill,
     "feature-showcase": FeatureShowcaseStill,
     "perspective-grid": PerspectiveGridStill,
     "pixel-image": PixelImageStill,

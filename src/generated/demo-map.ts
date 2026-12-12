@@ -6,6 +6,7 @@ export const demos = {
   "card-stack": lazy(() => import("@/demos/card-stack")),
   "cursor-web-fluid": lazy(() => import("@/demos/cursor-web-fluid")),
   "deposit-modal": lazy(() => import("@/demos/deposit-modal")),
+  "embedded-wallet": lazy(() => import("@/demos/embedded-wallet")),
   "feature-showcase": lazy(() => import("@/demos/feature-showcase")),
   "folder-card": lazy(() => import("@/demos/folder-card")),
   "gel-button": lazy(() => import("@/demos/gel-button")),

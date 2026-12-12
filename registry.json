@@ -214,6 +214,22 @@
       ]
     },
     {
+      "name": "embedded-wallet",
+      "type": "registry:ui",
+      "dependencies": ["motion", "lucide-react", "qrcode", "radix-ui"],
+      "devDependencies": ["@types/qrcode"],
+      "files": [
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-modal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "swap-panel",
       "type": "registry:ui",
       "dependencies": ["motion", "lucide-react"],

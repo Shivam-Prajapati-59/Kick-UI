@@ -87,6 +87,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Web3 Widgets
 
 - `deposit-modal` — A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.
+- `embedded-wallet` — A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.
 - `order-book` — A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.
 - `route-tracker` — A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.
 - `snap-swap` — A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.

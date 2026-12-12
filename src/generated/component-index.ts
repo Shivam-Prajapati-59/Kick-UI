@@ -176,6 +176,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "web3-widgets"
   },
   {
+    "slug": "embedded-wallet",
+    "title": "Embedded Wallet",
+    "description": "A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.",
+    "category": "web3-widgets",
+    "added": "2026-12-13"
+  },
+  {
     "slug": "order-book",
     "title": "Order Book",
     "description": "A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.",

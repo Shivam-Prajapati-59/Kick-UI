@@ -318,6 +318,35 @@
       ]
     },
     {
+      "name": "embedded-wallet",
+      "type": "registry:ui",
+      "title": "Embedded Wallet",
+      "description": "A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.",
+      "category": "web3-widgets",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "qrcode",
+        "radix-ui"
+      ],
+      "devDependencies": [
+        "@types/qrcode"
+      ],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/pixel-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-modal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "swap-panel",
       "type": "registry:ui",
       "title": "Swap Panel",

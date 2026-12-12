@@ -1,0 +1,129 @@
+---
+title: Embedded Wallet
+seoTitle: React Embedded Wallet Modal for Solana and EVM Apps
+description: A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.
+category: web3-widgets
+fullPreview: true
+added: 2026-12-13
+usage: |
+  "use client";
+
+  import { EmbeddedWalletModal } from "@/components/ui/embedded-wallet-modal";
+  import type { SendDraft } from "@/components/ui/embedded-wallet";
+
+  const solana = { id: "solana", name: "Solana", kind: "solana" as const };
+
+  export function WalletButton() {
+    async function send(draft: SendDraft) {
+      // Sign and submit with your wallet provider, then return a link.
+      return { explorerUrl: `https://solscan.io/account/${draft.to}` };
+    }
+
+    return (
+      <EmbeddedWalletModal
+        trigger={<button>Open wallet</button>}
+        identity={{ label: "maya@example.com", method: "google" }}
+        mainWallet={{
+          id: "main",
+          network: solana,
+          address: "DemoWalletAddress11111111111111111111111111",
+          tokens: [
+            {
+              symbol: "SOL",
+              balance: 3.42,
+              usdValue: 198.71,
+              network: solana,
+              native: true,
+            },
+          ],
+        }}
+        onSend={send}
+        estimateFee={async () => "$0.002"}
+      />
+    );
+  }
+props:
+  - name: identity
+    type: '{ label: string; method: "google" | "email" | "apple" | "x" | "wallet"; avatarUrl?: string }'
+    description: The signed-in account shown in the header. Without an avatar, the label's first letter is used.
+  - name: mainWallet
+    type: WalletAccount
+    description: "The user's primary wallet: `{ id, network, address, tokens }`. It must be ready with an address; `status` only applies to embedded wallets. Its tokens appear first."
+  - name: embeddedWallets
+    type: WalletAccount[]
+    default: "[]"
+    description: One wallet per extra chain. Each row expands to show its address and tokens. A `status` of "creating" or "failed" shows that state in place of the tokens.
+  - name: change24h
+    type: "{ usd: number; percent: number }"
+    description: The 24-hour change shown under the total balance.
+  - name: fundOptions
+    type: FundOption[]
+    description: Token and network pairs a user can deposit, each with an address and optional fee, time and minimum. Adds the Fund screen with a QR code.
+  - name: fundStatus
+    type: '"idle" | "watching" | "received"'
+    default: '"idle"'
+    description: Shows "Watching for your deposit" or "Deposit received" on the Fund screen.
+  - name: onFundOptionChange
+    type: "(option: FundOption) => void"
+    description: Called when the user picks a token or network on the Fund screen. Use it to start watching that address.
+  - name: onFund
+    type: "() => void"
+    description: Called by the Fund action when there are no `fundOptions`, so you can open your own flow.
+  - name: onBuy
+    type: "() => void"
+    description: Adds a "Buy with card instead" link under the deposit address.
+  - name: onSend
+    type: "(draft: SendDraft) => Promise<SendResult | void>"
+    description: "Submits the transfer. Resolve with an optional `explorerUrl` to link the sent screen. Throw only when nothing was broadcast; the error shows on Review, and Confirm calls `onSend` again. Once a transfer is submitted, resolve instead."
+  - name: estimateFee
+    type: "(draft: SendDraft) => Promise<string>"
+    description: Returns the formatted network fee for the current draft, like "$0.002".
+  - name: feeSponsor
+    type: React.ReactNode
+    description: Your app's name or logo. The fee then shows as crossed out and Free, sponsored by it, and Max no longer keeps coin back for the fee.
+  - name: onSwap
+    type: "() => void"
+    description: Adds a Swap action next to Send.
+  - name: onBridge
+    type: "() => void"
+    description: Adds a "Bridge to trade" button under the embedded wallets.
+  - name: onCreateEmbeddedWallets
+    type: "() => void"
+    description: Adds a Create wallets button to the empty embedded-wallets section.
+  - name: onRetryWallet
+    type: "(wallet: WalletAccount) => void"
+    description: Adds a Retry button to a wallet whose status is "failed".
+  - name: onActivity
+    type: "() => void"
+    description: Adds an Activity button to the header.
+  - name: onSettings
+    type: "() => void"
+    description: Adds a Settings button to the header.
+  - name: onSwitchAccount
+    type: "() => void"
+    description: Makes the account in the header a button.
+  - name: trigger
+    type: React.ReactNode
+    description: "`EmbeddedWalletModal` only. The element that opens the wallet, such as a connected-account button."
+  - name: open
+    type: boolean
+    description: "`EmbeddedWalletModal` only. Controls visibility; pair it with `onOpenChange`."
+  - name: defaultOpen
+    type: boolean
+    default: "false"
+    description: "`EmbeddedWalletModal` only. Opens the wallet on first render when uncontrolled."
+  - name: onOpenChange
+    type: "(open: boolean) => void"
+    description: "`EmbeddedWalletModal` only. Called when the wallet opens or closes."
+  - name: className
+    type: string
+    description: Classes for the wallet panel.
+---
+
+The item installs two files. `EmbeddedWalletModal` opens the wallet as a bottom sheet on phones and a dialog from 640px up. `EmbeddedWallet` is the bare panel, for a page or a popover of your own; pass `onClose` to show its close button.
+
+The wallet only renders what you pass it, so it works with any embedded wallet provider. Balances, the fee and sending all come from your props and handlers. Actions without a handler are hidden, and Send and Swap stay disabled while every balance is zero. Without a `feeSponsor`, Max keeps 0.001 SOL or 0.0001 of an EVM chain's coin back to pay the fee.
+
+Escape steps back one screen, and on the home screen it closes the modal. Focus moves into each screen as it opens, and back to the action you came from when you return home. The balance rolls to its new value after a send, and screen readers hear when an address is copied. With reduced motion, slides become fades and the balance updates in place.
+
+Colours come from your theme tokens, and the main buttons use Pixel Button with `--primary`, so they follow your brand. Logos are plain `<img>` elements, so any host works without `images.remotePatterns`. QR codes are drawn locally with the `qrcode` package.

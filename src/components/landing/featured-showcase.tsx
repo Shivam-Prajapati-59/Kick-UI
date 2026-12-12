@@ -52,25 +52,25 @@ const stackItems = [
   {
     id: 1,
     name: "Card 1",
-    image: "/assets/dummy/Card1.png",
+    image: "/assets/dummy/Card1.webp",
     position: { x: -160, y: 8, rotate: -8 },
   },
   {
     id: 2,
     name: "Card 2",
-    image: "/assets/dummy/Card2.png",
+    image: "/assets/dummy/Card2.webp",
     position: { x: 160, y: 8, rotate: 8 },
   },
   {
     id: 3,
     name: "Card 3",
-    image: "/assets/dummy/Card3.png",
+    image: "/assets/dummy/Card3.webp",
     position: { x: -160, y: -14, rotate: -14 },
   },
   {
     id: 4,
     name: "Card 4",
-    image: "/assets/dummy/Card4.png",
+    image: "/assets/dummy/Card4.webp",
     position: { x: 160, y: -14, rotate: 14 },
   },
 ];

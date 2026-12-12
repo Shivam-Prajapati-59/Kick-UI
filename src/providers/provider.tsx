@@ -1,14 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { MotionConfig } from "motion/react";
 import { usePathname } from "next/navigation";
-import Navbar from "@/components/layout/Navbar";
-import {
-  CommandMenu,
-  CommandMenuProvider,
-} from "@/components/command/CommandMenu";
-import { Toaster } from "@/components/feedback/Toaster";
 import type { NavBadges } from "@/lib/nav-badges";
+
+// Split out so the /preview/* iframes never download the navbar and menus.
+const SiteChrome = dynamic(() => import("./site-chrome"));
 
 export default function Provider({
   children,
@@ -30,12 +28,9 @@ export default function Provider({
 
   return (
     <MotionConfig reducedMotion="user">
-      <CommandMenuProvider>
-        <Navbar starCount={starCount} badges={badges} />
-        <main className="pt-(--navbar-height)">{children}</main>
-        <CommandMenu />
-        <Toaster />
-      </CommandMenuProvider>
+      <SiteChrome starCount={starCount} badges={badges}>
+        {children}
+      </SiteChrome>
     </MotionConfig>
   );
 }

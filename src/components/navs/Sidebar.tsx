@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
-import { motion, AnimatePresence, LayoutGroup } from "motion/react";
+import { motion } from "motion/react";
 import {
   getActiveCategories,
   sidebarStaticSections,
@@ -27,7 +27,7 @@ import { NavBadge } from "./NavBadge";
 
 // ─── Animation Presets ───────────────────────────────────────────────────────
 
-const spring = { type: "spring" as const, stiffness: 380, damping: 28 };
+const spring = { type: "spring" as const, duration: 0.35, bounce: 0.15 };
 
 // ─── Nav Item ────────────────────────────────────────────────────────────────
 
@@ -36,16 +36,12 @@ function NavItem({
   label,
   badge,
   isActive,
-  isHovered,
-  setHoveredPath,
   closeMobile,
 }: {
   path: string;
   label: string;
   badge?: NavBadges[string];
   isActive: boolean;
-  isHovered: boolean;
-  setHoveredPath: (p: string | null) => void;
   closeMobile: () => void;
 }) {
   // External profile links leave the app in a new tab; internal links
@@ -57,8 +53,6 @@ function NavItem({
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noreferrer" : undefined}
       data-sidebar-active={isActive ? "true" : undefined}
-      onMouseEnter={() => setHoveredPath(path)}
-      onMouseLeave={() => setHoveredPath(null)}
       onClick={(event) => {
         if (
           event.defaultPrevented ||
@@ -92,30 +86,24 @@ function NavItem({
       )}
 
       {/* Hover indicator line */}
-      <AnimatePresence>
-        {isHovered && !isActive && (
-          <motion.div
-            initial={{ opacity: 0, scaleY: 0.5 }}
-            animate={{ opacity: 1, scaleY: 1 }}
-            exit={{ opacity: 0, scaleY: 0.5 }}
-            className="bg-primary absolute h-2.5 w-0.5 rounded-full"
-            style={{ left: "-16px", top: "calc(50% - 5px)" }}
-            transition={{ type: "spring", stiffness: 500, damping: 35 }}
-          />
-        )}
-      </AnimatePresence>
+      {!isActive && (
+        <div
+          aria-hidden="true"
+          className="bg-primary absolute h-2.5 w-0.5 scale-y-50 rounded-full opacity-0 transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-y-100 group-hover:opacity-100 motion-reduce:scale-y-100 motion-reduce:transition-[opacity]"
+          style={{ left: "-16px", top: "calc(50% - 5px)" }}
+        />
+      )}
 
       {/* Label nudge */}
-      <motion.div
-        animate={{ x: isHovered && !isActive ? 5 : 0 }}
-        transition={spring}
-        className="flex items-center gap-2"
+      <div
+        className={cn(
+          "flex min-w-0 items-center transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0",
+          !isActive && "group-hover:translate-x-[5px]",
+        )}
       >
-        <span>
-          {label}
-          {badge && <NavBadge badge={badge} />}
-        </span>
-      </motion.div>
+        <span className="min-w-0">{label}</span>
+        {badge && <NavBadge badge={badge} className="shrink-0" />}
+      </div>
     </Link>
   );
 }
@@ -126,15 +114,11 @@ function CategorySection({
   category,
   badges,
   pathname,
-  hoveredPath,
-  setHoveredPath,
   closeMobile,
 }: {
   category: SidebarCategory;
   badges: NavBadges;
   pathname: string;
-  hoveredPath: string | null;
-  setHoveredPath: (p: string | null) => void;
   closeMobile: () => void;
 }) {
   if (category.items.length === 0) return null;
@@ -159,24 +143,20 @@ function CategorySection({
 
       {/* Items list with vertical guide line starting from the top */}
       <div className="before:bg-border/70 relative space-y-0.5 pr-2 pl-4 before:absolute before:top-3 before:bottom-[12px] before:left-0 before:w-[1.7px]">
-        <LayoutGroup>
-          {category.items.map((item) => {
-            const path = `${category.basePath}/${item.slug}`;
-            return (
-              <div key={item.slug}>
-                <NavItem
-                  path={path}
-                  label={item.label}
-                  badge={badges[item.slug]}
-                  isActive={pathname === path}
-                  isHovered={hoveredPath === path}
-                  setHoveredPath={setHoveredPath}
-                  closeMobile={closeMobile}
-                />
-              </div>
-            );
-          })}
-        </LayoutGroup>
+        {category.items.map((item) => {
+          const path = `${category.basePath}/${item.slug}`;
+          return (
+            <div key={item.slug}>
+              <NavItem
+                path={path}
+                label={item.label}
+                badge={badges[item.slug]}
+                isActive={pathname === path}
+                closeMobile={closeMobile}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -187,14 +167,10 @@ function CategorySection({
 function StaticSection({
   section,
   pathname,
-  hoveredPath,
-  setHoveredPath,
   closeMobile,
 }: {
   section: SidebarStaticSection;
   pathname: string;
-  hoveredPath: string | null;
-  setHoveredPath: (p: string | null) => void;
   closeMobile: () => void;
 }) {
   const isSectionActive = section.items.some((item) => pathname === item.href);
@@ -213,20 +189,16 @@ function StaticSection({
       </div>
 
       <div className="before:bg-border/70 relative space-y-0.5 pr-2 pl-4 before:absolute before:top-3 before:bottom-3 before:left-0 before:w-[1.7px]">
-        <LayoutGroup>
-          {section.items.map((item) => (
-            <div key={item.href}>
-              <NavItem
-                path={item.href}
-                label={item.label}
-                isActive={pathname === item.href}
-                isHovered={hoveredPath === item.href}
-                setHoveredPath={setHoveredPath}
-                closeMobile={closeMobile}
-              />
-            </div>
-          ))}
-        </LayoutGroup>
+        {section.items.map((item) => (
+          <div key={item.href}>
+            <NavItem
+              path={item.href}
+              label={item.label}
+              isActive={pathname === item.href}
+              closeMobile={closeMobile}
+            />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -237,7 +209,6 @@ function StaticSection({
 export default function Sidebar({ badges }: { badges: NavBadges }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const desktopScrollRef = useRef<HTMLDivElement>(null);
   const mobileScrollRef = useRef<HTMLDivElement>(null);
 
@@ -288,8 +259,6 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
             key={section.title}
             section={section}
             pathname={pathname}
-            hoveredPath={hoveredPath}
-            setHoveredPath={setHoveredPath}
             closeMobile={closeMobile}
           />
         ))}
@@ -299,8 +268,6 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
             category={cat}
             badges={badges}
             pathname={pathname}
-            hoveredPath={hoveredPath}
-            setHoveredPath={setHoveredPath}
             closeMobile={closeMobile}
           />
         ))}
