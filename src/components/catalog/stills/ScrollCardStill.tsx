@@ -8,7 +8,7 @@ export function ScrollCardStill() {
     >
       <div className="border-border bg-card relative h-[130px] w-[130px] shrink-0 overflow-hidden rounded-xl border shadow-sm">
         <Image
-          src="/assets/dummy/Card1.png"
+          src="/assets/dummy/Card1.webp"
           alt=""
           fill
           unoptimized

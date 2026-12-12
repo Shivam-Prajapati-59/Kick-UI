@@ -69,7 +69,6 @@ export function ComponentPreviewClient({
   const [activeTab, setActiveTab] = useState("preview");
   const [previewKey, setPreviewKey] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
-  const [loadedFrame, setLoadedFrame] = useState<string | null>(null);
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenFailed, setFullscreenFailed] = useState(false);
@@ -84,7 +83,6 @@ export function ComponentPreviewClient({
   )?.width;
   const previewHeight = getPreviewHeight(slug, viewport, fullPreview);
   const frameKey = `${slug}-${previewKey}`;
-  const frameLoaded = loadedFrame === frameKey;
 
   const variants: CodeVariants | undefined = sourceCode
     ? { tsTailwind: sourceCode }
@@ -194,7 +192,6 @@ export function ComponentPreviewClient({
         event.source === iframeRef.current?.contentWindow &&
         event.data?.type === "kickui:preview-ready"
       ) {
-        setLoadedFrame(frameKey);
         setIsSpinning(false);
         syncPreviewTheme();
       }
@@ -330,16 +327,13 @@ export function ComponentPreviewClient({
               src={`/preview/${slug}`}
               title={`${slug.replaceAll("-", " ")} ${viewport} preview`}
               onLoad={() => {
-                setLoadedFrame(frameKey);
                 setIsSpinning(false);
                 syncPreviewTheme();
               }}
               style={{ height: isFullscreen ? "100vh" : previewHeight }}
-              className={cn(
-                "bg-background block w-full border-0 transition-opacity duration-200",
-                frameLoaded ? "opacity-100" : "opacity-0",
-              )}
-              aria-hidden={!frameLoaded}
+              // Visible from first paint: the preview HTML is server-rendered,
+              // so waiting for hydration only hid a finished demo.
+              className="bg-background block w-full border-0"
             />
           </div>
         </TabsContent>

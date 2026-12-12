@@ -47,10 +47,10 @@ export interface FeatureShowcaseProps {
 // Relative paths resolve against the deployed domain automatically and need
 // no remotePatterns entry, so they survive a domain change untouched.
 const defaultImages: Record<number, string> = {
-  1: "/assets/images/feature-showcase/iphone_authentication.png",
-  2: "/assets/images/feature-showcase/iphone_wallets.png",
-  3: "/assets/images/feature-showcase/iphone_policy.png",
-  4: "/assets/images/feature-showcase/iphone_sessions.png",
+  1: "/assets/images/feature-showcase/iphone_authentication.webp",
+  2: "/assets/images/feature-showcase/iphone_wallets.webp",
+  3: "/assets/images/feature-showcase/iphone_policy.webp",
+  4: "/assets/images/feature-showcase/iphone_sessions.webp",
 };
 
 export const defaultFeatureItems: FeatureShowcaseItem[] = [

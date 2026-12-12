@@ -63,17 +63,14 @@ const TOKENS: SnapSwapToken[] = [
 ];
 
 export default function SnapSwapDemo() {
+  // Static prices render at once; live ones roll in when Jupiter answers.
   const [tokens, setTokens] = useState(TOKENS);
-  // Hold the first render briefly for real prices, so the rate does not
-  // jump from the static fallback while the card snaps in.
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     let inFlight = false;
     let activeController: AbortController | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const fallback = setTimeout(() => setReady(true), 1500);
 
     const load = () => {
       if (inFlight) return;
@@ -104,7 +101,6 @@ export default function SnapSwapDemo() {
           }
           inFlight = false;
           activeController = null;
-          if (!cancelled) setReady(true);
         });
     };
 
@@ -117,19 +113,16 @@ export default function SnapSwapDemo() {
       activeController?.abort();
       clearInterval(id);
       if (timer) clearTimeout(timer);
-      clearTimeout(fallback);
     };
   }, []);
 
   return (
     <div className="flex w-full justify-center px-3 py-2">
-      {ready && (
-        <SnapSwap
-          tokens={tokens}
-          getQuote={fetchJupiterQuote}
-          quoteSource="Jupiter"
-        />
-      )}
+      <SnapSwap
+        tokens={tokens}
+        getQuote={fetchJupiterQuote}
+        quoteSource="Jupiter"
+      />
     </div>
   );
 }

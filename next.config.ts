@@ -14,11 +14,12 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // component-docs reads these at render time (including ISR revalidation);
   // the dynamic fs access is excluded from tracing, so include them explicitly.
+  // Keys are globs: brackets must be escaped or Turbopack never matches them.
   outputFileTracingIncludes: {
-    "/components/[slug]": [...DOC_FILES, ...OG_COMPONENT_IMAGES],
-    "/components/[slug]/opengraph-image": OG_COMPONENT_IMAGES,
-    "/preview/[slug]": DOC_FILES,
-    "/md/components/[slug]": DOC_FILES,
+    "/components/\\[slug\\]": [...DOC_FILES, ...OG_COMPONENT_IMAGES],
+    "/components/\\[slug\\]/opengraph-image*": OG_COMPONENT_IMAGES,
+    "/preview/\\[slug\\]": DOC_FILES,
+    "/md/components/\\[slug\\]": DOC_FILES,
   },
   images: {
     // 90 keeps the template captures crisp; everything else uses the default.

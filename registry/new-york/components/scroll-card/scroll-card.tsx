@@ -31,24 +31,24 @@ const defaultFeatures: ScrollCardFeature[] = [
   {
     title: "Secure Wallet Infrastructure",
     description: "Embedded wallets with MPC-based key management and recovery.",
-    image: "/assets/dummy/Card1.png",
+    image: "/assets/dummy/Card1.webp",
   },
   {
     title: "Passwordless Authentication",
     description: "Sign in with email or social accounts in just one click.",
-    image: "/assets/dummy/Card2.png",
+    image: "/assets/dummy/Card2.webp",
   },
   {
     title: "Developer-Friendly APIs",
     description:
       "Simple SDKs for wallet creation, signing, and user onboarding.",
-    image: "/assets/dummy/Card3.png",
+    image: "/assets/dummy/Card3.webp",
   },
   {
     title: "Enterprise-Grade Security",
     description:
       "Policy-based access controls with secure distributed custody.",
-    image: "/assets/dummy/Card4.png",
+    image: "/assets/dummy/Card4.webp",
   },
 ];
 
