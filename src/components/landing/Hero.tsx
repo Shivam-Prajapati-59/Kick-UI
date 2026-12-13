@@ -7,6 +7,7 @@ import { heroConfig } from "@/config/landing/Hero";
 import { Download } from "lucide-react";
 import Link from "next/link";
 import HeroTechStack from "./HeroTechStack";
+import PauseWhenOffscreen from "./PauseWhenOffscreen";
 
 const Hero = () => {
   const { badgeLabel, badgeText, badgeHref, title, description, cta } =
@@ -72,9 +73,9 @@ const Hero = () => {
             <HeroTechStack />
           </div>
           {/* Isometric web3 illustration */}
-          <div className="relative mx-auto w-full max-w-[680px]">
+          <PauseWhenOffscreen className="relative mx-auto w-full max-w-[680px]">
             <Web3Hero background={false} className="h-auto w-full" />
-          </div>
+          </PauseWhenOffscreen>
         </div>
       </Container>
     </section>

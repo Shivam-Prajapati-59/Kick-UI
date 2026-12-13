@@ -62,7 +62,6 @@ export function CatalogPreview({
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [nearViewport, setNearViewport] = useState(false);
-  const [activated, setActivated] = useState(false);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -88,25 +87,14 @@ export function CatalogPreview({
   const name = slug as DemoName;
   const Demo = compactPreviewComponents[name] ?? demos[name];
   const stage = previewStages[name];
-  const needsActivation = name === "cursor-web-fluid";
-  const showDemo = nearViewport && (!needsActivation || activated);
+  const showDemo = nearViewport;
 
   return (
     <div
       ref={frameRef}
       className="relative flex size-full items-center justify-center overflow-hidden"
-      onPointerEnter={needsActivation ? () => setActivated(true) : undefined}
     >
-      {!showDemo && needsActivation && nearViewport ? (
-        <button
-          type="button"
-          onClick={() => setActivated(true)}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded-md px-4 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
-        >
-          Move or tap to preview the fluid effect
-        </button>
-      ) : null}
-      {!showDemo && (!needsActivation || !nearViewport) ? (
+      {!showDemo ? (
         <span
           className="bg-muted/60 h-24 w-3/4 rounded-xl motion-safe:animate-pulse"
           aria-hidden="true"

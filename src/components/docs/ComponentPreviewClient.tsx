@@ -4,7 +4,6 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import type { CodeVariants } from "@/components/code/CodeExample";
 import {
   Maximize2,
   Minimize2,
@@ -29,8 +28,6 @@ const CodeExample = dynamic(() => import("@/components/code/CodeExample"), {
 
 interface ComponentPreviewClientProps {
   slug: string;
-  sourceCode?: string;
-  sourceFilename?: string;
   dependencies?: string[];
   registryUrl?: string;
   usage?: string;
@@ -57,8 +54,6 @@ type FullscreenElement = HTMLDivElement & {
 
 export function ComponentPreviewClient({
   slug,
-  sourceCode,
-  sourceFilename,
   dependencies,
   registryUrl,
   usage = "",
@@ -83,10 +78,6 @@ export function ComponentPreviewClient({
   )?.width;
   const previewHeight = getPreviewHeight(slug, viewport, fullPreview);
   const frameKey = `${slug}-${previewKey}`;
-
-  const variants: CodeVariants | undefined = sourceCode
-    ? { tsTailwind: sourceCode }
-    : undefined;
 
   const handleReload = useCallback(() => {
     setIsSpinning(true);
@@ -349,10 +340,9 @@ export function ComponentPreviewClient({
             <CodeExample
               slug={slug}
               usage={usage}
-              variants={variants}
+              fetchSource
               dependencies={dependencies}
               registryUrl={registryUrl}
-              sourceFilename={sourceFilename}
             />
           </TabsContent>
         )}

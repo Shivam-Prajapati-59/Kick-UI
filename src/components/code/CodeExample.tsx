@@ -6,6 +6,7 @@ import CliInstallation from "./ClIInstallation";
 import CodeHighlighter from "./CodeHighlighter";
 import CodeDependencies from "./CodeDependencies";
 import CodeOptions, { CSS, Tailwind, TSCSS, TSTailwind } from "./CodeOptions";
+import RegistrySource from "./RegistrySource";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -31,6 +32,8 @@ interface CodeExampleProps {
   usage?: string;
   /** Source code variants */
   variants?: CodeVariants;
+  /** Load every file of the registry item on demand instead of using variants */
+  fetchSource?: boolean;
   /** Dependencies list (if not provided, read from registry) */
   dependencies?: string[];
   /** Public registry URL for the component. */
@@ -73,6 +76,7 @@ export default function CodeExample({
   slug,
   usage,
   variants,
+  fetchSource = false,
   dependencies,
   registryUrl,
   sourceFilename,
@@ -119,32 +123,36 @@ export default function CodeExample({
       )}
 
       {/* 3. Source code with filename label */}
-      {hasSource && (
-        <div>
-          <h3 className="mb-3 text-base font-semibold tracking-tight">
-            Source Code
-          </h3>
-          <CodeOptions filename={filename}>
-            <CodeHighlighter
-              language={sourceLanguage}
-              codeString={sourceCode}
-              snippetId={`${slug}-source`}
-            />
-          </CodeOptions>
+      {fetchSource ? (
+        <RegistrySource slug={slug} registryUrl={registryUrl} />
+      ) : (
+        hasSource && (
+          <div>
+            <h3 className="mb-3 text-base font-semibold tracking-tight">
+              Source Code
+            </h3>
+            <CodeOptions filename={filename}>
+              <CodeHighlighter
+                language={sourceLanguage}
+                codeString={sourceCode}
+                snippetId={`${slug}-source`}
+              />
+            </CodeOptions>
 
-          {/* CSS file (if present) */}
-          {variants?.css && (
-            <div className="mt-4">
-              <CodeOptions filename={`${slug}.css`}>
-                <CodeHighlighter
-                  language="css"
-                  codeString={variants.css}
-                  snippetId={`${slug}-css-file`}
-                />
-              </CodeOptions>
-            </div>
-          )}
-        </div>
+            {/* CSS file (if present) */}
+            {variants?.css && (
+              <div className="mt-4">
+                <CodeOptions filename={`${slug}.css`}>
+                  <CodeHighlighter
+                    language="css"
+                    codeString={variants.css}
+                    snippetId={`${slug}-css-file`}
+                  />
+                </CodeOptions>
+              </div>
+            )}
+          </div>
+        )
       )}
 
       {/* 4. Dependencies */}

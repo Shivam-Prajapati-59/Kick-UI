@@ -13,15 +13,10 @@ import { componentCategories } from "@/lib/component-categories";
 const contentDirectory = path.join(process.cwd(), "content", "components");
 const registryPath = path.join(process.cwd(), "registry.json");
 
-interface RegistryFile {
-  path: string;
-}
-
 interface RegistryItem {
   name: string;
   dependencies?: string[];
   registryDependencies?: string[];
-  files: RegistryFile[];
 }
 
 interface RegistryConfig {
@@ -35,8 +30,6 @@ export interface ComponentDoc extends ComponentDocFrontmatter {
   dependencies: string[];
   registryDependencies: string[];
   registryUrl?: string;
-  sourceFilename?: string;
-  sourceCode?: string;
 }
 
 function getRegistryConfig(): RegistryConfig {
@@ -65,13 +58,6 @@ function parseDoc(filePath: string): ComponentDoc {
   const parsed = matter(fs.readFileSync(filePath, "utf8"));
   const frontmatter = componentDocSchema.parse(parsed.data);
   const registryItem = getRegistryItem(slug);
-  const sourcePath = registryItem?.files[0]?.path;
-  const sourceCode = sourcePath
-    ? fs.readFileSync(
-        path.join(/*turbopackIgnore: true*/ process.cwd(), sourcePath),
-        "utf8",
-      )
-    : undefined;
 
   return {
     ...frontmatter,
@@ -82,10 +68,6 @@ function parseDoc(filePath: string): ComponentDoc {
     registryUrl: registryItem
       ? `${getRegistryConfig().homepage}/r/${registryItem.name}.json`
       : undefined,
-    sourceFilename: sourcePath
-      ? `components/ui/${path.basename(sourcePath)}`
-      : undefined,
-    sourceCode,
   };
 }
 

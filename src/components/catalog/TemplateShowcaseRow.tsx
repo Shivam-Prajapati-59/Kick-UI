@@ -5,14 +5,18 @@ import { Check, Copy, ScanEye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { KickButton } from "@/components/custom/KickButton";
-import { CatalogPreview } from "@/components/catalog/CatalogPreview";
-import { stillPreviewComponents } from "@/components/catalog/stills";
 import {
   TemplateThumbnails,
   type ThumbnailSection,
 } from "@/components/catalog/TemplateThumbnails";
 import { templateShots } from "@/generated/template-shots";
 import { REGISTRY_HOMEPAGE } from "@/lib/cli-commands";
+import { cn } from "@/lib/utils";
+
+const icon =
+  "[grid-area:1/1] transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:transition-opacity";
+const hidden =
+  "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none";
 
 type Screenshot = {
   section: string;
@@ -61,7 +65,10 @@ function CopyInstallButton({ command }: { command: string }) {
         <span className="min-w-0 flex-1 truncate text-left sm:max-w-[34ch]">
           {command}
         </span>
-        {copied ? <Check className="text-primary" /> : <Copy />}
+        <span aria-hidden className="grid place-items-center">
+          <Copy className={cn(icon, copied && hidden)} />
+          <Check className={cn(icon, "text-primary", !copied && hidden)} />
+        </span>
       </KickButton>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
@@ -94,14 +101,6 @@ export function TemplateShowcaseRow({
         ];
       })
     : [];
-
-  const StillPreview =
-    stillPreviewComponents[slug as keyof typeof stillPreviewComponents];
-  const fallback = StillPreview ? (
-    <StillPreview />
-  ) : (
-    <CatalogPreview slug={slug} title={title} />
-  );
 
   return (
     <article className="border-border/60 bg-card space-y-5 rounded-[28px] border p-4 sm:p-6">
@@ -136,13 +135,7 @@ export function TemplateShowcaseRow({
 
       {shot && sections.length > 0 ? (
         <TemplateThumbnails slug={slug} sections={sections} />
-      ) : (
-        <div className="border-border/60 overflow-hidden rounded-xl border bg-white">
-          <div className="relative aspect-[16/9] w-full overflow-hidden">
-            {fallback}
-          </div>
-        </div>
-      )}
+      ) : null}
     </article>
   );
 }
