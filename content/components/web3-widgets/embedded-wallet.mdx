@@ -52,7 +52,7 @@ props:
   - name: embeddedWallets
     type: WalletAccount[]
     default: "[]"
-    description: One wallet per extra chain. Each row expands to show its address and tokens. A `status` of "creating" or "failed" shows that state in place of the tokens.
+    description: One wallet per extra chain. Each wallet's tokens are on that wallet's network. Token symbols must be unique within each wallet. Each row expands to show its address and tokens. A `status` of "creating" or "failed" shows that state in place of the tokens.
   - name: change24h
     type: "{ usd: number; percent: number }"
     description: The 24-hour change shown under the total balance.
@@ -62,10 +62,10 @@ props:
   - name: fundStatus
     type: '"idle" | "watching" | "received"'
     default: '"idle"'
-    description: Shows "Watching for your deposit" or "Deposit received" on the Fund screen.
+    description: Shows "Watching for your deposit" or "Deposit received" on the Fund screen. Reset it when the selected fund option changes.
   - name: onFundOptionChange
     type: "(option: FundOption) => void"
-    description: Called when the user picks a token or network on the Fund screen. Use it to start watching that address.
+    description: Called when the user picks a token or network on the Fund screen. Use it to start watching that address and reset `fundStatus` for the new option.
   - name: onFund
     type: "() => void"
     description: Called by the Fund action when there are no `fundOptions`, so you can open your own flow.
@@ -103,8 +103,8 @@ props:
     type: "() => void"
     description: Makes the account in the header a button.
   - name: trigger
-    type: React.ReactNode
-    description: "`EmbeddedWalletModal` only. The element that opens the wallet, such as a connected-account button."
+    type: React.ReactElement
+    description: "`EmbeddedWalletModal` only. A single focusable element that forwards `onClick`, `aria-haspopup` and `aria-expanded` to its control, such as a native button or a component that spreads its props onto one."
   - name: open
     type: boolean
     description: "`EmbeddedWalletModal` only. Controls visibility; pair it with `onOpenChange`."

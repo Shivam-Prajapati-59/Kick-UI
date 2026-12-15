@@ -1111,7 +1111,6 @@ function TerminalFace({ lime }: { lime: string }) {
         strokeWidth="2.8"
       />
       <circle
-        className="w3-tgl"
         cx="165"
         cy="179"
         r="7"
@@ -1120,7 +1119,6 @@ function TerminalFace({ lime }: { lime: string }) {
         strokeWidth="2.6"
       />
       <circle
-        className="w3-tgl2"
         cx="191"
         cy="179"
         r="7"
@@ -1420,21 +1418,19 @@ export default function Web3Hero({
         [data-animated="true"] .w3-ma{animation:w3-ma calc(6s / var(--sp)) infinite}
         [data-animated="true"] .w3-live{animation:w3-blink calc(1.2s / var(--sp)) ease-in-out infinite}
         [data-animated="true"] .w3-blink{animation:w3-blink calc(1.6s / var(--sp)) ease-in-out infinite}
-        [data-animated="true"] .w3-tgl{animation:w3-tgl calc(3s / var(--sp)) ease-in-out infinite}
-        [data-animated="true"] .w3-tgl2{animation:w3-tgl2 calc(3s / var(--sp)) ease-in-out infinite}
         [data-animated="true"] .w3-area{animation:w3-area calc(6s / var(--sp)) infinite}
         [data-animated="true"] .w3-cursor{animation:w3-cursor calc(6s / var(--sp)) ease-in-out infinite}
         [data-animated="true"] .w3-press{animation:w3-press calc(6s / var(--sp)) infinite}
         [data-animated="true"] .w3-flash{animation:w3-flash calc(6s / var(--sp)) infinite}
         [data-animated="true"] .w3-rock{animation:w3-rock calc(6s / var(--sp)) infinite}
         [data-animated="true"] .w3-led{animation:w3-led calc(6s / var(--sp)) infinite}
+        [data-paused] [data-animated="true"] *{animation-play-state:paused !important}
         .w3-flash,.w3-ethk{opacity:0}
         .w3-rock{transform:translateY(12px)}
         .w3-off{opacity:0}
         .w3-type{transform:scaleX(0)}
         .w3-knob{transform:translateX(11px)}
-        .w3-tgl{transform:translateX(0)}
-        .w3-t,.w3-twinkle,.w3-cndl,.w3-live,.w3-area,.w3-tgl,.w3-tgl2,.w3-press{transform-box:fill-box;transform-origin:center}
+        .w3-t,.w3-twinkle,.w3-cndl,.w3-live,.w3-area,.w3-press{transform-box:fill-box;transform-origin:center}
         .w3-cndl,.w3-area{transform-origin:50% 100%}
         .w3-type{transform-box:fill-box;transform-origin:right center}
         .w3-ma{stroke-dasharray:420}
@@ -1453,8 +1449,6 @@ export default function Web3Hero({
         @keyframes w3-cndl{0%,3%{transform:scaleY(0)}14%,92%{transform:scaleY(1)}98%,100%{transform:scaleY(0)}}
         @keyframes w3-ma{0%,2%{stroke-dashoffset:420}20%,92%{stroke-dashoffset:0}98%,100%{stroke-dashoffset:420}}
         @keyframes w3-blink{0%,100%{opacity:1}50%{opacity:.35}}
-        @keyframes w3-tgl{0%,100%{transform:translateX(0)}50%{transform:translateX(0)}}
-        @keyframes w3-tgl2{0%,100%{transform:translateX(0)}50%{transform:translateX(0)}}
         @keyframes w3-area{0%,40%{transform:scaleY(.15)}60%,92%{transform:scaleY(1)}98%,100%{transform:scaleY(.15)}}
         @keyframes w3-cursor{0%{transform:translate(34px,-26px)}9%{transform:translate(2px,-3px)}13%{transform:translate(0,0)}17%{transform:translate(2px,-3px)}90%{transform:translate(2px,-3px)}100%{transform:translate(34px,-26px)}}
         @keyframes w3-press{0%,12%{transform:translateY(0)}14%{transform:translateY(4px)}19%,100%{transform:translateY(0)}}

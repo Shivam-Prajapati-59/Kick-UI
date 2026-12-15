@@ -32,6 +32,7 @@ function Chip({ logo, title }: { logo: string; title: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logo}
+        loading="lazy"
         alt=""
         className="size-4 shrink-0 rounded-full object-cover"
       />
@@ -49,7 +50,12 @@ function ChainDots() {
           className="border-card bg-foreground/[0.06] grid size-5 shrink-0 place-items-center overflow-hidden rounded-full border-2"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={icon} alt="" className="size-full object-cover" />
+          <img
+            src={icon}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+          />
         </span>
       ))}
     </span>

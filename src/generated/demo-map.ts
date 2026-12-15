@@ -28,6 +28,7 @@ export const demos = {
   "slide-text-button": lazy(() => import("@/demos/slide-text-button")),
   "snap-swap": lazy(() => import("@/demos/snap-swap")),
   "stacked-carousel": lazy(() => import("@/demos/stacked-carousel")),
+  "stardust-button": lazy(() => import("@/demos/stardust-button")),
   "swap-panel": lazy(() => import("@/demos/swap-panel")),
   "text-focus": lazy(() => import("@/demos/text-focus")),
   "timeframe-tabs": lazy(() => import("@/demos/timeframe-tabs")),

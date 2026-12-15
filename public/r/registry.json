@@ -341,6 +341,30 @@
           "type": "registry:ui"
         },
         {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-utils.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-home.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-send.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-receive.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/embedded-wallet/embedded-wallet-fund.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "registry/new-york/components/embedded-wallet/embedded-wallet-modal.tsx",
           "type": "registry:ui"
         }
@@ -530,6 +554,20 @@
       "files": [
         {
           "path": "registry/new-york/components/gel-button/gel-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stardust-button",
+      "type": "registry:ui",
+      "title": "Stardust Button",
+      "description": "A dark button with a rotating multicolor border, a soft halo, and a star grid that appears and sways on hover.",
+      "category": "buttons",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/new-york/components/stardust-button/stardust-button.tsx",
           "type": "registry:ui"
         }
       ]

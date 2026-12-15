@@ -196,6 +196,14 @@ export default function Page() {
     { recursive: true },
   );
 
+  // Demos import this site helper, which the generated app doesn't have.
+  const docsDir = path.join(appDir, "src", "components", "docs");
+  fs.mkdirSync(docsDir, { recursive: true });
+  fs.copyFileSync(
+    path.join(root, "src", "components", "docs", "DemoHint.tsx"),
+    path.join(docsDir, "DemoHint.tsx"),
+  );
+
   // Add the image hosts to the generated config rather than replacing it: it
   // is what wires Tailwind into Turbopack (@tailwindcss/turbopack loader).
   const configPath = path.join(appDir, "next.config.ts");

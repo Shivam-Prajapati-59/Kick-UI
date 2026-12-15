@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { componentCategories } from "@/lib/component-categories";
 import { getComponentDocsByCategory } from "@/lib/component-docs";
 import { ComponentCatalogCard } from "@/components/catalog/ComponentCatalogCard";
-import { CatalogPreview } from "@/components/catalog/CatalogPreview";
+import { CatalogCardPreview } from "@/components/catalog/CatalogCardPreview";
 import { SITE_CONFIG } from "@/lib/site-config";
-import { stillPreviewComponents } from "@/components/catalog/stills";
 import { getNavBadges } from "@/lib/nav-badges";
 
 const title = "Animated React & Web3 Components";
@@ -76,29 +75,18 @@ export default function ComponentsPage() {
                 </p>
               </div>
               <div className="grid max-w-6xl gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {docs.map((doc) => {
-                  const StillPreview =
-                    stillPreviewComponents[
-                      doc.slug as keyof typeof stillPreviewComponents
-                    ];
-
-                  return (
-                    <ComponentCatalogCard
-                      key={doc.slug}
-                      slug={doc.slug}
-                      title={doc.title}
-                      description={doc.description}
-                      badge={badges[doc.slug]}
-                      preview={
-                        StillPreview ? (
-                          <StillPreview />
-                        ) : (
-                          <CatalogPreview slug={doc.slug} title={doc.title} />
-                        )
-                      }
-                    />
-                  );
-                })}
+                {docs.map((doc) => (
+                  <ComponentCatalogCard
+                    key={doc.slug}
+                    slug={doc.slug}
+                    title={doc.title}
+                    description={doc.description}
+                    badge={badges[doc.slug]}
+                    preview={
+                      <CatalogCardPreview slug={doc.slug} title={doc.title} />
+                    }
+                  />
+                ))}
               </div>
             </section>
           );

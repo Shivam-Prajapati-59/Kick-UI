@@ -133,8 +133,6 @@ export default async function TemplateDocPage({
         <ComponentPreviewClient
           slug={component.slug}
           fullPreview={component.fullPreview}
-          sourceCode={component.sourceCode}
-          sourceFilename={component.sourceFilename}
           dependencies={component.dependencies}
           registryUrl={component.registryUrl}
           usage={component.usage}
