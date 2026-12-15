@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, RefObject } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowDown,
@@ -100,7 +100,7 @@ export function EmbeddedWalletSend({
   recipientOk: boolean;
   recipientError: string | null;
   trimmedRecipient: string;
-  pasteRecipient: () => Promise<void>;
+  pasteRecipient: (onPasted: () => void) => Promise<void>;
   draftIdRef: RefObject<number>;
   tokenAmount: number;
   feeLabel: ReactNode;
@@ -110,6 +110,7 @@ export function EmbeddedWalletSend({
     to: string;
     token: WalletToken;
     amount: number;
+    fee: ReactNode;
   } | null;
   sendError: string | null;
   formLabel: string;
@@ -120,6 +121,10 @@ export function EmbeddedWalletSend({
   onBack: () => void;
   onClose?: () => void;
 }) {
+  const recipientInputRef = useRef<HTMLInputElement | null>(null);
+  const recipientCardRef = useRef<HTMLDivElement | null>(null);
+  const recipientFocusPending = useRef(false);
+  const removeFocusPending = useRef(false);
   const sending = sendStep === "sending";
 
   const shownLength = amountText.length + (inputMode === "usd" ? 1 : 0);
@@ -213,6 +218,7 @@ export function EmbeddedWalletSend({
             inputMode="decimal"
             placeholder="0"
             aria-label="Amount"
+            aria-required="true"
             data-autofocus
             className={cn(
               "placeholder:text-muted-foreground/40 min-w-0 flex-1 bg-transparent font-normal tracking-tight tabular-nums outline-none",
@@ -321,7 +327,10 @@ export function EmbeddedWalletSend({
           </span>
         ) : null}
       </div>
-      <div className="bg-background/70 border-border/60 rounded-[22px] border p-4 dark:border-white/[0.06] dark:bg-white/[0.04]">
+      <div
+        ref={recipientCardRef}
+        className="bg-background/70 border-border/60 rounded-[22px] border p-4 dark:border-white/[0.06] dark:bg-white/[0.04]"
+      >
         {recipientOk && recipientTouched ? (
           <div className="flex items-center gap-3">
             <AddressAvatar address={trimmedRecipient} className="size-10" />
@@ -332,11 +341,16 @@ export function EmbeddedWalletSend({
               </p>
             </div>
             <button
+              ref={(button) => {
+                if (button && removeFocusPending.current) {
+                  removeFocusPending.current = false;
+                  button.focus();
+                }
+              }}
               type="button"
               aria-label="Remove recipient"
-              // The input this replaces may have had focus; keep it in the panel.
-              autoFocus
               onClick={() => {
+                recipientFocusPending.current = true;
                 draftIdRef.current += 1;
                 setRecipient("");
                 setRecipientTouched(false);
@@ -351,20 +365,54 @@ export function EmbeddedWalletSend({
             <span className={boxLabel}>To</span>
             <div className="mt-0.5 flex items-center gap-2">
               <input
+                ref={(input) => {
+                  recipientInputRef.current = input;
+                  if (input && recipientFocusPending.current) {
+                    recipientFocusPending.current = false;
+                    input.focus();
+                  }
+                }}
                 value={recipient}
                 onChange={(event) => {
                   draftIdRef.current += 1;
                   setRecipient(event.target.value);
                   setRecipientTouched(false);
                 }}
-                onBlur={() => setRecipientTouched(true)}
+                onBlur={(event) => {
+                  const staysInCard =
+                    event.relatedTarget instanceof Node &&
+                    recipientCardRef.current?.contains(event.relatedTarget);
+                  if (staysInCard) {
+                    removeFocusPending.current = true;
+                  } else {
+                    setRecipientTouched(true);
+                  }
+                }}
                 placeholder={`${fromWallet.network.name} address`}
                 spellCheck={false}
                 autoComplete="off"
                 aria-label={`${fromWallet.network.name} address`}
+                aria-required="true"
                 className="placeholder:text-muted-foreground/50 h-9 w-full min-w-0 flex-1 bg-transparent font-mono text-base outline-none sm:text-sm"
               />
-              <button type="button" onClick={pasteRecipient} className={chip}>
+              <button
+                type="button"
+                onClick={() =>
+                  pasteRecipient(() => {
+                    removeFocusPending.current = true;
+                  })
+                }
+                onBlur={(event) => {
+                  if (
+                    !(event.relatedTarget instanceof Node) ||
+                    !recipientCardRef.current?.contains(event.relatedTarget)
+                  ) {
+                    removeFocusPending.current = false;
+                    setRecipientTouched(true);
+                  }
+                }}
+                className={chip}
+              >
                 Paste
               </button>
             </div>
@@ -390,7 +438,9 @@ export function EmbeddedWalletSend({
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-muted-foreground">Network fee</span>
-          <span className="tabular-nums">{feeLabel}</span>
+          <span className="tabular-nums">
+            {sending && pending ? pending.fee : feeLabel}
+          </span>
         </div>
         {feeSponsor ? (
           <div className="bg-muted/60 mt-3 flex items-center justify-between rounded-xl px-3 py-2.5 text-xs dark:bg-white/[0.05]">
@@ -458,7 +508,9 @@ export function EmbeddedWalletSend({
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-muted-foreground">Network fee</span>
-          <span className="tabular-nums">{feeLabel}</span>
+          <span className="tabular-nums">
+            {sending && pending ? pending.fee : feeLabel}
+          </span>
         </div>
       </div>
     </div>
@@ -471,6 +523,7 @@ export function EmbeddedWalletSend({
           sendStep === "review" || sendStep === "sending" ? "Review" : "Send"
         }
         onBack={onBack}
+        backDisabled={sending}
         onClose={onClose}
         closeDisabled={sending}
       />
@@ -504,7 +557,8 @@ export function EmbeddedWalletSend({
           ) : null}
           <PixelButton
             onClick={confirmSend}
-            disabled={sendStep === "sending"}
+            aria-disabled={sending}
+            data-autofocus={sending ? true : undefined}
             className={primaryButton}
           >
             <SwapLabel id={sendStep} reducedMotion={reducedMotion}>

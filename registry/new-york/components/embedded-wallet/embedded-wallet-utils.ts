@@ -208,22 +208,47 @@ export function tokenPrice(token: WalletToken) {
   return token.balance > 0 ? token.usdValue / token.balance : 0;
 }
 
+// Six-place units rounded down; only float noise (like 1.5 - 0.001) rounds up.
+function floorUnits(value: number) {
+  let units = Math.round(value * 1e6);
+  if (units / 1e6 - value > Math.abs(value) * 1e-12) units -= 1;
+  return units;
+}
+
 // Rounds down to six places, so a filled Max never exceeds the limit.
 export function floorAmount(value: number) {
-  return String(Math.floor(value * 1e6 + 1e-9) / 1e6);
+  return String(floorUnits(value) / 1e6);
 }
 
 export function trimNumber(value: number) {
   return String(Number(value.toFixed(6)));
 }
 
+export function amountFitsLimit(value: number, limit: number) {
+  return Math.round(value * 1e6) <= floorUnits(limit);
+}
+
 // Returns null for anything that is not a plain decimal with up to six
 // places, so the field keeps its last valid value instead of guessing.
 export function sanitizeAmount(value: string) {
-  const cleaned = value.replace(/[,\s]/g, "");
-  return /^\d*(\.\d{0,6})?$/.test(cleaned) ? cleaned : null;
+  const cleaned = value.replace(/\s/g, "");
+  if (/^\d*(\.\d{0,6})?$/.test(cleaned)) return cleaned;
+  if (/^\d{1,3}(,\d{3})+(\.\d{0,6})?$/.test(cleaned)) return cleaned;
+  if (/^\d{1,3}(,\d{3})*,\d{0,2}$/.test(cleaned)) return cleaned;
+  return null;
 }
 
+export function parseAmount(value: string) {
+  const cleaned = value.replace(/\s/g, "");
+  if (
+    !/^\d*(\.\d{0,6})?$/.test(cleaned) &&
+    !/^\d{1,3}(,\d{3})+(\.\d{0,6})?$/.test(cleaned)
+  ) {
+    return null;
+  }
+  const amount = Number(cleaned.replace(/,/g, ""));
+  return Number.isFinite(amount) ? amount : null;
+}
 const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 // Decoded byte length of a base58 string, or -1 if it is not base58.

@@ -48,8 +48,12 @@ export function EmbeddedWalletReceive({
                 (index + step + receivable.length) % receivable.length
               ];
             setReceiveWalletId(next.id);
-            event.currentTarget
-              .querySelector<HTMLElement>(`[data-wallet="${next.id}"]`)
+            Array.from(
+              event.currentTarget.querySelectorAll<HTMLElement>(
+                "[data-wallet]",
+              ),
+            )
+              .find((el) => el.dataset.wallet === next.id)
               ?.focus();
           }}
           className={cn(

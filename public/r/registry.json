@@ -559,6 +559,20 @@
       ]
     },
     {
+      "name": "stardust-button",
+      "type": "registry:ui",
+      "title": "Stardust Button",
+      "description": "A dark button with a rotating multicolor border, a soft halo, and a star grid that appears and sways on hover.",
+      "category": "buttons",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/new-york/components/stardust-button/stardust-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "vault-carousel",
       "type": "registry:ui",
       "title": "Vault Carousel",

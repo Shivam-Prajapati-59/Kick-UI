@@ -205,33 +205,42 @@ export function AddressAvatar({
 function useCopied(address: string) {
   // Keyed to the copied address, so switching address drops the tick.
   const [copiedFor, setCopiedFor] = useState<string | null>(null);
+  const [failedFor, setFailedFor] = useState<string | null>(null);
   const copied = address !== "" && copiedFor === address;
+  const failed = address !== "" && failedFor === address;
 
   useEffect(() => {
-    if (copiedFor === null) return;
-    const timer = window.setTimeout(() => setCopiedFor(null), 1500);
+    if (copiedFor === null && failedFor === null) return;
+    const timer = window.setTimeout(() => {
+      setCopiedFor(null);
+      setFailedFor(null);
+    }, 1500);
     return () => window.clearTimeout(timer);
-  }, [copiedFor]);
+  }, [copiedFor, failedFor]);
 
   async function copy() {
     if (!address) return;
     try {
       await navigator.clipboard.writeText(address);
       setCopiedFor(address);
+      setFailedFor(null);
     } catch {
-      // Clipboard access can be denied; leave the button unchanged.
+      setCopiedFor(null);
+      setFailedFor(address);
     }
   }
 
-  return { copied, copy };
+  return { copied, failed, copy };
 }
 
-// Crossfades Copy into Check so the swap reads as one icon changing.
+// Crossfades Copy into its result so the swap reads as one icon changing.
 function CopyIcon({
   copied,
+  failed = false,
   className,
 }: {
   copied: boolean;
+  failed?: boolean;
   className: string;
 }) {
   const icon =
@@ -242,6 +251,7 @@ function CopyIcon({
     <span aria-hidden className="grid place-items-center">
       <Copy className={cn(icon, className, copied && hidden)} />
       <Check className={cn(icon, className, !copied && hidden)} />
+      <X className={cn(icon, className, !failed && hidden)} />
     </span>
   );
 }
@@ -253,19 +263,19 @@ export function CopyButton({
   address: string;
   network: string;
 }) {
-  const { copied, copy } = useCopied(address);
+  const { copied, failed, copy } = useCopied(address);
 
   return (
     <button
       type="button"
       onClick={copy}
       aria-label={`Copy ${network} address`}
-      title="Copy address"
+      title={failed ? "Couldn't copy" : "Copy address"}
       className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring grid size-6 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
     >
-      <CopyIcon copied={copied} className="size-3.5" />
+      <CopyIcon copied={copied} failed={failed} className="size-3.5" />
       <span className="sr-only" aria-live="polite">
-        {copied ? "Copied" : ""}
+        {copied ? "Copied" : failed ? "Couldn't copy" : ""}
       </span>
     </button>
   );
@@ -311,18 +321,21 @@ export function PrimaryCopyButton({
   address: string;
   reducedMotion: boolean;
 }) {
-  const { copied, copy } = useCopied(address);
+  const { copied, failed, copy } = useCopied(address);
 
   return (
     <PixelButton onClick={copy} className={primaryButton}>
       <span className="inline-flex items-center gap-2">
         <CopyIcon copied={copied} className="size-4" />
-        <SwapLabel id={String(copied)} reducedMotion={reducedMotion}>
-          {copied ? "Copied" : "Copy address"}
+        <SwapLabel
+          id={copied ? "copied" : failed ? "failed" : "idle"}
+          reducedMotion={reducedMotion}
+        >
+          {copied ? "Copied" : failed ? "Couldn't copy" : "Copy address"}
         </SwapLabel>
       </span>
       <span className="sr-only" aria-live="polite">
-        {copied ? "Address copied" : ""}
+        {copied ? "Address copied" : failed ? "Couldn't copy" : ""}
       </span>
     </PixelButton>
   );
@@ -513,12 +526,14 @@ export function PageHeader({
   subtitle,
   onBack,
   onClose,
+  backDisabled,
   closeDisabled,
 }: {
   title: string;
   subtitle?: string;
   onBack: () => void;
   onClose?: () => void;
+  backDisabled?: boolean;
   closeDisabled?: boolean;
 }) {
   return (
@@ -529,7 +544,7 @@ export function PageHeader({
         subtitle ? "h-16 pt-1.5" : "h-14",
       )}
     >
-      <HeaderIconButton label="Back" onClick={onBack}>
+      <HeaderIconButton label="Back" onClick={onBack} disabled={backDisabled}>
         <ArrowLeft className="size-4" aria-hidden />
       </HeaderIconButton>
       <div className="min-w-0 text-center">

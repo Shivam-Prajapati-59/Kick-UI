@@ -56,6 +56,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "buttons"
   },
   {
+    "slug": "stardust-button",
+    "title": "Stardust Button",
+    "description": "A dark button with a rotating multicolor border, a soft halo, and a star grid that appears and sways on hover.",
+    "category": "buttons",
+    "added": "2026-12-15"
+  },
+  {
     "slug": "card-stack",
     "title": "Card Stack",
     "description": "A React overlapping card stack that fans out on load and lifts on hover, accepting custom item content.",

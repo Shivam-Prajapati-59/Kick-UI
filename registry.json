@@ -386,6 +386,16 @@
       ]
     },
     {
+      "name": "stardust-button",
+      "type": "registry:ui",
+      "files": [
+        {
+          "path": "registry/new-york/components/stardust-button/stardust-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "vault-carousel",
       "type": "registry:ui",
       "dependencies": ["motion", "lucide-react"],

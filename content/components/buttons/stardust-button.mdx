@@ -1,0 +1,44 @@
+---
+title: Stardust Button
+seoTitle: React Stardust Button with Animated Star Grid
+description: "A dark button with a rotating multicolor border, a soft halo, and a star grid that appears and sways on hover."
+category: buttons
+added: 2026-12-15
+usage: |
+  import { StardustButton } from "@/components/ui/stardust-button";
+
+  export function StardustButtonDemo() {
+    return <StardustButton>Get Started</StardustButton>;
+  }
+props:
+  - name: children
+    type: React.ReactNode
+    description: The button label or content.
+  - name: className
+    type: string
+    description: Classes merged with the default button styles.
+  - name: type
+    type: '"button" | "submit" | "reset"'
+    default: '"button"'
+    description: Native button type.
+  - name: --stardust-button-c1
+    type: CSS color
+    default: rgb(192 75 255)
+    description: First border color. Set it with an arbitrary property class.
+  - name: --stardust-button-c2
+    type: CSS color
+    default: rgb(106 91 254)
+    description: Second border color. Set it with an arbitrary property class.
+  - name: --stardust-button-c3
+    type: CSS color
+    default: rgb(47 154 254)
+    description: Third border color. Set it with an arbitrary property class.
+  - name: --stardust-button-c4
+    type: CSS color
+    default: rgb(25 229 192)
+    description: Fourth border color. Set it with an arbitrary property class.
+---
+
+The border rotates continuously. On hover, the halo appears and the star grid fades in, takes on the border colors, and sways. Keyboard focus also reveals the halo and stars. The button keeps its dark fill and white outline in both themes. Reduced motion stops rotation and sway while keeping the stars visible on hover or focus.
+
+Set the border colors with classes such as `className="[--stardust-button-c1:#ff5fba]"`.

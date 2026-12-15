@@ -11,6 +11,7 @@ const previewHeights: Record<
   "feature-showcase": { desktop: 1300, tablet: 1300, mobile: 700 },
   "pill-card": { desktop: 540, tablet: 540, mobile: 520 },
   "gel-button": { desktop: 260, tablet: 260, mobile: 260 },
+  "stardust-button": { desktop: 260, tablet: 260, mobile: 260 },
   "pixel-button": { desktop: 260, tablet: 260, mobile: 260 },
   "pixel-image": { desktop: 600, tablet: 600, mobile: 420 },
   "perspective-grid": { desktop: 780, tablet: 780, mobile: 760 },

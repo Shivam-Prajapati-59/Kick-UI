@@ -73,7 +73,8 @@ export default function HexScramble({
       return stop;
     }
 
-    const io = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       if (!entry) return;
       if (entry.isIntersecting) start();
       else stop();

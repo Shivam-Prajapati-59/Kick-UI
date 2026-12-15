@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,9 @@ import {
 import {
   FEE_RESERVE,
   floorAmount,
+  amountFitsLimit,
   isValidAddress,
+  parseAmount,
   tokenPrice,
   trimNumber,
   usePrefersReducedMotion,
@@ -124,6 +127,9 @@ export function EmbeddedWallet({
     to: string;
     token: WalletToken;
     amount: number;
+    fee: ReactNode;
+    // Set when the estimate was still loading at submit, so it can land later.
+    feeKey: string | null;
   } | null>(null);
   // Bumped whenever the draft is replaced, so late async results are dropped.
   const draftIdRef = useRef(0);
@@ -156,7 +162,7 @@ export function EmbeddedWallet({
       ? undefined
       : sendTokens[0]);
   const price = token ? tokenPrice(token) : 0;
-  const parsedAmount = Number(amountText) || 0;
+  const parsedAmount = parseAmount(amountText) ?? 0;
   const tokenAmount = token
     ? inputMode === "usd"
       ? price > 0
@@ -205,8 +211,15 @@ export function EmbeddedWallet({
     : estimate?.key === feeKey
       ? (estimate.value ?? "\u2014")
       : "\u2026";
-  const feeLabel =
-    feeSponsor && feeValue !== "\u2026" ? (
+  const feeLabel = feeLabelFor(feeValue);
+  // A snapshot taken mid-estimate takes that draft's estimate when it lands.
+  const pendingFee =
+    pending?.feeKey != null && estimate?.key === pending.feeKey
+      ? feeLabelFor(estimate.value ?? "\u2014")
+      : pending?.fee;
+
+  function feeLabelFor(feeValue: string) {
+    return feeSponsor && feeValue !== "\u2026" ? (
       <span className="flex items-center gap-1.5">
         {feeValue !== "\u2014" ? (
           <s className="text-muted-foreground">{feeValue}</s>
@@ -218,6 +231,7 @@ export function EmbeddedWallet({
     ) : (
       feeValue
     );
+  }
 
   function resetSend() {
     setSendStep("form");
@@ -431,11 +445,12 @@ export function EmbeddedWallet({
     }
   }
 
-  async function pasteRecipient() {
+  async function pasteRecipient(onPasted: () => void) {
     const id = draftIdRef.current;
     try {
       const text = await navigator.clipboard.readText();
       if (id !== draftIdRef.current) return;
+      onPasted();
       setRecipient(text.trim());
       setRecipientTouched(true);
     } catch {
@@ -457,7 +472,7 @@ export function EmbeddedWallet({
       !token ||
       !recipientOk ||
       tokenAmount <= 0 ||
-      tokenAmount > maxAmount + 1e-9
+      !amountFitsLimit(tokenAmount, maxAmount)
     ) {
       setDir(-1);
       setSendError(null);
@@ -471,6 +486,8 @@ export function EmbeddedWallet({
       to: trimmedRecipient,
       token,
       amount: tokenAmount,
+      fee: feeLabel,
+      feeKey: feeValue === "\u2026" ? feeKey : null,
     });
     setSendError(null);
     setDir(1);
@@ -508,9 +525,8 @@ export function EmbeddedWallet({
     return wallet.id === mainWallet.id ? "Main wallet" : wallet.network.name;
   }
 
-  // Closing from an inner page returns home first, so a reopen starts clean.
+  // The modal unmounts on close; inline hosts that stay mounted own resetting after onClose.
   function closeWallet() {
-    goHome();
     onClose?.();
   }
 
@@ -540,9 +556,9 @@ export function EmbeddedWallet({
   const formLabel =
     !token || tokenAmount <= 0
       ? "Enter an amount"
-      : tokenAmount > token.balance + 1e-9
+      : !amountFitsLimit(tokenAmount, token.balance)
         ? `Insufficient ${token.symbol}`
-        : tokenAmount > maxAmount + 1e-9
+        : !amountFitsLimit(tokenAmount, maxAmount)
           ? `Leave ${token.symbol} for the fee`
           : !recipientOk
             ? "Add a recipient"
@@ -692,7 +708,7 @@ export function EmbeddedWallet({
                 tokenAmount={tokenAmount}
                 feeLabel={feeLabel}
                 feeSponsor={feeSponsor}
-                pending={pending}
+                pending={pending && { ...pending, fee: pendingFee }}
                 sendError={sendError}
                 formLabel={formLabel}
                 formDisabled={formDisabled}

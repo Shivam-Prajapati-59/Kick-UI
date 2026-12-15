@@ -1,6 +1,11 @@
 "use client";
 
-import type { Dispatch, RefObject, SetStateAction } from "react";
+import {
+  useId,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction,
+} from "react";
 import {
   ArrowDownLeft,
   ArrowDownUp,
@@ -110,6 +115,7 @@ export function EmbeddedWalletHome({
   onTileFocus: (key: string) => void;
   reducedMotion: boolean;
 }) {
+  const disclosureId = useId();
   const embedded = embeddedWallets ?? [];
 
   const tiles: {
@@ -267,7 +273,7 @@ export function EmbeddedWalletHome({
           {change24h ? (
             <p className="mt-2 text-sm">
               <span className={changeTone(change24h.percent)}>
-                {signFor(change24h.percent)}
+                {signFor(change24h.usd)}
                 {formatUsd(Math.abs(change24h.usd))} (
                 {signFor(change24h.percent)}
                 {formatPercent(change24h.percent)})
@@ -416,7 +422,7 @@ export function EmbeddedWalletHome({
                     const ready =
                       wallet.status === undefined || wallet.status === "ready";
                     const open = ready && openWalletIds.includes(wallet.id);
-                    const panelId = `wallet-tokens-${wallet.id}`;
+                    const panelId = `wallet-tokens-${disclosureId}-${wallet.id}`;
                     const walletTokens = [...wallet.tokens].sort(
                       (a, b) => b.usdValue - a.usdValue,
                     );
