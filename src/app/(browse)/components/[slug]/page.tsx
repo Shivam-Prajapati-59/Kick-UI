@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ComponentPreviewClient } from "@/components/docs/ComponentPreviewClient";
+import { PageAiActions } from "@/components/docs/PageAiActions";
 import { JsonLd } from "@/components/common/JsonLd";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@/lib/component-categories";
 import { componentIndex } from "@/generated/component-index";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { generateInstallCommands } from "@/lib/cli-commands";
 
 const MAX_RELATED_COMPONENTS = 4;
 
@@ -42,6 +44,9 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: url,
+      ...(!isTemplate(component)
+        ? { types: { "text/markdown": `/components/${component.slug}.md` } }
+        : {}),
     },
     openGraph: {
       type: "article",
@@ -148,6 +153,11 @@ export default async function ComponentDocPage({
     component.slug,
   );
   const categoryLabel = getCategoryMetadata(component.category).label;
+  const installCommand = generateInstallCommands({
+    registryUrl:
+      component.registryUrl ?? `${SITE_CONFIG.url}/r/${component.slug}.json`,
+    dependencies: component.dependencies,
+  }).shadcn.npm;
 
   return (
     <article className="w-full space-y-6 py-4">
@@ -158,13 +168,20 @@ export default async function ComponentDocPage({
         category={component.category}
       />
       <header className="space-y-3">
-        <h1 className="text-4xl font-bold tracking-tight">{component.title}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-4xl font-bold tracking-tight">
+            {component.title}
+          </h1>
+          <PageAiActions slug={component.slug} title={component.title} />
+        </div>
         <p className="text-muted-foreground text-lg">{component.description}</p>
       </header>
 
       <CodeOptionsProvider>
         <ComponentPreviewClient
           slug={component.slug}
+          title={component.title}
+          installCommand={installCommand}
           fullPreview={component.fullPreview}
           dependencies={component.dependencies}
           registryUrl={component.registryUrl}

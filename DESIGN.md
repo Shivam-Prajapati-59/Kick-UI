@@ -1,0 +1,142 @@
+# Kick UI design system (docs site)
+
+How kickui.xyz looks, moves and sounds. This covers the docs site only.
+Registry components never set fonts, use shadcn design tokens and inherit the
+host app (see CONTRIBUTING.md). Update this file in the same change whenever a
+rule below changes or a new pattern is added.
+
+## Principles
+
+- Every value is a decision you can defend: radius, inset, duration, easing.
+- Unseen details compound. Get the invisible ones right (concentric corners,
+  stable widths, press feedback) even if nobody notices them one by one.
+- Desktop, tablet (820) and phone (412) get equal priority. Check all three,
+  in light and dark.
+- shadcn `src/components/ui/*` stays stock. Custom looks are added with
+  className or wrapper components (`KickButton`), never by editing ui files.
+- No hover glows.
+
+## Typography
+
+- Sora for headings, DM Sans for body, DM Mono for code. Tokens
+  `--font-heading`, `--font-sans`, `--font-mono` live in `@theme inline` in
+  `src/app/globals.css`.
+- DM Sans reads small: sidebar, card and subtitle text is 15px, group headings
+  13px.
+- `/preview/*` renders components in the host font (`.component-preview`).
+
+## Surfaces (Kick utilities, `src/app/globals.css`)
+
+Light and dark only swap the tokens (`--kick-*`); the utilities never change.
+
+| Utility        | Looks like                                              | Use for                                                                               |
+| -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `kick-primary` | Purple gradient with a 2px ring                         | The one main call to action                                                           |
+| `kick-soft`    | Raised soft face                                        | Secondary buttons and pills                                                           |
+| `kick-bezel`   | Soft face seated in a 3px recessed ring, no layout cost | Toolbar buttons, navbar GitHub pill, theme toggle (`KickButton variant="soft" bezel`) |
+| `kick-well`    | Sunken field with inset shadow                          | Inputs, search, install command line, segmented-control tracks                        |
+| `kick-key`     | Small raised keycap                                     | Keys inside a well, the active segment of a segmented control                         |
+
+Rule of thumb: raised things are pressable, sunken things hold things.
+A raised item sits on a sunken track, never the other way round (a sunken
+item inside a raised pill reads as a hole).
+
+In dark mode, raised soft faces and keycaps use a vertical top-lit gradient
+edge. Bezel controls keep the recessed ring in both themes; wells use a subtle
+light edge and deeper inset shadow.
+
+## Radius
+
+- `--kick-radius` (10px) is the radius of every Kick control: buttons, pills,
+  wells, menus, the Copy page split button.
+- Nested corners are concentric: **inner radius = outer radius − inset**,
+  where inset = outer border + padding, and the inset is equal on all sides.
+  - Segmented track: 1px border + `p-[3px]` = 4px inset, items
+    `rounded-[calc(var(--kick-radius)-4px)]` (6px).
+  - Menus: 1px border + 4px padding = 5px inset, items
+    `rounded-[calc(var(--kick-radius)-5px)]` (5px).
+  - Stock shadcn tabs (no border, `p-[3px]`, `rounded-lg` 9.6px): items
+    `rounded-[calc(var(--radius-lg)-3px)]`.
+- The item height must fill the track exactly: track height − 2×border −
+  2×padding = item height (36 → 28, 32 → 24). Stock `TabsList` sets its height
+  with `group-data-[orientation=horizontal]/tabs:h-9`, which beats a plain
+  `h-8`; override with the same group variant.
+- Verify radii by measuring in the browser (computed `border-radius` and the
+  inner/outer rect gaps), not by eye.
+
+## Components and patterns
+
+- Kick controls are always `KickButton` (`variant`, `size`, `bezel`); split and
+  segmented ones are `KickButtonGroup` + `KickButtonGroupItem` +
+  `KickButtonSeparator` (`src/components/custom/KickButton.tsx`), never a
+  hand-written `kick-soft` / `kick-bezel` class string on a button.
+- **Segmented control** (Preview/Code, CLI/Manual, viewport sizes, ≤4 source
+  files): `kick-well` track, `rounded-(--kick-radius)`, `p-[3px]`; active item is
+  a `kick-key` keycap with `text-foreground`; inactive items are
+  `text-muted-foreground`. Colour and shadow transition at 150ms ease-out.
+- **Toolbar buttons** (reload, fullscreen): `KickButton` soft, `bezel`,
+  `size="icon"`, 36px.
+- **Install command line**: `kick-well`, h-9, Terminal icon, syntax-coloured
+  tokens (npx pink, `shadcn@latest` foreground, `add` purple, URL lavender), copy
+  button with icon crossfade. Content-width on wide screens, full row on phones.
+- **Source code files** (`RegistrySource.tsx`): up to 4 files use the
+  segmented control (wraps, never scrolls sideways). More than 4: a file
+  explorer from md up: a `kick-well` file tree (14rem at md, 16rem at lg,
+  sticky, scrolls on its own), code on the right. Single-child folder chains
+  compact into one row; folders use a chevron, tinted folder icon, sans name
+  and file count, while file rows use mono names and file-type icons. Each
+  rows indent by margin (16px per level), so the selection keycap starts at its
+  row's indent and guide lines never cross it. Guides sit under the chevron
+  centre, and the active folder's guide is brighter. Folders collapse instantly. On
+  phones: a native `<select>` with one
+  `<optgroup>` per folder (16px text so iOS doesn't zoom).
+- **Template pages** get the same header as components: title row with the
+  Copy page split button, install line in the toolbar, `/templates/<slug>.md`.
+- **Copy page split button**: sizes to its longest label. Labels are stacked
+  in one grid cell so the width never jumps between "Copy page", "Copied" and
+  "Failed".
+- **Open in menu** (v0, ChatGPT, Claude, Cursor): real brand logos (Simple
+  Icons, CC0, paths byte-identical to the source), trailing `ArrowUpRight`,
+  `collisionPadding={12}`, aligned to the trigger.
+
+## Motion
+
+Built on Emil Kowalski's rules (`.claude/skills/emil-design-eng`).
+
+- Easing: `cubic-bezier(0.23, 1, 0.32, 1)` for UI. Never ease-in.
+- Durations: press 100–160ms, tooltips 150ms, menus open 200ms and close
+  150ms (closing is faster than opening).
+- Every pressable thing: `active:scale-[0.97]`.
+- Icon swaps crossfade: opacity, scale 0.5 → 1, blur 2px → 0.
+- Name the transitioned properties; never `transition-all`.
+- Chevrons rotate 180° when their menu is open.
+- `tw-animate-css` is imported site-wide; shadcn's animate-in/out classes
+  depend on it.
+- Reduced motion: fade only (no zoom, slide or scale). Every motion class has a
+  `motion-reduce:` counterpart.
+- Things used many times a day (tabs, keyboard actions) barely animate: colour
+  only.
+
+## Sound
+
+- One pack: uisfx `minimal`, via `src/lib/sound.ts`. Don't add other packs.
+- Cues: copy (one chime per "Copied" cycle, `useCopyChime`), error
+  (`playErrorCue`), menu open (`playOpenCue`). Call `unlockSound()` on the
+  user gesture first.
+- Sound fires on the same frame as the visual change and respects the mute
+  setting.
+
+## Accessibility
+
+- Status changes are announced (copy results via a live region or the
+  accessible name).
+- Hidden sizing copies are `aria-hidden`.
+- Keyboard: tabs use Radix arrow-key navigation; focus is visible
+  (`focus-visible:ring`), and focused split-button halves raise `z-10`.
+
+## Performance (see AGENTS.md for the full list)
+
+- WebP images about 2× the display size; `loading="lazy"` on any image in
+  linked pages.
+- Heavy libraries load only in their own component.
+- Demos render immediately with static fake data.

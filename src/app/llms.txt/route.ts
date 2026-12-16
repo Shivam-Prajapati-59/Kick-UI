@@ -2,7 +2,7 @@ import { componentCategories } from "@/lib/component-categories";
 import { guideHref, guideSections } from "@/config/docs";
 import { componentIndex } from "@/generated/component-index";
 import { SITE_CONFIG } from "@/lib/site-config";
-import { getTemplateDocs, docHref } from "@/lib/component-docs";
+import { getTemplateDocs } from "@/lib/component-docs";
 
 export const dynamic = "force-static";
 
@@ -28,6 +28,15 @@ export function GET() {
     }
   }
   lines.push("");
+  lines.push("## Install with the shadcn CLI");
+  lines.push("");
+  lines.push(
+    `- Works without registry setup: \`npx shadcn@latest add ${SITE_CONFIG.url}/r/pill-button.json\``,
+  );
+  lines.push(
+    `- Optional short form after adding \`{ "registries": { "@kick-ui": "${SITE_CONFIG.url}/r/{name}.json" } }\` to components.json: \`npx shadcn@latest add @kick-ui/pill-button\``,
+  );
+  lines.push("");
   lines.push("## Components");
   lines.push("");
   for (const category of componentCategories) {
@@ -52,7 +61,7 @@ export function GET() {
     lines.push("");
     for (const doc of templates) {
       lines.push(
-        `- [${doc.title}](${SITE_CONFIG.url}${docHref(doc)}): ${doc.description}`,
+        `- [${doc.title}](${SITE_CONFIG.url}/templates/${doc.slug}.md): ${doc.description}`,
       );
     }
     lines.push("");

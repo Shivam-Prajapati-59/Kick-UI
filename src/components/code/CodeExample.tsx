@@ -28,6 +28,8 @@ export interface CodeVariants {
 interface CodeExampleProps {
   /** Component slug from the registry (e.g. "pill-button") */
   slug: string;
+  /** Component title used in AI prompts. */
+  title?: string;
   /** Usage example code string */
   usage?: string;
   /** Source code variants */
@@ -74,6 +76,7 @@ interface CodeExampleProps {
  */
 export default function CodeExample({
   slug,
+  title,
   usage,
   variants,
   fetchSource = false,
@@ -105,6 +108,7 @@ export default function CodeExample({
       {/* 1. Install commands */}
       <CliInstallation
         slug={slug}
+        title={title ?? slug.replaceAll("-", " ")}
         registryUrl={registryUrl}
         dependencies={dependencies ?? []}
       />

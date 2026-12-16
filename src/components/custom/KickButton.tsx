@@ -21,6 +21,7 @@ const kickButtonVariants = cva(
         sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
         lg: "h-10 px-6 has-[>svg]:px-5",
         "icon-sm": "size-8",
+        icon: "size-9",
       },
       bezel: {
         // Seated in a recessed ring; for one or two key controls only.
@@ -51,4 +52,62 @@ function KickButton({
   );
 }
 
-export { KickButton, kickButtonVariants };
+// A split or segmented control: one raised face, each segment carrying its own
+// hover, focus and press. `bezel` seats the whole group in the recessed ring.
+function KickButtonGroup({
+  className,
+  bezel = false,
+  ...props
+}: React.ComponentProps<"div"> & { bezel?: boolean }) {
+  return (
+    <div
+      role="group"
+      data-slot="kick-button-group"
+      className={cn(
+        "kick-soft inline-flex h-8 shrink-0 items-stretch rounded-(--kick-radius)",
+        bezel && "kick-bezel",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+// One segment of a group. Radius sits on the outer edges via first/last, so the
+// corners stay concentric when the segment is wrapped (e.g. a menu trigger).
+function KickButtonGroupItem({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot : "button";
+  return (
+    <Comp
+      data-slot="kick-button-group-item"
+      className={cn(
+        "text-foreground hover:bg-foreground/5 focus-visible:outline-ring inline-flex items-center gap-1.5 px-3 text-sm font-medium transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none first:rounded-l-[calc(var(--kick-radius)-1px)] last:rounded-r-[calc(var(--kick-radius)-1px)] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+// Hairline seam between group segments, inset from the padding.
+function KickButtonSeparator({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="kick-button-separator"
+      className={cn("bg-border mx-0.5 my-auto h-4 w-px shrink-0", className)}
+    />
+  );
+}
+
+export {
+  KickButton,
+  kickButtonVariants,
+  KickButtonGroup,
+  KickButtonGroupItem,
+  KickButtonSeparator,
+};

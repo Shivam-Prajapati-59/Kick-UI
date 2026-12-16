@@ -1,18 +1,18 @@
 import { componentCategories } from "@/lib/component-categories";
 import { guideHref, guideSections } from "@/config/docs";
 import { componentIndex } from "@/generated/component-index";
-import {
-  getComponentDoc,
-  getTemplateDocs,
-  docHref,
-} from "@/lib/component-docs";
+import { getComponentDoc, getTemplateDocs } from "@/lib/component-docs";
 import {
   EXAMPLE_COMPONENT_NAME,
   EXAMPLE_INSTALL_COMMAND,
-  generateInstallCommands,
   REGISTRY_HOMEPAGE,
 } from "@/lib/cli-commands";
 import { SITE_CONFIG } from "@/lib/site-config";
+import {
+  buildComponentMarkdown,
+  buildTemplateMarkdown,
+  nestMarkdownHeadings,
+} from "@/lib/component-markdown";
 
 export const dynamic = "force-static";
 
@@ -30,11 +30,12 @@ export function GET() {
   lines.push(`- Registry index: ${SITE_CONFIG.url}/r/registry.json`);
   lines.push("- MCP: `npx shadcn@latest mcp init`");
   lines.push(`- Add a component: \`${EXAMPLE_INSTALL_COMMAND}\``);
+  lines.push("  This full URL works without registry configuration.");
   lines.push(
     `- components.json registry mapping: \`{ "registries": { "@kick-ui": "${REGISTRY_HOMEPAGE}/r/{name}.json" } }\``,
   );
   lines.push(
-    `- Add a component by namespace: \`npx shadcn@latest add @kick-ui/${EXAMPLE_COMPONENT_NAME}\``,
+    `- Optional short form after adding that mapping to components.json: \`npx shadcn@latest add @kick-ui/${EXAMPLE_COMPONENT_NAME}\``,
   );
   lines.push("");
   lines.push("## Guides");
@@ -62,26 +63,12 @@ export function GET() {
     for (const item of items) {
       const doc = getComponentDoc(item.slug);
       if (!doc) continue;
-      lines.push(`#### ${doc.title}`);
+      lines.push(
+        `- Markdown page: ${SITE_CONFIG.url}/components/${item.slug}.md`,
+      );
       lines.push("");
-      lines.push(`- URL: ${SITE_CONFIG.url}/components/${item.slug}`);
-      lines.push(`- Description: ${doc.description}`);
-      const commands = generateInstallCommands({
-        registryUrl:
-          doc.registryUrl ?? `${SITE_CONFIG.url}/r/${item.slug}.json`,
-        dependencies: doc.dependencies,
-      });
-      lines.push(`- Install: \`${commands.shadcn.npm}\``);
-      lines.push(`- Dependencies: ${doc.dependencies.join(", ") || "none"}`);
+      lines.push(nestMarkdownHeadings(buildComponentMarkdown(doc)));
       lines.push("");
-      if (doc.usage.trim().length > 0) {
-        lines.push("- Usage:");
-        lines.push("");
-        lines.push("```tsx");
-        lines.push(doc.usage.trim());
-        lines.push("```");
-        lines.push("");
-      }
     }
   }
 
@@ -90,25 +77,12 @@ export function GET() {
     lines.push("## Templates");
     lines.push("");
     for (const doc of templateDocs) {
-      lines.push(`#### ${doc.title}`);
+      lines.push(
+        `- Markdown page: ${SITE_CONFIG.url}/templates/${doc.slug}.md`,
+      );
       lines.push("");
-      lines.push(`- URL: ${SITE_CONFIG.url}${docHref(doc)}`);
-      lines.push(`- Description: ${doc.description}`);
-      const commands = generateInstallCommands({
-        registryUrl: doc.registryUrl ?? `${SITE_CONFIG.url}/r/${doc.slug}.json`,
-        dependencies: doc.dependencies,
-      });
-      lines.push(`- Install: \`${commands.shadcn.npm}\``);
-      lines.push(`- Dependencies: ${doc.dependencies.join(", ") || "none"}`);
+      lines.push(nestMarkdownHeadings(buildTemplateMarkdown(doc)));
       lines.push("");
-      if (doc.usage.trim().length > 0) {
-        lines.push("- Usage:");
-        lines.push("");
-        lines.push("```tsx");
-        lines.push(doc.usage.trim());
-        lines.push("```");
-        lines.push("");
-      }
     }
   }
 

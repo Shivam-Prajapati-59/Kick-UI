@@ -10,7 +10,7 @@ import { navbarConfig } from "@/config/Navbar";
 import { formatStarCount } from "@/lib/github-stars";
 import Container from "../common/Container";
 import { ThemeToggleButton } from "../custom/ThemeToggle";
-import { KickButton } from "../custom/KickButton";
+import { KickButton, KickButtonSeparator } from "../custom/KickButton";
 import { KickMark } from "../svgs/brand/KickMark";
 import { MobileNav } from "./MobileNav";
 import { useCommandMenu } from "../command/CommandMenu";
@@ -137,7 +137,7 @@ export default function Navbar({
                     aria-current={isActive ? "page" : undefined}
                     onMouseEnter={(event) => showPill(event.currentTarget)}
                     onFocus={(event) => showPill(event.currentTarget)}
-                    className={`text-md relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-200 ${
+                    className={`text-md relative z-10 rounded-(--kick-radius) px-3 py-1.5 font-medium transition-colors duration-200 ${
                       isActive
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground"
@@ -201,10 +201,7 @@ export default function Navbar({
                     <>
                       {/* Divider — inset from the button padding so it reads as
                         an internal split rather than an outer border. */}
-                      <span
-                        aria-hidden="true"
-                        className="bg-border mx-0.5 h-4 w-px shrink-0"
-                      />
+                      <KickButtonSeparator />
                       <Star
                         className="group-hover:text-primary h-3.5 w-3.5 transition-colors"
                         data-icon="inline-start"

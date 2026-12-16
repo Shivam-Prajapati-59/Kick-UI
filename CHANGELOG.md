@@ -8,6 +8,34 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `stardust-button`: dark button with a rotating multicolor border, a soft halo
+  and a star grid that appears and sways on hover.
+- `embedded-wallet`: wallet for email or Google sign-in users with one balance
+  across Solana and EVM chains, and fund, send and receive screens in a bottom
+  sheet or dialog; installs as a set of `embedded-wallet-*.tsx` files.
+- `gel-button`: glass button whose border swells toward the pointer, dents on
+  press, and morphs into a spinner and a check for loading and success.
+- `transaction-toast`: Sonner toast for multi-step crypto transactions with a
+  step timeline, live progress, chain badges, failure recovery and a LI.FI
+  status adapter.
+- Templates: `perps-landing` (perps DEX landing page), `trading-terminal`
+  (token trading terminal with live Hyperliquid prices) and `perps-terminal`
+  (perps terminal with order book and order ticket on a simulated account).
+- **AI-ready docs**: every component and template has a markdown version at
+  `/components/<slug>.md` and `/templates/<slug>.md` (templates list every file
+  they write), linked from the page head, `llms.txt` and `llms-full.txt`.
+- **Copy page** button on component and template pages: copies the page as
+  markdown, copies a ready-made install prompt, opens the markdown, or opens
+  the prompt in v0, ChatGPT, Claude or Cursor. The Code tab has the same
+  "Open in" menu.
+- Copyable install command in the preview toolbar, with syntax colouring.
+- Source code panel: items with more than four files get a collapsible file
+  tree with clear folder rows, file counts and indent guides (a grouped
+  picker on phones).
+- UI sounds (uisfx `minimal` pack) for copy, copy failure and menu open,
+  honouring the mute setting.
+- `DESIGN.md`: the docs site design system (surfaces, radius, motion, sound).
+
 - **SEO system**: metadata templates with OpenGraph/Twitter cards and canonicals,
   dynamic branded OG images per page (`next/og`), JSON-LD structured data
   (WebSite, Organization, SoftwareApplication, BreadcrumbList), keyword sets,
@@ -38,7 +66,30 @@ adheres to [Semantic Versioning](https://semver.org/).
   lint-staged, Dependabot config.
 - SEO surfaces: `sitemap.ts`, `robots.ts`, branded `not-found.tsx`.
 
+### Changed
+
+- Install instructions everywhere (README, docs, `llms.txt`, agent skill) lead
+  with the full registry URL (`npx shadcn@latest add https://www.kickui.xyz/r/<name>.json`),
+  which works without any `components.json` setup, and state the shadcn
+  project prerequisite.
+- Docs toolbar redesigned: segmented controls are a recessed track with a
+  raised active key, nested corners are concentric, and menus and tooltips
+  animate with ease-out (fade only under reduced motion).
+- Dark mode docs buttons and tabs have a top-lit edge. Light mode is
+  unchanged.
+- The "Copy page" and "Open in" buttons use the same raised, ringed style as
+  the navbar buttons.
+
 ### Fixed
+
+- shadcn enter/exit animations (menus, tooltips, sheets) did nothing on the
+  docs site because `tw-animate-css` was never imported.
+- Copy to clipboard works in Safari.
+- The CLI guide's markdown version includes the `npx` prefix and the current
+  `shadcn init -d` flow.
+- Markdown docs nest each page's own sections under "Documentation" instead of
+  repeating headings such as "Install".
+- `react-dom` matches `react` (19.2.8).
 
 - Components now install into `components/ui/` (registry type `registry:ui`),
   matching the import paths in the docs. This also fixes `trading-chart`,

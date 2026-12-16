@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -211,22 +212,30 @@
   --kick-soft-2: oklch(0.945 0.006 308);
   --kick-soft-hi: rgb(255 255 255 / 0.95);
   --kick-soft-edge: rgb(30 10 45 / 0.1);
+  --kick-edge-top: rgb(30 10 45 / 0.1);
+  --kick-edge-bottom: rgb(30 10 45 / 0.1);
   --kick-soft-drop:
     0 1px 2px rgb(30 10 45 / 0.08), 0 4px 10px -6px rgb(30 10 45 / 0.2);
   --kick-bezel: oklch(0.925 0.008 308);
+  --kick-bezel-ring:
+    0 0 0 2px var(--kick-bezel), 0 0 0 3px var(--kick-soft-edge);
   --kick-well: oklch(0.945 0.006 308);
+  --kick-well-edge: var(--kick-soft-edge);
   --kick-well-inset: inset 0 1px 2px rgb(30 10 45 / 0.08);
 }
 .dark {
-  --kick-soft-1: oklch(0.27 0.025 306);
-  --kick-soft-2: oklch(0.21 0.022 306);
-  --kick-soft-hi: rgb(255 255 255 / 0.08);
+  --kick-soft-1: oklch(0.25 0.02 306);
+  --kick-soft-2: oklch(0.205 0.02 306);
+  --kick-soft-hi: rgb(255 255 255 / 0.06);
   --kick-soft-edge: rgb(255 255 255 / 0.08);
+  --kick-edge-top: rgb(255 255 255 / 0.18);
+  --kick-edge-bottom: rgb(255 255 255 / 0.04);
   --kick-soft-drop:
     0 1px 2px rgb(0 0 0 / 0.5), 0 6px 14px -6px rgb(0 0 0 / 0.65);
   --kick-bezel: oklch(0.1 0.02 306);
-  --kick-well: oklch(0.17 0.025 306);
-  --kick-well-inset: inset 0 1px 3px rgb(0 0 0 / 0.6);
+  --kick-well: oklch(0.105 0.02 306);
+  --kick-well-edge: rgb(255 255 255 / 0.06);
+  --kick-well-inset: inset 0 1px 2px rgb(0 0 0 / 0.7);
 }
 
 @utility kick-primary {
@@ -242,8 +251,12 @@
 }
 
 @utility kick-soft {
-  border: 1px solid var(--kick-soft-edge);
-  background: linear-gradient(180deg, var(--kick-soft-1), var(--kick-soft-2));
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--kick-soft-1), var(--kick-soft-2)) padding-box,
+    linear-gradient(180deg, var(--kick-edge-top), var(--kick-edge-bottom))
+      border-box,
+    linear-gradient(180deg, var(--kick-soft-1), var(--kick-soft-2)) border-box;
   box-shadow:
     inset 0 1px 0 var(--kick-soft-hi),
     var(--kick-soft-drop);
@@ -256,22 +269,30 @@
   box-shadow:
     inset 0 1px 0 var(--kick-soft-hi),
     var(--kick-soft-drop),
-    0 0 0 2px var(--kick-bezel),
-    0 0 0 3px var(--kick-soft-edge);
+    var(--kick-bezel-ring);
 }
 
 @utility kick-well {
-  border: 1px solid var(--kick-soft-edge);
+  border: 1px solid var(--kick-well-edge);
   background: var(--kick-well);
   box-shadow: var(--kick-well-inset);
 }
 
 @utility kick-key {
-  border: 1px solid var(--kick-soft-edge);
-  background: linear-gradient(180deg, var(--kick-soft-1), var(--kick-soft-2));
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--kick-soft-1), var(--kick-soft-2)) padding-box,
+    linear-gradient(180deg, var(--kick-edge-top), var(--kick-edge-bottom))
+      border-box,
+    linear-gradient(180deg, var(--kick-soft-1), var(--kick-soft-2)) border-box;
   box-shadow:
     inset 0 1px 0 var(--kick-soft-hi),
     0 1px 2px rgb(30 10 45 / 0.12);
+  @variant dark {
+    box-shadow:
+      inset 0 1px 0 var(--kick-soft-hi),
+      0 1px 2px rgb(0 0 0 / 0.5);
+  }
 }
 
 @layer base {
