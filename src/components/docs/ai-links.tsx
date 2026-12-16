@@ -27,20 +27,19 @@ export function ClaudeLogo(props: SVGProps<SVGSVGElement>) {
 }
 
 export function buildAiPrompt(slug: string, title: string) {
-  const registryJsonUrl = `${SITE_CONFIG.url}/r/${slug}.json`;
   const template =
     componentIndex.find((item) => item.slug === slug)?.category === "templates";
   if (template)
     return [
       `Add the Kick UI ${title} template to my project as a new page.`,
-      `Install it with: npx shadcn@latest add ${registryJsonUrl}`,
+      `Install it with: npx shadcn@latest add @kick-ui/${slug}`,
       `Docs (files written, routes, where to edit content): ${SITE_CONFIG.url}/templates/${slug}.md`,
       "Read the docs first, then install it. Edit page content in the template's data.ts rather than the section files.",
     ].join("\n");
   const markdownUrl = `${SITE_CONFIG.url}/components/${slug}.md`;
   return [
     `Add the Kick UI ${title} component to my project.`,
-    `Install it with: npx shadcn@latest add ${registryJsonUrl}`,
+    `Install it with: npx shadcn@latest add @kick-ui/${slug}`,
     `Docs with props and usage: ${markdownUrl}`,
     "Read the docs first, then install it and use it following the usage example.",
   ].join("\n");

@@ -1,7 +1,7 @@
 ---
 title: Stacked Carousel
 seoTitle: Animated Stacked Card Carousel for React
-description: A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
+description: A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
 category: carousels
 usage: |
   import type { ReactNode } from "react";
@@ -51,6 +51,10 @@ props:
   - name: cardClassName
     type: string
     description: Additional classes applied to every card.
+  - name: showPauseControl
+    type: boolean
+    default: "true"
+    description: Show the pause/play toggle while autoplay is active.
 ---
 
-Each item becomes one card, and `renderItem` draws its content. If items are objects with an `id`, it is used as the React key. With fewer than two items, or with reduced motion enabled, the stack stays still.
+Each item becomes one card, and `renderItem` draws its content. If items are objects with an `id`, it is used as the React key. Drag or swipe horizontally to throw the stack, use the pause button to stop autoplay, or focus the carousel and use the left/right arrow keys. With fewer than two items, or with reduced motion enabled, autoplay stays off; dragging and keyboard control still work.

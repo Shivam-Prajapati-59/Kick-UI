@@ -3,6 +3,11 @@
   "name": "perps-landing",
   "title": "Perps Landing",
   "description": "Perps DEX landing page template for React with an isometric candle chart hero, a market ticker, four yield vault cards, fee tiers and an FAQ.",
+  "categories": [
+    "template",
+    "trading"
+  ],
+  "docs": "Writes a page at `app/perps/page.tsx` plus its sections under `components/perps-landing/`. Visit `/perps` after install, or move the route folder for a different URL.",
   "dependencies": [
     "lucide-react",
     "motion"

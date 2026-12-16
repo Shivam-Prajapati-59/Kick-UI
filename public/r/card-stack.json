@@ -3,6 +3,10 @@
   "name": "card-stack",
   "title": "Card Stack",
   "description": "A React overlapping card stack that fans out on load and lifts on hover, accepting custom item content.",
+  "categories": [
+    "card"
+  ],
+  "docs": "The default cards load logos from assets.coingecko.com with next/image, so add that host to `images.remotePatterns` in `next.config.ts` (or pass your own `items`).",
   "dependencies": [
     "motion"
   ],

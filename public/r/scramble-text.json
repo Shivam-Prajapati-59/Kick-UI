@@ -3,6 +3,9 @@
   "name": "scramble-text",
   "title": "Scramble Text",
   "description": "A React text link that swaps characters for technical glyphs on hover, then restores the original text with a left-to-right decode sweep.",
+  "categories": [
+    "text"
+  ],
   "dependencies": [
     "motion"
   ],

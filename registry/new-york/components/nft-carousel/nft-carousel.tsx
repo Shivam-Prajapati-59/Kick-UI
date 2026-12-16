@@ -36,6 +36,8 @@ export type NftCarouselProps = {
   interval?: number;
   autoplay?: boolean;
   cardWidth?: number;
+  /** Shows the pause/play toggle when autoplay is active. */
+  showPauseControl?: boolean;
   "aria-label"?: string;
   className?: string;
 };
@@ -86,6 +88,7 @@ export default function NftCarousel({
   interval = 4000,
   autoplay = true,
   cardWidth = 422,
+  showPauseControl = true,
   "aria-label": ariaLabel = "NFT drops",
   className,
 }: NftCarouselProps) {
@@ -111,6 +114,7 @@ export default function NftCarousel({
   const [tabHidden, setTabHidden] = useState(false);
   const [inView, setInView] = useState(true);
   const [introReady, setIntroReady] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
 
   // One unbounded value in card units drives every card; React never renders
   // per frame, the write loop below does that imperatively.
@@ -165,7 +169,8 @@ export default function NftCarousel({
     !inView ||
     !introReady ||
     hovered ||
-    focused;
+    focused ||
+    userPaused;
 
   const current = count > 0 ? mod(heading ?? active, count) : 0;
 
@@ -444,12 +449,12 @@ export default function NftCarousel({
     return () => window.clearTimeout(id);
   }, [count, current, safeInterval, paused, stepBy]);
 
-  // Restart the dot's fill on every slide; hold it full while paused.
+  // Restart the dot's fill on every slide; restart from 0 when pausing/resuming.
   useEffect(() => {
     const el = fillRef.current;
     if (!el) return;
     if (paused) {
-      el.style.transform = "scaleX(1)";
+      el.style.transform = "scaleX(0)";
       return;
     }
     el.style.transform = "scaleX(0)";
@@ -939,39 +944,76 @@ export default function NftCarousel({
       </div>
 
       <div
-        role="group"
-        aria-label="Choose slide"
-        className="relative z-10 mt-7 flex flex-wrap items-center justify-center gap-0"
+        className="relative z-10 mt-7 flex flex-wrap items-center justify-center gap-2"
         style={dotsStyle}
       >
-        {items.map((item, i) => {
-          const isActive = i === current;
-          return (
-            <button
-              key={i}
-              type="button"
-              aria-current={isActive ? "true" : undefined}
-              aria-label={`Show ${item.name}`}
-              onClick={() => goTo(i)}
-              className="focus-visible:ring-ring/50 flex h-8 min-w-6 items-center justify-center rounded-full transition-transform duration-100 ease-out outline-none focus-visible:ring-2 active:scale-90 motion-reduce:transition-none"
-            >
-              <span
-                className={cn(
-                  "bg-foreground/20 relative block h-2 rounded-full transition-[width] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                  isActive ? "w-11" : "w-2",
-                )}
+        <div
+          role="group"
+          aria-label="Choose slide"
+          className="flex flex-wrap items-center justify-center gap-0"
+        >
+          {items.map((item, i) => {
+            const isActive = i === current;
+            return (
+              <button
+                key={i}
+                type="button"
+                aria-current={isActive ? "true" : undefined}
+                aria-label={`Show ${item.name}`}
+                onClick={() => goTo(i)}
+                className="focus-visible:ring-ring/50 flex h-8 min-w-6 items-center justify-center rounded-full transition-transform duration-100 ease-out outline-none focus-visible:ring-2 active:scale-90 motion-reduce:transition-none"
               >
-                {isActive ? (
-                  <span
-                    ref={fillRef}
-                    className="bg-primary absolute inset-0 origin-left rounded-full"
-                    style={{ transform: "scaleX(0)" }}
-                  />
-                ) : null}
-              </span>
-            </button>
-          );
-        })}
+                <span
+                  className={cn(
+                    "bg-foreground/20 relative block h-2 rounded-full transition-[width] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                    isActive ? "w-11" : "w-2",
+                  )}
+                >
+                  {isActive ? (
+                    <span
+                      ref={fillRef}
+                      className="bg-primary absolute inset-0 origin-left rounded-full"
+                      style={{ transform: "scaleX(0)" }}
+                    />
+                  ) : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {canRotate && showPauseControl ? (
+          <button
+            type="button"
+            aria-label={userPaused ? "Play carousel" : "Pause carousel"}
+            onClick={() => setUserPaused((p) => !p)}
+            className="focus-visible:ring-ring/50 text-foreground/70 hover:text-foreground bg-foreground/10 hover:bg-foreground/15 inline-flex size-8 items-center justify-center rounded-full outline-none focus-visible:ring-2 active:scale-[0.97]"
+            style={{
+              transition: reduced
+                ? "none"
+                : "transform 100ms cubic-bezier(0.23,1,0.32,1), background-color 160ms cubic-bezier(0.23,1,0.32,1), color 160ms cubic-bezier(0.23,1,0.32,1)",
+            }}
+          >
+            {userPaused ? (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="size-3.5"
+              >
+                <path d="M8 5.5v13l11-6.5L8 5.5Z" />
+              </svg>
+            ) : (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="size-3.5"
+              >
+                <path d="M7 5.5h3v13H7zM14 5.5h3v13h-3z" />
+              </svg>
+            )}
+          </button>
+        ) : null}
       </div>
 
       <span

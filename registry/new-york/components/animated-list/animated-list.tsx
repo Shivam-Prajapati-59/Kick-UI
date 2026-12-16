@@ -16,7 +16,9 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface AnimatedListProps<T> {
+  /** Values passed to renderItem, shown in order. */
   items: T[];
+  /** Renders one row; gets the item, index, selection state, mouse-enter and click handlers, and the scroll container ref. */
   renderItem: (
     item: T,
     index: number,
@@ -25,6 +27,7 @@ export interface AnimatedListProps<T> {
     onClick: () => void,
     listRef: React.RefObject<HTMLDivElement | null>,
   ) => ReactNode;
+  /** Additional classes for the wrapper, merged with cn. */
   className?: string;
 }
 

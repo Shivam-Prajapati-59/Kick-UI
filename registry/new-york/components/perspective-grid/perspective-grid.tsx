@@ -5,9 +5,13 @@ import { motion, MotionConfig, type Variants } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export interface Chain {
+  /** Unique key for the chain. */
   id: number;
+  /** Chain name; also the logo's alt text. */
   name: string;
+  /** Ticker shown in the fallback tile, and the key for its color. */
   symbol: string;
+  /** Logo URL; when missing or broken, the symbol tile is shown instead. */
   logo?: string;
 }
 
@@ -191,10 +195,15 @@ function ChainCard({ chain, variants }: { chain: Chain; variants?: Variants }) {
 }
 
 export interface PerspectiveGridProps {
+  /** Chain records rendered as cards. Defaults to 24 built-in chains. */
   chains?: Chain[];
+  /** Heading above the grid; a string is split on "<br />" into lines. */
   title?: React.ReactNode;
+  /** Small line above the heading. Defaults to "Multi-chain ecosystem". */
   subtitle?: React.ReactNode;
+  /** Additional classes for the root, merged with cn. */
   className?: string;
+  /** Additional classes for the grid container, merged with cn. */
   gridClassName?: string;
 }
 

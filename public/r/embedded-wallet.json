@@ -3,6 +3,10 @@
   "name": "embedded-wallet",
   "title": "Embedded Wallet",
   "description": "A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.",
+  "categories": [
+    "wallet",
+    "web3"
+  ],
   "dependencies": [
     "lucide-react",
     "motion",

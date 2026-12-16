@@ -13,15 +13,22 @@ import {
 } from "motion/react";
 
 export interface MagDockItem {
+  /** Unique key for the item. */
   id: number;
+  /** Icon component; it fills half the tile. */
   icon: React.ElementType;
+  /** Accessible label and tooltip text. */
   name: string;
+  /** Declared but not read by the dock. */
   active?: boolean;
+  /** Called when the item is clicked. */
   onClick?: () => void;
 }
 
 interface MagDockProps {
+  /** Icons rendered left to right in the dock. */
   items: MagDockItem[];
+  /** Additional classes for the outer wrapper, merged with cn. */
   className?: string;
 }
 

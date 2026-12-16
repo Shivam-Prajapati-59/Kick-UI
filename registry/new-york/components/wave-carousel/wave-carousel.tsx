@@ -5,23 +5,38 @@ import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export type WaveCarouselItem = {
+  /** Tile image URL. */
   image: string;
+  /** Link label, or the image's alt text when there is no href. */
   title: string;
+  /** When set, the tile renders as a link. */
   href?: string;
+  /** How the image fills the tile. Defaults to "cover". */
   fit?: "cover" | "contain";
+  /** CSS color behind the image. Defaults to var(--card). */
   background?: string;
+  /** Keeps pixel art crisp when the tile scales. */
   pixelated?: boolean;
 };
 
 export type WaveCarouselProps = {
+  /** Tiles, split into two rows. */
   items: WaveCarouselItem[];
+  /** Centered heading, split into words for the blur-in entrance. */
   heading?: string;
+  /** Line under the heading. */
   description?: string;
+  /** Base tile size in px. Defaults to 122; it scales down under 640px wide. */
   tileSize?: number;
+  /** Space between tiles in px. Defaults to 12. */
   gap?: number;
+  /** Drift speed in px per second. Defaults to 28. */
   speed?: number;
+  /** Vertical wave amplitude in px. Defaults to 28. */
   amplitude?: number;
+  /** Word index that starts a new heading line. */
   headingBreak?: number;
+  /** Additional classes for the root, merged with cn. */
   className?: string;
 };
 

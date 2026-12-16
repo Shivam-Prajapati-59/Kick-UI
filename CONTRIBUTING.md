@@ -58,6 +58,20 @@ bun registry:build && bun lint && bun typecheck && bun run test:unit`.
    Generated outputs under `public/r/` and `src/generated/` must be
    committed.
 
+## Using AI coding agents
+
+- Read `CONTEXT.md` first.
+- The filename is the identity: the `registry.json` item,
+  `content/components/<cat>/<name>.mdx`, `src/demos/<name>.tsx`, and
+  `registry/new-york/components/<name>/<name>.tsx` share one name.
+- Registry components never set fonts and use design tokens, not palette hexes.
+- Demo data is always fake.
+- No Radix `asChild` in registry source.
+- After edits, run `bun registry:build` and `bun docs:build`, then
+  `bun typecheck`, `bun lint`, `bun run registry:check` and `bun docs:check`.
+- Honor `prefers-reduced-motion` for autoplaying or infinite motion.
+- Split files past ~800 lines into `<name>-<part>.tsx`.
+
 ## Checks performed on every PR
 
 - ESLint (`bun lint`) and TypeScript strict (`bun typecheck`)

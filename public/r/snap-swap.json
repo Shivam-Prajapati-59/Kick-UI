@@ -3,6 +3,10 @@
   "name": "snap-swap",
   "title": "Snap Swap",
   "description": "A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.",
+  "categories": [
+    "swap",
+    "web3"
+  ],
   "dependencies": [
     "lucide-react",
     "motion"

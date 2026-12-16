@@ -109,7 +109,6 @@ export default function CodeExample({
       <CliInstallation
         slug={slug}
         title={title ?? slug.replaceAll("-", " ")}
-        registryUrl={registryUrl}
         dependencies={dependencies ?? []}
       />
 

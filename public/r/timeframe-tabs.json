@@ -3,6 +3,10 @@
   "name": "timeframe-tabs",
   "title": "Timeframe Tabs",
   "description": "A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.",
+  "categories": [
+    "trading",
+    "chart"
+  ],
   "dependencies": [
     "motion"
   ],

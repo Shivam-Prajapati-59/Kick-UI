@@ -27,28 +27,17 @@ Use slugs exactly as published. The live catalog is at `https://www.kickui.xyz/c
 
 Requirements: a shadcn setup with Tailwind CSS v4, the `cn` util in `lib/utils.ts`, and `motion` plus any other package listed in the component's dependencies.
 
-Install a component by URL (replace the example slug):
-
-```bash
-npx shadcn@latest add https://www.kickui.xyz/r/pill-button.json
-```
-
-For short names, add the documented namespace to `components.json`:
-
-```json
-{
-  "registries": {
-    "@kick-ui": "https://www.kickui.xyz/r/{name}.json"
-  }
-}
-```
+Kick UI is listed in the shadcn registry directory, so install any component by namespace (replace the example slug). No `components.json` setup is needed:
 
 ```bash
 npx shadcn@latest add @kick-ui/pill-button
 ```
 
-Only use the short form after that registry mapping is present. The full URL
-command above works without this setup.
+Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable:
+
+```bash
+npx shadcn@latest add https://www.kickui.xyz/r/pill-button.json
+```
 
 The documented namespace is `@kick-ui` (with a hyphen).
 
@@ -79,7 +68,7 @@ Use the real component's props from its `/components/<slug>.md` page rather than
 
 ## Templates
 
-Templates install a full page the same way as a component, for example `npx shadcn@latest add https://www.kickui.xyz/r/perps-landing.json`. If the `@kick-ui` registry mapping is configured in `components.json`, the optional short form is `npx shadcn@latest add @kick-ui/perps-landing`. Templates write a route plus their sections; the page's copy lives in its `data.ts`. The template's doc page lists exactly what it writes.
+Templates install a full page the same way as a component, for example `npx shadcn@latest add @kick-ui/perps-landing` (or the full URL `https://www.kickui.xyz/r/perps-landing.json` for older shadcn CLI versions or if the directory is unreachable). Templates write a route plus their sections; the page's copy lives in its `data.ts`. The template's doc page lists exactly what it writes.
 
 ## Components
 
@@ -103,7 +92,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Carousels
 
 - `nft-carousel` — A coverflow carousel for NFT and meme-coin launches, with side cards, autoplay, drag and swipe, bonding-curve progress and keyboard navigation.
-- `stacked-carousel` — A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
+- `stacked-carousel` — A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
 - `vault-carousel` — An animated, draggable carousel of isometric illustrated feature cards with filter chips, expandable detail panels, light and dark themes and reduced-motion support.
 - `wave-carousel` — A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.
 

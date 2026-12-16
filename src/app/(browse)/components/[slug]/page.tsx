@@ -154,8 +154,7 @@ export default async function ComponentDocPage({
   );
   const categoryLabel = getCategoryMetadata(component.category).label;
   const installCommand = generateInstallCommands({
-    registryUrl:
-      component.registryUrl ?? `${SITE_CONFIG.url}/r/${component.slug}.json`,
+    name: component.slug,
     dependencies: component.dependencies,
   }).shadcn.npm;
 

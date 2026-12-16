@@ -3,6 +3,10 @@
   "name": "trading-chart",
   "title": "Trading Chart",
   "description": "A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.",
+  "categories": [
+    "chart",
+    "trading"
+  ],
   "dependencies": [
     "lightweight-charts",
     "lightweight-charts@^5.3.0",

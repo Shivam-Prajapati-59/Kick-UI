@@ -21,6 +21,25 @@ props:
   - name: hoverImage
     type: string
     description: Source revealed through the pixel-tile transition on hover.
+  - name: cols
+    type: number
+    default: "10"
+    description: Tiles per row. Defaults to 10.
+  - name: rows
+    type: number
+    default: "10"
+    description: Tile rows. Defaults to 10.
+  - name: waveDuration
+    type: number
+    default: "0.3"
+    description: Seconds for the wave to sweep every tile. Defaults to 0.3.
+  - name: tileDuration
+    type: number
+    default: "0.15"
+    description: Seconds for one tile to fade. Defaults to 0.15.
+  - name: className
+    type: string
+    description: Additional classes for the outer wrapper, merged with cn.
 ---
 
 PixelImage divides the image into tiles and reveals the hover source in a randomized wave. The effect responds to pointer entry and respects reduced-motion preferences.

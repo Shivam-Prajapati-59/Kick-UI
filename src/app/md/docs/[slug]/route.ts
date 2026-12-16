@@ -53,6 +53,8 @@ function renderBlock(block: GuideBlock): string {
         `${CLI_PREFIXES.npm} ${block.command.command}`,
         "```",
       ].join("\n");
+    case "action":
+      return `[${block.action.label}](${block.action.href})`;
   }
 }
 

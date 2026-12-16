@@ -7,16 +7,32 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 export interface FolderCardProps {
+  /** Big number on the folder front. */
   number: string;
+  /** Title at the bottom of the card. */
   title: string;
+  /** Smaller line under the title; it stays still on hover. */
   description: string;
-  image: { src: string; alt?: string };
+  /** Image that rises out of the folder on hover. */
+  image: {
+    /** Image URL. */
+    src: string;
+    /** Alt text. Defaults to "". */
+    alt?: string;
+  };
+  /** When set, the card root renders as a link. */
   href?: string;
+  /** CSS background for the layer behind the folder. Defaults to a primary-to-background gradient. */
   background?: string;
+  /** Frame (border) color. Defaults to var(--border). */
   frameColor?: string;
+  /** Folder front color. Defaults to var(--card). */
   folderColor?: string;
+  /** Color of the number, arrow, title and description. Defaults to var(--card-foreground). */
   foreground?: string;
+  /** Adds a grain overlay above the background. Defaults to true. */
   noise?: boolean;
+  /** Additional classes for the card root, merged with cn. */
   className?: string;
 }
 

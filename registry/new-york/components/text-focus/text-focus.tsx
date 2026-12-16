@@ -10,8 +10,11 @@ import React, {
 import { motion, useReducedMotion } from "motion/react";
 
 export interface TextFocusProps {
+  /** Text split on spaces into separately focusable words. Defaults to "All Eyes on Me". */
   sentence?: string;
+  /** CSS color for the focus frame and its glow. Defaults to var(--primary). */
   borderColor?: string;
+  /** Blur radius in px for words that are not focused. Defaults to 3. */
   blurAmount?: number;
 }
 

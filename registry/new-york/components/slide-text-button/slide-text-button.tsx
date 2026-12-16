@@ -42,11 +42,17 @@ const DefaultIcon = () => (
   </svg>
 );
 
+/**
+ * motion.button props minus the ones the button drives itself, plus the two
+ * labels it slides between.
+ */
 export interface SlideTextButtonProps extends Omit<
   React.ComponentPropsWithoutRef<typeof motion.button>,
   "children" | "initial" | "whileHover" | "whileTap" | "variants"
 > {
+  /** Content at rest. Defaults to a built-in icon. */
   initialText?: React.ReactNode;
+  /** Content after hover or keyboard focus. Defaults to a built-in icon. */
   hoverText?: React.ReactNode;
 }
 

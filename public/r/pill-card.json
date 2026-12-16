@@ -3,6 +3,9 @@
   "name": "pill-card",
   "title": "Pill Card",
   "description": "An MCP server card where light trails run along SVG paths to four icons, and each icon glows as its trail arrives. Uses theme tokens.",
+  "categories": [
+    "card"
+  ],
   "dependencies": [
     "lucide-react",
     "motion"

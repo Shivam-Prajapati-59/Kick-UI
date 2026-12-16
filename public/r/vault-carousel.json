@@ -3,6 +3,10 @@
   "name": "vault-carousel",
   "title": "Vault Carousel",
   "description": "An animated, draggable carousel of isometric illustrated feature cards with filter chips, expandable detail panels, light and dark themes and reduced-motion support.",
+  "categories": [
+    "carousel",
+    "web3"
+  ],
   "dependencies": [
     "lucide-react",
     "motion"

@@ -47,6 +47,9 @@ usage: |
     );
   }
 props:
+  - name: children
+    type: React.ReactNode
+    description: The trigger, value and content parts.
   - name: values
     type: string[]
     description: Selected item values for controlled selection.
@@ -62,4 +65,7 @@ props:
   - name: singularLabel / pluralLabel
     type: string
     description: Labels used by VenueSelectorValue, such as "venue" and "venues".
+  - name: VenueSelectorItem value
+    type: string
+    description: Required. The value this item adds to the selection.
 ---

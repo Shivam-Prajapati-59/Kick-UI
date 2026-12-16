@@ -107,7 +107,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "stacked-carousel",
     "title": "Stacked Carousel",
-    "description": "A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
+    "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
     "category": "carousels"
   },
   {

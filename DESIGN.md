@@ -76,6 +76,9 @@ light edge and deeper inset shadow.
   `text-muted-foreground`. Colour and shadow transition at 150ms ease-out.
 - **Toolbar buttons** (reload, fullscreen): `KickButton` soft, `bezel`,
   `size="icon"`, 36px.
+- **Guide action links** (e.g. "Add to Cursor"): an `action` block in
+  `src/config/docs.ts`, rendered as `KickButton` soft, `bezel`, `size="sm"`
+  with a 16px brand logo.
 - **Install command line**: `kick-well`, h-9, Terminal icon, syntax-coloured
   tokens (npx pink, `shadcn@latest` foreground, `add` purple, URL lavender), copy
   button with icon crossfade. Content-width on wide screens, full row on phones.

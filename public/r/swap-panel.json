@@ -3,6 +3,10 @@
   "name": "swap-panel",
   "title": "Swap Panel",
   "description": "A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.",
+  "categories": [
+    "swap",
+    "web3"
+  ],
   "dependencies": [
     "lucide-react",
     "motion"

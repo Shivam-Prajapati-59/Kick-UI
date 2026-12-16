@@ -3,6 +3,10 @@
   "name": "cursor-web-fluid",
   "title": "Cursor Web Fluid",
   "description": "A React cursor fluid effect that turns pointer movement into a GPU-rendered trail with theme colors, blend modes, and tunable dissipation.",
+  "categories": [
+    "background"
+  ],
+  "docs": "Renders with three.js WebGL, so mount it in a client component and keep it visible; browsers without WebGL show nothing. `three` and `@types/three` are installed with the component.",
   "dependencies": [
     "three"
   ],

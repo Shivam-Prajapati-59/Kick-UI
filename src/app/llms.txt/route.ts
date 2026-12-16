@@ -31,10 +31,10 @@ export function GET() {
   lines.push("## Install with the shadcn CLI");
   lines.push("");
   lines.push(
-    `- Works without registry setup: \`npx shadcn@latest add ${SITE_CONFIG.url}/r/pill-button.json\``,
+    `- Kick UI is in the shadcn registry directory, so install any component by namespace: \`npx shadcn@latest add @kick-ui/pill-button\` (swap in any slug from the catalog). No components.json setup is needed.`,
   );
   lines.push(
-    `- Optional short form after adding \`{ "registries": { "@kick-ui": "${SITE_CONFIG.url}/r/{name}.json" } }\` to components.json: \`npx shadcn@latest add @kick-ui/pill-button\``,
+    `- Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable: \`npx shadcn@latest add ${SITE_CONFIG.url}/r/pill-button.json\``,
   );
   lines.push("");
   lines.push("## Components");

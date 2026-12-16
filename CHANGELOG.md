@@ -8,6 +8,19 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Registry items now have `categories` tags for shadcn MCP search, and seven
+  items print a setup note after install (image hosts, Toaster, WebGL, template
+  routes).
+- "Add to Cursor" button on the AI agents guide (and a README link) installs
+  the shadcn MCP server in Cursor with one click.
+- `stacked-carousel`: drag or swipe to move between cards (a quick flick is
+  enough), Left/Right arrow keys, and a pause/play button
+  (`showPauseControl`, default on).
+- `nft-carousel`: pause/play button for autoplay (`showPauseControl`, default
+  on).
+- CONTRIBUTING.md has a "Using AI coding agents" section.
+- Prop comments in 10 more components, so AI agents can read what each prop
+  does from the installed source.
 - `stardust-button`: dark button with a rotating multicolor border, a soft halo
   and a star grid that appears and sways on hover.
 - `embedded-wallet`: wallet for email or Google sign-in users with one balance
@@ -68,10 +81,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Install instructions everywhere (README, docs, `llms.txt`, agent skill) lead
-  with the full registry URL (`npx shadcn@latest add https://www.kickui.xyz/r/<name>.json`),
-  which works without any `components.json` setup, and state the shadcn
-  project prerequisite.
+- Kick UI is listed in the shadcn registry directory, so install instructions
+  everywhere (component pages, README, docs, `llms.txt`, agent skill) lead with
+  `npx shadcn@latest add @kick-ui/<name>`, with no `components.json` setup. The
+  full registry URL stays as a fallback. The shadcn project prerequisite is
+  stated too.
 - Docs toolbar redesigned: segmented controls are a recessed track with a
   raised active key, nested corners are concentric, and menus and tooltips
   animate with ease-out (fade only under reduced motion).
@@ -82,6 +96,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Props tables now match the code for pill-card, mag-dock, perspective-grid,
+  text-focus, pixel-image, wave-carousel and venue-selector (wrong defaults,
+  missing props, and props that don't exist).
 - shadcn enter/exit animations (menus, tooltips, sheets) did nothing on the
   docs site because `tw-animate-css` was never imported.
 - Copy to clipboard works in Safari.

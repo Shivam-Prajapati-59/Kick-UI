@@ -12,7 +12,8 @@
  * Pure data, zero imports: pipeline scripts and e2e suites import this
  * file directly. Paragraphs support `code` spans and [label](href) links;
  * snippets are raw strings (no backticks or ${} inside, so they stay
- * valid inside template literals).
+ * valid inside template literals). Action blocks carry a label and href
+ * for a link rendered as a button.
  */
 
 export type GuideSnippetMode =
@@ -30,10 +31,17 @@ export interface GuideCommand {
   snippetId: string;
 }
 
+/** A UI action block: a link rendered as a button (e.g. "Add to Cursor"). */
+export interface GuideAction {
+  label: string;
+  href: string;
+}
+
 export type GuideBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "snippet"; snippet: GuideSnippet }
-  | { kind: "command"; command: GuideCommand };
+  | { kind: "command"; command: GuideCommand }
+  | { kind: "action"; action: GuideAction };
 
 export interface GuideContentSection {
   heading: string;
@@ -340,9 +348,8 @@ export function Example({ active }: { active: boolean }) {
         slug: "cli",
         title: "Install Components with shadcn CLI",
         description:
-          "Install Kick UI React components with the shadcn CLI. Use a registry URL or namespace command, then edit the source in your project.",
-        tagline:
-          "Install a Kick UI component from its registry URL or namespace.",
+          "Install Kick UI React components with the shadcn CLI using the @kick-ui namespace, then edit the source in your project.",
+        tagline: "Install a Kick UI component with the @kick-ui namespace.",
         sections: [
           {
             heading: "Initialization",
@@ -365,7 +372,18 @@ export function Example({ active }: { active: boolean }) {
             blocks: [
               {
                 kind: "paragraph",
-                text: "Install by URL from any component page — swap in any slug from the catalog:",
+                text: "Kick UI is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/registry/registry-index), so the `@kick-ui` namespace works in any shadcn project — no setup. Swap in any slug from the catalog:",
+              },
+              {
+                kind: "command",
+                command: {
+                  command: "shadcn@latest add @kick-ui/pill-button",
+                  snippetId: "cli-add-ns",
+                },
+              },
+              {
+                kind: "paragraph",
+                text: "Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable. The pattern is `.../r/[component].json` — for example, `mag-dock.json` installs as `@kick-ui/mag-dock`:",
               },
               {
                 kind: "command",
@@ -377,7 +395,7 @@ export function Example({ active }: { active: boolean }) {
               },
               {
                 kind: "paragraph",
-                text: "The full registry URL works without extra setup. The pattern is `.../r/[component].json` — for example, `mag-dock.json` installs as `@kick-ui/mag-dock`. Browse every slug in the [component catalog](/components).",
+                text: "Optional: pin the namespace in `components.json` yourself.",
               },
               {
                 kind: "snippet",
@@ -392,15 +410,8 @@ export function Example({ active }: { active: boolean }) {
                 },
               },
               {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest add @kick-ui/pill-button",
-                  snippetId: "cli-add-ns",
-                },
-              },
-              {
                 kind: "paragraph",
-                text: "The `@kick-ui` short form works only after the registry mapping above is added to `components.json`; otherwise, use the full URL command.",
+                text: "Browse every slug in the [component catalog](/components).",
               },
             ],
           },
@@ -498,7 +509,7 @@ export function Example({ active }: { active: boolean }) {
               },
               {
                 kind: "paragraph",
-                text: "Add the Kick UI registry to your project's components.json file, then add the MCP server for your coding agent:",
+                text: "`components.json` is optional for the CLI, but the MCP server reads registries from it. Add Kick UI there so agents can browse and install it by namespace, then add the MCP server for your coding agent:",
               },
               {
                 kind: "snippet",
@@ -520,8 +531,15 @@ export function Example({ active }: { active: boolean }) {
                 },
               },
               {
+                kind: "action",
+                action: {
+                  label: "Add to Cursor",
+                  href: "cursor://anysphere.cursor-deeplink/mcp/install?name=shadcn&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJzaGFkY25AbGF0ZXN0IiwibWNwIl19",
+                },
+              },
+              {
                 kind: "paragraph",
-                text: "Then ask, for example: “Find me a carousel from the Kick UI registry” or “Add @kick-ui/pill-button to my project.” The short name works because the registry mapping above is configured; without that mapping, ask the agent to install `https://www.kickui.xyz/r/pill-button.json`. See the [shadcn MCP docs](https://ui.shadcn.com/docs/mcp) for client-specific setup.",
+                text: "Then ask, for example: “Find me a carousel from the Kick UI registry” or “Add @kick-ui/pill-button to my project.” Agents can also install `https://www.kickui.xyz/r/pill-button.json` directly. See the [shadcn MCP docs](https://ui.shadcn.com/docs/mcp) for client-specific setup.",
               },
             ],
           },

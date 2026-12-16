@@ -3,6 +3,11 @@
   "name": "deposit-modal",
   "title": "Deposit Modal",
   "description": "A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.",
+  "categories": [
+    "web3",
+    "wallet"
+  ],
+  "docs": "Token and network icons render with next/image. Add the host that serves them, such as `assets.coingecko.com`, to `images.remotePatterns` in `next.config.ts`.",
   "dependencies": [
     "lucide-react",
     "motion"

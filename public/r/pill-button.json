@@ -3,6 +3,9 @@
   "name": "pill-button",
   "title": "Pill Button",
   "description": "A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.",
+  "categories": [
+    "button"
+  ],
   "dependencies": [
     "motion"
   ],
