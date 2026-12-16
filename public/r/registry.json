@@ -9,6 +9,9 @@
       "title": "Pill Card",
       "description": "An MCP server card where light trails run along SVG paths to four icons, and each icon glows as its trail arrives. Uses theme tokens.",
       "category": "cards",
+      "categories": [
+        "card"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -26,6 +29,11 @@
       "title": "Wallet Card",
       "description": "A React wallet balance card with a 24h chart that draws itself, a copyable address, rewards totals, and a noise-shader border that follows the cursor.",
       "category": "cards",
+      "categories": [
+        "card",
+        "wallet",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -43,6 +51,11 @@
       "title": "Glyph Card",
       "description": "A React wallet card with a drifting ASCII and pixel-block background, a token balance row, a copyable address and an add-funds button.",
       "category": "cards",
+      "categories": [
+        "card",
+        "wallet",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -60,6 +73,10 @@
       "title": "Folder Card",
       "description": "A folder card with a big number, title and description. On hover the folder front slides down and an image rises out, over a grainy gradient.",
       "category": "cards",
+      "categories": [
+        "card",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -77,6 +94,10 @@
       "title": "Route Tracker",
       "description": "A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.",
       "category": "web3-widgets",
+      "categories": [
+        "web3",
+        "navigation"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -94,6 +115,10 @@
       "title": "Cursor Web Fluid",
       "description": "A React cursor fluid effect that turns pointer movement into a GPU-rendered trail with theme colors, blend modes, and tunable dissipation.",
       "category": "backgrounds-effects",
+      "categories": [
+        "background"
+      ],
+      "docs": "Renders with three.js WebGL, so mount it in a client component and keep it visible; browsers without WebGL show nothing. `three` and `@types/three` are installed with the component.",
       "dependencies": [
         "three"
       ],
@@ -113,6 +138,9 @@
       "title": "Scramble Text",
       "description": "A React text link that swaps characters for technical glyphs on hover, then restores the original text with a left-to-right decode sweep.",
       "category": "text-animations",
+      "categories": [
+        "text"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -129,6 +157,9 @@
       "title": "Text Focus",
       "description": "A React text effect that frames the hovered word, blurs the other words, and moves the focus corners as the sentence layout changes.",
       "category": "text-animations",
+      "categories": [
+        "text"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -145,6 +176,10 @@
       "title": "Card Stack",
       "description": "A React overlapping card stack that fans out on load and lifts on hover, accepting custom item content.",
       "category": "cards",
+      "categories": [
+        "card"
+      ],
+      "docs": "The default cards load logos from assets.coingecko.com with next/image, so add that host to `images.remotePatterns` in `next.config.ts` (or pass your own `items`).",
       "dependencies": [
         "motion"
       ],
@@ -161,6 +196,10 @@
       "title": "Slide Text Button",
       "description": "A React button that slides from its initial content to a second label or icon while its circular background expands on hover or focus.",
       "category": "buttons",
+      "categories": [
+        "button",
+        "text"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -177,6 +216,10 @@
       "title": "MagDock",
       "description": "A React dock menu with spring magnification, icon tooltips, and item callbacks for compact app navigation.",
       "category": "navigation-lists",
+      "categories": [
+        "navigation",
+        "list"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -193,6 +236,10 @@
       "title": "Perspective Grid",
       "description": "A React perspective grid for blockchain networks that animates chain cards into view and accepts custom logos, symbols, headings, and subtitles.",
       "category": "backgrounds-effects",
+      "categories": [
+        "background",
+        "web3"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -209,6 +256,9 @@
       "title": "Pixel Image",
       "description": "A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.",
       "category": "backgrounds-effects",
+      "categories": [
+        "background"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -225,6 +275,9 @@
       "title": "Animated List",
       "description": "An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.",
       "category": "navigation-lists",
+      "categories": [
+        "list"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -241,6 +294,9 @@
       "title": "Scroll Card",
       "description": "A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.",
       "category": "sections",
+      "categories": [
+        "card"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -255,8 +311,11 @@
       "name": "stacked-carousel",
       "type": "registry:ui",
       "title": "Stacked Carousel",
-      "description": "A React card stack that advances on a timer. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
+      "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
       "category": "carousels",
+      "categories": [
+        "carousel"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -273,6 +332,10 @@
       "title": "Timeframe Tabs",
       "description": "A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.",
       "category": "web3-widgets",
+      "categories": [
+        "trading",
+        "chart"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -289,6 +352,10 @@
       "title": "Venue Selector",
       "description": "A React multi-select for trading venues with controlled or local selection, keyboard navigation, and a labeled selected-count display.",
       "category": "web3-widgets",
+      "categories": [
+        "trading",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -306,6 +373,11 @@
       "title": "Deposit Modal",
       "description": "A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.",
       "category": "web3-widgets",
+      "categories": [
+        "web3",
+        "wallet"
+      ],
+      "docs": "Token and network icons render with next/image. Add the host that serves them, such as `assets.coingecko.com`, to `images.remotePatterns` in `next.config.ts`.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -323,6 +395,10 @@
       "title": "Embedded Wallet",
       "description": "A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.",
       "category": "web3-widgets",
+      "categories": [
+        "wallet",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion",
@@ -376,6 +452,10 @@
       "title": "Swap Panel",
       "description": "A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.",
       "category": "web3-widgets",
+      "categories": [
+        "swap",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -393,6 +473,10 @@
       "title": "Snap Swap",
       "description": "A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.",
       "category": "web3-widgets",
+      "categories": [
+        "swap",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -414,6 +498,11 @@
       "title": "Transaction Toast",
       "description": "A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.",
       "category": "web3-widgets",
+      "categories": [
+        "web3",
+        "wallet"
+      ],
+      "docs": "Mount shadcn's `<Toaster />` from `@/components/ui/sonner` and the default `TxToaster` export once in your root layout; `txToast` shows nothing without them.",
       "dependencies": [
         "lucide-react",
         "motion",
@@ -443,6 +532,9 @@
       "title": "Feature Showcase",
       "description": "An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.",
       "category": "sections",
+      "categories": [
+        "card"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -460,6 +552,10 @@
       "title": "Trading Chart",
       "description": "A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.",
       "category": "web3-widgets",
+      "categories": [
+        "chart",
+        "trading"
+      ],
       "dependencies": [
         "lightweight-charts",
         "lightweight-charts@^5.3.0",
@@ -502,6 +598,10 @@
       "title": "Order Book",
       "description": "A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.",
       "category": "web3-widgets",
+      "categories": [
+        "trading",
+        "web3"
+      ],
       "dependencies": [],
       "files": [
         {
@@ -516,6 +616,9 @@
       "title": "Pill Button",
       "description": "A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.",
       "category": "buttons",
+      "categories": [
+        "button"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -532,6 +635,9 @@
       "title": "Pixel Button",
       "description": "A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support.",
       "category": "buttons",
+      "categories": [
+        "button"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -548,6 +654,9 @@
       "title": "Gel Button",
       "description": "A React glass button whose border swells toward the pointer, dents on press, and morphs into a spinner and a check for loading and success states.",
       "category": "buttons",
+      "categories": [
+        "button"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -564,6 +673,9 @@
       "title": "Stardust Button",
       "description": "A dark button with a rotating multicolor border, a soft halo, and a star grid that appears and sways on hover.",
       "category": "buttons",
+      "categories": [
+        "button"
+      ],
       "dependencies": [],
       "files": [
         {
@@ -578,6 +690,10 @@
       "title": "Vault Carousel",
       "description": "An animated, draggable carousel of isometric illustrated feature cards with filter chips, expandable detail panels, light and dark themes and reduced-motion support.",
       "category": "carousels",
+      "categories": [
+        "carousel",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -635,6 +751,10 @@
       "title": "Holder Testimonials",
       "description": "A React testimonial accordion for token holders that shows quotes, copyable wallet addresses, and holdings, and stacks vertically on mobile.",
       "category": "cards",
+      "categories": [
+        "card",
+        "web3"
+      ],
       "dependencies": [
         "lucide-react",
         "motion"
@@ -652,6 +772,9 @@
       "title": "Wave Carousel",
       "description": "A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.",
       "category": "carousels",
+      "categories": [
+        "carousel"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -668,6 +791,10 @@
       "title": "NFT Carousel",
       "description": "A coverflow carousel for NFT and meme-coin launches, with side cards, autoplay, drag and swipe, bonding-curve progress and keyboard navigation.",
       "category": "carousels",
+      "categories": [
+        "carousel",
+        "web3"
+      ],
       "dependencies": [
         "motion"
       ],
@@ -684,6 +811,11 @@
       "title": "Perps Landing",
       "description": "Perps DEX landing page template for React with an isometric candle chart hero, a market ticker, four yield vault cards, fee tiers and an FAQ.",
       "category": "templates",
+      "categories": [
+        "template",
+        "trading"
+      ],
+      "docs": "Writes a page at `app/perps/page.tsx` plus its sections under `components/perps-landing/`. Visit `/perps` after install, or move the route folder for a different URL.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -782,6 +914,12 @@
       "title": "Trading Terminal",
       "description": "Full-screen token trading terminal for React with live Hyperliquid prices, candles and CoinGecko stats, a buy/sell ticket and a saved demo account.",
       "category": "templates",
+      "categories": [
+        "template",
+        "trading",
+        "chart"
+      ],
+      "docs": "Writes a page at `app/trade/page.tsx` plus its sections under `components/trading-terminal/`, and installs `trading-chart` and `deposit-modal`. Add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts` so the deposit modal's token icons load.",
       "dependencies": [
         "lightweight-charts",
         "lightweight-charts@^5.3.0",
@@ -876,6 +1014,12 @@
       "title": "Perps Terminal",
       "description": "Full-screen perps terminal for React: live Hyperliquid data, candlestick chart, order book and order ticket on a simulated account you can swap for your own.",
       "category": "templates",
+      "categories": [
+        "template",
+        "trading",
+        "chart"
+      ],
+      "docs": "Writes a page at `app/perps/trade/page.tsx` plus its sections under `components/perps-terminal/`, and installs `trading-chart`, `order-book` and `deposit-modal`. Add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts` so the deposit modal's token icons load.",
       "dependencies": [
         "lightweight-charts",
         "lightweight-charts@^5.3.0",

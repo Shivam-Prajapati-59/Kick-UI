@@ -3,6 +3,9 @@
   "name": "feature-showcase",
   "title": "Feature Showcase",
   "description": "An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.",
+  "categories": [
+    "card"
+  ],
   "dependencies": [
     "lucide-react",
     "motion"

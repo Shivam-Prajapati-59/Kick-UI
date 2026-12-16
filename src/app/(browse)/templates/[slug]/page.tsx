@@ -146,9 +146,7 @@ export default async function TemplateDocPage({
           title={component.title}
           installCommand={
             generateInstallCommands({
-              registryUrl:
-                component.registryUrl ??
-                `${SITE_CONFIG.url}/r/${component.slug}.json`,
+              name: component.slug,
               dependencies: component.dependencies,
             }).shadcn.npm
           }

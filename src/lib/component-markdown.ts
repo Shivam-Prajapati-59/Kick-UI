@@ -57,12 +57,15 @@ export function buildComponentMarkdown(component: ComponentDoc) {
   lines.push("```bash");
   lines.push(
     generateInstallCommands({
-      registryUrl:
-        component.registryUrl ?? `${SITE_CONFIG.url}/r/${component.slug}.json`,
+      name: component.slug,
       dependencies: [],
     }).shadcn.npm,
   );
   lines.push("```");
+  lines.push("");
+  lines.push(
+    `Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable: \`npx shadcn@latest add ${SITE_CONFIG.url}/r/${component.slug}.json\``,
+  );
   lines.push("");
   lines.push(
     isTemplate(component)

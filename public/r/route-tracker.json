@@ -3,6 +3,10 @@
   "name": "route-tracker",
   "title": "Route Tracker",
   "description": "A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.",
+  "categories": [
+    "web3",
+    "navigation"
+  ],
   "dependencies": [
     "lucide-react",
     "motion"

@@ -20,28 +20,18 @@ Kick UI is a shadcn-compatible registry of animated React components for onchain
 
 ## Install
 
-Install by full registry URL — no prior registry setup is needed, and you own the code:
-
-```bash
-npx shadcn@latest add https://www.kickui.xyz/r/pill-button.json
-```
-
-To use the optional `@kick-ui` short form, first add the registry mapping to
-`components.json`:
-
-```jsonc
-// components.json
-{
-  "registries": {
-    "@kick-ui": "https://www.kickui.xyz/r/{name}.json",
-  },
-}
-```
-
-Then install by namespace:
+Install with the `@kick-ui` namespace. Kick UI is listed in the shadcn registry
+directory, so no setup is needed:
 
 ```bash
 npx shadcn@latest add @kick-ui/pill-button
+```
+
+Swap in any slug from the catalog. Or use the full URL, e.g. for older shadcn
+CLI versions or if the directory is unreachable:
+
+```bash
+npx shadcn@latest add https://www.kickui.xyz/r/pill-button.json
 ```
 
 Dependencies (npm packages and shadcn primitives) are resolved and installed automatically by the CLI.
@@ -65,11 +55,21 @@ Browse live previews and copy-paste install commands at
 ## AI-ready with shadcn MCP
 
 Kick UI is a shadcn-compatible registry, so it works with the official
-[shadcn MCP server](https://ui.shadcn.com/docs/mcp). Add the
-`@kick-ui` registry to your project's `components.json` as shown above, then
-configure the shadcn MCP server for your coding agent.
+[shadcn MCP server](https://ui.shadcn.com/docs/mcp). The MCP server reads
+registries from your project's `components.json`; add Kick UI there so agents
+can find it by namespace (optional — the CLI needs no setup):
 
-For example, with Codex add this to `~/.codex/config.toml`:
+```jsonc
+// components.json
+{
+  "registries": {
+    "@kick-ui": "https://www.kickui.xyz/r/{name}.json",
+  },
+}
+```
+
+Then configure the shadcn MCP server for your coding agent. For example, with
+Codex add this to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.shadcn]
@@ -77,10 +77,11 @@ command = "npx"
 args = ["shadcn@latest", "mcp"]
 ```
 
-Restart your MCP client and ask it to search or install Kick UI components.
-Because the registry mapping is configured above, you can ask: _"Add
-@kick-ui/pill-button to my project."_ Without that mapping, ask it to install
-the full URL `https://www.kickui.xyz/r/pill-button.json` instead.
+To add the shadcn MCP server to Cursor, [Add the shadcn MCP server to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=shadcn&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJzaGFkY25AbGF0ZXN0IiwibWNwIl19).
+
+Restart your MCP client and ask it to search or install Kick UI components:
+_"Add @kick-ui/pill-button to my project."_ Agents can also install the full URL
+`https://www.kickui.xyz/r/pill-button.json`.
 
 ## Use with AI agents
 

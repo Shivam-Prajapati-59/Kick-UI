@@ -18,12 +18,19 @@ function shuffledIndices(n: number, seed: number): number[] {
 }
 
 export interface PixelImageProps {
+  /** Image shown before hover. */
   defaultImage: string;
+  /** Image revealed tile by tile on hover. */
   hoverImage: string;
+  /** Tiles per row. Defaults to 10. */
   cols?: number;
+  /** Tile rows. Defaults to 10. */
   rows?: number;
+  /** Seconds for the wave to sweep every tile. Defaults to 0.3. */
   waveDuration?: number;
+  /** Seconds for one tile to fade. Defaults to 0.15. */
   tileDuration?: number;
+  /** Additional classes for the outer wrapper, merged with cn. */
   className?: string;
 }
 

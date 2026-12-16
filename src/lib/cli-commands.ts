@@ -17,7 +17,8 @@ export interface GeneratedCommands {
 }
 
 export interface InstallableComponent {
-  registryUrl: string;
+  /** Registry item name, e.g. "pill-button". */
+  name: string;
   dependencies: string[];
 }
 
@@ -52,9 +53,14 @@ export const PKG_MANAGERS: PackageManager[] = ["npm", "pnpm", "yarn", "bun"];
  */
 export const REGISTRY_HOMEPAGE = SITE_CONFIG.url;
 
+/** Public namespace, listed in the shadcn registry directory. */
+export const REGISTRY_NAMESPACE = "@kick-ui";
+
 export const EXAMPLE_COMPONENT_NAME = "pill-button";
 
-export const EXAMPLE_INSTALL_COMMAND = `npx shadcn@latest add ${REGISTRY_HOMEPAGE}/r/${EXAMPLE_COMPONENT_NAME}.json`;
+export const EXAMPLE_INSTALL_COMMAND = `npx shadcn@latest add ${REGISTRY_NAMESPACE}/${EXAMPLE_COMPONENT_NAME}`;
+
+export const EXAMPLE_URL_INSTALL_COMMAND = `npx shadcn@latest add ${REGISTRY_HOMEPAGE}/r/${EXAMPLE_COMPONENT_NAME}.json`;
 
 export const REGISTRY_INSTALL_COMMAND = `npx shadcn@latest add ${REGISTRY_HOMEPAGE}/r/registry.json`;
 
@@ -62,10 +68,6 @@ export const REGISTRY_INSTALL_COMMAND = `npx shadcn@latest add ${REGISTRY_HOMEPA
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-/**
- * Extracts the registry URL from a full install command.
- * e.g. "npx shadcn@latest add https://..." → "https://..."
- */
 /**
  * Generates CLI install commands for every combination of
  * package manager × CLI tool, plus manual dependency install.
@@ -77,12 +79,13 @@ export const REGISTRY_INSTALL_COMMAND = `npx shadcn@latest add ${REGISTRY_HOMEPA
 export function generateInstallCommands(
   component: InstallableComponent,
 ): GeneratedCommands {
-  const { registryUrl } = component;
+  const { name } = component;
 
   const shadcn: CliCommands = {};
 
   for (const pm of PKG_MANAGERS) {
-    shadcn[pm] = `${CLI_PREFIXES[pm]} shadcn@latest add ${registryUrl}`;
+    shadcn[pm] =
+      `${CLI_PREFIXES[pm]} shadcn@latest add ${REGISTRY_NAMESPACE}/${name}`;
   }
 
   // Manual: install dependencies only (component code is copy-pasted)

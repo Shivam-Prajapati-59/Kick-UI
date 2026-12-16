@@ -4,6 +4,8 @@ import { FileLabel } from "../code/CodeOptions";
 import CodeHighlighter from "../code/CodeHighlighter";
 import CommandTabs from "../code/CommandTabs";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
+import { CursorLogo } from "./ai-links";
+import { KickButton } from "@/components/custom/KickButton";
 import {
   getGuidePage,
   type GuideBlock,
@@ -92,6 +94,17 @@ function GuideBlockView({ block }: { block: GuideBlock }) {
           snippetId={block.command.snippetId}
         />
       );
+    case "action": {
+      const { label, href } = block.action;
+      return (
+        <KickButton variant="soft" bezel size="sm" asChild>
+          <a href={href}>
+            <CursorLogo className="text-foreground size-4" />
+            {label}
+          </a>
+        </KickButton>
+      );
+    }
   }
 }
 

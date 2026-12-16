@@ -3,6 +3,10 @@
   "name": "holder-testimonials",
   "title": "Holder Testimonials",
   "description": "A React testimonial accordion for token holders that shows quotes, copyable wallet addresses, and holdings, and stacks vertically on mobile.",
+  "categories": [
+    "card",
+    "web3"
+  ],
   "dependencies": [
     "lucide-react",
     "motion"

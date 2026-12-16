@@ -3,6 +3,10 @@
   "name": "order-book",
   "title": "Order Book",
   "description": "A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.",
+  "categories": [
+    "trading",
+    "web3"
+  ],
   "dependencies": [],
   "files": [
     {

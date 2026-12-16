@@ -1,7 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +35,18 @@ export interface StackedCarouselProps<T> {
   className?: string;
   /** Extra classes applied to every card. */
   cardClassName?: string;
+  /** Show the pause/play toggle while autoplay is active (default: true). */
+  showPauseControl?: boolean;
 }
+
+const DRAG_THRESHOLD = 10;
+const FLICK_VELOCITY = 400;
+
+// Apple's deceleration projection: where a flick would come to rest.
+const project = (velocity: number) => (velocity / 1000) * (0.99 / (1 - 0.99));
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
 export function StackedCarousel<T>({
   items,
@@ -33,17 +57,36 @@ export function StackedCarousel<T>({
   onAdvance,
   className,
   cardClassName = "",
+  showPauseControl = true,
 }: StackedCarouselProps<T>) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAdvancing, setIsAdvancing] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocusWithin, setIsFocusWithin] = useState(false);
-  const isPaused = isHovered || isFocusWithin;
+  const [isDragging, setIsDragging] = useState(false);
+  const [manualPaused, setManualPaused] = useState(false);
+  const isPaused = isHovered || isFocusWithin || isDragging || manualPaused;
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingNextRef = useRef<number | null>(null);
   const isAdvancingRef = useRef(false);
   const onAdvanceRef = useRef(onAdvance);
   const activeIndexRef = useRef(activeIndex);
   const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = Boolean(shouldReduceMotion);
+
+  const dragX = useMotionValue(0);
+  const offsetAnim = useRef<ReturnType<typeof animate> | null>(null);
+  const stackRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    startOffset: 0,
+    moved: 0,
+    locked: false,
+  });
+  const samplesRef = useRef<{ x: number; t: number }[]>([]);
 
   useEffect(() => {
     onAdvanceRef.current = onAdvance;
@@ -53,19 +96,72 @@ export function StackedCarousel<T>({
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
 
+  const commitPendingAdvance = useCallback(() => {
+    if (advanceTimer.current) {
+      window.clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
+    const nextIndex = pendingNextRef.current;
+    if (nextIndex === null) return false;
+    pendingNextRef.current = null;
+    activeIndexRef.current = nextIndex;
+    setActiveIndex(nextIndex);
+    onAdvanceRef.current?.(nextIndex);
+    isAdvancingRef.current = false;
+    setIsAdvancing(false);
+    return true;
+  }, []);
+
   const advanceStack = useCallback(() => {
     if (isAdvancingRef.current || items.length === 0) return;
 
+    const nextIndex = (activeIndexRef.current + 1) % items.length;
+    if (reduceMotion) {
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
+      onAdvanceRef.current?.(nextIndex);
+      return;
+    }
+
     isAdvancingRef.current = true;
     setIsAdvancing(true);
-    advanceTimer.current = setTimeout(() => {
-      const nextIndex = (activeIndexRef.current + 1) % items.length;
-      onAdvanceRef.current?.(nextIndex);
+    pendingNextRef.current = nextIndex;
+    advanceTimer.current = setTimeout(commitPendingAdvance, advanceDelay);
+  }, [items.length, advanceDelay, reduceMotion, commitPendingAdvance]);
+
+  const stepBy = useCallback(
+    (delta: number) => {
+      if (dragRef.current.locked || items.length < 2) return;
+      if (delta > 0) {
+        advanceStack();
+        return;
+      }
+      if (isAdvancingRef.current) commitPendingAdvance();
+      const nextIndex =
+        (activeIndexRef.current - 1 + items.length) % items.length;
+      activeIndexRef.current = nextIndex;
       setActiveIndex(nextIndex);
-      isAdvancingRef.current = false;
-      setIsAdvancing(false);
-    }, advanceDelay);
-  }, [items.length, advanceDelay]);
+      onAdvanceRef.current?.(nextIndex);
+    },
+    [advanceStack, commitPendingAdvance, items.length],
+  );
+
+  const settleOffset = useCallback(
+    (velocity = 0) => {
+      offsetAnim.current?.stop();
+      if (reduceMotion) {
+        dragX.set(0);
+        return;
+      }
+      offsetAnim.current = animate(dragX, 0, {
+        type: "spring",
+        bounce: 0,
+        duration: 0.45,
+        velocity,
+      });
+    },
+    [dragX, reduceMotion],
+  );
 
   useEffect(() => {
     // Respect prefers-reduced-motion and pause on hover/focus (WCAG 2.2.2).
@@ -77,18 +173,182 @@ export function StackedCarousel<T>({
   useEffect(() => {
     return () => {
       if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+      offsetAnim.current?.stop();
     };
   }, []);
+
+  const endDrag = () => {
+    dragRef.current.active = false;
+    dragRef.current.locked = false;
+    dragRef.current.pointerId = -1;
+    samplesRef.current = [];
+    setIsDragging(false);
+  };
+
+  const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (drag.active && drag.pointerId !== e.pointerId) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (items.length < 2) return;
+    // Grab mid-animation: finish any pending advance and halt the offset spring.
+    if (isAdvancingRef.current) commitPendingAdvance();
+    offsetAnim.current?.stop();
+    const startOffset = dragX.get();
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startOffset,
+      moved: 0,
+      locked: false,
+    };
+    samplesRef.current = [{ x: e.clientX, t: performance.now() }];
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      endDrag();
+      settleOffset(0);
+      return;
+    }
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    drag.moved = Math.max(drag.moved, Math.abs(dx));
+    if (!drag.locked) {
+      // Require horizontal intent before committing, so vertical scroll wins.
+      if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      if (Math.abs(dy) > Math.abs(dx)) return;
+      drag.locked = true;
+      setIsDragging(true);
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
+      }
+    }
+    dragX.set(drag.startOffset + dx);
+    const t = performance.now();
+    const samples = samplesRef.current;
+    samples.push({ x: e.clientX, t });
+    while (samples.length > 0 && t - samples[0].t > 100) samples.shift();
+  };
+
+  const handlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+    const now = performance.now();
+    const samples = samplesRef.current;
+    const newest = samples[samples.length - 1];
+    const oldest = samples[0];
+    let vx = 0;
+    if (newest && oldest && newest.t > oldest.t && now - newest.t <= 80) {
+      vx = ((newest.x - oldest.x) / (newest.t - oldest.t)) * 1000;
+    }
+    const dragged = drag.locked;
+    endDrag();
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    if (!dragged) {
+      if (Math.abs(dragX.get()) > 0.5) settleOffset(0);
+      return;
+    }
+    if (items.length < 2) {
+      settleOffset(0);
+      return;
+    }
+    const width = stackRef.current?.getBoundingClientRect().width ?? 320;
+    const spacing = Math.max(width, 1);
+    // Positive means advancing to the next card.
+    const position = -dragX.get() / spacing;
+    const velocity = -vx / spacing;
+    const projected = position + project(velocity);
+    const quickFlick = Math.abs(vx) > FLICK_VELOCITY;
+    const delta = quickFlick
+      ? clamp(Math.sign(projected), -1, 1)
+      : clamp(Math.round(position), -1, 1);
+    if (delta > 0) advanceStack();
+    else if (delta < 0) stepBy(-1);
+    settleOffset(vx);
+  };
+
+  const handlePointerCancel = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+    endDrag();
+    settleOffset(0);
+  };
+
+  const handlePointerLeave = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (
+      drag.active &&
+      drag.pointerId === e.pointerId &&
+      !drag.locked &&
+      !e.currentTarget.hasPointerCapture(e.pointerId)
+    ) {
+      endDrag();
+      settleOffset(0);
+    }
+  };
+
+  const handleClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
+    // detail 0 is keyboard activation and must never be swallowed by an old drag.
+    if (e.detail > 0 && dragRef.current.moved > DRAG_THRESHOLD) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    dragRef.current.moved = 0;
+  };
+
+  const handleKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (items.length < 2) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      settleOffset(0);
+      stepBy(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      settleOffset(0);
+      stepBy(1);
+    }
+  };
 
   if (items.length === 0) return null;
 
   const stackHeight = (items.length - 1) * 13 + 82;
+  const canAutoplay = items.length > 1 && !shouldReduceMotion;
 
   return (
-    <div className={cn("w-full max-w-105 p-4", className)}>
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Stacked carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onFocus={(e) => {
+        if (e.target === e.currentTarget) setIsFocusWithin(true);
+      }}
+      onBlur={(e) => {
+        if (e.target === e.currentTarget) setIsFocusWithin(false);
+      }}
+      className={cn(
+        "focus-visible:ring-ring/50 relative w-full max-w-105 rounded-2xl p-4 outline-none focus-visible:ring-2",
+        className,
+      )}
+    >
       <div
-        className="relative flex items-center justify-center"
-        style={{ height: containerHeight }}
+        className={cn(
+          "relative flex items-center justify-center select-none",
+          items.length > 1 && (isDragging ? "cursor-grabbing" : "cursor-grab"),
+        )}
+        style={{ height: containerHeight, touchAction: "pan-y" }}
+        // Without this, pressing on already-selected card text starts the
+        // browser's native drag-and-drop, which cancels the pointer stream.
+        onDragStart={(e) => e.preventDefault()}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsFocusWithin(true)}
@@ -99,8 +359,21 @@ export function StackedCarousel<T>({
             setIsFocusWithin(false);
           }
         }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onLostPointerCapture={(e) => {
+          if (e.target === e.currentTarget) handlePointerCancel(e);
+        }}
+        onPointerLeave={handlePointerLeave}
+        onClickCapture={handleClickCapture}
       >
-        <div className="relative w-full" style={{ height: stackHeight }}>
+        <motion.div
+          ref={stackRef}
+          className="relative w-full"
+          style={{ height: stackHeight, x: dragX }}
+        >
           {items.map((item, index) => {
             const position =
               (index - activeIndex + items.length) % items.length;
@@ -121,9 +394,11 @@ export function StackedCarousel<T>({
                   opacity: 1,
                 }}
                 transition={
-                  isActive && isAdvancing
-                    ? { duration: 0.48, ease: "easeInOut" }
-                    : { type: "spring", stiffness: 300, damping: 35 }
+                  reduceMotion
+                    ? { duration: 0 }
+                    : isActive && isAdvancing
+                      ? { duration: 0.48, ease: "easeInOut" }
+                      : { type: "spring", stiffness: 300, damping: 35 }
                 }
                 style={{ zIndex: items.length - position }}
                 className={cn(
@@ -136,8 +411,46 @@ export function StackedCarousel<T>({
               </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       </div>
+
+      {showPauseControl && canAutoplay ? (
+        <button
+          type="button"
+          aria-label={manualPaused ? "Play carousel" : "Pause carousel"}
+          onClick={() => setManualPaused((paused) => !paused)}
+          className="border-border bg-background/80 text-foreground hover:bg-muted focus-visible:ring-ring/50 absolute right-4 bottom-4 z-20 inline-flex size-8 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 active:scale-[0.97] motion-reduce:transition-none"
+        >
+          {manualPaused ? (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="size-4"
+            >
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="size-4"
+            >
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+            </svg>
+          )}
+        </button>
+      ) : null}
     </div>
   );
 }

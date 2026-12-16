@@ -10,7 +10,7 @@ import {
   type ThumbnailSection,
 } from "@/components/catalog/TemplateThumbnails";
 import { templateShots } from "@/generated/template-shots";
-import { REGISTRY_HOMEPAGE } from "@/lib/cli-commands";
+import { generateInstallCommands } from "@/lib/cli-commands";
 import { cn } from "@/lib/utils";
 
 const icon =
@@ -128,7 +128,10 @@ export function TemplateShowcaseRow({
             <Link href={`/templates/${slug}`}>Get template</Link>
           </KickButton>
           <CopyInstallButton
-            command={`npx shadcn@latest add ${REGISTRY_HOMEPAGE}/r/${slug}.json`}
+            command={
+              generateInstallCommands({ name: slug, dependencies: [] }).shadcn
+                .npm
+            }
           />
         </div>
       </header>

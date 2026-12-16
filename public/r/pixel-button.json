@@ -3,6 +3,9 @@
   "name": "pixel-button",
   "title": "Pixel Button",
   "description": "A React button that answers every press with a halftone dot ripple spreading from the pointer, with keyboard and reduced-motion support.",
+  "categories": [
+    "button"
+  ],
   "dependencies": [
     "motion"
   ],

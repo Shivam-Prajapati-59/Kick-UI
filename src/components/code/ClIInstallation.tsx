@@ -38,7 +38,6 @@ interface CliInstallationProps {
   /** Component slug from the registry (e.g. "pill-button") */
   slug: string;
   title: string;
-  registryUrl?: string;
   dependencies: string[];
   /** Additional CSS classes */
   className?: string;
@@ -51,7 +50,6 @@ interface CliInstallationProps {
 export default function CliInstallation({
   slug,
   title,
-  registryUrl,
   dependencies,
   className,
 }: CliInstallationProps) {
@@ -66,11 +64,10 @@ export default function CliInstallation({
     resolvedTheme === "light" ? coldarkLightLike : coldarkDarkLike;
 
   const commands = useMemo(() => {
-    if (!registryUrl) return null;
-    return generateInstallCommands({ registryUrl, dependencies });
-  }, [dependencies, registryUrl]);
+    return generateInstallCommands({ name: slug, dependencies });
+  }, [dependencies, slug]);
 
-  const hasManual = !!commands?.manual;
+  const hasManual = !!commands.manual;
 
   /* ---- copy state ---- */
   const [copied, setCopied] = useState(false);
@@ -79,7 +76,6 @@ export default function CliInstallation({
 
   /* ---- current command ---- */
   const currentCommand = useMemo(() => {
-    if (!commands) return "";
     return getCurrentCommand(commands, mode, packageManager);
   }, [commands, mode, packageManager]);
 
@@ -100,15 +96,6 @@ export default function CliInstallation({
       // clipboard unavailable
     }
   }, [currentCommand, copyChime]);
-
-  /* ---- guards ---- */
-  if (!commands) {
-    return (
-      <div className="text-muted-foreground my-4 text-sm">
-        Component &ldquo;{slug}&rdquo; not found in registry.
-      </div>
-    );
-  }
 
   return (
     <div className={cn("my-6", className)}>

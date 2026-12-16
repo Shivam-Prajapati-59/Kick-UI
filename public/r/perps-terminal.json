@@ -3,6 +3,12 @@
   "name": "perps-terminal",
   "title": "Perps Terminal",
   "description": "Full-screen perps terminal for React: live Hyperliquid data, candlestick chart, order book and order ticket on a simulated account you can swap for your own.",
+  "categories": [
+    "template",
+    "trading",
+    "chart"
+  ],
+  "docs": "Writes a page at `app/perps/trade/page.tsx` plus its sections under `components/perps-terminal/`, and installs `trading-chart`, `order-book` and `deposit-modal`. Add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts` so the deposit modal's token icons load.",
   "dependencies": [
     "lightweight-charts",
     "lightweight-charts@^5.3.0",

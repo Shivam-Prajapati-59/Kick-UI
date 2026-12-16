@@ -34,9 +34,13 @@ function useVenueSelector() {
 }
 
 export interface VenueSelectorProps {
+  /** The trigger, value and content parts. */
   children: React.ReactNode;
+  /** Selected values for controlled use. */
   values?: string[];
+  /** Starting values for uncontrolled use. Defaults to []. */
   defaultValues?: string[];
+  /** Called with the next values after an item is selected or removed. */
   onValuesChange?: (values: string[]) => void;
 }
 
@@ -161,9 +165,13 @@ function VenueSelectorValue({
   pluralLabel = "options",
   className,
 }: {
+  /** Text shown while nothing is selected. Defaults to "Select options". */
   placeholder?: string;
+  /** Label for one selection. Defaults to "option". */
   singularLabel?: string;
+  /** Label for several selections. Defaults to "options". */
   pluralLabel?: string;
+  /** Additional classes for the label, merged with cn. */
   className?: string;
 }) {
   const { values } = useVenueSelector();
@@ -289,6 +297,7 @@ export interface VenueSelectorItemProps extends Omit<
   React.ComponentProps<"button">,
   "value"
 > {
+  /** Value this item adds to the selection. */
   value: string;
 }
 

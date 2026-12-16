@@ -3,6 +3,12 @@
   "name": "trading-terminal",
   "title": "Trading Terminal",
   "description": "Full-screen token trading terminal for React with live Hyperliquid prices, candles and CoinGecko stats, a buy/sell ticket and a saved demo account.",
+  "categories": [
+    "template",
+    "trading",
+    "chart"
+  ],
+  "docs": "Writes a page at `app/trade/page.tsx` plus its sections under `components/trading-terminal/`, and installs `trading-chart` and `deposit-modal`. Add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts` so the deposit modal's token icons load.",
   "dependencies": [
     "lightweight-charts",
     "lightweight-charts@^5.3.0",

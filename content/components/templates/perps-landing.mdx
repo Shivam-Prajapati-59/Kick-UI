@@ -23,8 +23,12 @@ screenshots:
 ## Install
 
 ```bash
-npx shadcn@latest add https://www.kickui.xyz/r/perps-landing.json
+npx shadcn@latest add @kick-ui/perps-landing
 ```
+
+Or use the full URL, e.g. for older shadcn CLI versions or if the directory
+is unreachable:
+`npx shadcn@latest add https://www.kickui.xyz/r/perps-landing.json`
 
 The command writes `app/perps/page.tsx` plus every section under
 `components/perps-landing/`. Visit `/perps` to see the page; move the route

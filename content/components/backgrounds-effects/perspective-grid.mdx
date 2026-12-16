@@ -29,12 +29,18 @@ props:
     description: Chain records rendered as cards in the grid.
   - name: title
     type: React.ReactNode
-    default: '"Any transaction on any chain, Aside executes it."'
+    default: '"Any transaction on any chain,<br />Aside executes it for you."'
     description: Content rendered as the heading above the grid.
   - name: subtitle
     type: React.ReactNode
     default: '"Multi-chain ecosystem"'
     description: Supporting content rendered above the heading.
+  - name: className
+    type: string
+    description: Additional classes for the root, merged with cn.
+  - name: gridClassName
+    type: string
+    description: Additional classes for the grid container, merged with cn.
 ---
 
 Use `Chain` records to render logos for known networks or a symbol fallback when a logo is unavailable. Cards animate into view and lift slightly on hover.

@@ -41,8 +41,12 @@ screenshots:
 ## Install
 
 ```bash
-npx shadcn@latest add https://www.kickui.xyz/r/trading-terminal.json
+npx shadcn@latest add @kick-ui/trading-terminal
 ```
+
+Or use the full URL, e.g. for older shadcn CLI versions or if the directory
+is unreachable:
+`npx shadcn@latest add https://www.kickui.xyz/r/trading-terminal.json`
 
 The command writes `app/trade/page.tsx` plus every section under
 `components/trading-terminal/`. Visit `/trade` to see the page; move the route

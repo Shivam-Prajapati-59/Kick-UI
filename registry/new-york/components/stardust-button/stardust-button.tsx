@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
+/** Native button props; children is the label and className merges with the default styles. */
 export type StardustButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
 const STYLE = `

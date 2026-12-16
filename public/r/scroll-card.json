@@ -3,6 +3,9 @@
   "name": "scroll-card",
   "title": "Scroll Card",
   "description": "A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.",
+  "categories": [
+    "card"
+  ],
   "dependencies": [
     "motion"
   ],

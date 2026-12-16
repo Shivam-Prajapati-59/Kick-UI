@@ -3,8 +3,8 @@ import { guideHref, guideSections } from "@/config/docs";
 import { componentIndex } from "@/generated/component-index";
 import { getComponentDoc, getTemplateDocs } from "@/lib/component-docs";
 import {
-  EXAMPLE_COMPONENT_NAME,
   EXAMPLE_INSTALL_COMMAND,
+  EXAMPLE_URL_INSTALL_COMMAND,
   REGISTRY_HOMEPAGE,
 } from "@/lib/cli-commands";
 import { SITE_CONFIG } from "@/lib/site-config";
@@ -30,12 +30,14 @@ export function GET() {
   lines.push(`- Registry index: ${SITE_CONFIG.url}/r/registry.json`);
   lines.push("- MCP: `npx shadcn@latest mcp init`");
   lines.push(`- Add a component: \`${EXAMPLE_INSTALL_COMMAND}\``);
-  lines.push("  This full URL works without registry configuration.");
   lines.push(
-    `- components.json registry mapping: \`{ "registries": { "@kick-ui": "${REGISTRY_HOMEPAGE}/r/{name}.json" } }\``,
+    "  The `@kick-ui` namespace is listed in the shadcn registry directory, so no components.json setup is needed.",
   );
   lines.push(
-    `- Optional short form after adding that mapping to components.json: \`npx shadcn@latest add @kick-ui/${EXAMPLE_COMPONENT_NAME}\``,
+    `- Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable: \`${EXAMPLE_URL_INSTALL_COMMAND}\``,
+  );
+  lines.push(
+    `- Optional components.json entry so MCP lists the registry: \`{ "registries": { "@kick-ui": "${REGISTRY_HOMEPAGE}/r/{name}.json" } }\``,
   );
   lines.push("");
   lines.push("## Guides");
