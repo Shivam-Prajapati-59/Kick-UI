@@ -9,9 +9,10 @@ import { createUISFX, type CueName, type UISFXPlayer } from "uisfx";
  * tests is safe; the player is created on first use, which always happens
  * inside a genuine user gesture (copy click, toggle click).
  *
- * Sound is used sparingly and only for committed outcomes: copy success
- * and the sound toggle itself. No loops are started anywhere; if that ever
- * changes, stop them before outcomes and on disable (see setSoundEnabled).
+ * Sound is used sparingly and only for committed outcomes: copy success,
+ * copy failure, menu open, and the sound toggle itself. No loops are
+ * started anywhere; if that ever changes, stop them before outcomes and
+ * on disable (see setSoundEnabled).
  */
 
 export const SOUND_PACK = "minimal" as const;
@@ -21,6 +22,8 @@ export const SOUND_STORAGE_KEY = "kick-ui-sound";
 /** Product action -> semantic cue. Only committed outcomes get a cue. */
 export const ACTION_CUES = {
   copy: "copy",
+  error: "error",
+  open: "open",
   toggleOn: "toggle-on",
   toggleOff: "toggle-off",
 } as const satisfies Record<string, CueName>;
@@ -136,6 +139,16 @@ export function playCue(cue: CueName): boolean {
 /** Copy success cue. Call only after the clipboard write resolves. */
 export function playCopyCue(): boolean {
   return playCue(ACTION_CUES.copy);
+}
+
+/** Copy failure cue. Call once when a copy attempt fails. */
+export function playErrorCue(): boolean {
+  return playCue(ACTION_CUES.error);
+}
+
+/** Menu open cue. Call when a menu opens. */
+export function playOpenCue(): boolean {
+  return playCue(ACTION_CUES.open);
 }
 
 /**

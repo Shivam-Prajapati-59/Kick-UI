@@ -47,6 +47,9 @@ For short names, add the documented namespace to `components.json`:
 npx shadcn@latest add @kick-ui/pill-button
 ```
 
+Only use the short form after that registry mapping is present. The full URL
+command above works without this setup.
+
 The documented namespace is `@kick-ui` (with a hyphen).
 
 For MCP-based discovery and installation:
@@ -76,7 +79,7 @@ Use the real component's props from its `/components/<slug>.md` page rather than
 
 ## Templates
 
-Templates install a full page the same way as a component, for example `npx shadcn@latest add @kick-ui/perps-landing`. They write a route plus their sections; the page's copy lives in its `data.ts`. The template's doc page lists exactly what it writes.
+Templates install a full page the same way as a component, for example `npx shadcn@latest add https://www.kickui.xyz/r/perps-landing.json`. If the `@kick-ui` registry mapping is configured in `components.json`, the optional short form is `npx shadcn@latest add @kick-ui/perps-landing`. Templates write a route plus their sections; the page's copy lives in its `data.ts`. The template's doc page lists exactly what it writes.
 
 ## Components
 

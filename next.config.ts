@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
     "/components/\\[slug\\]/opengraph-image*": OG_COMPONENT_IMAGES,
     "/preview/\\[slug\\]": DOC_FILES,
     "/md/components/\\[slug\\]": DOC_FILES,
+    "/md/templates/\\[slug\\]": DOC_FILES,
   },
   images: {
     // 90 keeps the template captures crisp; everything else uses the default.
@@ -40,6 +41,10 @@ const nextConfig: NextConfig = {
       {
         source: "/components/:slug\\.md",
         destination: "/md/components/:slug",
+      },
+      {
+        source: "/templates/:slug\\.md",
+        destination: "/md/templates/:slug",
       },
       {
         source: "/docs/:slug\\.md",

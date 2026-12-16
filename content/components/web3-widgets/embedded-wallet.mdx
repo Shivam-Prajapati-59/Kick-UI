@@ -120,7 +120,7 @@ props:
     description: Classes for the wallet panel.
 ---
 
-The item installs two files. `EmbeddedWalletModal` opens the wallet as a bottom sheet on phones and a dialog from 640px up. `EmbeddedWallet` is the bare panel, for a page or a popover of your own; pass `onClose` to show its close button.
+The item installs the wallet files into `components/ui`: import `EmbeddedWallet` from `embedded-wallet` or `EmbeddedWalletModal` from `embedded-wallet-modal`; the other `embedded-wallet-*` files are internal parts. It also installs Pixel Button. `EmbeddedWalletModal` opens the wallet as a bottom sheet on phones and a dialog from 640px up. `EmbeddedWallet` is the bare panel, for a page or a popover of your own; pass `onClose` to show its close button.
 
 The wallet only renders what you pass it, so it works with any embedded wallet provider. Balances, the fee and sending all come from your props and handlers. Actions without a handler are hidden, and Send and Swap stay disabled while every balance is zero. Without a `feeSponsor`, Max keeps 0.001 SOL or 0.0001 of an EVM chain's coin back to pay the fee.
 

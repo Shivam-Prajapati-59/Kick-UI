@@ -350,22 +350,13 @@ export function Example({ active }: { active: boolean }) {
               {
                 kind: "command",
                 command: {
-                  command: "shadcn@latest init",
+                  command: "shadcn@latest init -d",
                   snippetId: "cli-init",
                 },
               },
               {
                 kind: "paragraph",
-                text: "Answer the prompts to match the Kick UI setup:",
-              },
-              {
-                kind: "snippet",
-                snippet: {
-                  mode: "terminal",
-                  code: `Which style would you like to use? New York
-Which color would you like to use as base color? Neutral
-Do you want to use CSS variables for colors? yes`,
-                },
+                text: "`-d` accepts the defaults, creating a project with the `base-nova` style and Base UI primitives. Prefer the prompts? Run `npx shadcn@latest init` without `-d` and accept the defaults. Any style works — Kick UI components use theme tokens and only need the `cn` helper at `@/lib/utils`.",
               },
             ],
           },
@@ -386,7 +377,7 @@ Do you want to use CSS variables for colors? yes`,
               },
               {
                 kind: "paragraph",
-                text: "The pattern is `.../r/[component].json` — for example, `mag-dock.json` installs as `@kick-ui/mag-dock`. Browse every slug in the [component catalog](/components).",
+                text: "The full registry URL works without extra setup. The pattern is `.../r/[component].json` — for example, `mag-dock.json` installs as `@kick-ui/mag-dock`. Browse every slug in the [component catalog](/components).",
               },
               {
                 kind: "snippet",
@@ -406,6 +397,10 @@ Do you want to use CSS variables for colors? yes`,
                   command: "shadcn@latest add @kick-ui/pill-button",
                   snippetId: "cli-add-ns",
                 },
+              },
+              {
+                kind: "paragraph",
+                text: "The `@kick-ui` short form works only after the registry mapping above is added to `components.json`; otherwise, use the full URL command.",
               },
             ],
           },
@@ -526,7 +521,7 @@ Do you want to use CSS variables for colors? yes`,
               },
               {
                 kind: "paragraph",
-                text: "Then ask, for example: “Find me a carousel from the Kick UI registry” or “Add @kick-ui/pill-button to my project.” See the [shadcn MCP docs](https://ui.shadcn.com/docs/mcp) for client-specific setup.",
+                text: "Then ask, for example: “Find me a carousel from the Kick UI registry” or “Add @kick-ui/pill-button to my project.” The short name works because the registry mapping above is configured; without that mapping, ask the agent to install `https://www.kickui.xyz/r/pill-button.json`. See the [shadcn MCP docs](https://ui.shadcn.com/docs/mcp) for client-specific setup.",
               },
             ],
           },

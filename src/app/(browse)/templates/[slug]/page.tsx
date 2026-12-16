@@ -10,6 +10,8 @@ import {
 } from "@/lib/component-docs";
 import { componentIndex } from "@/generated/component-index";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { PageAiActions } from "@/components/docs/PageAiActions";
+import { generateInstallCommands } from "@/lib/cli-commands";
 
 export const dynamicParams = false;
 
@@ -37,6 +39,7 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: url,
+      types: { "text/markdown": `${url}.md` },
     },
     openGraph: {
       type: "article",
@@ -125,7 +128,12 @@ export default async function TemplateDocPage({
             Templates
           </Link>
         </nav>
-        <h1 className="text-4xl font-bold tracking-tight">{component.title}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-4xl font-bold tracking-tight">
+            {component.title}
+          </h1>
+          <PageAiActions slug={component.slug} title={component.title} />
+        </div>
         <p className="text-muted-foreground text-lg">{component.description}</p>
       </header>
 
@@ -135,6 +143,15 @@ export default async function TemplateDocPage({
           fullPreview={component.fullPreview}
           dependencies={component.dependencies}
           registryUrl={component.registryUrl}
+          title={component.title}
+          installCommand={
+            generateInstallCommands({
+              registryUrl:
+                component.registryUrl ??
+                `${SITE_CONFIG.url}/r/${component.slug}.json`,
+              dependencies: component.dependencies,
+            }).shadcn.npm
+          }
           usage={component.usage}
           propsData={component.props}
         />

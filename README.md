@@ -20,17 +20,14 @@ Kick UI is a shadcn-compatible registry of animated React components for onchain
 
 ## Install
 
-One command per component — no package to install, you own the code:
+Install by full registry URL — no prior registry setup is needed, and you own the code:
 
 ```bash
 npx shadcn@latest add https://www.kickui.xyz/r/pill-button.json
 ```
 
-Or add Kick UI as a namespace once, then use short names everywhere:
-
-```bash
-npx shadcn@latest add @kick-ui/pill-button
-```
+To use the optional `@kick-ui` short form, first add the registry mapping to
+`components.json`:
 
 ```jsonc
 // components.json
@@ -39,6 +36,12 @@ npx shadcn@latest add @kick-ui/pill-button
     "@kick-ui": "https://www.kickui.xyz/r/{name}.json",
   },
 }
+```
+
+Then install by namespace:
+
+```bash
+npx shadcn@latest add @kick-ui/pill-button
 ```
 
 Dependencies (npm packages and shadcn primitives) are resolved and installed automatically by the CLI.
@@ -74,8 +77,10 @@ command = "npx"
 args = ["shadcn@latest", "mcp"]
 ```
 
-Restart your MCP client and ask it to search or install Kick UI components,
-for example: _"Add @kick-ui/pill-button to my project."_
+Restart your MCP client and ask it to search or install Kick UI components.
+Because the registry mapping is configured above, you can ask: _"Add
+@kick-ui/pill-button to my project."_ Without that mapping, ask it to install
+the full URL `https://www.kickui.xyz/r/pill-button.json` instead.
 
 ## Use with AI agents
 

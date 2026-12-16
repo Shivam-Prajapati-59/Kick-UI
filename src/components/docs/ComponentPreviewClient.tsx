@@ -12,10 +12,15 @@ import {
   Smartphone,
   Tablet,
 } from "lucide-react";
+import { CopyInstallCommand } from "./CopyInstallCommand";
+import { KickButton } from "@/components/custom/KickButton";
 import { useTheme } from "next-themes";
 import PropsTable from "./PropsTable";
 import { getPreviewHeight, type PreviewViewport } from "./preview-sizes";
 import type { PropItem } from "@/lib/types";
+
+const tabTriggerClass =
+  "text-muted-foreground hover:text-foreground data-[state=active]:text-foreground h-7 rounded-[calc(var(--kick-radius)-4px)] px-3 py-0 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 ease-out data-[state=active]:kick-key!";
 
 const CodeExample = dynamic(() => import("@/components/code/CodeExample"), {
   loading: () => (
@@ -28,6 +33,8 @@ const CodeExample = dynamic(() => import("@/components/code/CodeExample"), {
 
 interface ComponentPreviewClientProps {
   slug: string;
+  title?: string;
+  installCommand?: string;
   dependencies?: string[];
   registryUrl?: string;
   usage?: string;
@@ -54,6 +61,8 @@ type FullscreenElement = HTMLDivElement & {
 
 export function ComponentPreviewClient({
   slug,
+  title,
+  installCommand,
   dependencies,
   registryUrl,
   usage = "",
@@ -204,84 +213,99 @@ export function ComponentPreviewClient({
       }}
       className={cn("my-6 w-full", className)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <TabsList className="bg-muted/50 inline-flex h-12 items-center rounded-lg p-1">
-          <TabsTrigger
-            value="preview"
-            className="data-[state=active]:bg-background rounded-md px-3 py-1 text-sm font-medium transition-all duration-200 data-[state=active]:shadow-sm"
-          >
+      <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+        <TabsList className="kick-well order-1 inline-flex h-9 shrink-0 items-center rounded-(--kick-radius) bg-transparent p-[3px]">
+          <TabsTrigger value="preview" className={tabTriggerClass}>
             Preview
           </TabsTrigger>
-          <TabsTrigger
-            value="code"
-            className="data-[state=active]:bg-background rounded-md px-3 py-1 text-sm font-medium transition-all duration-200 data-[state=active]:shadow-sm"
-          >
+          <TabsTrigger value="code" className={tabTriggerClass}>
             Code
           </TabsTrigger>
         </TabsList>
 
-        {activeTab === "preview" && (
-          <div className="flex items-center gap-2">
-            <div
-              role="group"
-              aria-label="Preview viewport"
-              className="bg-muted/50 flex h-9 items-center rounded-lg p-1.5"
-            >
-              {viewports.map(({ value, label, icon: Icon }) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-label={`${label} preview`}
-                  aria-pressed={viewport === value}
-                  title={`${label} preview`}
-                  onClick={() => {
-                    setFullscreenFailed(false);
-                    setViewport(value);
-                  }}
-                  className={cn(
-                    "text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-8 items-center justify-center rounded-md border border-transparent transition-colors focus-visible:ring-2 focus-visible:outline-none",
-                    viewport === value &&
-                      "border-border bg-background text-foreground hover:text-foreground dark:border-input dark:bg-input/30 shadow-sm",
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={handleReload}
-              aria-label="Reload preview"
-              title="Reload preview"
-              className="bg-muted/50 text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-9 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <RotateCw
-                className={cn("size-4", isSpinning && "animate-spin")}
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              type="button"
-              ref={fullscreenButtonRef}
-              onClick={handleFullscreen}
-              aria-label="Fullscreen preview"
-              title="Fullscreen preview"
-              className="bg-muted/50 text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-9 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <Maximize2 className="size-4" aria-hidden="true" />
-            </button>
-            {fullscreenFailed && (
-              <a
-                href={`/preview/${slug}`}
-                target="_blank"
-                rel="noopener"
-                className="bg-muted/50 text-muted-foreground hover:text-foreground focus-visible:ring-ring flex h-9 items-center rounded-lg px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              >
-                Open preview in new tab
-              </a>
-            )}
+        {installCommand && (
+          <div className="order-3 min-w-0 basis-full md:order-2 md:flex-initial md:basis-auto">
+            <CopyInstallCommand command={installCommand} />
           </div>
         )}
+
+        <div
+          aria-hidden={activeTab !== "preview"}
+          className={cn(
+            "order-2 ml-auto flex shrink-0 items-center gap-2 md:order-3",
+            activeTab !== "preview" && "invisible",
+          )}
+        >
+          <div
+            role="group"
+            aria-label="Preview viewport"
+            className="kick-well flex h-9 items-center rounded-(--kick-radius) p-[3px]"
+          >
+            {viewports.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={`${label} preview`}
+                aria-pressed={viewport === value}
+                title={`${label} preview`}
+                onClick={() => {
+                  setFullscreenFailed(false);
+                  setViewport(value);
+                }}
+                className={cn(
+                  "text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-7 items-center justify-center rounded-[calc(var(--kick-radius)-4px)] border border-transparent transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100",
+                  viewport === value &&
+                    "text-foreground hover:text-foreground !kick-key",
+                )}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <KickButton
+            type="button"
+            size="icon"
+            variant="soft"
+            bezel
+            onClick={handleReload}
+            aria-label="Reload preview"
+            title="Reload preview"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <RotateCw
+              className={cn(
+                "size-4",
+                isSpinning && "animate-spin motion-reduce:animate-none",
+              )}
+              aria-hidden="true"
+            />
+          </KickButton>
+          <KickButton
+            type="button"
+            size="icon"
+            variant="soft"
+            bezel
+            ref={fullscreenButtonRef}
+            onClick={handleFullscreen}
+            aria-label="Fullscreen preview"
+            title="Fullscreen preview"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <Maximize2 className="size-4" aria-hidden="true" />
+          </KickButton>
+          {fullscreenFailed && (
+            <KickButton
+              asChild
+              variant="soft"
+              bezel
+              className="text-muted-foreground hover:text-foreground px-3 text-xs"
+            >
+              <a href={`/preview/${slug}`} target="_blank" rel="noopener">
+                Open preview in new tab
+              </a>
+            </KickButton>
+          )}
+        </div>
       </div>
 
       <div className="relative mt-4">
@@ -339,6 +363,7 @@ export function ComponentPreviewClient({
           <TabsContent value="code" className="scrollbar-hide" forceMount>
             <CodeExample
               slug={slug}
+              title={title}
               usage={usage}
               fetchSource
               dependencies={dependencies}

@@ -44,14 +44,14 @@ export function PkgManagerTabs({
       onValueChange={(next) => onValueChange(next as PackageManager)}
       className={className}
     >
-      <TabsList className="h-8">
+      <TabsList className="group-data-[orientation=horizontal]/tabs:h-8">
         {PKG_MANAGERS.map((manager) => {
           const Icon = PKG_ICONS[manager];
           return (
             <TabsTrigger
               key={manager}
               value={manager}
-              className="gap-1.5 px-3 py-1 text-xs"
+              className="h-full gap-1.5 rounded-[calc(var(--radius-lg)-3px)] px-3 py-1 text-xs"
             >
               {showIcons && <Icon className="h-4 w-4 shrink-0" />}
               {manager}

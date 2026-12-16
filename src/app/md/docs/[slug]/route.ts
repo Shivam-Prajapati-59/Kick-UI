@@ -4,6 +4,7 @@ import {
   type GuideBlock,
   type GuidePage,
 } from "@/config/docs";
+import { CLI_PREFIXES } from "@/lib/cli-commands";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -47,7 +48,11 @@ function renderBlock(block: GuideBlock): string {
       return parts.join("\n");
     }
     case "command":
-      return ["```bash", block.command.command, "```"].join("\n");
+      return [
+        "```bash",
+        `${CLI_PREFIXES.npm} ${block.command.command}`,
+        "```",
+      ].join("\n");
   }
 }
 
