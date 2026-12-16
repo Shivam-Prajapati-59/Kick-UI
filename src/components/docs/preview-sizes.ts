@@ -23,7 +23,7 @@ const previewHeights: Record<
   "glyph-card": { desktop: 420, tablet: 420, mobile: 420 },
   "folder-card": { desktop: 520, tablet: 520, mobile: 1340 },
   "route-tracker": { desktop: 520, tablet: 520, mobile: 760 },
-  "swap-panel": { desktop: 720, tablet: 720, mobile: 760 },
+  "swap-panel": { desktop: 764, tablet: 764, mobile: 804 },
   "snap-swap": { desktop: 760, tablet: 760, mobile: 820 },
   "transaction-toast": { desktop: 640, tablet: 640, mobile: 900 },
   "vault-carousel": { desktop: 880, tablet: 880, mobile: 1100 },

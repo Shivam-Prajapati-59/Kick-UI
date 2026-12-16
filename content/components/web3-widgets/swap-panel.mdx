@@ -1,7 +1,7 @@
 ---
 title: Swap Panel
 seoTitle: Animated Token Swap Panel Component for React
-description: A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.
+description: A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an async swap handler.
 category: web3-widgets
 usage: |
   "use client";
@@ -62,9 +62,19 @@ props:
   - name: onRefreshQuote
     type: () => void
     description: Called each time the countdown ring completes, so you can fetch a fresh quote.
+  - name: status
+    type: '"ready" | "loading" | "failed" | "disconnected"'
+    default: '"ready"'
+    description: Data state of your feed and wallet. Loading draws skeletons over the amounts, balances and quote rows, failed replaces the panel body with an error message, disconnected turns the primary button into "Connect wallet".
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Retry button in the failed state and is called when it is clicked.
+  - name: onConnect
+    type: "() => void"
+    description: Called when "Connect wallet" is pressed in the disconnected state. Without it that button is disabled.
   - name: onSwap
     type: "(quote: SwapQuote) => Promise<void> | void"
-    description: Called when the primary action is pressed. While its promise is pending the button shows "Swapping…"; a rejection shows "Try again"; success shows "Swapped", then clears the amount after 1.6s. The quote is `{ mode, pay, receive, amountIn, amountOut, minReceived, slippage, limitPrice? }`.
+    description: Required for the swap button to work; without it the button stays disabled. Called when the primary action is pressed. While its promise is pending the button shows "Swapping…"; a rejection shows "Try again"; success shows "Swapped", then clears the amount after 1.6s. The quote is `{ mode, pay, receive, amountIn, amountText, amountOut, minReceived, slippage, limitPrice? }`. `amountText` is the exact sanitized input string; use it for precision-safe token base-unit conversion while `amountIn` remains available as a number.
   - name: accent
     type: string
     default: "A primary-tinted gradient"
@@ -73,6 +83,18 @@ props:
     type: string
     description: Additional classes for the card.
 ---
+
+## States
+
+Set `status="loading"` until quotes and balances arrive: placeholders take the
+same space as the real values, so nothing shifts when they land. Set
+`status="failed"` when they cannot be read; a Retry button shows only if you
+pass `onRetry`. Set `status="disconnected"` when no wallet is connected: tokens
+and amounts stay usable, balances show "—" and the button calls `onConnect`.
+An amount above the pay token's `balance` is not a status: the panel works it
+out and disables the button with "Insufficient {symbol} balance".
+
+## Usage notes
 
 The card reads `--card`, `--card-foreground`, `--muted`, `--muted-foreground`, `--border` and `--background`, so it follows your theme in light and dark mode. Panels sit on `bg-muted/50`; the only colour comes from the `accent` gradient, which defaults to a soft mix of `--primary`.
 

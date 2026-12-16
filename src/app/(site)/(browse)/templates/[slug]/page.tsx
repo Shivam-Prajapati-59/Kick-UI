@@ -132,7 +132,11 @@ export default async function TemplateDocPage({
           <h1 className="text-4xl font-bold tracking-tight">
             {component.title}
           </h1>
-          <PageAiActions slug={component.slug} title={component.title} />
+          <PageAiActions
+            slug={component.slug}
+            title={component.title}
+            previewPath={component.previewPath}
+          />
         </div>
         <p className="text-muted-foreground text-lg">{component.description}</p>
       </header>
@@ -143,6 +147,7 @@ export default async function TemplateDocPage({
           fullPreview={component.fullPreview}
           dependencies={component.dependencies}
           registryUrl={component.registryUrl}
+          previewPath={component.previewPath}
           title={component.title}
           installCommand={
             generateInstallCommands({

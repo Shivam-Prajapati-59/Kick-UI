@@ -31,7 +31,7 @@ export function GET() {
   lines.push("- MCP: `npx shadcn@latest mcp init`");
   lines.push(`- Add a component: \`${EXAMPLE_INSTALL_COMMAND}\``);
   lines.push(
-    "  The `@kick-ui` namespace is listed in the shadcn registry directory, so no components.json setup is needed.",
+    "  The `@kick-ui` namespace is listed in the shadcn registry directory, so any shadcn project installs with no registry setup. New app? Run `npx shadcn@latest init -d` first to create components.json.",
   );
   lines.push(
     `- Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable: \`${EXAMPLE_URL_INSTALL_COMMAND}\``,

@@ -211,7 +211,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "swap-panel",
     "title": "Swap Panel",
-    "description": "A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.",
+    "description": "A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an async swap handler.",
     "category": "web3-widgets"
   },
   {
@@ -225,7 +225,7 @@ export const componentIndex: ComponentIndexItem[] = [
     "title": "Trading Chart",
     "description": "A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.",
     "category": "web3-widgets",
-    "updated": "2026-12-04"
+    "updated": "2026-12-16"
   },
   {
     "slug": "transaction-toast",

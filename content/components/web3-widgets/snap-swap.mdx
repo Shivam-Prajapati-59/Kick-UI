@@ -53,6 +53,19 @@ props:
     type: boolean
     default: "true"
     description: Snap the blocks into place one after another the first time the card scrolls into view (about half a second, no overshoot; a fade only with reduced motion). Set `false` to render it assembled.
+  - name: onSwap
+    type: "(order: SnapSwapOrder) => Promise<void> | void"
+    description: Required for the swap button to work; without it the button stays disabled. Called when the action is pressed. While its promise is pending the button shows "Swapping…" (or "Placing order…" in limit mode); a rejection shows "Try again"; success shows "Swapped" (or "Order placed"), then clears the amount after 1.6s. The order is `{ mode, pay, receive, amountIn, amountText, amountOut, minReceived, priceImpact, hops, slippage, limitPrice?, expiry? }`. `amountIn` is the parsed number and `amountText` is the exact string the user typed, so use `amountText` when precision matters. `limitPrice` and `expiry` ("1h" | "1d" | "7d") are set only for limit orders.
+  - name: status
+    type: '"ready" | "loading" | "failed" | "disconnected"'
+    default: '"ready"'
+    description: Data state of your feed and wallet. Loading draws pulsing placeholders over the amounts, balances and route while disabling the inputs, failed keeps the card's space and replaces the body with an error message, disconnected shows balances as "—", disables Half/Max and turns the primary button into "Connect wallet".
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Retry button in the failed state and is called when it is clicked.
+  - name: onConnect
+    type: "() => void"
+    description: Called when "Connect wallet" is pressed in the disconnected state. Without it that button is disabled.
   - name: className
     type: string
     description: Additional classes for the card.
@@ -62,7 +75,11 @@ The card is a stack of six rounded blocks — order, slippage, pay, receive, det
 
 Local market maths is `pay.price / receive.price` with a 0.3% fee, price impact estimated as `usdIn / (usdIn + 2_000_000) * 100`, and minimum received as the output less the selected slippage. A `getQuote` source replaces those numbers with its own `amountOut`, `minReceived`, `priceImpact` and `hops`; the static fallback route is deterministic per pair and routes through USDC when neither side is SOL or USDC. The card ships no sample data — `tokens`, prices, logos and balances all come from you.
 
-The route row shows the live route only alongside live numbers. While a `getQuote` source is answering for the current pair, the badge reads "Updating…" and the route is a plain line with no venue, so no made-up venue appears before the real one. While a request for a new amount is pending the route shows a plain line, and the live route returns when that quote lands. If the source fails, or there is none, the route falls back to the deterministic estimate. Parallel legs render as one row per leg (up to three, then "+N more legs"), and count as "Split"; a single pair split across venues also counts as "Split". Price impact, hops and minimum received appear once an amount is entered. With no wallet connected the action is simulated and says so ("Swap simulated").
+The route row shows the live route only alongside live numbers. While a `getQuote` source is answering for the current pair, the badge reads "Updating…" and the route is a plain line with no venue, so no made-up venue appears before the real one. While a request for a new amount is pending the route shows a plain line, and the live route returns when that quote lands. If the source fails, or there is none, the route falls back to the deterministic estimate. Parallel legs render as one row per leg (up to three, then "+N more legs"), and count as "Split"; a single pair split across venues also counts as "Split". Price impact, hops and minimum received appear once an amount is entered. The action stays disabled until `onSwap` is passed, and its promise drives the pending, success and error button states.
+
+## States
+
+Set `status="loading"` until quotes and balances arrive: pulsing placeholders take the same space as the real values, the inputs are disabled and nothing shifts when they land. Set `status="failed"` when they cannot be read; a Retry button shows only if you pass `onRetry`. Set `status="disconnected"` when no wallet is connected: tokens and amounts stay usable, balances show "—", Half and Max are disabled and the button calls `onConnect`. Without `onSwap` the action button stays disabled, and the insufficient-balance check only applies in the ready state.
 
 Limit mode swaps the rate for the editable "At price" field, which starts at the market rate and shows the signed distance from it, plus 1h / 1d / 7d expiry chips; the action then reads "Place limit order · {expiry}". Slippage starts on Auto (0.5%) with 0.5 and 1 presets and a custom field clamped to 0.01–50%. Custom slippage is rounded to whole basis points (0.01%).
 

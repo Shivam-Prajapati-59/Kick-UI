@@ -71,6 +71,7 @@ describe("guide registry integrity", () => {
         "..",
         "src",
         "app",
+        "(site)",
         "(browse)",
         "docs",
         page.slug,

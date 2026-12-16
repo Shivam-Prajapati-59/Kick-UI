@@ -41,6 +41,16 @@ props:
   - name: onAdd
     type: () => void
     description: When set, shows the round add button and calls this on click.
+  - name: status
+    type: '"ready" | "loading" | "failed" | "disconnected"'
+    default: '"ready"'
+    description: Data state of the card. Loading shows pulsing placeholders for balance values, failed shows an error message, and disconnected prompts the user to connect a wallet.
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Retry button in the failed state and is called when it is clicked.
+  - name: onConnect
+    type: "() => void"
+    description: Called by the Connect wallet action in the disconnected state. The action is disabled when this is not provided.
   - name: className
     type: string
     description: Additional classes for the card.
@@ -51,3 +61,7 @@ The background is a plain 2D canvas, so it needs no WebGL. It redraws at 12 fram
 The card is always light, so it reads the same on light and dark pages. Pick `color` to match the chain; the card tint is mixed from it automatically.
 
 Logos use `next/image`. Local paths work as they are, and a remote URL needs its host added to `images.remotePatterns` in `next.config.ts`. The copy button needs a secure context (HTTPS or localhost) to reach the clipboard.
+
+## States
+
+Set `status="loading"` while balance data is loading: the balance and token row keep their layout but render as pulsing placeholders, the glyph field stays still, and the card exposes `aria-busy`. Set `status="failed"` to show a "Couldn't load balance." message with a Retry button only when `onRetry` is passed. Set `status="disconnected"` to hide the address and balance values and show a Connect wallet action that calls `onConnect`.

@@ -11,11 +11,14 @@ import {
   type Drawing,
   type TradingFeedStatus,
 } from "@registry/new-york/components/trading-chart/trading-chart";
+import { DemoStateSwitcher } from "./shared/demo-state-switcher";
 import {
   fetchHistory,
   subscribeKlines,
 } from "@registry/new-york/components/trading-chart/live-feed";
 import type { OhlcvDataset } from "@registry/new-york/components/trading-chart/market-data";
+
+const STATES = ["ready", "loading", "failed"] as const;
 
 interface LiveBar {
   candle: CandlestickData<UTCTimestamp>;
@@ -30,76 +33,10 @@ function upsert<T extends { time: UTCTimestamp }>(list: T[], entry: T): T[] {
 }
 
 /**
- * Same footprint as the loaded panel (header + legend + rail + 380px chart
- * area) so loading/error states never shift the layout. Only the chart
- * area content differs.
- */
-function ChartShell({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      aria-busy="true"
-      aria-label={label}
-      className="border-border bg-card w-full overflow-hidden rounded-xl border"
-    >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 pb-0">
-        <div className="flex items-center gap-2">
-          <span className="bg-muted h-6 w-6 animate-pulse rounded-full" />
-          <span className="bg-muted h-7 w-32 animate-pulse rounded-md" />
-        </div>
-        <span className="bg-muted h-8 w-40 animate-pulse rounded-md" />
-        <div className="ml-auto flex items-center gap-1 py-1">
-          {["1m", "5m", "15m", "1H", "4H", "1D"].map((pill) => (
-            <span
-              key={pill}
-              className="bg-muted h-8 w-11 animate-pulse rounded-md"
-            />
-          ))}
-        </div>
-      </div>
-      <div className="flex items-center gap-4 px-4 pt-2">
-        <span className="bg-muted h-4 w-20 animate-pulse rounded" />
-        <span className="bg-muted h-4 w-20 animate-pulse rounded" />
-        <span className="bg-muted h-4 w-20 animate-pulse rounded" />
-        <span className="bg-muted h-4 w-24 animate-pulse rounded" />
-      </div>
-      <div className="flex">
-        <div className="flex flex-col items-center gap-1 px-2 py-3">
-          {Array.from({ length: 8 }, (_, index) => (
-            <span
-              key={index}
-              className="bg-muted h-8 w-8 animate-pulse rounded-md"
-            />
-          ))}
-          <div className="mt-auto flex flex-col items-center gap-1 pt-2">
-            <span className="bg-muted h-8 w-8 animate-pulse rounded-md" />
-            <span className="bg-muted h-8 w-8 animate-pulse rounded-md" />
-          </div>
-        </div>
-        <span
-          aria-hidden="true"
-          className="bg-border my-3 w-px shrink-0 self-stretch"
-        />
-        <div className="min-w-0 flex-1 p-2">
-          <div className="bg-muted/40 flex h-[380px] w-full flex-col items-center justify-center gap-3 rounded-md">
-            {children}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
  * Live demo: streams real BTC/USDT klines from Binance (REST history +
- * websocket with indefinite reconnect). No simulated data — a same-size
- * loader shows until the first history arrives, and an error state with
- * retry shows when history cannot be fetched at all.
+ * websocket with indefinite reconnect). No simulated data — the chart's loading
+ * state shows until the first history arrives, and its failed state when
+ * history cannot be fetched at all.
  */
 export default function TradingChartDemo() {
   const [timeframeId, setTimeframeId] = useState("1H");
@@ -108,6 +45,7 @@ export default function TradingChartDemo() {
   const [feedStatus, setFeedStatus] = useState<TradingFeedStatus>("connecting");
   const [failed, setFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [preview, setPreview] = useState<(typeof STATES)[number]>("ready");
   const [drawingsByTf, setDrawingsByTf] = useState<Record<string, Drawing[]>>(
     {},
   );
@@ -217,55 +155,46 @@ export default function TradingChartDemo() {
     };
   }, [timeframeId, retryCount]);
 
-  if (failed && base == null) {
-    return (
-      <ChartShell label="Chart failed to load">
-        <p className="text-sm font-medium">Couldn&apos;t load live data</p>
-        <p className="text-muted-foreground max-w-sm px-4 text-center text-xs">
-          The market-data feed is unreachable. Check your connection and try
-          again.
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setFailed(false);
-            setFeedStatus("connecting");
-            setRetryCount((count) => count + 1);
-          }}
-          className="bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md px-4 py-1.5 font-mono text-xs transition-colors"
-        >
-          Retry
-        </button>
-      </ChartShell>
-    );
-  }
+  // The switcher overrides what the feed itself is doing.
+  const status =
+    preview !== "ready" || base != null
+      ? preview
+      : failed
+        ? "failed"
+        : "loading";
 
-  if (base == null) {
-    return (
-      <ChartShell label="Loading chart">
-        <span className="border-muted-foreground/30 border-t-foreground h-5 w-5 animate-spin rounded-full border-2" />
-        <p className="text-muted-foreground font-mono text-xs">
-          Connecting to live feed…
-        </p>
-      </ChartShell>
-    );
-  }
+  const retry = () => {
+    setPreview("ready");
+    if (!failed) return;
+    setFailed(false);
+    setFeedStatus("connecting");
+    setRetryCount((count) => count + 1);
+  };
 
   return (
-    <TradingChart
-      candles={candles}
-      volumes={volumes}
-      dataKey={`${timeframeId}:${base.candles[0]?.time ?? 0}`}
-      symbol="BTC"
-      quote="USD"
-      logoSrc="https://assets.coingecko.com/coins/images/1/large/bitcoin.png"
-      activeTimeframe={timeframeId}
-      onTimeframeChange={switchTimeframe}
-      feedStatus={feedStatus}
-      drawings={drawingsByTf[timeframeId] ?? []}
-      onDrawingsChange={(next) =>
-        setDrawingsByTf((prev) => ({ ...prev, [timeframeId]: next }))
-      }
-    />
+    <div className="flex w-full flex-col items-center gap-3">
+      <TradingChart
+        status={status}
+        onRetry={retry}
+        candles={candles}
+        volumes={volumes}
+        dataKey={`${timeframeId}:${base?.candles[0]?.time ?? 0}`}
+        symbol="BTC"
+        quote="USD"
+        logoSrc="https://assets.coingecko.com/coins/images/1/large/bitcoin.png"
+        activeTimeframe={timeframeId}
+        onTimeframeChange={switchTimeframe}
+        feedStatus={feedStatus}
+        drawings={drawingsByTf[timeframeId] ?? []}
+        onDrawingsChange={(next) =>
+          setDrawingsByTf((prev) => ({ ...prev, [timeframeId]: next }))
+        }
+      />
+      <DemoStateSwitcher
+        value={preview}
+        onChange={setPreview}
+        options={STATES}
+      />
+    </div>
   );
 }

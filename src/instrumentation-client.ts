@@ -17,6 +17,8 @@ if (isLiveSite && !isEmbedded) {
       api_host: "/kxp",
       ui_host: "https://us.posthog.com",
       defaults: "2026-08-30",
+      // We don't run surveys; skips the ~52 KB surveys script on every page.
+      disable_surveys: true,
       // Nothing is stored on the visitor's device, so no cookie banner: each
       // visit counts as a new person, but replays and pageviews still work.
       persistence: "memory",

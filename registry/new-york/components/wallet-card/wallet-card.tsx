@@ -187,8 +187,16 @@ export interface WalletCardProps {
   rewards?: number;
   /** USD balance over the past 24h, oldest first. The last entry is the current balance. */
   history: number[];
+  /** Data state. Defaults to "ready". */
+  status?: "ready" | "loading" | "failed" | "disconnected";
+  /** Shown as a Retry button in the failed state, only when passed. */
+  onRetry?: () => void;
+  /** Called by the Connect wallet action in the disconnected state. */
+  onConnect?: () => void;
   className?: string;
 }
+
+const SKELETON = "bg-muted animate-pulse rounded motion-reduce:animate-none";
 
 // Renders a single-chain wallet balance inside a noise frame whose border light follows the cursor.
 // The chart is revealed on load by a dot riding its line; every figure derives from `history`.
@@ -200,12 +208,19 @@ function WalletCard({
   address,
   rewards,
   history,
+  status = "ready",
+  onRetry,
+  onConnect,
   className,
 }: WalletCardProps) {
   const gradientId = useId();
   const series = useMemo(() => history.filter(Number.isFinite), [history]);
+  const loading = status === "loading";
+  const failed = status === "failed";
+  const disconnected = status === "disconnected";
+  const ready = status === "ready";
   const points = useMemo(() => chartPoints(series), [series]);
-  const hasChart = series.length >= 2;
+  const hasChart = ready && series.length >= 2;
   const line = points
     .map(({ x, y }, i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`)
     .join(" ");
@@ -218,7 +233,7 @@ function WalletCard({
   const [whole, cents] = formatted.split(".");
   // Longer balances shrink to stay on one line instead of wrapping mid-number.
   const balanceScale = Math.min(1, 11 / formatted.length);
-  const showRewards = rewards !== undefined && Number.isFinite(rewards);
+  const hasRewards = rewards !== undefined && Number.isFinite(rewards);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
@@ -254,6 +269,10 @@ function WalletCard({
   const settled = useTransform(progress, [0.92, 1], [0, 1]);
 
   useEffect(() => {
+    if (!ready) {
+      progress.set(0);
+      return;
+    }
     if (reduce) {
       progress.set(1);
       return;
@@ -264,7 +283,7 @@ function WalletCard({
       ease: [0.22, 1, 0.36, 1],
     });
     return () => controls.stop();
-  }, [reduce, progress]);
+  }, [ready, reduce, progress]);
 
   // Positions the dot imperatively so it always uses the latest points.
   useEffect(() => {
@@ -472,13 +491,18 @@ function WalletCard({
                 {label}
               </p>
               <p className="text-muted-foreground -mt-1 flex items-center gap-1.5 font-mono text-[14.5px] max-[400px]:text-[13px]">
-                <span className="truncate">{shorten(address)}</span>
+                <span className={cn("truncate", disconnected && "invisible")}>
+                  {shorten(address)}
+                </span>
                 <motion.button
                   type="button"
                   onClick={copyAddress}
                   aria-label="Copy address"
                   whileTap={reduce ? undefined : { scale: 0.88 }}
-                  className="hover:text-foreground focus-visible:ring-ring -m-1.5 shrink-0 rounded-md p-1.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                  className={cn(
+                    "hover:text-foreground focus-visible:ring-ring -m-1.5 shrink-0 rounded-md p-1.5 transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    disconnected && "pointer-events-none invisible",
+                  )}
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
@@ -519,85 +543,129 @@ function WalletCard({
           </span>
         </header>
 
-        <div className="mt-5">
+        <div aria-busy={loading || undefined} className="mt-5">
           <p className="text-muted-foreground text-[13px]">Wallet balance</p>
-          <p
-            style={{
-              fontSize: `calc(clamp(1.75rem, 9.5vw, 2.5rem) * ${balanceScale})`,
-            }}
-            className="mt-1.5 leading-none font-semibold tracking-[-0.035em] [overflow-wrap:anywhere] tabular-nums"
-          >
-            {whole}
-            <span className="text-muted-foreground/60">.{cents}</span>
-          </p>
-          {hasChart && (
+          <div className="relative mt-1.5">
             <p
+              aria-hidden={loading || failed || disconnected || undefined}
+              style={{
+                fontSize: `calc(clamp(1.75rem, 9.5vw, 2.5rem) * ${balanceScale})`,
+              }}
               className={cn(
-                "mt-2 text-[13px] font-medium tabular-nums",
+                "leading-none font-semibold tracking-[-0.035em] [overflow-wrap:anywhere] tabular-nums",
+                (loading || failed || disconnected) && "invisible",
+              )}
+            >
+              {whole}
+              <span className="text-muted-foreground/60">.{cents}</span>
+            </p>
+            {loading ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  SKELETON,
+                  "absolute inset-y-0 left-0 block w-[72%] max-w-[220px]",
+                )}
+              />
+            ) : null}
+          </div>
+          <div className="relative mt-2 min-h-[1.25rem]">
+            <p
+              aria-hidden={loading || failed || disconnected || undefined}
+              className={cn(
+                "text-[13px] font-medium tabular-nums",
                 delta < 0 ? LOSS : GAIN,
+                (loading || failed || disconnected || !hasChart) && "invisible",
               )}
             >
               {SIGNED_USD.format(delta)} · {PERCENT.format(percent)}
             </p>
-          )}
+            {loading ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  SKELETON,
+                  "absolute inset-y-0 left-0 block h-4 w-32",
+                )}
+              />
+            ) : null}
+          </div>
         </div>
 
-        {hasChart && (
-          <>
+        <div aria-busy={loading || undefined} className="relative">
+          <div
+            aria-hidden={loading || failed || disconnected || undefined}
+            className={cn((loading || failed || disconnected) && "invisible")}
+          >
             <div
               aria-hidden="true"
               className="relative -mx-5 mt-1 h-20 max-[400px]:-mx-4"
             >
-              <motion.svg
-                viewBox={`0 0 100 ${VIEW_H}`}
-                preserveAspectRatio="none"
-                className="absolute inset-0 size-full"
-                style={{ clipPath: reveal }}
-              >
-                <defs>
-                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="0"
-                      stopOpacity="0.28"
-                      style={{ stopColor: "var(--primary)" }}
+              {hasChart ? (
+                <>
+                  <motion.svg
+                    viewBox={`0 0 100 ${VIEW_H}`}
+                    preserveAspectRatio="none"
+                    className="absolute inset-0 size-full"
+                    style={{ clipPath: reveal }}
+                  >
+                    <defs>
+                      <linearGradient
+                        id={gradientId}
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0"
+                          stopOpacity="0.28"
+                          style={{ stopColor: "var(--primary)" }}
+                        />
+                        <stop
+                          offset="1"
+                          stopOpacity="0"
+                          style={{ stopColor: "var(--primary)" }}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d={`${line} L100 ${VIEW_H} L0 ${VIEW_H} Z`}
+                      fill={`url(#${gradientId})`}
                     />
-                    <stop
-                      offset="1"
-                      stopOpacity="0"
-                      style={{ stopColor: "var(--primary)" }}
+                    <path
+                      d={line}
+                      fill="none"
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                      className="stroke-primary"
                     />
-                  </linearGradient>
-                </defs>
-                <path
-                  d={`${line} L100 ${VIEW_H} L0 ${VIEW_H} Z`}
-                  fill={`url(#${gradientId})`}
-                />
-                <path
-                  d={line}
-                  fill="none"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                  className="stroke-primary"
-                />
-              </motion.svg>
-              <span
-                ref={dotRef}
-                className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2"
-                style={{
-                  left: 6,
-                  top: `${((points[0]?.y ?? VIEW_H / 2) / VIEW_H) * 100}%`,
-                }}
-              >
-                <motion.span
-                  className="bg-primary absolute inset-0 rounded-full motion-safe:animate-ping"
-                  style={{ opacity: settled }}
-                />
-                <span className="bg-primary ring-card relative block size-full rounded-full ring-2" />
-              </span>
+                  </motion.svg>
+                  <span
+                    ref={dotRef}
+                    className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2"
+                    style={{
+                      left: 6,
+                      top: `${((points[0]?.y ?? VIEW_H / 2) / VIEW_H) * 100}%`,
+                    }}
+                  >
+                    <motion.span
+                      className="bg-primary absolute inset-0 rounded-full motion-safe:animate-ping"
+                      style={{ opacity: settled }}
+                    />
+                    <span className="bg-primary ring-card relative block size-full rounded-full ring-2" />
+                  </span>
+                </>
+              ) : null}
             </div>
 
-            <div className="mt-3 text-xs tabular-nums">
+            <div
+              className={cn(
+                "mt-3 text-xs tabular-nums",
+                !hasChart && "invisible",
+              )}
+            >
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">24h range</span>
                 <span className="font-medium">
@@ -621,25 +689,92 @@ function WalletCard({
                 <span>{rangeLabel(high)}</span>
               </div>
             </div>
-          </>
-        )}
 
-        {showRewards && (
-          <dl className="border-muted-foreground/50 mt-3 space-y-1.5 border-t border-dotted pt-3 text-sm tabular-nums">
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted-foreground">Total rewards</dt>
-              <dd className="shrink-0 font-semibold whitespace-nowrap">
-                {USD.format(rewards)}
-              </dd>
+            {hasRewards ? (
+              <dl className="border-muted-foreground/50 mt-3 space-y-1.5 border-t border-dotted pt-3 text-sm tabular-nums">
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">Total rewards</dt>
+                  <dd className="shrink-0 font-semibold whitespace-nowrap">
+                    {USD.format(rewards ?? 0)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">Total deposited</dt>
+                  <dd className="shrink-0 font-semibold whitespace-nowrap">
+                    {USD.format(Math.max(0, value - (rewards ?? 0)))}
+                  </dd>
+                </div>
+              </dl>
+            ) : null}
+          </div>
+
+          {loading ? (
+            <div aria-hidden="true" className="absolute inset-0 flex flex-col">
+              <div className={cn(SKELETON, "mt-1 h-20 w-full rounded-md")} />
+              <div className="mt-3 flex items-center justify-between">
+                <span className={cn(SKELETON, "h-3 w-14")} />
+                <span className={cn(SKELETON, "h-3 w-10")} />
+              </div>
+              <div className={cn(SKELETON, "mt-3 h-px w-full rounded-none")} />
+              <div className="mt-2.5 flex justify-between gap-3">
+                <span className={cn(SKELETON, "h-3 w-12")} />
+                <span className={cn(SKELETON, "h-3 w-12")} />
+              </div>
+              {hasRewards ? (
+                <div className="mt-3 space-y-1.5 border-t border-dotted border-transparent pt-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className={cn(SKELETON, "h-3.5 w-20")} />
+                    <span className={cn(SKELETON, "h-3.5 w-16")} />
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className={cn(SKELETON, "h-3.5 w-24")} />
+                    <span className={cn(SKELETON, "h-3.5 w-16")} />
+                  </div>
+                </div>
+              ) : null}
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted-foreground">Total deposited</dt>
-              <dd className="shrink-0 font-semibold whitespace-nowrap">
-                {USD.format(Math.max(0, value - rewards))}
-              </dd>
+          ) : null}
+
+          {failed ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-3 text-center">
+              <p className="text-muted-foreground text-sm">
+                Couldn&apos;t load balance.
+              </p>
+              {onRetry ? (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="border-border bg-background hover:bg-muted focus-visible:outline-ring h-7 rounded-md border px-3 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-solid active:scale-[0.97] motion-reduce:transition-none"
+                >
+                  Retry
+                </button>
+              ) : null}
             </div>
-          </dl>
-        )}
+          ) : null}
+
+          {disconnected ? (
+            <div className="absolute inset-0 flex items-center justify-center px-3">
+              <button
+                type="button"
+                onClick={onConnect}
+                disabled={!onConnect}
+                className="border-border bg-background hover:bg-muted focus-visible:outline-ring h-7 rounded-md border px-3 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-solid active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+              >
+                Connect wallet
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        <span role="status" className="sr-only">
+          {loading
+            ? "Loading balance…"
+            : failed
+              ? "Couldn't load balance."
+              : disconnected
+                ? "Wallet not connected"
+                : ""}
+        </span>
       </div>
     </article>
   );

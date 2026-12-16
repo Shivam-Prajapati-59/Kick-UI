@@ -6,6 +6,7 @@ import type {
   LineData,
   UTCTimestamp,
 } from "lightweight-charts";
+import { formatPriceByMagnitude } from "./trading-chart-utils";
 
 export interface Timeframe {
   id: string;
@@ -204,13 +205,8 @@ export function stableDummyDataset(timeframeId: string): OhlcvDataset {
   return generateOhlcv(timeframeId, anchor);
 }
 
-const priceFormatter = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 export function formatPrice(value: number): string {
-  return priceFormatter.format(value);
+  return formatPriceByMagnitude(value);
 }
 
 export function formatCompactVolume(value: number): string {

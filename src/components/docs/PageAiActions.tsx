@@ -42,9 +42,11 @@ const LABELS = {
 export function PageAiActions({
   slug,
   title,
+  previewPath,
 }: {
   slug: string;
   title: string;
+  previewPath?: string;
 }) {
   const [status, setStatus] = useState<CopyStatus>("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -120,7 +122,7 @@ export function PageAiActions({
 
   const label = LABELS[status];
 
-  const externalItems = getAiLinks(slug, title);
+  const externalItems = getAiLinks(slug, title, previewPath);
 
   return (
     <KickButtonGroup bezel>
@@ -216,18 +218,36 @@ export function PageAiActions({
             Open in
           </DropdownMenuLabel>
           {externalItems.map(
-            ({ label: itemLabel, href, icon: Icon, iconClassName }) => (
+            ({ label: itemLabel, href, icon: Icon, iconClassName, hint }) => (
               <DropdownMenuItem
                 key={itemLabel}
                 asChild
-                className="cursor-pointer rounded-[calc(var(--kick-radius)-5px)] py-2"
+                className={cn(
+                  "cursor-pointer rounded-[calc(var(--kick-radius)-5px)] py-2",
+                  hint && "items-start",
+                )}
               >
                 <a href={href} target="_blank" rel="noopener noreferrer">
-                  <Icon aria-hidden="true" className={iconClassName} />
-                  {itemLabel}
+                  <Icon
+                    aria-hidden="true"
+                    className={cn(iconClassName, hint && "mt-0.5")}
+                  />
+                  {hint ? (
+                    <span className="flex flex-col">
+                      <span className="text-sm">{itemLabel}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {hint}
+                      </span>
+                    </span>
+                  ) : (
+                    itemLabel
+                  )}
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="text-muted-foreground ml-auto size-3.5"
+                    className={cn(
+                      "text-muted-foreground ml-auto size-3.5",
+                      hint && "mt-0.5",
+                    )}
                   />
                 </a>
               </DropdownMenuItem>
