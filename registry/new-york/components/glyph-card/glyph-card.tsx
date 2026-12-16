@@ -28,6 +28,12 @@ export interface GlyphCardProps {
   color?: string;
   /** Shows the round + button when set. */
   onAdd?: () => void;
+  /** Data state. Defaults to "ready". */
+  status?: "ready" | "loading" | "failed" | "disconnected";
+  /** Shown as a Retry button in the failed state, only when passed. */
+  onRetry?: () => void;
+  /** Called by the Connect wallet action in the disconnected state. */
+  onConnect?: () => void;
   className?: string;
 }
 
@@ -45,6 +51,7 @@ const formatAmount = (n: number) =>
 const RAMP = " .:-=+*#%@";
 const CELL = 7; // px per block/glyph cell
 const FPS = 12; // stepped frame rate: retro feel, low CPU
+const SKELETON = "bg-black/15 animate-pulse rounded motion-reduce:animate-none";
 
 const shorten = (a: string) =>
   a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a;
@@ -178,21 +185,31 @@ function GlyphCard({
   token,
   color = "#8b65ec",
   onAdd,
+  status = "ready",
+  onRetry,
+  onConnect,
   className,
 }: GlyphCardProps) {
-  const reduce = useReducedMotion();
-  const canvasRef = useGlyphField(color, reduce);
-  const [copied, setCopied] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const loading = status === "loading";
+  const failed = status === "failed";
+  const disconnected = status === "disconnected";
+  const ready = status === "ready";
+  const canvasRef = useGlyphField(color, reduceMotion || !ready);
+  // Tied to the address it copied, so a new address or a disconnect never inherits it.
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
+  const copied = ready && copiedAddress === address;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const copy = async () => {
+    const target = address;
     try {
-      await navigator.clipboard.writeText(address);
-      setCopied(true);
+      await navigator.clipboard.writeText(target);
+      setCopiedAddress(target);
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1600);
+      timer.current = setTimeout(() => setCopiedAddress(null), 1600);
     } catch {
       // Clipboard unavailable (insecure context or denied): stay idle.
     }
@@ -201,7 +218,7 @@ function GlyphCard({
   const total = USD.format(Number.isFinite(balance) ? balance : 0);
   // Shrink long balances so they never wrap.
   const scale = Math.min(1, 9 / total.length);
-  const tap = reduce ? undefined : { scale: 0.92 };
+  const tap = reduceMotion ? undefined : { scale: 0.92 };
 
   return (
     <article
@@ -241,17 +258,48 @@ function GlyphCard({
           </span>
         </div>
 
-        <p
-          className="mt-1 leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums"
-          style={{ fontSize: `calc(clamp(2.25rem, 11vw, 2.75rem) * ${scale})` }}
-        >
-          {total}
-        </p>
+        <div aria-busy={loading || undefined} className="relative mt-1">
+          <p
+            aria-hidden={loading || failed || disconnected || undefined}
+            className={cn(
+              "leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums",
+              (loading || failed || disconnected) && "invisible",
+            )}
+            style={{
+              fontSize: `calc(clamp(2.25rem, 11vw, 2.75rem) * ${scale})`,
+            }}
+          >
+            {total}
+          </p>
+          {loading ? (
+            // Opaque backing: the tint alone disappears into the glyph art.
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 block w-[4.5em] rounded bg-[color-mix(in_oklab,var(--glyph)_14%,white)]"
+              style={{
+                fontSize: `calc(clamp(2.25rem, 11vw, 2.75rem) * ${scale})`,
+              }}
+            >
+              <span className={cn(SKELETON, "block size-full")} />
+            </span>
+          ) : null}
+        </div>
 
-        {token && (
-          <div className="mt-2.5 flex items-center justify-between gap-3 text-xs font-semibold">
+        <div
+          aria-busy={loading || undefined}
+          className="relative mt-2.5 min-h-5"
+        >
+          <div
+            aria-hidden={
+              loading || failed || disconnected || !token || undefined
+            }
+            className={cn(
+              "flex items-center justify-between gap-3 text-xs font-semibold",
+              (loading || failed || disconnected || !token) && "invisible",
+            )}
+          >
             <span className="flex min-w-0 items-center gap-1.5">
-              {token.logo && (
+              {token?.logo && (
                 <Image
                   src={token.logo}
                   alt=""
@@ -261,24 +309,40 @@ function GlyphCard({
                 />
               )}
               <span className="truncate">
-                {formatAmount(token.amount)} {token.symbol}
+                {token
+                  ? `${formatAmount(token.amount)} ${token.symbol}`
+                  : "0.00"}
               </span>
             </span>
             <span className="shrink-0 tabular-nums">
-              {USD.format(token.value)}
+              {USD.format(token?.value ?? 0)}
             </span>
           </div>
-        )}
+          {loading ? (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-between gap-3"
+            >
+              <span className={cn(SKELETON, "h-3.5 w-28")} />
+              <span className={cn(SKELETON, "h-3.5 w-14")} />
+            </div>
+          ) : null}
+        </div>
 
         <div className="mt-auto flex items-center gap-2">
           {onAdd && (
             <motion.button
               type="button"
               aria-label="Add funds"
-              onClick={onAdd}
-              whileTap={tap}
-              whileHover={reduce ? undefined : "hover"}
-              className="grid size-[52px] shrink-0 place-items-center rounded-full bg-neutral-950 text-white outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 max-[400px]:size-12"
+              onClick={ready ? onAdd : undefined}
+              whileTap={ready ? tap : undefined}
+              whileHover={ready && !reduceMotion ? "hover" : undefined}
+              aria-hidden={!ready || undefined}
+              tabIndex={ready ? 0 : -1}
+              className={cn(
+                "grid size-[52px] shrink-0 place-items-center rounded-full bg-neutral-950 text-white outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 max-[400px]:size-12",
+                !ready && "pointer-events-none invisible",
+              )}
             >
               <motion.span
                 variants={{ hover: { rotate: 90 } }}
@@ -289,8 +353,13 @@ function GlyphCard({
             </motion.button>
           )}
 
-          <div className="flex h-[52px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-neutral-950 pr-2 pl-5 text-white max-[400px]:h-12 max-[400px]:pl-4">
-            <span className="truncate font-mono text-base tracking-tight max-[400px]:text-sm">
+          <div className="relative flex h-[52px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-neutral-950 pr-2 pl-5 text-white max-[400px]:h-12 max-[400px]:pl-4">
+            <span
+              className={cn(
+                "truncate font-mono text-base tracking-tight max-[400px]:text-sm",
+                (disconnected || failed || loading) && "invisible",
+              )}
+            >
               {shorten(address)}
             </span>
             <motion.button
@@ -298,7 +367,12 @@ function GlyphCard({
               onClick={copy}
               aria-label="Copy address"
               whileTap={tap}
-              className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-semibold tracking-wide transition-colors outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-white/70"
+              aria-hidden={!ready || undefined}
+              tabIndex={ready ? 0 : -1}
+              className={cn(
+                "flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-semibold tracking-wide transition-colors outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-white/70",
+                !ready && "pointer-events-none invisible",
+              )}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -320,11 +394,51 @@ function GlyphCard({
                 </motion.span>
               </AnimatePresence>
             </motion.button>
+            {failed ? (
+              <div className="absolute inset-0 flex items-center justify-center gap-2 px-3 text-center">
+                <p
+                  aria-hidden="true"
+                  className="text-xs font-medium whitespace-nowrap text-white/80"
+                >
+                  Couldn&apos;t load
+                </p>
+                {onRetry ? (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className="border-border bg-background hover:bg-muted text-foreground focus-visible:outline-ring h-7 shrink-0 rounded-md border px-3 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-solid active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    Retry
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {disconnected ? (
+              <div className="absolute inset-0 flex items-center justify-center px-3">
+                <button
+                  type="button"
+                  onClick={onConnect}
+                  disabled={!onConnect}
+                  className="border-border bg-background hover:bg-muted text-foreground focus-visible:outline-ring h-7 rounded-md border px-3 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-solid active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+                >
+                  Connect wallet
+                </button>
+              </div>
+            ) : null}
             <span className="sr-only" aria-live="polite">
               {copied ? "Address copied" : ""}
             </span>
           </div>
         </div>
+        <span role="status" className="sr-only">
+          {loading
+            ? "Loading balance…"
+            : failed
+              ? "Couldn't load balance."
+              : disconnected
+                ? "Wallet not connected"
+                : ""}
+        </span>
       </div>
     </article>
   );

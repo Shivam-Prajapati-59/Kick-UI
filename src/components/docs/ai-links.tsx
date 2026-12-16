@@ -45,7 +45,7 @@ export function buildAiPrompt(slug: string, title: string) {
   ].join("\n");
 }
 
-export function getAiLinks(slug: string, title: string) {
+export function getAiLinks(slug: string, title: string, previewPath?: string) {
   const registryJsonUrl = `${SITE_CONFIG.url}/r/${slug}.json`;
   const prompt = buildAiPrompt(slug, title);
 
@@ -55,6 +55,9 @@ export function getAiLinks(slug: string, title: string) {
       href: `https://v0.dev/chat/api/open?url=${encodeURIComponent(registryJsonUrl)}`,
       icon: V0Logo,
       iconClassName: "size-4 text-foreground",
+      hint: previewPath
+        ? `Preview opens at /; go to ${previewPath}`
+        : undefined,
     },
     {
       label: "ChatGPT",

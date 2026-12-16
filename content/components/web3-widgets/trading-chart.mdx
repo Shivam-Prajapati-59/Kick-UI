@@ -2,7 +2,7 @@
 title: Trading Chart
 description: A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.
 category: web3-widgets
-updated: 2026-12-04
+updated: 2026-12-16
 seoTitle: React Candlestick Trading Chart with Drawing Tools
 usage: |
   "use client";
@@ -197,6 +197,13 @@ props:
   - name: feedStatus
     type: '"live" | "connecting" | "simulated"'
     description: Feed state shown as a status dot. Omit to hide the dot (static datasets).
+  - name: status
+    type: '"ready" | "loading" | "failed"'
+    default: '"ready"'
+    description: Data state of your feed. Loading draws a skeleton plot, failed replaces the plot with an error message.
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Retry button in the failed state and is called when it is clicked.
   - name: showDrawingTools
     type: boolean
     default: "true"
@@ -254,3 +261,11 @@ hollow candles, OHLC bars, line, area, Heikin Ashi), multi-select indicators
 log scale, auto-fit, PNG screenshot, and fullscreen. All of it is opt-in; pass
 `showChartToolbar` to enable it and drive the chart type or indicator selection
 through the controlled props.
+
+## States
+
+Set `status="loading"` until the first history arrives: the plot and the header
+figures become skeletons that take the same space as the real chart, so nothing
+shifts when candles land. Set `status="failed"` when the feed cannot be read; a
+Retry button shows only if you pass `onRetry`. There is no empty status: a ready
+chart with empty `candles` shows "No data yet" instead of an empty plot.

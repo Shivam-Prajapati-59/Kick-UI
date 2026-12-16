@@ -4,6 +4,9 @@ import { useState } from "react";
 import SwapPanel, {
   type SwapToken,
 } from "@registry/new-york/components/swap-panel/swap-panel";
+import { DemoStateSwitcher } from "./shared/demo-state-switcher";
+
+const STATES = ["ready", "loading", "failed", "disconnected"] as const;
 
 const CG = "https://assets.coingecko.com/coins/images";
 const LOGO = {
@@ -72,10 +75,14 @@ const ACCENT =
 
 export default function SwapPanelDemo() {
   const [tokens, setTokens] = useState<SwapToken[]>(TOKENS);
+  const [status, setStatus] = useState<(typeof STATES)[number]>("ready");
   return (
-    <div className="flex w-full justify-center px-3 py-2">
+    <div className="flex w-full flex-col items-center gap-3 px-3 py-2">
       <SwapPanel
         tokens={tokens}
+        status={status}
+        onRetry={() => setStatus("ready")}
+        onConnect={() => setStatus("ready")}
         defaultPay="SOL"
         defaultReceive="USDC"
         route={["Orca", "Meteora"]}
@@ -99,6 +106,7 @@ export default function SwapPanelDemo() {
           })
         }
       />
+      <DemoStateSwitcher value={status} onChange={setStatus} options={STATES} />
     </div>
   );
 }

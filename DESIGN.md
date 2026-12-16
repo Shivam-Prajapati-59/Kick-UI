@@ -79,6 +79,17 @@ light edge and deeper inset shadow.
 - **Guide action links** (e.g. "Add to Cursor"): an `action` block in
   `src/config/docs.ts`, rendered as `KickButton` soft, `bezel`, `size="sm"`
   with a 16px brand logo.
+- **Demo state switcher** (`src/demos/shared/demo-state-switcher.tsx`): a small
+  radio row 12px under a widget demo that flips it between data states
+  (Ready, Loading, Failed). Demos also run in plain shadcn apps, so it uses only
+  stock tokens (`border-border`, `bg-muted`), never `kick-*` utilities. Arrow
+  keys move the selection. Widget states keep the ready layout's exact size:
+  skeleton rows match real row heights, and failed/empty messages sit over the
+  hidden layout so nothing shifts. Loading placeholders are sized by the hidden
+  real content (swap-panel's `Skeleton`), not fixed boxes. Each widget
+  announces its state through one always-mounted `sr-only` `role="status"`
+  span kept outside the `aria-busy` data area; visible error/empty text is not
+  a live region.
 - **Install command line**: `kick-well`, h-9, Terminal icon, syntax-coloured
   tokens (npx pink, `shadcn@latest` foreground, `add` purple, URL lavender), copy
   button with icon crossfade. Content-width on wide screens, full row on phones.
@@ -109,6 +120,9 @@ Built on Emil Kowalski's rules (`.claude/skills/emil-design-eng`).
 - Easing: `cubic-bezier(0.23, 1, 0.32, 1)` for UI. Never ease-in.
 - Durations: press 100–160ms, tooltips 150ms, menus open 200ms and close
   150ms (closing is faster than opening).
+- Drawers and sheets (mobile nav, components menu): open 300ms, close 200ms on
+  the iOS drawer curve `cubic-bezier(0.32, 0.72, 0, 1)`, set by className on
+  `SheetContent`; reduced motion shows them instantly.
 - Every pressable thing: `active:scale-[0.97]`.
 - Icon swaps crossfade: opacity, scale 0.5 → 1, blur 2px → 0.
 - Name the transitioned properties; never `transition-all`.

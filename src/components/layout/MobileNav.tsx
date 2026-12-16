@@ -54,7 +54,7 @@ export function MobileNav({
       <SheetContent
         side="left"
         overlayClassName="hidden"
-        className="bg-background top-16 h-[calc(100dvh-4rem)] w-screen max-w-none gap-0 border-0 p-0 shadow-none sm:max-w-none [&>button:last-child]:hidden"
+        className="bg-background top-16 h-[calc(100dvh-4rem)] w-screen max-w-none gap-0 border-0 p-0 shadow-none ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:duration-200 data-[state=open]:duration-300 motion-reduce:animate-none! motion-reduce:transition-none sm:max-w-none [&>button:last-child]:hidden"
       >
         <SheetTitle className="sr-only">Site navigation</SheetTitle>
         <div className="flex-1 [scrollbar-gutter:stable] overflow-y-auto px-5 py-6">

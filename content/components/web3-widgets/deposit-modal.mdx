@@ -78,6 +78,17 @@ props:
     type: boolean
     default: "false"
     description: Shows the refresh action's loading state.
+  - name: status
+    type: '"ready" | "loading" | "failed"'
+    default: '"ready"'
+    description: Data state of the deposit details. Loading draws skeleton placeholders, failed replaces the body with an error message.
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Retry button in the failed state and is called when it is clicked.
 ---
 
 The modal uses `next/image` for token and network icons. Add each remote icon host to `images.remotePatterns` in `next.config.ts` before using external image URLs.
+
+## States
+
+Set `status="loading"` until the deposit details are fetched: skeleton placeholders take the same space as the real content, so nothing shifts when data arrives. Set `status="failed"` when the fetch fails; a Retry button appears only if you pass `onRetry`. The modal header and close button remain usable in all states.

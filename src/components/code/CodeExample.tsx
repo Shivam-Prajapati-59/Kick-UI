@@ -40,6 +40,8 @@ interface CodeExampleProps {
   dependencies?: string[];
   /** Public registry URL for the component. */
   registryUrl?: string;
+  /** Route the template installs, shown as a hint on the v0 link */
+  previewPath?: string;
   /** The filename to display above source code (e.g. "components/ui/pill-button.tsx") */
   sourceFilename?: string;
   /** Additional children to render after the code sections */
@@ -82,6 +84,7 @@ export default function CodeExample({
   fetchSource = false,
   dependencies,
   registryUrl,
+  previewPath,
   sourceFilename,
   children,
   className,
@@ -110,6 +113,7 @@ export default function CodeExample({
         slug={slug}
         title={title ?? slug.replaceAll("-", " ")}
         dependencies={dependencies ?? []}
+        previewPath={previewPath}
       />
 
       {/* 2. Usage example */}

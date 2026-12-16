@@ -8,6 +8,9 @@ import {
   fetchJupiterPrices,
   fetchJupiterQuote,
 } from "@registry/new-york/components/snap-swap/jupiter-feed";
+import { DemoStateSwitcher } from "./shared/demo-state-switcher";
+
+const STATES = ["ready", "loading", "failed", "disconnected"] as const;
 
 const CG = "https://assets.coingecko.com/coins/images";
 const LOGO = {
@@ -65,6 +68,7 @@ const TOKENS: SnapSwapToken[] = [
 export default function SnapSwapDemo() {
   // Static prices render at once; live ones roll in when Jupiter answers.
   const [tokens, setTokens] = useState(TOKENS);
+  const [status, setStatus] = useState<(typeof STATES)[number]>("ready");
 
   useEffect(() => {
     let cancelled = false;
@@ -117,12 +121,21 @@ export default function SnapSwapDemo() {
   }, []);
 
   return (
-    <div className="flex w-full justify-center px-3 py-2">
+    <div className="flex w-full flex-col items-center gap-3 px-3 py-2">
       <SnapSwap
         tokens={tokens}
         getQuote={fetchJupiterQuote}
         quoteSource="Jupiter"
+        status={status}
+        onRetry={() => setStatus("ready")}
+        onConnect={() => setStatus("ready")}
+        onSwap={() =>
+          new Promise<void>((resolve) => {
+            setTimeout(resolve, 1200);
+          })
+        }
       />
+      <DemoStateSwitcher value={status} onChange={setStatus} options={STATES} />
     </div>
   );
 }

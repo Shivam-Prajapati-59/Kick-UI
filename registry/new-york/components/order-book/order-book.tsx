@@ -21,6 +21,10 @@ export interface OrderBookProps {
   bids: OrderBookLevel[];
   /** Asks, best (lowest) first. */
   asks: OrderBookLevel[];
+  /** Data state. Defaults to "ready". */
+  status?: "ready" | "loading" | "failed";
+  /** Shown as a Retry button in the failed state, only when passed. */
+  onRetry?: () => void;
   /** Size column label, such as the base asset (`BTC`). @default "Size" */
   sizeLabel?: string;
   /** Size/total column label in quote mode. @default "USD" */
@@ -46,6 +50,7 @@ export interface OrderBookProps {
 const ROW_H = 22;
 const SPREAD_H = 32;
 const MAX_LEVELS = 25;
+const SKELETON = "bg-muted animate-pulse rounded motion-reduce:animate-none";
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
@@ -117,6 +122,8 @@ function withTotals(
 export function OrderBook({
   bids,
   asks,
+  status = "ready",
+  onRetry,
   sizeLabel = "Size",
   quoteLabel = "USD",
   unit = "base",
@@ -134,6 +141,11 @@ export function OrderBook({
   const [fitted, setFitted] = useState(12);
   const perSide = levels ?? fitted;
   const quote = unit === "quote";
+  const loading = status === "loading";
+  const failed = status === "failed";
+  const empty = status === "ready" && bids.length === 0 && asks.length === 0;
+  // The ladder and meter keep their space, unseen, so nothing shifts.
+  const blank = failed || empty;
 
   // Fit as many levels per side as the list height holds around the spread.
   useEffect(() => {
@@ -141,7 +153,7 @@ export function OrderBook({
     if (!list || levels != null) return;
     const observer = new ResizeObserver(() => {
       const rows = Math.floor((list.clientHeight - SPREAD_H) / ROW_H / 2);
-      // At least one: an empty book would still draw a 50/50 imbalance meter.
+      // At least one: with no rows the imbalance meter would read a fake 50/50.
       setFitted(Math.min(MAX_LEVELS, Math.max(1, rows)));
     });
     observer.observe(list);
@@ -228,6 +240,19 @@ export function OrderBook({
       />
     ));
 
+  const skeletonRows = (side: "bid" | "ask") =>
+    Array.from({ length: perSide }, (_, i) => (
+      <div
+        key={`${side}-skeleton-${i}`}
+        aria-hidden="true"
+        className="grid h-[22px] shrink-0 grid-cols-3 items-center px-3"
+      >
+        <span className={cn(SKELETON, "h-2.5 w-14")} />
+        <span className={cn(SKELETON, "h-2.5 w-10 justify-self-end")} />
+        <span className={cn(SKELETON, "h-2.5 w-12 justify-self-end")} />
+      </div>
+    ));
+
   return (
     <div
       className={cn(
@@ -253,50 +278,126 @@ export function OrderBook({
       </div>
       <div
         ref={listRef}
-        className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden"
+        aria-busy={loading || undefined}
+        className="relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden"
       >
-        <div className="flex flex-col">
-          {/* Empty slots hold the spread row in place while levels load. */}
-          {padding(perSide - rows.asks.length, "ask")}
-          {rows.asks.map((row) => levelRow(row, "ask"))}
+        <div className={cn("flex flex-col", blank && "invisible")}>
+          <div className="flex flex-col">
+            {loading ? (
+              skeletonRows("ask")
+            ) : (
+              <>
+                {/* Empty slots hold the spread row in place. */}
+                {padding(perSide - rows.asks.length, "ask")}
+                {rows.asks.map((row) => levelRow(row, "ask"))}
+              </>
+            )}
+          </div>
+          <div className="bg-muted/50 flex h-8 shrink-0 items-center justify-between px-3">
+            {loading ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className={cn(SKELETON, "h-3.5 w-16")}
+                />
+                <span aria-hidden="true" className={cn(SKELETON, "h-3 w-28")} />
+              </>
+            ) : (
+              <>
+                <span className="text-sm font-medium tabular-nums">
+                  {formatPrice(mid)}
+                </span>
+                <span className="text-muted-foreground text-xs tabular-nums">
+                  Spread {formatPrice(spread)} (
+                  {mid > 0 ? ((spread / mid) * 100).toFixed(3) : "0.000"}%)
+                </span>
+              </>
+            )}
+          </div>
+          <div className="flex flex-col">
+            {loading ? (
+              skeletonRows("bid")
+            ) : (
+              <>
+                {rows.bids.map((row) => levelRow(row, "bid"))}
+                {padding(perSide - rows.bids.length, "bid")}
+              </>
+            )}
+          </div>
         </div>
-        <div className="bg-muted/50 flex h-8 shrink-0 items-center justify-between px-3">
-          <span className="text-sm font-medium tabular-nums">
-            {formatPrice(mid)}
-          </span>
-          <span className="text-muted-foreground text-xs tabular-nums">
-            Spread {formatPrice(spread)} (
-            {mid > 0 ? ((spread / mid) * 100).toFixed(3) : "0.000"}%)
-          </span>
-        </div>
-        <div className="flex flex-col">
-          {rows.bids.map((row) => levelRow(row, "bid"))}
-          {padding(perSide - rows.bids.length, "bid")}
-        </div>
+        {failed ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-3 text-center">
+            <p className="text-muted-foreground text-sm">
+              Couldn&apos;t load the order book.
+            </p>
+            {onRetry ? (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="border-border bg-background hover:bg-muted focus-visible:outline-ring h-7 rounded-md border px-3 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-solid active:scale-[0.97] motion-reduce:transition-none"
+              >
+                Retry
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {empty ? (
+          <p
+            aria-hidden="true"
+            className="text-muted-foreground absolute inset-0 flex items-center justify-center text-sm"
+          >
+            No orders yet
+          </p>
+        ) : null}
       </div>
+      <span role="status" className="sr-only">
+        {loading
+          ? "Loading order book…"
+          : failed
+            ? "Couldn't load the order book."
+            : empty
+              ? "No orders yet"
+              : ""}
+      </span>
       {showImbalance ? (
-        <div className="shrink-0 px-3 py-2">
+        <div
+          aria-hidden={loading || undefined}
+          className={cn("shrink-0 px-3 py-2", blank && "invisible")}
+        >
           <div className="mb-1 flex justify-between text-[11px] tabular-nums">
-            <span style={{ color: "var(--ob-bid)" }}>
-              B {Math.round(rows.bidShare * 100)}%
-            </span>
-            <span style={{ color: "var(--ob-ask)" }}>
-              S {100 - Math.round(rows.bidShare * 100)}%
-            </span>
+            {loading ? (
+              <>
+                <span className={cn(SKELETON, "w-10")}>&nbsp;</span>
+                <span className={cn(SKELETON, "w-10")}>&nbsp;</span>
+              </>
+            ) : (
+              <>
+                <span style={{ color: "var(--ob-bid)" }}>
+                  B {Math.round(rows.bidShare * 100)}%
+                </span>
+                <span style={{ color: "var(--ob-ask)" }}>
+                  S {100 - Math.round(rows.bidShare * 100)}%
+                </span>
+              </>
+            )}
           </div>
-          <div className="flex h-1 gap-0.5 overflow-hidden rounded-full">
-            <span
-              className="rounded-full transition-[width] duration-300 motion-reduce:transition-none"
-              style={{
-                width: `${rows.bidShare * 100}%`,
-                backgroundColor: "var(--ob-bid)",
-              }}
-            />
-            <span
-              className="flex-1 rounded-full"
-              style={{ backgroundColor: "var(--ob-ask)" }}
-            />
-          </div>
+          {loading ? (
+            <div className={cn(SKELETON, "h-1 rounded-full")} />
+          ) : (
+            <div className="flex h-1 gap-0.5 overflow-hidden rounded-full">
+              <span
+                className="rounded-full transition-[width] duration-300 motion-reduce:transition-none"
+                style={{
+                  width: `${rows.bidShare * 100}%`,
+                  backgroundColor: "var(--ob-bid)",
+                }}
+              />
+              <span
+                className="flex-1 rounded-full"
+                style={{ backgroundColor: "var(--ob-ask)" }}
+              />
+            </div>
+          )}
         </div>
       ) : null}
     </div>

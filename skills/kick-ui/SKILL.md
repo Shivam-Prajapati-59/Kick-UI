@@ -27,7 +27,7 @@ Use slugs exactly as published. The live catalog is at `https://www.kickui.xyz/c
 
 Requirements: a shadcn setup with Tailwind CSS v4, the `cn` util in `lib/utils.ts`, and `motion` plus any other package listed in the component's dependencies.
 
-Kick UI is listed in the shadcn registry directory, so install any component by namespace (replace the example slug). No `components.json` setup is needed:
+Kick UI is listed in the shadcn registry directory, so any shadcn project installs by namespace with no registry setup (replace the example slug). New app with no `components.json`? Run `npx shadcn@latest init -d` first:
 
 ```bash
 npx shadcn@latest add @kick-ui/pill-button
@@ -83,7 +83,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 - `order-book` — A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.
 - `route-tracker` — A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.
 - `snap-swap` — A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.
-- `swap-panel` — A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an optional swap handler.
+- `swap-panel` — A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an async swap handler.
 - `timeframe-tabs` — A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.
 - `trading-chart` — A React candlestick chart built on lightweight-charts with live OHLCV data, volume, timeframe tabs, crosshair values and optional drawing tools.
 - `transaction-toast` — A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.

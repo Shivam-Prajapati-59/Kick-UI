@@ -41,6 +41,13 @@ props:
   - name: asks
     type: OrderBookLevel[]
     description: Ask levels as { px, sz }, best (lowest) price first.
+  - name: status
+    type: '"ready" | "loading" | "failed"'
+    default: '"ready"'
+    description: Data state of your feed. Loading draws a skeleton ladder, failed replaces the ladder with an error message.
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Retry button in the failed state and is called when it is clicked.
   - name: sizeLabel
     type: string
     default: '"Size"'
@@ -96,3 +103,11 @@ Without `levels` it measures its own height and shows as many rows per side
 as fit around the spread row, so give the root a fixed height or `flex-1`
 inside a sized container. The Perps Terminal template uses this component for
 its book.
+
+## States
+
+Set `status="loading"` until the first snapshot arrives: skeleton rows take
+the same space as the real ladder, so nothing shifts when levels land. Set
+`status="failed"` when the feed cannot be read; a Retry button shows only if
+you pass `onRetry`. There is no empty status: a ready book with empty `bids`
+and `asks` shows "No orders yet" instead of a zero spread.

@@ -130,14 +130,37 @@ Would you like to include AGENTS.md to guide coding agents? Yes`,
             ],
           },
           {
+            heading: "Initialize shadcn",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Kick UI installs through the shadcn CLI, which needs a `components.json` in the project root. Enter the project, then accept the defaults with `-d`:",
+              },
+              {
+                kind: "snippet",
+                snippet: { mode: "terminal", code: "cd my-app" },
+              },
+              {
+                kind: "command",
+                command: {
+                  command: "shadcn@latest init -d",
+                  snippetId: "nextjs-shadcn-init",
+                },
+              },
+              {
+                kind: "paragraph",
+                text: "See [Install Components with shadcn CLI](/docs/cli) for what `init` creates and how to add a component.",
+              },
+            ],
+          },
+          {
             heading: "Start the app",
             blocks: [
               {
                 kind: "snippet",
                 snippet: {
                   mode: "terminal",
-                  code: `cd my-app
-npm run dev`,
+                  code: "npm run dev",
                 },
               },
             ],
@@ -372,7 +395,7 @@ export function Example({ active }: { active: boolean }) {
             blocks: [
               {
                 kind: "paragraph",
-                text: "Kick UI is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/registry/registry-index), so the `@kick-ui` namespace works in any shadcn project — no setup. Swap in any slug from the catalog:",
+                text: "Kick UI is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/registry/registry-index), so the `@kick-ui` namespace works in any shadcn project — no registry setup. Swap in any slug from the catalog:",
               },
               {
                 kind: "command",
@@ -509,7 +532,7 @@ export function Example({ active }: { active: boolean }) {
               },
               {
                 kind: "paragraph",
-                text: "`components.json` is optional for the CLI, but the MCP server reads registries from it. Add Kick UI there so agents can browse and install it by namespace, then add the MCP server for your coding agent:",
+                text: "The `registries` entry in `components.json` is optional for the CLI, because the `@kick-ui` namespace resolves through the shadcn directory (`npx shadcn@latest init -d` creates the file in a new app). The MCP server reads registries from `components.json`, though, so add Kick UI there to let agents browse and install it by namespace, then add the MCP server for your coding agent:",
               },
               {
                 kind: "snippet",

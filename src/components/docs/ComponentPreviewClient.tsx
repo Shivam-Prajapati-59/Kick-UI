@@ -37,6 +37,7 @@ interface ComponentPreviewClientProps {
   installCommand?: string;
   dependencies?: string[];
   registryUrl?: string;
+  previewPath?: string;
   usage?: string;
   propsData?: PropItem[];
   fullPreview?: boolean;
@@ -65,6 +66,7 @@ export function ComponentPreviewClient({
   installCommand,
   dependencies,
   registryUrl,
+  previewPath,
   usage = "",
   propsData = [],
   fullPreview = false,
@@ -368,6 +370,7 @@ export function ComponentPreviewClient({
               fetchSource
               dependencies={dependencies}
               registryUrl={registryUrl}
+              previewPath={previewPath}
             />
           </TabsContent>
         )}

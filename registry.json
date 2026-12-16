@@ -232,6 +232,10 @@
         {
           "path": "registry/new-york/components/deposit-modal/deposit-modal.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/deposit-modal/deposit-modal-parts.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -285,6 +289,30 @@
         {
           "path": "registry/new-york/components/swap-panel/swap-panel.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/swap-panel/swap-panel-utils.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/swap-panel/swap-panel-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/swap-panel/swap-panel-settings.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/swap-panel/swap-panel-cards.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/swap-panel/swap-panel-quote.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/swap-panel/swap-panel-picker.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -296,6 +324,30 @@
       "files": [
         {
           "path": "registry/new-york/components/snap-swap/snap-swap.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/snap-swap/snap-swap-utils.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/snap-swap/snap-swap-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/snap-swap/snap-swap-order.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/snap-swap/snap-swap-cards.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/snap-swap/snap-swap-details.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/snap-swap/snap-swap-picker.tsx",
           "type": "registry:ui"
         },
         {
@@ -347,6 +399,26 @@
       "files": [
         {
           "path": "registry/new-york/components/trading-chart/trading-chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/trading-chart/trading-chart-utils.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/trading-chart/trading-chart-series.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/trading-chart/trading-chart-pointer.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/trading-chart/trading-chart-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/trading-chart/trading-chart-toolbar.tsx",
           "type": "registry:ui"
         },
         {

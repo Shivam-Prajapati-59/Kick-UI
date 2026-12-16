@@ -295,7 +295,7 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="bg-background border-r-border/10 w-[300px] p-0"
+            className="bg-background border-r-border/10 w-[300px] p-0 ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:duration-200 data-[state=open]:duration-300 motion-reduce:animate-none! motion-reduce:transition-none"
           >
             <SheetHeader className="border-border/10 flex h-14 items-center justify-start border-b px-4">
               <SheetTitle className="text-foreground font-bold">

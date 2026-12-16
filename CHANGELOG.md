@@ -8,6 +8,29 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Trading Chart has `status` (`"ready" | "loading" | "failed"`) and `onRetry`:
+  a same-size skeleton while loading, an error with an optional Retry button,
+  and "No data yet" when a ready chart has no candles (it rendered nothing
+  before). Its docs demo has a state switcher. The source installs as extra
+  `trading-chart-*` files.
+- Swap Panel has `status` (`"ready" | "loading" | "failed" | "disconnected"`),
+  `onRetry` and `onConnect`: same-size placeholders while loading, an error with
+  an optional Retry button, and a "Connect wallet" button when disconnected. Its
+  source is now split into several files and its docs demo has a state switcher.
+- Without `onSwap`, the Swap Panel button stays disabled instead of showing
+  "Swapped" for a swap that never ran.
+- Snap Swap, Wallet Card and Glyph Card have `status` (ready, loading, failed
+  or disconnected), `onRetry` and `onConnect`, and Deposit Modal has `status`
+  (ready, loading or failed) and `onRetry`: same-size placeholders while
+  loading, an error with an optional Retry button, and a "Connect wallet"
+  button when disconnected. Each docs demo has a state switcher. Snap Swap and
+  Deposit Modal source is now split into several files.
+- Snap Swap has an `onSwap` prop. Without it the swap button stays disabled
+  instead of showing a simulated success.
+- Order Book has `status` (`"ready" | "loading" | "failed"`) and `onRetry`:
+  a same-size skeleton while loading, an error with an optional Retry button,
+  and "No orders yet" when a ready book is empty. Its docs demo has a state
+  switcher.
 - Registry items now have `categories` tags for shadcn MCP search, and seven
   items print a setup note after install (image hosts, Toaster, WebGL, template
   routes).
@@ -19,6 +42,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 - `nft-carousel`: pause/play button for autoplay (`showPauseControl`, default
   on).
 - CONTRIBUTING.md has a "Using AI coding agents" section.
+- Template pages' "Open in v0" item says which route to open in v0's preview
+  (for example `/perps`), since v0 previews `/` by default.
+- LinkedIn link in the site footer and the site's structured data.
 - Prop comments in 10 more components, so AI agents can read what each prop
   does from the installed source.
 - `stardust-button`: dark button with a rotating multicolor border, a soft halo
@@ -83,19 +109,90 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 - Kick UI is listed in the shadcn registry directory, so install instructions
   everywhere (component pages, README, docs, `llms.txt`, agent skill) lead with
-  `npx shadcn@latest add @kick-ui/<name>`, with no `components.json` setup. The
+  `npx shadcn@latest add @kick-ui/<name>`, with no registry setup in any shadcn
+  project (new apps run `npx shadcn@latest init -d` first; the Next.js guide
+  now has that step). The
   full registry URL stays as a fallback. The shadcn project prerequisite is
   stated too.
 - Docs toolbar redesigned: segmented controls are a recessed track with a
   raised active key, nested corners are concentric, and menus and tooltips
   animate with ease-out (fade only under reduced motion).
+- The pixel-image demo uses CC0 Nouns pixel art instead of copyrighted anime
+  art.
+- Mobile menus (site navigation and the components menu) slide open in 300ms
+  with a fast start instead of a slow 500ms, close in 200ms, and appear
+  instantly with reduced motion.
+- The navbar now loads with each docs page's first JavaScript instead of a
+  separate lazy chunk, so the mobile menu button responds sooner after load.
+- PostHog surveys are turned off, so every page skips a ~52 KB script.
 - Dark mode docs buttons and tabs have a top-lit edge. Light mode is
   unchanged.
 - The "Copy page" and "Open in" buttons use the same raised, ringed style as
   the navbar buttons.
+- The Next.js guide has you run `cd my-app` once, before `shadcn init`,
+  instead of again in the start step.
 
 ### Fixed
 
+- Swap Panel and Snap Swap pass `amountText`, the amount exactly as typed, to
+  `onSwap` next to the parsed number, so values like `1.000000000000000001`
+  reach your swap code without rounding.
+- Snap Swap limit orders pass the chosen `expiry` (`"1h"`, `"1d"` or `"7d"`)
+  to `onSwap`. It was shown on the button but never sent.
+- Swap Panel: changing the pay token no longer changes the receive token you
+  picked or were shown, and `defaultReceive` equal to `defaultPay` no longer
+  puts the same token on both sides.
+- Swap Panel rejects amounts longer than 24 characters instead of cutting them
+  short, and "Minimum received" rounds down instead of up.
+- Swap Panel hides the quote refresh ring, and its "refreshes automatically"
+  label, when there is no `onRefreshQuote`. Retry after a failed load no
+  longer reopens the token picker, and the picker's tokens read as a list to
+  screen readers.
+- Snap Swap's token picker gets focus back after a loading or failed state
+  ends.
+- Trading Chart shows small prices with 4 significant digits (`0.00001234`
+  instead of `0.00`), gives Heikin Ashi its own toolbar icon, and keeps the
+  active-tool highlight inside its own chart when a page has several.
+- Snap Swap checks "Insufficient balance" on the exact typed amount at the
+  token's decimals, so an amount just above the balance is no longer accepted
+  after rounding. Swap Panel expands pasted scientific notation (`1.5e3`)
+  digit by digit instead of through a JavaScript number.
+- Swap Panel keeps the pay and receive tokens it shows when the `tokens` list
+  is reordered, for example by a price refresh.
+- Snap Swap: the custom slippage field takes keyboard input as soon as it
+  opens, and the token picker's close button has a visible focus ring.
+- Trading Chart: sub-cent prices show their digits on the price scale, Heikin
+  Ashi bars and the legend always agree, toolbar menus stay inside the card
+  and open upward when there is more room above, a brush stroke ends only on
+  the left mouse button, Screenshot is disabled while there is no data, Retry
+  keeps keyboard focus inside the chart, and a half-finished drawing is
+  cleared when the chart is recreated.
+- Snap Swap's balance check handles balances with many decimals or in
+  exponent form (`1e21`) without crashing or adding float digits.
+- Swap Panel no longer locks a side to the placeholder token when the list
+  starts with a single token.
+- Deposit Modal only confirms a copy for the address still shown, and Tab
+  skips controls hidden while loading or failed. Focus also moves to Close
+  when Refresh, Retry or the explorer link becomes unavailable, and form
+  fields inside `notice` join the Tab loop.
+- Trading Chart toolbar menus reposition when the card resizes (for example
+  fullscreen), and a zero close no longer hides small prices' decimals.
+- Wallet Card no longer shows `$0.00` while its balance is loading.
+- Swap Panel: tokens that arrive after the first render are picked up instead
+  of staying on "TOKEN"; pasted amounts like `1e-6` keep their value instead
+  of turning into `16`; tiny exchange rates no longer show as `0`; amounts
+  respect each token's `decimals` (so "Minimum received" never rounds up); a
+  custom slippage only applies on blur or Enter when valid; the limit price sent
+  to `onSwap` matches the one shown; the limit price and slippage are locked
+  while an order is pending; "Swapped" stays visible if quotes reload right
+  after a swap.
+- Swap Panel accessibility: Market/Limit are toggle buttons instead of tabs
+  without panels, the token list is a plain list of buttons, and the panel
+  behind the open token picker can't be reached.
+- Data states in the Web3 widgets are announced to screen readers through one
+  persistent status message.
+- The AI agents guide says the `registries` entry, not `components.json`
+  itself, is optional for the CLI.
 - Props tables now match the code for pill-card, mag-dock, perspective-grid,
   text-focus, pixel-image, wave-carousel and venue-selector (wrong defaults,
   missing props, and props that don't exist).

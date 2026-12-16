@@ -12,6 +12,7 @@ export const SITE_CONFIG = {
   github: "https://github.com/Shivam-Prajapati-59/Kick-UI",
   twitter: "https://x.com/Shivamp69_",
   twitterHandle: "@Shivamp69_",
+  linkedin: "https://www.linkedin.com/in/shivam-prajapati12/",
 } as const;
 
 /**

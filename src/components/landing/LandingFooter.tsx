@@ -18,6 +18,7 @@ const footerLinks = [
     links: [
       { label: "GitHub", href: SITE_CONFIG.github },
       { label: "X / Twitter", href: SITE_CONFIG.twitter },
+      { label: "LinkedIn", href: SITE_CONFIG.linkedin },
       { label: "Contribute", href: SITE_CONFIG.github },
     ],
   },

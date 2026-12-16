@@ -21,7 +21,8 @@ Kick UI is a shadcn-compatible registry of animated React components for onchain
 ## Install
 
 Install with the `@kick-ui` namespace. Kick UI is listed in the shadcn registry
-directory, so no setup is needed:
+directory, so any shadcn project installs with no registry setup. Starting from
+a new app? Run `npx shadcn@latest init -d` once to create `components.json`:
 
 ```bash
 npx shadcn@latest add @kick-ui/pill-button
@@ -57,7 +58,7 @@ Browse live previews and copy-paste install commands at
 Kick UI is a shadcn-compatible registry, so it works with the official
 [shadcn MCP server](https://ui.shadcn.com/docs/mcp). The MCP server reads
 registries from your project's `components.json`; add Kick UI there so agents
-can find it by namespace (optional — the CLI needs no setup):
+can find it by namespace (optional — the CLI needs no registries entry):
 
 ```jsonc
 // components.json

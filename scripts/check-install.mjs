@@ -154,6 +154,11 @@ function prepareDemos(appDir) {
   const demosDir = path.join(appDir, "src", "demos");
   const pagesDir = path.join(appDir, "src", "app", "e2e");
   fs.mkdirSync(demosDir, { recursive: true });
+  fs.cpSync(
+    path.join(root, "src", "demos", "shared"),
+    path.join(demosDir, "shared"),
+    { recursive: true },
+  );
 
   for (const item of items) {
     const source = fs.readFileSync(

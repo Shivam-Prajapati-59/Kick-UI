@@ -39,6 +39,8 @@ interface CliInstallationProps {
   slug: string;
   title: string;
   dependencies: string[];
+  /** Route the template installs, shown as a hint on the v0 link */
+  previewPath?: string;
   /** Additional CSS classes */
   className?: string;
 }
@@ -51,6 +53,7 @@ export default function CliInstallation({
   slug,
   title,
   dependencies,
+  previewPath,
   className,
 }: CliInstallationProps) {
   const { resolvedTheme } = useTheme();
@@ -160,19 +163,37 @@ export default function CliInstallation({
             align="end"
             className="motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100 motion-reduce:data-[side=bottom]:slide-in-from-top-0 motion-reduce:data-[side=left]:slide-in-from-right-0 motion-reduce:data-[side=right]:slide-in-from-left-0 motion-reduce:data-[side=top]:slide-in-from-bottom-0 w-56 rounded-(--kick-radius) duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[state=closed]:duration-150"
           >
-            {getAiLinks(slug, title).map(
-              ({ label, href, icon: Icon, iconClassName }) => (
+            {getAiLinks(slug, title, previewPath).map(
+              ({ label, href, icon: Icon, iconClassName, hint }) => (
                 <DropdownMenuItem
                   key={label}
                   asChild
-                  className="cursor-pointer rounded-[calc(var(--kick-radius)-5px)] py-2"
+                  className={cn(
+                    "cursor-pointer rounded-[calc(var(--kick-radius)-5px)] py-2",
+                    hint && "items-start",
+                  )}
                 >
                   <a href={href} target="_blank" rel="noopener noreferrer">
-                    <Icon aria-hidden="true" className={iconClassName} />
-                    {label}
+                    <Icon
+                      aria-hidden="true"
+                      className={cn(iconClassName, hint && "mt-0.5")}
+                    />
+                    {hint ? (
+                      <span className="flex flex-col">
+                        <span className="text-sm">{label}</span>
+                        <span className="text-muted-foreground text-xs">
+                          {hint}
+                        </span>
+                      </span>
+                    ) : (
+                      label
+                    )}
                     <ArrowUpRight
                       aria-hidden="true"
-                      className="text-muted-foreground ml-auto size-3.5"
+                      className={cn(
+                        "text-muted-foreground ml-auto size-3.5",
+                        hint && "mt-0.5",
+                      )}
                     />
                   </a>
                 </DropdownMenuItem>

@@ -1,377 +1,69 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TimeframeTabs } from "@/components/ui/timeframe-tabs";
 import {
-  AreaSeries,
-  BarSeries,
-  CandlestickSeries,
   HistogramSeries,
-  LineSeries,
   LineStyle,
   PriceScaleMode,
   createChart,
-  type AutoscaleInfoProvider,
   type CandlestickData,
   type HistogramData,
   type IChartApi,
   type ISeriesApi,
-  type LineData,
-  type MouseEventParams,
-  type SeriesPartialOptionsMap,
   type SeriesType,
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
-import {
-  Activity,
-  AreaChart,
-  BarChart3,
-  Brush,
-  Camera,
-  CandlestickChart,
-  ChartCandlestick,
-  Check,
-  Circle,
-  Eraser,
-  LineChart,
-  Maximize2,
-  Minimize2,
-  Minus,
-  MousePointer2,
-  MoveVertical,
-  Percent,
-  RotateCcw,
-  Square,
-  Trash2,
-  TrendingUp,
-  Undo2,
-  type LucideIcon,
-} from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 import {
-  DRAW_COLOR,
   hitTestDrawing,
   type Drawing,
   type DrawingAnchor,
   type DrawingTool,
 } from "./drawings";
 import { DrawingsPrimitive } from "./drawings-primitive";
-import { bollinger, ema, heikinAshi, macd, rsi, sma, vwap } from "./indicators";
 import { TIMEFRAMES } from "./market-data";
+import {
+  DrawingRail,
+  OhlcRow,
+  PairPrice,
+  SKELETON,
+} from "./trading-chart-parts";
+import { attachDrawingHandlers } from "./trading-chart-pointer";
+import {
+  createIndicatorSeries,
+  createMainSeries,
+  indicatorLines,
+  mainSeriesStyle,
+  useCandleSync,
+} from "./trading-chart-series";
+import {
+  ChartToolbar,
+  useChartMenus,
+  useFullscreen,
+} from "./trading-chart-toolbar";
+import {
+  AXIS_TEXT_COLOR,
+  GRID_COLOR,
+  INDICATORS,
+  hollowCandleData,
+  lineDataFromValues,
+  macdBars,
+  newestHeikinAshi,
+  type ChartType,
+  type IndicatorId,
+  type OhlcLegend,
+  type TradingFeedStatus,
+} from "./trading-chart-utils";
 
-export type { Drawing, DrawingAnchor, DrawingTool };
-export type { UTCTimestamp };
+export type { ChartType, Drawing, DrawingAnchor, DrawingTool, IndicatorId };
+export type { TradingFeedStatus, UTCTimestamp };
 
 export interface TradingChartTimeframe {
   id: string;
   label: string;
-}
-
-export type TradingFeedStatus = "live" | "connecting" | "simulated";
-
-export type ChartType =
-  "candles" | "hollow" | "bars" | "line" | "area" | "heikinAshi";
-
-export type IndicatorId =
-  "ma20" | "ema50" | "bollinger" | "vwap" | "rsi" | "macd";
-
-interface IndicatorDef {
-  id: IndicatorId;
-  label: string;
-  /** Renders on the main pane, or in its own sub-pane. */
-  pane: "main" | "sub";
-}
-
-const INDICATORS: IndicatorDef[] = [
-  { id: "ma20", label: "MA 20", pane: "main" },
-  { id: "ema50", label: "EMA 50", pane: "main" },
-  { id: "bollinger", label: "Bollinger Bands", pane: "main" },
-  { id: "vwap", label: "VWAP", pane: "main" },
-  { id: "rsi", label: "RSI 14", pane: "sub" },
-  { id: "macd", label: "MACD 12/26/9", pane: "sub" },
-];
-
-const CHART_TYPES: { id: ChartType; label: string }[] = [
-  { id: "candles", label: "Candles" },
-  { id: "hollow", label: "Hollow candles" },
-  { id: "bars", label: "Bars" },
-  { id: "line", label: "Line" },
-  { id: "area", label: "Area" },
-  { id: "heikinAshi", label: "Heikin Ashi" },
-];
-
-const CHART_TYPE_ICONS: Record<ChartType, LucideIcon> = {
-  candles: CandlestickChart,
-  hollow: Circle,
-  bars: BarChart3,
-  line: LineChart,
-  area: AreaChart,
-  heikinAshi: ChartCandlestick,
-};
-
-const INDICATOR_COLORS: Record<IndicatorId, string> = {
-  ma20: "#2563eb",
-  ema50: "#d97706",
-  bollinger: "#7c3aed",
-  vwap: "#db2777",
-  rsi: "#059669",
-  macd: "#4f46e5",
-};
-
-const BOLLINGER_MIDDLE_COLOR = "#94a3b8";
-const MACD_SIGNAL_COLOR = "#d97706";
-const MACD_UP = "rgba(5, 150, 105, 0.55)";
-const MACD_DOWN = "rgba(220, 38, 38, 0.55)";
-
-// Indicator lines stay quiet: no last-value badge or price line per series.
-const INDICATOR_LINE = {
-  lineWidth: 1,
-  priceLineVisible: false,
-  lastValueVisible: false,
-  crosshairMarkerVisible: false,
-} as const;
-
-/** Translucent fill from a hex colour; other formats pass through. */
-function fade(color: string, alpha: string) {
-  return /^#[0-9a-f]{6}$/i.test(color) ? `${color}${alpha}` : color;
-}
-
-/** MACD histogram bars take the sign colour. */
-function macdBars(values: number[], times: UTCTimestamp[]) {
-  return lineDataFromValues(values, times).map((point) => ({
-    ...point,
-    color: point.value >= 0 ? MACD_UP : MACD_DOWN,
-  }));
-}
-const RSI_LOWER = 30;
-const RSI_UPPER = 70;
-// Sub-panes share the height with the price pane (stretch 1) and volume (0.25).
-const SUB_PANE_STRETCH = 0.3;
-// Heikin Ashi opens depend on earlier bars; this many settle a bar.
-const HEIKIN_TAIL = 60;
-const heikinAshiTail = (
-  candles: CandlestickData<UTCTimestamp>[],
-  count: number,
-) => heikinAshi(candles.slice(-(HEIKIN_TAIL + count - 1))).slice(-count);
-const newestHeikinAshi = (candles: CandlestickData<UTCTimestamp>[]) =>
-  heikinAshiTail(candles, 1).at(-1);
-
-/** Index of the first entry at or after `time`, searched from the newest. */
-function indexSince(data: { time: UTCTimestamp }[], time: UTCTimestamp) {
-  let index = data.length;
-  while (index > 0 && data[index - 1].time >= time) index -= 1;
-  return index;
-}
-const MA20_PERIOD = 20;
-const EMA50_PERIOD = 50;
-const BOLLINGER_PERIOD = 20;
-const BOLLINGER_MULT = 2;
-const MACD_FAST = 12;
-const MACD_SLOW = 26;
-const MACD_SIGNAL = 9;
-const RSI_PERIOD = 14;
-
-/** Map computed indicator values onto chart time points, skipping warmup NaNs. */
-function lineDataFromValues(
-  values: number[],
-  times: UTCTimestamp[],
-): LineData<UTCTimestamp>[] {
-  const data: LineData<UTCTimestamp>[] = [];
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index];
-    if (Number.isNaN(value)) continue;
-    data.push({ time: times[index], value });
-  }
-  return data;
-}
-
-function hollowCandleData(
-  candles: CandlestickData<UTCTimestamp>[],
-  upColor: string,
-  downColor: string,
-) {
-  return candles.map((candle, index) => {
-    const previousClose = candles[index - 1]?.close ?? candle.open;
-    const color = candle.close >= previousClose ? upColor : downColor;
-    return {
-      ...candle,
-      color: candle.close < candle.open ? color : "transparent",
-      borderColor: color,
-      wickColor: color,
-    };
-  });
-}
-
-/** Colour options per chart type, shared by series creation and colour changes. */
-function mainSeriesStyle(
-  type: ChartType,
-  upColor: string,
-  downColor: string,
-): SeriesPartialOptionsMap[SeriesType] {
-  switch (type) {
-    case "candles":
-    case "heikinAshi":
-      return {
-        upColor,
-        downColor,
-        wickUpColor: upColor,
-        wickDownColor: downColor,
-        borderVisible: false,
-      };
-    case "hollow":
-      // Hollow candles: transparent body, visible border + wick.
-      return {
-        upColor: "transparent",
-        downColor: "transparent",
-        wickUpColor: upColor,
-        wickDownColor: downColor,
-        borderVisible: true,
-        borderUpColor: upColor,
-        borderDownColor: downColor,
-      };
-    case "bars":
-      return { upColor, downColor };
-    case "line":
-      return { color: upColor, lineWidth: 2 };
-    case "area":
-      return {
-        topColor: fade(upColor, "47"),
-        bottomColor: fade(upColor, "00"),
-        lineColor: upColor,
-        lineWidth: 2,
-      };
-  }
-}
-
-function createMainSeries(
-  chart: IChartApi,
-  type: ChartType,
-  upColor: string,
-  downColor: string,
-): ISeriesApi<SeriesType, Time> {
-  const definition =
-    type === "bars"
-      ? BarSeries
-      : type === "line"
-        ? LineSeries
-        : type === "area"
-          ? AreaSeries
-          : CandlestickSeries;
-  return chart.addSeries<SeriesType>(
-    definition,
-    mainSeriesStyle(type, upColor, downColor),
-  );
-}
-
-/** Output lines of one indicator, in the order of the series they feed. */
-function indicatorLines(
-  id: IndicatorId,
-  candles: CandlestickData<UTCTimestamp>[],
-  volumes: HistogramData<UTCTimestamp>[] | undefined,
-): number[][] {
-  const closes = candles.map((candle) => candle.close);
-  switch (id) {
-    case "ma20":
-      return [sma(closes, MA20_PERIOD)];
-    case "ema50":
-      return [ema(closes, EMA50_PERIOD)];
-    case "bollinger": {
-      const bands = bollinger(closes, BOLLINGER_PERIOD, BOLLINGER_MULT);
-      return [bands.upper, bands.middle, bands.lower];
-    }
-    case "vwap":
-      return [vwap(candles, volumes)];
-    case "rsi":
-      return [rsi(closes, RSI_PERIOD)];
-    case "macd": {
-      const result = macd(closes, MACD_FAST, MACD_SLOW, MACD_SIGNAL);
-      return [result.macd, result.signal, result.histogram];
-    }
-  }
-}
-
-/** Adds an indicator's empty series; the sync effect writes their data. */
-function createIndicatorSeries(
-  chart: IChartApi,
-  id: IndicatorId,
-): ISeriesApi<SeriesType, Time>[] {
-  const addLine = (color: string, paneIndex?: number) =>
-    chart.addSeries(LineSeries, { ...INDICATOR_LINE, color }, paneIndex);
-  const addPane = () => {
-    const pane = chart.addPane();
-    pane.setStretchFactor(SUB_PANE_STRETCH);
-    return pane.paneIndex();
-  };
-  switch (id) {
-    case "ma20":
-    case "ema50":
-    case "vwap":
-      return [addLine(INDICATOR_COLORS[id])];
-    case "bollinger":
-      return [
-        addLine(INDICATOR_COLORS.bollinger),
-        addLine(BOLLINGER_MIDDLE_COLOR),
-        addLine(INDICATOR_COLORS.bollinger),
-      ];
-    case "rsi": {
-      const series = addLine(INDICATOR_COLORS.rsi, addPane());
-      // Keep both guide levels in view even when the line stays inside them.
-      const keepGuideLevels: AutoscaleInfoProvider = (base) => {
-        const range = base()?.priceRange;
-        return {
-          priceRange: {
-            minValue: Math.min(range?.minValue ?? RSI_LOWER, RSI_LOWER),
-            maxValue: Math.max(range?.maxValue ?? RSI_UPPER, RSI_UPPER),
-          },
-        };
-      };
-      series.applyOptions({ autoscaleInfoProvider: keepGuideLevels });
-      for (const price of [RSI_LOWER, RSI_UPPER]) {
-        series.createPriceLine({
-          price,
-          color: INDICATOR_COLORS.rsi,
-          lineStyle: LineStyle.Dashed,
-        });
-      }
-      return [series];
-    }
-    case "macd": {
-      const index = addPane();
-      // Added first so the lines draw over the histogram.
-      const histogram = chart.addSeries(
-        HistogramSeries,
-        { priceLineVisible: false, lastValueVisible: false },
-        index,
-      );
-      return [
-        addLine(INDICATOR_COLORS.macd, index),
-        addLine(MACD_SIGNAL_COLOR, index),
-        histogram,
-      ];
-    }
-  }
-}
-
-function pointToAnchor(
-  chart: IChartApi,
-  series: ISeriesApi<SeriesType, Time>,
-  point: { x: number; y: number },
-): DrawingAnchor | null {
-  const time = chart.timeScale().coordinateToTime(point.x);
-  const price = series.coordinateToPrice(point.y);
-  if (typeof time !== "number" || price == null) return null;
-  return { time: time as UTCTimestamp, price: Number(price) };
 }
 
 export interface TradingChartProps {
@@ -408,6 +100,10 @@ export interface TradingChartProps {
    * (e.g. for static datasets).
    */
   feedStatus?: TradingFeedStatus;
+  /** Data state. Defaults to "ready". */
+  status?: "ready" | "loading" | "failed";
+  /** Shown as a Retry button in the failed state, only when passed. */
+  onRetry?: () => void;
   /** Show the drawing-tools rail. @default true */
   showDrawingTools?: boolean;
   /** Controlled drawings. */
@@ -442,45 +138,18 @@ export interface TradingChartProps {
   className?: string;
 }
 
-const DRAW_TOOLS: { id: DrawingTool; label: string; icon: LucideIcon }[] = [
-  { id: "cursor", label: "Pan", icon: MousePointer2 },
-  { id: "trend", label: "Trend line", icon: TrendingUp },
-  { id: "horizontal", label: "Horizontal line", icon: Minus },
-  { id: "vertical", label: "Vertical line", icon: MoveVertical },
-  { id: "rectangle", label: "Rectangle", icon: Square },
-  { id: "fib", label: "Fib retracement", icon: Percent },
-  { id: "brush", label: "Brush (drag to draw)", icon: Brush },
-  { id: "eraser", label: "Eraser (click a drawing to delete)", icon: Eraser },
-];
+// Stands in for prices and volume while there are no candles.
+const PLACEHOLDER = 10_000;
 
-const subscribeNever = () => () => {};
-
-const GRID_COLOR = "rgba(140, 160, 190, 0.12)";
-const AXIS_TEXT_COLOR = "#8da1b9";
-const UP_TEXT = "text-emerald-400";
-const DOWN_TEXT = "text-red-400";
-
-interface OhlcLegend {
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number | null;
-  time: UTCTimestamp;
-}
-
-// A wrapped toolbar can leave a trigger near the card's left edge, where a
-// right-aligned menu would be clipped.
-function keepMenuInCard(menu: HTMLDivElement | null) {
-  const card = menu?.closest("[data-chart-card]");
-  if (!menu || !card) return;
-  const cardRect = card.getBoundingClientRect();
-  const menuRect = menu.getBoundingClientRect();
-  menu.style.maxHeight = `${Math.max(96, cardRect.bottom - menuRect.top - 8)}px`;
-  if (menuRect.left < cardRect.left) {
-    menu.style.left = "0";
-    menu.style.right = "auto";
-  }
+// Zero closes are skipped so they cannot hide smaller nonzero prices.
+function chartPricePrecision(candles: CandlestickData<UTCTimestamp>[]) {
+  const smallest = candles.reduce((min, candle) => {
+    const price = Math.abs(candle.close);
+    return price > 0 ? Math.min(min, price) : min;
+  }, Infinity);
+  return smallest < 1
+    ? Math.min(12, Math.max(4, Math.ceil(-Math.log10(smallest)) + 3))
+    : 2;
 }
 
 export function TradingChart({
@@ -497,6 +166,8 @@ export function TradingChart({
   defaultTimeframe,
   onTimeframeChange,
   feedStatus,
+  status = "ready",
+  onRetry,
   showDrawingTools = true,
   drawings: controlledDrawings,
   defaultDrawings,
@@ -533,9 +204,6 @@ export function TradingChart({
   const syncKeyRef = useRef<string | undefined>(undefined);
   const syncLenRef = useRef(0);
   const syncTimeRef = useRef<UTCTimestamp | null>(null);
-  // Volumes can run ahead of or behind the candles, so they keep their own mark.
-  const syncVolumeTimeRef = useRef<UTCTimestamp | null>(null);
-  const syncVolumeSnapshotRef = useRef<HistogramData<UTCTimestamp>[]>([]);
   const hollowColorsRef = useRef({ upColor, downColor });
   const updateDrawingsRef = useRef<
     (fn: (prev: Drawing[]) => Drawing[]) => void
@@ -557,20 +225,10 @@ export function TradingChart({
     defaultIndicators ?? [],
   );
   const [logScale, setLogScale] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [fullscreenFailed, setFullscreenFailed] = useState(false);
-  const canFullscreen = useSyncExternalStore(
-    subscribeNever,
-    () => Boolean(document.fullscreenEnabled),
-    () => false,
-  );
-  const [openMenu, setOpenMenu] = useState<"chartType" | "indicators" | null>(
-    null,
-  );
-  if (!showChartToolbar && openMenu !== null) setOpenMenu(null);
-  const visibleOpenMenu = showChartToolbar ? openMenu : null;
-  const chartTypeMenuRef = useRef<HTMLDivElement>(null);
-  const indicatorsMenuRef = useRef<HTMLDivElement>(null);
+  const menus = useChartMenus(showChartToolbar);
+  const fullscreen = useFullscreen(chartCardRef);
+  const isFullscreen = fullscreen.active;
+  const { visibleOpenMenu, closeMenu } = menus;
 
   const drawings = controlledDrawings ?? internalDrawings;
   const timeframeId = activeTimeframe ?? internalTf;
@@ -581,6 +239,14 @@ export function TradingChart({
   );
   const hasVolumes = volumes !== undefined && volumes.length > 0;
   const hasCandles = candles.length > 0;
+  const loading = status === "loading";
+  const failed = status === "failed";
+  const empty = status === "ready" && !hasCandles;
+  // The plot and figures keep their space, unseen, so nothing shifts.
+  const showData = status === "ready" && hasCandles;
+
+  // Changes only when the precision does, so the colour effect ignores ticks.
+  const precision = useMemo(() => chartPricePrecision(candles), [candles]);
 
   // Timestamp → row index, shared by the hover handler and the legend.
   const candleIndex = useMemo(
@@ -699,6 +365,7 @@ export function TradingChart({
   }, []);
 
   const takeScreenshot = useCallback(() => {
+    if (!showData) return;
     const chart = chartApiRef.current;
     if (!chart) return;
     // The top layer holds the drawings.
@@ -707,52 +374,12 @@ export function TradingChart({
     link.download = `${symbol}-${timeframeId}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
-  }, [symbol, timeframeId]);
-
-  const toggleFullscreen = useCallback(() => {
-    const el = chartCardRef.current;
-    if (!el) return;
-    setFullscreenFailed(false);
-    // Only exit a session this card owns; a fullscreen host keeps its own.
-    const request =
-      document.fullscreenElement === el
-        ? document.exitFullscreen()
-        : el.requestFullscreen();
-    request.catch(() => setFullscreenFailed(true));
-  }, []);
-
-  /** Closes the open toolbar menu and hands focus back to its trigger. */
-  const closeMenu = useCallback(() => {
-    const root =
-      visibleOpenMenu === "chartType" ? chartTypeMenuRef : indicatorsMenuRef;
-    root.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus();
-    setOpenMenu(null);
-  }, [visibleOpenMenu]);
-
-  const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    // Tab then moves on from the trigger.
-    if (event.key === "Tab") {
-      closeMenu();
-      return;
-    }
-    const items = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
-    );
-    const current = items.indexOf(document.activeElement as HTMLElement);
-    let next: number;
-    if (event.key === "ArrowDown") next = current + 1;
-    else if (event.key === "ArrowUp") next = current - 1;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = items.length - 1;
-    else return;
-    event.preventDefault();
-    items[(next + items.length) % items.length]?.focus();
-  };
+  }, [showData, symbol, timeframeId]);
 
   /* ---- chart setup (rebuilt when the dataset identity changes) ---- */
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !hasCandles) return;
 
     // A rebuilt chart invalidates the hovered bar of the previous one.
     setHoveredTime(null);
@@ -795,6 +422,7 @@ export function TradingChart({
       activeChartType,
       upColor,
       downColor,
+      precision,
     );
     let volumeSeries: ISeriesApi<"Histogram"> | null = null;
     if (hasVolumes) {
@@ -813,171 +441,18 @@ export function TradingChart({
     chartApiRef.current = chart;
     plugin.setDrawings(drawingsRef.current);
 
-    const handleDrawClick = (param: MouseEventParams) => {
-      const activeTool = toolRef.current;
-      if (activeTool === "cursor" || activeTool === "brush") return;
-      if (!param.point || param.paneIndex !== 0) return;
-      if (activeTool === "eraser") {
-        eraseAt(param.point);
-        return;
-      }
-      const anchor = pointToAnchor(chart, mainSeries, param.point);
-      if (!anchor) return;
-      if (activeTool === "horizontal") {
-        commitDrawing({
-          id: drawingIdRef.current,
-          kind: "horizontal",
-          price: anchor.price,
-          color: DRAW_COLOR,
-        });
-        return;
-      }
-      if (activeTool === "vertical") {
-        commitDrawing({
-          id: drawingIdRef.current,
-          kind: "vertical",
-          time: anchor.time,
-          color: DRAW_COLOR,
-        });
-        return;
-      }
-      const pending = pendingRef.current;
-      if (!pending) {
-        pendingRef.current = anchor;
-        setPlacing(true);
-        return;
-      }
-      pendingRef.current = null;
-      setPlacing(false);
-      plugin.setPreview(null);
-      const id = drawingIdRef.current;
-      if (activeTool === "trend") {
-        commitDrawing({
-          id,
-          kind: "trend",
-          p1: pending,
-          p2: anchor,
-          color: DRAW_COLOR,
-        });
-      } else if (activeTool === "rectangle") {
-        commitDrawing({
-          id,
-          kind: "rectangle",
-          p1: pending,
-          p2: anchor,
-          color: DRAW_COLOR,
-        });
-      } else {
-        commitDrawing({
-          id,
-          kind: "fib",
-          p1: pending,
-          p2: anchor,
-          color: DRAW_COLOR,
-        });
-      }
-    };
-    chart.subscribeClick(handleDrawClick);
-
-    const handleCrosshair = (param: MouseEventParams) => {
-      const activeTool = toolRef.current;
-      const onMainPane = param.point != null && param.paneIndex === 0;
-      const anchor =
-        onMainPane && param.point
-          ? pointToAnchor(chart, mainSeries, param.point)
-          : null;
-      lastAnchorRef.current = anchor;
-
-      // In-progress drawing preview.
-      if (
-        (activeTool === "trend" ||
-          activeTool === "rectangle" ||
-          activeTool === "fib") &&
-        pendingRef.current &&
-        anchor
-      ) {
-        const pending = pendingRef.current;
-        const id = -1;
-        if (activeTool === "trend") {
-          plugin.setPreview({
-            id,
-            kind: "trend",
-            p1: pending,
-            p2: anchor,
-            color: DRAW_COLOR,
-          });
-        } else if (activeTool === "rectangle") {
-          plugin.setPreview({
-            id,
-            kind: "rectangle",
-            p1: pending,
-            p2: anchor,
-            color: DRAW_COLOR,
-          });
-        } else {
-          plugin.setPreview({
-            id,
-            kind: "fib",
-            p1: pending,
-            p2: anchor,
-            color: DRAW_COLOR,
-          });
-        }
-      } else if (activeTool === "brush") {
-        const stroke = brushStrokeRef.current;
-        if (brushDownRef.current && anchor) {
-          const next = stroke ? [...stroke, anchor] : [anchor];
-          brushStrokeRef.current = next;
-          plugin.setPreview({
-            id: -1,
-            kind: "brush",
-            points: next,
-            color: DRAW_COLOR,
-          });
-        }
-      } else if (!pendingRef.current) {
-        plugin.setPreview(null);
-      }
-
-      // Only the time is kept: the legend reads that bar from the latest data.
-      setHoveredTime((param.time as UTCTimestamp | undefined) ?? null);
-    };
-    chart.subscribeCrosshairMove(handleCrosshair);
-
-    // Brush uses press-and-drag: native buttons track the gesture, chart
-    // events supply the coordinates so no pixel math is needed.
-    const element = chart.chartElement();
-    const handleMouseDown = (event: MouseEvent) => {
-      if (toolRef.current !== "brush" || event.button !== 0) return;
-      brushDownRef.current = true;
-      const start = lastAnchorRef.current;
-      if (start && !brushStrokeRef.current) {
-        brushStrokeRef.current = [start];
-        plugin.setPreview({
-          id: -1,
-          kind: "brush",
-          points: [start],
-          color: DRAW_COLOR,
-        });
-      }
-    };
-    const handleMouseUp = () => {
-      if (toolRef.current !== "brush" || !brushDownRef.current) return;
-      brushDownRef.current = false;
-      const stroke = brushStrokeRef.current;
-      brushStrokeRef.current = null;
-      plugin.setPreview(null);
-      if (stroke && stroke.length > 1) {
-        commitDrawing({
-          id: drawingIdRef.current,
-          kind: "brush",
-          points: stroke,
-          color: DRAW_COLOR,
-        });
-      }
-    };
-    element.addEventListener("mousedown", handleMouseDown);
-    window.addEventListener("mouseup", handleMouseUp);
+    const detachDrawing = attachDrawingHandlers(chart, mainSeries, plugin, {
+      toolRef,
+      pendingRef,
+      lastAnchorRef,
+      brushDownRef,
+      brushStrokeRef,
+      drawingIdRef,
+      setPlacing,
+      setHoveredTime,
+      eraseAt,
+      commitDrawing,
+    });
 
     candleRef.current = mainSeries;
     volumeRef.current = volumeSeries;
@@ -1002,10 +477,12 @@ export function TradingChart({
 
     return () => {
       observer.disconnect();
-      element.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mouseup", handleMouseUp);
-      chart.unsubscribeCrosshairMove(handleCrosshair);
-      chart.unsubscribeClick(handleDrawClick);
+      detachDrawing();
+      pendingRef.current = null;
+      lastAnchorRef.current = null;
+      brushDownRef.current = false;
+      brushStrokeRef.current = null;
+      setPlacing(false);
       chart.remove();
       candleRef.current = null;
       volumeRef.current = null;
@@ -1016,97 +493,13 @@ export function TradingChart({
   }, [dataKey, hasVolumes, hasCandles, activeChartType]);
 
   /* ---- data sync: full resync on identity change, else update new bars ---- */
-  useEffect(() => {
-    const candleApi = candleRef.current;
-    const volumeApi = volumeRef.current;
-    const chart = chartApiRef.current;
-    if (!candleApi || candles.length === 0) return;
-    const last = candles[candles.length - 1];
-    const syncedTime = syncTimeRef.current;
-    const full =
-      syncedTime === null || // nothing in this chart instance yet
-      dataKey !== syncKeyRef.current ||
-      candles.length < syncLenRef.current ||
-      last.time < syncedTime;
-    if (full) {
-      const times = candles.map((candle) => candle.time);
-      const closes = candles.map((candle) => candle.close);
-      candleApi.setData(
-        activeChartType === "line" || activeChartType === "area"
-          ? lineDataFromValues(closes, times)
-          : activeChartType === "heikinAshi"
-            ? heikinAshi(candles)
-            : activeChartType === "hollow"
-              ? hollowCandleData(candles, upColor, downColor)
-              : candles,
-      );
-      if (volumeApi) volumeApi.setData(volumes ?? []);
-      chart?.timeScale().fitContent();
-    } else {
-      // Only the last synced bar and newer ones are touched, so pan and zoom
-      // survive.
-      const fresh = candles.slice(indexSince(candles, syncedTime));
-      const bars =
-        activeChartType === "line" || activeChartType === "area"
-          ? fresh.map(({ time, close }) => ({ time, value: close }))
-          : activeChartType === "heikinAshi"
-            ? heikinAshiTail(candles, fresh.length)
-            : activeChartType === "hollow"
-              ? hollowCandleData(
-                  candles.slice(
-                    Math.max(0, indexSince(candles, syncedTime) - 1),
-                  ),
-                  upColor,
-                  downColor,
-                ).slice(indexSince(candles, syncedTime) > 0 ? 1 : 0)
-              : fresh;
-      for (const bar of bars) candleApi.update(bar);
-      if (volumeApi && volumes && volumes.length > 0) {
-        const volumeTime = volumes[volumes.length - 1].time;
-        const syncedVolume = syncVolumeTimeRef.current;
-        const lastSyncedIndex =
-          syncedVolume === null
-            ? -1
-            : volumes.findIndex((volume) => volume.time === syncedVolume);
-        const prefixChanged = volumes.some((volume, index) => {
-          if (index >= lastSyncedIndex) return false;
-          const previous = syncVolumeSnapshotRef.current[index];
-          return (
-            !previous ||
-            previous.time !== volume.time ||
-            previous.value !== volume.value ||
-            previous.color !== volume.color
-          );
-        });
-        if (
-          syncedVolume === null ||
-          volumeTime < syncedVolume ||
-          lastSyncedIndex < 0 ||
-          prefixChanged
-        ) {
-          // Nothing synced in this chart instance, or the snapshot went
-          // backwards; replace the series so it never ends past the snapshot.
-          volumeApi.setData(volumes);
-        } else {
-          for (const volume of volumes.slice(
-            indexSince(volumes, syncedVolume),
-          )) {
-            volumeApi.update(volume);
-          }
-        }
-        // Only mark the snapshot once the series holds it.
-        syncVolumeTimeRef.current = volumeTime;
-        syncVolumeSnapshotRef.current = volumes;
-      }
-    }
-    syncKeyRef.current = dataKey;
-    syncLenRef.current = candles.length;
-    syncTimeRef.current = last.time;
-    if (full) {
-      syncVolumeTimeRef.current = volumes?.at(-1)?.time ?? null;
-      syncVolumeSnapshotRef.current = volumes ?? [];
-    }
-  }, [
+  useCandleSync({
+    chartApiRef,
+    candleRef,
+    volumeRef,
+    syncKeyRef,
+    syncLenRef,
+    syncTimeRef,
     candles,
     volumes,
     dataKey,
@@ -1114,7 +507,7 @@ export function TradingChart({
     activeChartType,
     upColor,
     downColor,
-  ]);
+  });
 
   /* ---- keep the canvas primitive in sync with drawing state ---- */
   useEffect(() => {
@@ -1132,9 +525,11 @@ export function TradingChart({
       if (series) series.setData(hollowCandleData(candles, upColor, downColor));
     }
     candleRef.current?.applyOptions(
-      mainSeriesStyle(activeChartType, upColor, downColor),
+      mainSeriesStyle(activeChartType, upColor, downColor, precision),
     );
-  }, [upColor, downColor, activeChartType, candles]);
+    // Reads the latest candles without re-running on every tick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upColor, downColor, activeChartType, precision]);
 
   /* ---- price lines follow the prop, and are redrawn after a rebuild ---- */
   useEffect(() => {
@@ -1207,18 +602,6 @@ export function TradingChart({
     });
   }, [logScale, dataKey, hasVolumes, hasCandles, activeChartType]);
 
-  /* ---- track whether this card is the fullscreen element ---- */
-  useEffect(() => {
-    const onFullscreenChange = () => {
-      const card = chartCardRef.current;
-      setIsFullscreen(card !== null && document.fullscreenElement === card);
-      setFullscreenFailed(false);
-    };
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () =>
-      document.removeEventListener("fullscreenchange", onFullscreenChange);
-  }, []);
-
   /* ---- drawing tools lock pan/zoom so placement clicks don't move the chart ---- */
   useEffect(() => {
     const panning = tool === "cursor";
@@ -1254,31 +637,6 @@ export function TradingChart({
     return () => window.removeEventListener("keydown", onKey);
   }, [visibleOpenMenu, closeMenu]);
 
-  /* ---- an opened menu takes focus ---- */
-  useEffect(() => {
-    if (visibleOpenMenu === null) return;
-    const root =
-      visibleOpenMenu === "chartType" ? chartTypeMenuRef : indicatorsMenuRef;
-    root.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
-  }, [visibleOpenMenu]);
-
-  /* ---- close popovers on outside click ---- */
-  useEffect(() => {
-    if (visibleOpenMenu === null) return;
-    const onPointerDown = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (
-        chartTypeMenuRef.current?.contains(target) ||
-        indicatorsMenuRef.current?.contains(target)
-      ) {
-        return;
-      }
-      setOpenMenu(null);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [visibleOpenMenu]);
-
   const lastCandle = candles[candles.length - 1];
   // The hovered bar, or the newest one when nothing valid is hovered.
   const legendRow =
@@ -1297,35 +655,32 @@ export function TradingChart({
     () => volumeIndex.get(legendCandle?.time as UTCTimestamp) ?? null,
     [volumeIndex, legendCandle],
   );
+  // Stand-in figures hold the header and legend at full size before data.
   const shown: OhlcLegend = {
-    open: legendCandle?.open ?? 0,
-    high: legendCandle?.high ?? 0,
-    low: legendCandle?.low ?? 0,
-    close: legendCandle?.close ?? 0,
-    volume: legendVolume,
+    open: legendCandle?.open ?? PLACEHOLDER,
+    high: legendCandle?.high ?? PLACEHOLDER,
+    low: legendCandle?.low ?? PLACEHOLDER,
+    close: legendCandle?.close ?? PLACEHOLDER,
+    volume: hasCandles ? legendVolume : hasVolumes ? PLACEHOLDER : null,
     time: legendCandle?.time ?? (0 as UTCTimestamp),
   };
   const shownIndex = candleIndex.get(shown.time) ?? -1;
-  const firstOpen = candles[0]?.open ?? 0;
-  const lastClose = lastCandle?.close ?? 0;
+  const firstOpen = candles[0]?.open ?? PLACEHOLDER;
+  const lastClose = lastCandle?.close ?? PLACEHOLDER;
   const change = lastClose - firstOpen;
   const changePct = firstOpen !== 0 ? (change / firstOpen) * 100 : 0;
-  const up = change >= 0;
-  const barUp = shown.close >= shown.open;
-  const barColor = barUp ? UP_TEXT : DOWN_TEXT;
   const activeLabel =
     timeframes.find((timeframe) => timeframe.id === timeframeId)?.label ??
     timeframeId;
-  const ChartTypeIcon = CHART_TYPE_ICONS[activeChartType];
-
-  if (!hasCandles) return null;
 
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
         ref={chartCardRef}
         data-chart-card
-        initial={{ opacity: 0, y: 12 }}
+        tabIndex={-1}
+        // A skeleton mounts as is, so server HTML already shows it.
+        initial={loading ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
         className={cn(
@@ -1335,231 +690,34 @@ export function TradingChart({
         )}
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 pb-0">
-          <div className="flex items-center gap-2">
-            {logoSrc && (
-              <Image
-                src={logoSrc}
-                alt={`${symbol} logo`}
-                width={24}
-                height={24}
-                className="h-6 w-6 rounded-full"
-              />
-            )}
-            <h2 className="text-lg font-bold tracking-tight">
-              {symbol}{" "}
-              <span className="text-muted-foreground font-medium">
-                / {quote}
-              </span>
-            </h2>
-            {feedStatus && (
-              <span
-                className="relative flex h-2 w-2 shrink-0"
-                title={
-                  feedStatus === "live"
-                    ? "Live feed"
-                    : feedStatus === "connecting"
-                      ? "Connecting to live feed…"
-                      : "Simulated feed"
-                }
-              >
-                {feedStatus !== "simulated" && (
-                  <span
-                    className={cn(
-                      "absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:animate-none",
-                      feedStatus === "live" ? "bg-emerald-400" : "bg-amber-400",
-                    )}
-                  />
-                )}
-                <span
-                  className={cn(
-                    "relative inline-flex h-2 w-2 rounded-full",
-                    feedStatus === "live"
-                      ? "bg-emerald-400"
-                      : feedStatus === "connecting"
-                        ? "bg-amber-400"
-                        : "bg-zinc-500",
-                  )}
-                />
-              </span>
-            )}
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-xl font-semibold tabular-nums sm:text-2xl">
-              {lastClose.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-            <span
-              className={cn(
-                "font-mono text-sm tabular-nums",
-                up ? UP_TEXT : DOWN_TEXT,
-              )}
-            >
-              {up ? "+" : ""}
-              {change.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}{" "}
-              ({up ? "+" : ""}
-              {changePct.toFixed(2)}%)
-            </span>
-          </div>
+          <PairPrice
+            symbol={symbol}
+            quote={quote}
+            logoSrc={logoSrc}
+            feedStatus={failed ? undefined : feedStatus}
+            lastClose={lastClose}
+            change={change}
+            changePct={changePct}
+            hidden={!showData}
+            loading={loading}
+          />
 
           {showChartToolbar && (
-            <div className="flex flex-wrap items-center gap-1">
-              <div className="relative" ref={chartTypeMenuRef}>
-                <button
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded={visibleOpenMenu === "chartType"}
-                  onClick={() =>
-                    setOpenMenu((current) =>
-                      current === "chartType" ? null : "chartType",
-                    )
-                  }
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2"
-                >
-                  <ChartTypeIcon className="h-3.5 w-3.5" />
-                  {
-                    CHART_TYPES.find((entry) => entry.id === activeChartType)
-                      ?.label
-                  }
-                </button>
-                {visibleOpenMenu === "chartType" && (
-                  <div
-                    role="menu"
-                    ref={keepMenuInCard}
-                    aria-label="Chart type"
-                    onKeyDown={handleMenuKeyDown}
-                    className="border-border bg-popover absolute top-full right-0 z-30 mt-1 max-h-[calc(100%-8px)] min-w-[11rem] overflow-y-auto rounded-lg border p-1 shadow-lg"
-                  >
-                    {CHART_TYPES.map(({ id, label }) => {
-                      const Icon = CHART_TYPE_ICONS[id];
-                      const selected = activeChartType === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          role="menuitemradio"
-                          tabIndex={-1}
-                          aria-checked={selected}
-                          onClick={() => {
-                            selectChartType(id);
-                            closeMenu();
-                          }}
-                          className="text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:ring-ring flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2"
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                          {label}
-                          {selected ? (
-                            <Check
-                              className="ml-auto h-3 w-3"
-                              aria-hidden="true"
-                            />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              <div className="relative" ref={indicatorsMenuRef}>
-                <button
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded={visibleOpenMenu === "indicators"}
-                  onClick={() =>
-                    setOpenMenu((current) =>
-                      current === "indicators" ? null : "indicators",
-                    )
-                  }
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2"
-                >
-                  <Activity className="h-3.5 w-3.5" />
-                  Indicators
-                  {activeIndicators.length > 0 && (
-                    <span className="text-muted-foreground">
-                      {activeIndicators.length}
-                    </span>
-                  )}
-                </button>
-                {visibleOpenMenu === "indicators" && (
-                  <div
-                    ref={keepMenuInCard}
-                    role="menu"
-                    aria-label="Indicators"
-                    onKeyDown={handleMenuKeyDown}
-                    className="border-border bg-popover absolute top-full right-0 z-30 mt-1 max-h-[calc(100%-8px)] min-w-[11rem] overflow-y-auto rounded-lg border p-1 shadow-lg"
-                  >
-                    {INDICATORS.map(({ id, label }) => {
-                      const checked = activeIndicators.includes(id);
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          role="menuitemcheckbox"
-                          tabIndex={-1}
-                          aria-checked={checked}
-                          onClick={() => toggleIndicator(id)}
-                          className="text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:ring-ring flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2"
-                        >
-                          {label}
-                          {checked ? (
-                            <Check
-                              className="ml-auto h-3 w-3"
-                              aria-hidden="true"
-                            />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                aria-pressed={logScale}
-                onClick={toggleLogScale}
-                className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring h-7 rounded-md px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2"
-              >
-                Log
-              </button>
-              <button
-                type="button"
-                onClick={fitChart}
-                title="Auto fit"
-                aria-label="Auto fit"
-                className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={takeScreenshot}
-                title="Screenshot chart"
-                aria-label="Screenshot chart"
-                className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2"
-              >
-                <Camera className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                disabled={!canFullscreen}
-                title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40"
-              >
-                {isFullscreen ? (
-                  <Minimize2 className="h-3.5 w-3.5" />
-                ) : (
-                  <Maximize2 className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </div>
+            <ChartToolbar
+              menus={menus}
+              activeChartType={activeChartType}
+              selectChartType={selectChartType}
+              activeIndicators={activeIndicators}
+              toggleIndicator={toggleIndicator}
+              logScale={logScale}
+              toggleLogScale={toggleLogScale}
+              fitChart={fitChart}
+              takeScreenshot={takeScreenshot}
+              showData={showData}
+              toggleFullscreen={fullscreen.toggle}
+              canFullscreen={fullscreen.supported}
+              isFullscreen={isFullscreen}
+            />
           )}
 
           {timeframes.length > 0 && (
@@ -1578,80 +736,23 @@ export function TradingChart({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pt-2 font-mono text-xs tabular-nums">
-          <span className="text-muted-foreground">
-            O{" "}
-            <span className={barColor}>
-              {shown.open.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </span>
-          <span className="text-muted-foreground">
-            H{" "}
-            <span className={barColor}>
-              {shown.high.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </span>
-          <span className="text-muted-foreground">
-            L{" "}
-            <span className={barColor}>
-              {shown.low.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </span>
-          <span className="text-muted-foreground">
-            C{" "}
-            <span className={barColor}>
-              {shown.close.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </span>
-          {shown.volume != null && (
-            <span className="text-muted-foreground">
-              Vol{" "}
-              <span className="text-foreground">
-                {shown.volume >= 1_000_000
-                  ? `${(shown.volume / 1_000_000).toFixed(2)}M`
-                  : shown.volume >= 1_000
-                    ? `${(shown.volume / 1_000).toFixed(2)}K`
-                    : shown.volume.toFixed(2)}
-              </span>
-            </span>
-          )}
-          {activeIndicators.map((id) => {
-            const label =
-              INDICATORS.find((indicator) => indicator.id === id)?.label ?? id;
+        <OhlcRow
+          shown={shown}
+          indicators={activeIndicators.map((id) => ({
+            id,
             // The Bollinger legend reads the middle band.
-            const value =
-              indicatorValues.get(id)?.[id === "bollinger" ? 1 : 0][shownIndex];
-            if (value === undefined || Number.isNaN(value)) return null;
-            return (
-              <span key={id} className="text-muted-foreground">
-                {label}{" "}
-                <span style={{ color: INDICATOR_COLORS[id] }}>
-                  {value.toLocaleString("en-US", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </span>
-              </span>
-            );
-          })}
+            value:
+              indicatorValues.get(id)?.[id === "bollinger" ? 1 : 0][shownIndex],
+          }))}
+          hidden={!showData}
+          loading={loading}
+        >
           {placing && (
             <span className="text-muted-foreground ml-auto font-mono text-[11px]">
               Click chart to place · Esc to cancel
             </span>
           )}
-          {fullscreenFailed && (
+          {fullscreen.failed && (
             <span
               role="alert"
               className="text-muted-foreground ml-auto text-[11px]"
@@ -1659,94 +760,83 @@ export function TradingChart({
               Couldn&apos;t switch fullscreen
             </span>
           )}
-        </div>
+        </OhlcRow>
 
         <div className={cn("flex", isFullscreen && "min-h-0 flex-1")}>
           {showDrawingTools && (
-            <>
-              <div
-                role="toolbar"
-                aria-label="Drawing tools"
-                className="flex flex-col items-center gap-1 px-2 py-3"
-              >
-                {DRAW_TOOLS.map(({ id, label, icon: Icon }) => (
-                  <motion.button
-                    key={id}
-                    type="button"
-                    title={label}
-                    aria-label={label}
-                    aria-pressed={tool === id}
-                    onClick={() => selectTool(id)}
-                    whileTap={{ scale: 0.9 }}
-                    transition={{ duration: 0.15 }}
-                    className={cn(
-                      "focus-visible:ring-ring relative grid h-8 w-8 place-items-center rounded-md transition-colors outline-none focus-visible:ring-2",
-                      tool === id
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/50",
-                    )}
-                  >
-                    {tool === id && (
-                      <motion.span
-                        layoutId="trading-chart-tool-active"
-                        className="bg-secondary absolute inset-0 rounded-md"
-                        transition={{
-                          type: "spring",
-                          stiffness: 500,
-                          damping: 45,
-                        }}
-                      />
-                    )}
-                    <Icon className="relative z-10 h-4 w-4" />
-                  </motion.button>
-                ))}
-                <div className="mt-auto flex flex-col items-center gap-1 pt-2">
-                  <motion.button
-                    type="button"
-                    title="Undo last drawing"
-                    aria-label="Undo last drawing"
-                    onClick={undoDrawing}
-                    disabled={drawings.length === 0}
-                    whileTap={{ scale: 0.9 }}
-                    transition={{ duration: 0.15 }}
-                    className="focus-visible:ring-ring text-muted-foreground hover:text-foreground hover:bg-secondary/50 grid h-8 w-8 place-items-center rounded-md transition-colors outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    <Undo2 className="h-4 w-4" />
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    title="Delete all drawings"
-                    aria-label="Delete all drawings"
-                    onClick={clearDrawings}
-                    disabled={drawings.length === 0}
-                    whileTap={{ scale: 0.9 }}
-                    transition={{ duration: 0.15 }}
-                    className="focus-visible:ring-ring text-muted-foreground hover:text-foreground hover:bg-secondary/50 grid h-8 w-8 place-items-center rounded-md transition-colors outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </motion.button>
-                </div>
-              </div>
-              <span
-                aria-hidden="true"
-                className="bg-border my-3 w-px shrink-0 self-stretch"
-              />
-            </>
+            <DrawingRail
+              tool={tool}
+              selectTool={selectTool}
+              undoDrawing={undoDrawing}
+              clearDrawings={clearDrawings}
+              hasDrawings={drawings.length > 0}
+            />
           )}
 
           <div
+            aria-busy={loading || undefined}
             className={cn(
-              "min-w-0 flex-1 p-2",
+              "relative min-w-0 flex-1 p-2",
               isFullscreen && "flex min-h-0 flex-col",
             )}
           >
             <div
               ref={containerRef}
-              className={cn("w-full", isFullscreen && "min-h-0 flex-1")}
+              className={cn(
+                "w-full",
+                isFullscreen && "min-h-0 flex-1",
+                !showData && "invisible",
+              )}
               style={isFullscreen ? undefined : { height }}
             />
+            {loading ? (
+              <div
+                aria-hidden="true"
+                className={cn(SKELETON, "absolute inset-2")}
+              />
+            ) : null}
+            {failed ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-3 text-center">
+                <p className="text-muted-foreground text-sm">
+                  Couldn&apos;t load the chart.
+                </p>
+                {onRetry ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        chartCardRef.current?.contains(document.activeElement)
+                      ) {
+                        chartCardRef.current.focus();
+                      }
+                      onRetry();
+                    }}
+                    className="border-border bg-background hover:bg-muted focus-visible:outline-ring h-7 rounded-md border px-3 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-solid active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    Retry
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {empty ? (
+              <p
+                aria-hidden="true"
+                className="text-muted-foreground absolute inset-0 flex items-center justify-center text-sm"
+              >
+                No data yet
+              </p>
+            ) : null}
           </div>
         </div>
+        <span role="status" className="sr-only">
+          {loading
+            ? "Loading chart…"
+            : failed
+              ? "Couldn't load the chart."
+              : empty
+                ? "No data yet"
+                : ""}
+        </span>
       </motion.div>
     </MotionConfig>
   );

@@ -31,7 +31,7 @@ export function GET() {
   lines.push("## Install with the shadcn CLI");
   lines.push("");
   lines.push(
-    `- Kick UI is in the shadcn registry directory, so install any component by namespace: \`npx shadcn@latest add @kick-ui/pill-button\` (swap in any slug from the catalog). No components.json setup is needed.`,
+    `- Kick UI is in the shadcn registry directory, so install any component by namespace: \`npx shadcn@latest add @kick-ui/pill-button\` (swap in any slug from the catalog). Works in any shadcn project with no registry setup. New app? Run \`npx shadcn@latest init -d\` first to create components.json.`,
   );
   lines.push(
     `- Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable: \`npx shadcn@latest add ${SITE_CONFIG.url}/r/pill-button.json\``,

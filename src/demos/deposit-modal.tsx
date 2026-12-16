@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import DepositModal from "@registry/new-york/components/deposit-modal/deposit-modal";
+import { DemoStateSwitcher } from "./shared/demo-state-switcher";
 
 // Wallet icon SVG component
 function WalletIcon({ className }: { className?: string }) {
@@ -50,14 +51,17 @@ function DepositButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+const STATES = ["ready", "loading", "failed"] as const;
+
 export default function DepositModalDemo() {
   // Open on load so the preview shows the dialog instead of an empty frame.
   // The modal only takes focus when its document already has focus, so this
   // does not steal the caret from the docs page; button opens still focus it.
   const [open, setOpen] = React.useState(true);
+  const [status, setStatus] = React.useState<(typeof STATES)[number]>("ready");
 
   return (
-    <div className="flex w-full justify-center">
+    <div className="flex w-full flex-col items-center gap-3">
       <DepositButton onClick={() => setOpen(true)} />
       <DepositModal
         open={open}
@@ -76,7 +80,17 @@ export default function DepositModalDemo() {
             "https://assets.coingecko.com/coins/images/4128/standard/solana.png",
         }}
         minDeposit="10"
+        status={status}
+        onRetry={() => setStatus("ready")}
       />
+      {/* Above the z-50 overlay; on top on phones, where the sheet takes the bottom. */}
+      <div className="bg-background fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 rounded-lg max-sm:top-4 max-sm:bottom-auto">
+        <DemoStateSwitcher
+          value={status}
+          onChange={setStatus}
+          options={STATES}
+        />
+      </div>
     </div>
   );
 }

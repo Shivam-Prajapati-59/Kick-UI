@@ -100,8 +100,8 @@ const boxes: Box[] = [
     color: "border-primary/40 bg-primary/15 text-primary",
     content: (
       <PixelImage
-        defaultImage="/assets/trafalgar.jpg"
-        hoverImage="/assets/trafalgar1.jpg"
+        defaultImage="/assets/nfts/noun-420.svg"
+        hoverImage="/assets/nfts/noun-777.svg"
         className="max-h-[460px] w-full max-w-[460px]"
       />
     ),

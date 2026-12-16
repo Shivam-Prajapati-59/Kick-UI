@@ -2,13 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
 import Provider from "@/providers/provider";
-import { getNavBadges } from "@/lib/nav-badges";
 import { ThemeProvider } from "@/components/common/theme-provider";
 import { JsonLd } from "@/components/common/JsonLd";
 import { ViewTransitions } from "next-view-transitions";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { sora } from "@/lib/fonts";
-import { getGithubStars } from "@/lib/github-stars";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -91,7 +89,7 @@ function SiteJsonLd() {
         name: SITE_CONFIG.name,
         url: SITE_CONFIG.url,
         logo: `${SITE_CONFIG.url}/logo1.png`,
-        sameAs: [SITE_CONFIG.github, SITE_CONFIG.twitter],
+        sameAs: [SITE_CONFIG.github, SITE_CONFIG.twitter, SITE_CONFIG.linkedin],
       },
       {
         "@type": "WebSite",
@@ -107,16 +105,11 @@ function SiteJsonLd() {
   return <JsonLd data={jsonLd} />;
 }
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Fetched here rather than inside Navbar: Navbar is a client component, and
-  // a browser-side fetch would hit GitHub's per-IP rate limit on every visit.
-  // `getGithubStars` returns null on any failure, so the badge simply hides.
-  const starCount = await getGithubStars();
-
   return (
     <ViewTransitions>
       {/* Font variables live on <html> so the :root font tokens can resolve them. */}
@@ -132,9 +125,7 @@ export default async function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <Provider starCount={starCount} badges={getNavBadges()}>
-              {children}
-            </Provider>
+            <Provider>{children}</Provider>
           </ThemeProvider>
           <SiteJsonLd />
         </body>

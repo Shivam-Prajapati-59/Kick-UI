@@ -13,10 +13,26 @@ import { componentCategories } from "@/lib/component-categories";
 const contentDirectory = path.join(process.cwd(), "content", "components");
 const registryPath = path.join(process.cwd(), "registry.json");
 
+interface RegistryFile {
+  type?: string;
+  target?: string;
+}
+
 interface RegistryItem {
   name: string;
   dependencies?: string[];
   registryDependencies?: string[];
+  files?: RegistryFile[];
+}
+
+function getPreviewPath(item?: RegistryItem) {
+  const target = item?.files?.find(
+    (file) => file.type === "registry:page",
+  )?.target;
+  if (!target) return undefined;
+  return `/${target
+    .replace(/^(?:src\/)?app\//, "")
+    .replace(/\/page\.tsx?$/, "")}`;
 }
 
 interface RegistryConfig {
@@ -30,6 +46,7 @@ export interface ComponentDoc extends ComponentDocFrontmatter {
   dependencies: string[];
   registryDependencies: string[];
   registryUrl?: string;
+  previewPath?: string;
 }
 
 function getRegistryConfig(): RegistryConfig {
@@ -68,6 +85,7 @@ function parseDoc(filePath: string): ComponentDoc {
     registryUrl: registryItem
       ? `${getRegistryConfig().homepage}/r/${registryItem.name}.json`
       : undefined,
+    previewPath: getPreviewPath(registryItem),
   };
 }
 
