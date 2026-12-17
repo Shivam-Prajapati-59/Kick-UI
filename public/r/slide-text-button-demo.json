@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "slide-text-button-demo",
   "title": "Slide Text Button example",
-  "description": "Usage example for Slide Text Button.",
+  "description": "Example showing a slide text button that slides from Start to Go with an expanding circular background on hover.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/slide-text-button.json"

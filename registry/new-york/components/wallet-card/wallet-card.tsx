@@ -291,7 +291,7 @@ function WalletCard({
     const place = (p: number) => {
       const dot = dotRef.current;
       if (!dot) return;
-      dot.style.left = `clamp(6px, ${p * 100}%, calc(100% - 6px))`;
+      dot.style.left = `${p * 100}%`;
       dot.style.top = `${(yAt(points, p) / VIEW_H) * 100}%`;
     };
     place(progress.get());
@@ -598,10 +598,7 @@ function WalletCard({
             aria-hidden={loading || failed || disconnected || undefined}
             className={cn((loading || failed || disconnected) && "invisible")}
           >
-            <div
-              aria-hidden="true"
-              className="relative -mx-5 mt-1 h-20 max-[400px]:-mx-4"
-            >
+            <div aria-hidden="true" className="relative mt-1 h-20">
               {hasChart ? (
                 <>
                   <motion.svg
@@ -647,7 +644,7 @@ function WalletCard({
                     ref={dotRef}
                     className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2"
                     style={{
-                      left: 6,
+                      left: 0,
                       top: `${((points[0]?.y ?? VIEW_H / 2) / VIEW_H) * 100}%`,
                     }}
                   >

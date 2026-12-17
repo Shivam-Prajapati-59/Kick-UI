@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "mag-dock-demo",
   "title": "MagDock example",
-  "description": "Usage example for MagDock.",
+  "description": "Example showing a magnifying dock menu with Home, Mail, Close, Trash and Activity icons.",
   "dependencies": [
     "lucide-react"
   ],

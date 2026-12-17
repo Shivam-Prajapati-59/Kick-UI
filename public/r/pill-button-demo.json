@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pill-button-demo",
   "title": "Pill Button example",
-  "description": "Usage example for Pill Button.",
+  "description": "Example showing a glass pill button with a flag image and a Russian label.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/pill-button.json"

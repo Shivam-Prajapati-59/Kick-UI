@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pixel-image-demo",
   "title": "Pixel Image example",
-  "description": "Usage example for Pixel Image.",
+  "description": "Example showing a pixel image that dissolves from one Nouns SVG to another on hover.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/pixel-image.json"

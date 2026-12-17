@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "feature-showcase-demo",
   "title": "Feature Showcase example",
-  "description": "Usage example for Feature Showcase.",
+  "description": "Example showing a feature showcase with selectable rows, a title and subtitle, and synchronized mockup images.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/feature-showcase.json"

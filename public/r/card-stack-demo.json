@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "card-stack-demo",
   "title": "Card Stack example",
-  "description": "Usage example for Card Stack.",
+  "description": "Example showing a card stack of six token cards that fans out on load and lifts on hover.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/card-stack.json"

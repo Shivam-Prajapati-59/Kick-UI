@@ -27,7 +27,7 @@
       "name": "pill-card-demo",
       "type": "registry:example",
       "title": "Pill Card example",
-      "description": "Usage example for Pill Card.",
+      "description": "Example showing a pill card with SVG light trails running to four glowing icons.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/pill-card.json"
@@ -65,7 +65,7 @@
       "name": "wallet-card-demo",
       "type": "registry:example",
       "title": "Wallet Card example",
-      "description": "Usage example for Wallet Card.",
+      "description": "Example showing a wallet balance card with a Base chain logo, address, rewards and a 24h price history chart.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/wallet-card.json"
@@ -103,7 +103,7 @@
       "name": "glyph-card-demo",
       "type": "registry:example",
       "title": "Glyph Card example",
-      "description": "Usage example for Glyph Card.",
+      "description": "Example showing an ASCII wallet card with an Ethereum logo, address, balance, USDC token row and an add-funds button.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/glyph-card.json"
@@ -140,7 +140,7 @@
       "name": "folder-card-demo",
       "type": "registry:example",
       "title": "Folder Card example",
-      "description": "Usage example for Folder Card.",
+      "description": "Example showing a folder card with a number, title, description, a rising Solana wallet image and custom colors.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/folder-card.json"
@@ -177,7 +177,7 @@
       "name": "route-tracker-demo",
       "type": "registry:example",
       "title": "Route Tracker example",
-      "description": "Usage example for Route Tracker.",
+      "description": "Example showing a cross-chain route tracker with ETH to USDC to SOL segments, an active step, and an ETA.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/route-tracker.json"
@@ -216,7 +216,7 @@
       "name": "cursor-web-fluid-demo",
       "type": "registry:example",
       "title": "Cursor Web Fluid example",
-      "description": "Usage example for Cursor Web Fluid.",
+      "description": "Example showing a cursor fluid simulation with a contained trail, white ink and difference blend mode.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/cursor-web-fluid.json"
@@ -251,7 +251,7 @@
       "name": "scramble-text-demo",
       "type": "registry:example",
       "title": "Scramble Text example",
-      "description": "Usage example for Scramble Text.",
+      "description": "Example showing a scramble text link that decodes 'Kick UI' on hover with a left-to-right sweep.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/scramble-text.json"
@@ -286,7 +286,7 @@
       "name": "text-focus-demo",
       "type": "registry:example",
       "title": "Text Focus example",
-      "description": "Usage example for Text Focus.",
+      "description": "Example showing a text focus effect that frames the hovered word and blurs the other words.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/text-focus.json"
@@ -322,7 +322,7 @@
       "name": "card-stack-demo",
       "type": "registry:example",
       "title": "Card Stack example",
-      "description": "Usage example for Card Stack.",
+      "description": "Example showing a card stack of six token cards that fans out on load and lifts on hover.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/card-stack.json"
@@ -358,7 +358,7 @@
       "name": "slide-text-button-demo",
       "type": "registry:example",
       "title": "Slide Text Button example",
-      "description": "Usage example for Slide Text Button.",
+      "description": "Example showing a slide text button that slides from Start to Go with an expanding circular background on hover.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/slide-text-button.json"
@@ -394,7 +394,7 @@
       "name": "mag-dock-demo",
       "type": "registry:example",
       "title": "MagDock example",
-      "description": "Usage example for MagDock.",
+      "description": "Example showing a magnifying dock menu with Home, Mail, Close, Trash and Activity icons.",
       "dependencies": [
         "lucide-react"
       ],
@@ -432,7 +432,7 @@
       "name": "perspective-grid-demo",
       "type": "registry:example",
       "title": "Perspective Grid example",
-      "description": "Usage example for Perspective Grid.",
+      "description": "Example showing a perspective grid with Bitcoin, Ethereum, Solana and Base chain cards and a multi-chain heading.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/perspective-grid.json"
@@ -467,7 +467,7 @@
       "name": "pixel-image-demo",
       "type": "registry:example",
       "title": "Pixel Image example",
-      "description": "Usage example for Pixel Image.",
+      "description": "Example showing a pixel image that dissolves from one Nouns SVG to another on hover.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/pixel-image.json"
@@ -502,7 +502,7 @@
       "name": "animated-list-demo",
       "type": "registry:example",
       "title": "Animated List example",
-      "description": "Usage example for Animated List.",
+      "description": "Example showing an animated list with arrow-key selection and a custom row renderer for three items.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/animated-list.json"
@@ -537,7 +537,7 @@
       "name": "scroll-card-demo",
       "type": "registry:example",
       "title": "Scroll Card example",
-      "description": "Usage example for Scroll Card.",
+      "description": "Example showing a scroll card that pins content while images and feature descriptions fade and reveal on scroll.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/scroll-card.json"
@@ -553,7 +553,7 @@
       "name": "stacked-carousel",
       "type": "registry:ui",
       "title": "Stacked Carousel",
-      "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
+      "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.",
       "category": "carousels",
       "categories": [
         "carousel"
@@ -572,7 +572,7 @@
       "name": "stacked-carousel-demo",
       "type": "registry:example",
       "title": "Stacked Carousel example",
-      "description": "Usage example for Stacked Carousel.",
+      "description": "Example showing a card stack that advances on a timer or drag, with three items and a custom card renderer.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/stacked-carousel.json"
@@ -608,7 +608,7 @@
       "name": "timeframe-tabs-demo",
       "type": "registry:example",
       "title": "Timeframe Tabs example",
-      "description": "Usage example for Timeframe Tabs.",
+      "description": "Example showing timeframe tabs with controlled selection, a scrollable pill row, and an accessible tablist label.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/timeframe-tabs.json"
@@ -645,7 +645,7 @@
       "name": "venue-selector-demo",
       "type": "registry:example",
       "title": "Venue Selector example",
-      "description": "Usage example for Venue Selector.",
+      "description": "Example showing a venue multi-select with four trading venues, controlled selection, and a labeled selected-count display.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/venue-selector.json"
@@ -687,7 +687,7 @@
       "name": "deposit-modal-demo",
       "type": "registry:example",
       "title": "Deposit Modal example",
-      "description": "Usage example for Deposit Modal.",
+      "description": "Example showing a deposit modal with a USDC deposit address, amount, token and network icons, and open state.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/deposit-modal.json"
@@ -760,7 +760,7 @@
       "name": "embedded-wallet-demo",
       "type": "registry:example",
       "title": "Embedded Wallet example",
-      "description": "Usage example for Embedded Wallet.",
+      "description": "Example showing an embedded wallet modal with a Google identity, a Solana main wallet, and send and fee handlers.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/embedded-wallet.json"
@@ -821,7 +821,7 @@
       "name": "swap-panel-demo",
       "type": "registry:example",
       "title": "Swap Panel example",
-      "description": "Usage example for Swap Panel.",
+      "description": "Example showing a token swap panel with SOL, USDC and JUP tokens, a route, and an async swap handler.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/swap-panel.json"
@@ -886,7 +886,7 @@
       "name": "snap-swap-demo",
       "type": "registry:example",
       "title": "Snap Swap example",
-      "description": "Usage example for Snap Swap.",
+      "description": "Example showing a puzzle-block token swap card with SOL, USDC and JUP tokens, a live Jupiter quote, and quote source.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/snap-swap.json"
@@ -936,7 +936,7 @@
       "name": "transaction-toast-demo",
       "type": "registry:example",
       "title": "Transaction Toast example",
-      "description": "Usage example for Transaction Toast.",
+      "description": "Example showing a trade button that runs a multi-step transaction toast with signing, swap, order steps and failure recovery.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/transaction-toast.json",
@@ -973,7 +973,7 @@
       "name": "feature-showcase-demo",
       "type": "registry:example",
       "title": "Feature Showcase example",
-      "description": "Usage example for Feature Showcase.",
+      "description": "Example showing a feature showcase with selectable rows, a title and subtitle, and synchronized mockup images.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/feature-showcase.json"
@@ -1055,7 +1055,7 @@
       "name": "trading-chart-demo",
       "type": "registry:example",
       "title": "Trading Chart example",
-      "description": "Usage example for Trading Chart.",
+      "description": "Example showing a BTC candlestick chart with live OHLCV data, timeframe tabs, and a reconnecting socket feed.",
       "dependencies": [
         "lightweight-charts"
       ],
@@ -1091,7 +1091,7 @@
       "name": "order-book-demo",
       "type": "registry:example",
       "title": "Order Book example",
-      "description": "Usage example for Order Book.",
+      "description": "Example showing an order book ladder with ETH bid and ask levels, a size label, and a price-click handler.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/order-book.json"
@@ -1126,7 +1126,7 @@
       "name": "pill-button-demo",
       "type": "registry:example",
       "title": "Pill Button example",
-      "description": "Usage example for Pill Button.",
+      "description": "Example showing a glass pill button with a flag image and a Russian label.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/pill-button.json"
@@ -1161,7 +1161,7 @@
       "name": "pixel-button-demo",
       "type": "registry:example",
       "title": "Pixel Button example",
-      "description": "Usage example for Pixel Button.",
+      "description": "Example showing a pixel button labeled Swap with a halftone dot ripple spreading from the pointer on press.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/pixel-button.json"
@@ -1196,7 +1196,7 @@
       "name": "gel-button-demo",
       "type": "registry:example",
       "title": "Gel Button example",
-      "description": "Usage example for Gel Button.",
+      "description": "Example showing a glass gel button labeled New vault whose border swells toward the pointer.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/gel-button.json"
@@ -1229,7 +1229,7 @@
       "name": "stardust-button-demo",
       "type": "registry:example",
       "title": "Stardust Button example",
-      "description": "Usage example for Stardust Button.",
+      "description": "Example showing a stardust button with a rotating multicolor border, a halo and a star grid on hover.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/stardust-button.json"
@@ -1306,7 +1306,7 @@
       "name": "vault-carousel-demo",
       "type": "registry:example",
       "title": "Vault Carousel example",
-      "description": "Usage example for Vault Carousel.",
+      "description": "Example showing an isometric feature carousel with Spend Guard and Biometric Unlock cards, an eyebrow and title.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/vault-carousel.json"
@@ -1343,7 +1343,7 @@
       "name": "holder-testimonials-demo",
       "type": "registry:example",
       "title": "Holder Testimonials example",
-      "description": "Usage example for Holder Testimonials.",
+      "description": "Example showing a holder testimonials accordion with one verified Ethereum holder quote and holding.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/holder-testimonials.json"
@@ -1378,7 +1378,7 @@
       "name": "wave-carousel-demo",
       "type": "registry:example",
       "title": "Wave Carousel example",
-      "description": "Usage example for Wave Carousel.",
+      "description": "Example showing a wavy image carousel with two Nouns tiles, a heading and a description.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/wave-carousel.json"
@@ -1414,7 +1414,7 @@
       "name": "nft-carousel-demo",
       "type": "registry:example",
       "title": "NFT Carousel example",
-      "description": "Usage example for NFT Carousel.",
+      "description": "Example showing a coverflow NFT carousel with Pixel Pope and Glasses Guy cards, autoplay and drag.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/nft-carousel.json"

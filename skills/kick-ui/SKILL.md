@@ -94,7 +94,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Carousels
 
 - `nft-carousel` — A coverflow carousel for NFT and meme-coin launches, with side cards, autoplay, drag and swipe, bonding-curve progress and keyboard navigation.
-- `stacked-carousel` — A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
+- `stacked-carousel` — A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.
 - `vault-carousel` — An animated, draggable carousel of isometric illustrated feature cards with filter chips, expandable detail panels, light and dark themes and reduced-motion support.
 - `wave-carousel` — A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.
 

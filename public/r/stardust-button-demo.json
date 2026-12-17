@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stardust-button-demo",
   "title": "Stardust Button example",
-  "description": "Usage example for Stardust Button.",
+  "description": "Example showing a stardust button with a rotating multicolor border, a halo and a star grid on hover.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/stardust-button.json"

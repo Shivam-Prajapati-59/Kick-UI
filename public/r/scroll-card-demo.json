@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "scroll-card-demo",
   "title": "Scroll Card example",
-  "description": "Usage example for Scroll Card.",
+  "description": "Example showing a scroll card that pins content while images and feature descriptions fade and reveal on scroll.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/scroll-card.json"

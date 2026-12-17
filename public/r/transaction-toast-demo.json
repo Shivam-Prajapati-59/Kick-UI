@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "transaction-toast-demo",
   "title": "Transaction Toast example",
-  "description": "Usage example for Transaction Toast.",
+  "description": "Example showing a trade button that runs a multi-step transaction toast with signing, swap, order steps and failure recovery.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/transaction-toast.json",

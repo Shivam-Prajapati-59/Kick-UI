@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "scramble-text-demo",
   "title": "Scramble Text example",
-  "description": "Usage example for Scramble Text.",
+  "description": "Example showing a scramble text link that decodes 'Kick UI' on hover with a left-to-right sweep.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/scramble-text.json"

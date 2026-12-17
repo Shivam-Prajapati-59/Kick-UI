@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "embedded-wallet-demo",
   "title": "Embedded Wallet example",
-  "description": "Usage example for Embedded Wallet.",
+  "description": "Example showing an embedded wallet modal with a Google identity, a Solana main wallet, and send and fee handlers.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/embedded-wallet.json"

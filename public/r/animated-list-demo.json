@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "animated-list-demo",
   "title": "Animated List example",
-  "description": "Usage example for Animated List.",
+  "description": "Example showing an animated list with arrow-key selection and a custom row renderer for three items.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/animated-list.json"

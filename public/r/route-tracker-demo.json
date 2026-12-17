@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "route-tracker-demo",
   "title": "Route Tracker example",
-  "description": "Usage example for Route Tracker.",
+  "description": "Example showing a cross-chain route tracker with ETH to USDC to SOL segments, an active step, and an ETA.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/route-tracker.json"

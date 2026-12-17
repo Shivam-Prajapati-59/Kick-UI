@@ -41,6 +41,7 @@ usage: |
   export function RouteTrackerDemo({ step }: { step: number }) {
     return <RouteTracker segments={segments} active={step} eta="~2 min" />;
   }
+usageDescription: Example showing a cross-chain route tracker with ETH to USDC to SOL segments, an active step, and an ETA.
 props:
   - name: segments
     type: RouteSegment[]

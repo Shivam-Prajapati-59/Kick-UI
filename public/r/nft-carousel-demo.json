@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "nft-carousel-demo",
   "title": "NFT Carousel example",
-  "description": "Usage example for NFT Carousel.",
+  "description": "Example showing a coverflow NFT carousel with Pixel Pope and Glasses Guy cards, autoplay and drag.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/nft-carousel.json"

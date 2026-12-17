@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "text-focus-demo",
   "title": "Text Focus example",
-  "description": "Usage example for Text Focus.",
+  "description": "Example showing a text focus effect that frames the hovered word and blurs the other words.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/text-focus.json"

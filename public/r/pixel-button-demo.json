@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pixel-button-demo",
   "title": "Pixel Button example",
-  "description": "Usage example for Pixel Button.",
+  "description": "Example showing a pixel button labeled Swap with a halftone dot ripple spreading from the pointer on press.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/pixel-button.json"

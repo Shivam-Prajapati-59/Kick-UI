@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "trading-chart-demo",
   "title": "Trading Chart example",
-  "description": "Usage example for Trading Chart.",
+  "description": "Example showing a BTC candlestick chart with live OHLCV data, timeframe tabs, and a reconnecting socket feed.",
   "dependencies": [
     "lightweight-charts"
   ],

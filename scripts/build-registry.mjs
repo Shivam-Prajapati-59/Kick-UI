@@ -21,6 +21,7 @@ import matter from "gray-matter";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
 import { componentDocSchema } from "../src/lib/component-doc-schema.ts";
 import { findDocPath } from "./lib/docs.mjs";
+import { checkSnippets } from "./lib/verify.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -183,69 +184,98 @@ for (const item of registryConfig.items) {
     });
 
     if (item.type === "registry:ui") {
-      const exampleRel = `registry/new-york/examples/${item.name}-demo.tsx`;
-      const exampleContent = doc.usage.replace(/\r\n?/g, "\n");
-      const exampleDeps = extractDependencies(exampleContent);
       // Sibling component files install flat, so they are not registry deps.
       const siblingFiles = new Set(
         item.files.map((file) =>
           path.basename(file.path, path.extname(file.path)),
         ),
       );
-      const exampleRegistryDeps = [
-        ...new Set(
-          [
-            `${registryConfig.homepage}/r/${item.name}.json`,
-            ...extractRegistryDependencies(exampleContent).filter(
-              (dep) => !siblingFiles.has(dep),
-            ),
-          ].map((dep) =>
-            OWN_ITEMS.has(dep)
-              ? `${registryConfig.homepage}/r/${dep}.json`
-              : dep,
-          ),
-        ),
-      ].sort();
-      const exampleOutput = {
-        $schema: "https://ui.shadcn.com/schema/registry-item.json",
-        name: `${item.name}-demo`,
-        title: `${doc.title} example`,
-        description: `Usage example for ${doc.title}.`,
-        dependencies: exampleDeps,
-        registryDependencies: exampleRegistryDeps,
-        files: [
-          {
-            path: exampleRel,
-            type: "registry:example",
-            content: exampleContent,
-          },
-        ],
-        type: "registry:example",
-      };
-      const exampleParsed = registryItemSchema.safeParse(exampleOutput);
-      if (!exampleParsed.success) {
-        throw new Error(
-          `Generated example JSON failed shadcn registry-item schema validation: ${exampleParsed.error.issues
-            .slice(0, 3)
-            .map((i) => `${i.path.join(".")}: ${i.message}`)
-            .join("; ")}`,
-        );
-      }
-      fs.writeFileSync(
-        path.join(OUT_DIR, `${item.name}-demo.json`),
-        JSON.stringify(exampleOutput, null, 2),
-      );
-      console.log(`✓ Generated ${item.name}-demo.json`);
-      registryItems.push({
-        name: `${item.name}-demo`,
-        type: "registry:example",
-        title: exampleOutput.title,
-        description: exampleOutput.description,
-        dependencies: exampleDeps,
-        registryDependencies: exampleRegistryDeps,
-        files: [{ path: exampleRel, type: "registry:example" }],
+      const examples = [
+        {
+          name: `${item.name}-demo`,
+          description:
+            doc.usageDescription?.trim() || `Usage example for ${doc.title}.`,
+          content: doc.usage,
+          label: "usage",
+        },
+        ...doc.moreExamples.map((example, index) => ({
+          name: `${item.name}-demo-${index + 2}`,
+          description: example.description,
+          content: example.code,
+          label: `moreExamples[${index}]`,
+        })),
+      ];
+      const snippetErrors = checkSnippets({
+        snippets: examples.map((example) => ({
+          itemName: item.name,
+          label: example.label,
+          code: example.content,
+          itemFiles: [...siblingFiles],
+        })),
+        registryNames: [...OWN_ITEMS],
       });
-      generatedExamples.add(`${item.name}-demo.json`);
+      if (snippetErrors.length > 0) {
+        throw new Error(snippetErrors.join(" "));
+      }
+      for (const example of examples) {
+        const exampleRel = `registry/new-york/examples/${example.name}.tsx`;
+        const exampleContent = example.content.replace(/\r\n?/g, "\n");
+        const exampleDeps = extractDependencies(exampleContent);
+        const exampleRegistryDeps = [
+          ...new Set(
+            [
+              `${registryConfig.homepage}/r/${item.name}.json`,
+              ...extractRegistryDependencies(exampleContent).filter(
+                (dep) => !siblingFiles.has(dep),
+              ),
+            ].map((dep) =>
+              OWN_ITEMS.has(dep)
+                ? `${registryConfig.homepage}/r/${dep}.json`
+                : dep,
+            ),
+          ),
+        ].sort();
+        const exampleOutput = {
+          $schema: "https://ui.shadcn.com/schema/registry-item.json",
+          name: example.name,
+          title: `${doc.title} example`,
+          description: example.description,
+          dependencies: exampleDeps,
+          registryDependencies: exampleRegistryDeps,
+          files: [
+            {
+              path: exampleRel,
+              type: "registry:example",
+              content: exampleContent,
+            },
+          ],
+          type: "registry:example",
+        };
+        const exampleParsed = registryItemSchema.safeParse(exampleOutput);
+        if (!exampleParsed.success) {
+          throw new Error(
+            `Generated example JSON failed shadcn registry-item schema validation: ${exampleParsed.error.issues
+              .slice(0, 3)
+              .map((i) => `${i.path.join(".")}: ${i.message}`)
+              .join("; ")}`,
+          );
+        }
+        fs.writeFileSync(
+          path.join(OUT_DIR, `${example.name}.json`),
+          JSON.stringify(exampleOutput, null, 2),
+        );
+        console.log(`✓ Generated ${example.name}.json`);
+        registryItems.push({
+          name: example.name,
+          type: "registry:example",
+          title: exampleOutput.title,
+          description: exampleOutput.description,
+          dependencies: exampleDeps,
+          registryDependencies: exampleRegistryDeps,
+          files: [{ path: exampleRel, type: "registry:example" }],
+        });
+        generatedExamples.add(`${example.name}.json`);
+      }
     }
   } catch (error) {
     console.error(`✗ ${item.name}: ${error.message}`);

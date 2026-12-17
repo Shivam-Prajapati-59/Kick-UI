@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "wave-carousel-demo",
   "title": "Wave Carousel example",
-  "description": "Usage example for Wave Carousel.",
+  "description": "Example showing a wavy image carousel with two Nouns tiles, a heading and a description.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/wave-carousel.json"

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "glyph-card-demo",
   "title": "Glyph Card example",
-  "description": "Usage example for Glyph Card.",
+  "description": "Example showing an ASCII wallet card with an Ethereum logo, address, balance, USDC token row and an add-funds button.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/glyph-card.json"

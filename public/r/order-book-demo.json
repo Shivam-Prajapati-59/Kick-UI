@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "order-book-demo",
   "title": "Order Book example",
-  "description": "Usage example for Order Book.",
+  "description": "Example showing an order book ladder with ETH bid and ask levels, a size label, and a price-click handler.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/order-book.json"

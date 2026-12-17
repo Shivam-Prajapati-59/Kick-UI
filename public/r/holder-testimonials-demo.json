@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "holder-testimonials-demo",
   "title": "Holder Testimonials example",
-  "description": "Usage example for Holder Testimonials.",
+  "description": "Example showing a holder testimonials accordion with one verified Ethereum holder quote and holding.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/holder-testimonials.json"

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pill-card-demo",
   "title": "Pill Card example",
-  "description": "Usage example for Pill Card.",
+  "description": "Example showing a pill card with SVG light trails running to four glowing icons.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/pill-card.json"

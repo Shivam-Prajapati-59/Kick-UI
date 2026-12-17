@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "perspective-grid-demo",
   "title": "Perspective Grid example",
-  "description": "Usage example for Perspective Grid.",
+  "description": "Example showing a perspective grid with Bitcoin, Ethereum, Solana and Base chain cards and a multi-chain heading.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/perspective-grid.json"

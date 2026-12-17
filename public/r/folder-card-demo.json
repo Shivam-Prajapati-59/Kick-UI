@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "folder-card-demo",
   "title": "Folder Card example",
-  "description": "Usage example for Folder Card.",
+  "description": "Example showing a folder card with a number, title, description, a rising Solana wallet image and custom colors.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/folder-card.json"

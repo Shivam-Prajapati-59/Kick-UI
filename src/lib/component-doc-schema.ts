@@ -30,6 +30,15 @@ const baseComponentDocSchema = z.object({
   description: z.string().min(1),
   category: categorySchema,
   usage: z.string().default(""),
+  usageDescription: z.string().optional(),
+  moreExamples: z
+    .array(
+      z.object({
+        description: z.string(),
+        code: z.string(),
+      }),
+    )
+    .default([]),
   props: z
     .array(
       z.object({

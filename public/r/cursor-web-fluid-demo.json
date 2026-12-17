@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cursor-web-fluid-demo",
   "title": "Cursor Web Fluid example",
-  "description": "Usage example for Cursor Web Fluid.",
+  "description": "Example showing a cursor fluid simulation with a contained trail, white ink and difference blend mode.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/cursor-web-fluid.json"

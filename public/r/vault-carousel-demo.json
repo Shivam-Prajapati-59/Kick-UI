@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "vault-carousel-demo",
   "title": "Vault Carousel example",
-  "description": "Usage example for Vault Carousel.",
+  "description": "Example showing an isometric feature carousel with Spend Guard and Biometric Unlock cards, an eyebrow and title.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/vault-carousel.json"

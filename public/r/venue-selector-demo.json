@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "venue-selector-demo",
   "title": "Venue Selector example",
-  "description": "Usage example for Venue Selector.",
+  "description": "Example showing a venue multi-select with four trading venues, controlled selection, and a labeled selected-count display.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/venue-selector.json"

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "gel-button-demo",
   "title": "Gel Button example",
-  "description": "Usage example for Gel Button.",
+  "description": "Example showing a glass gel button labeled New vault whose border swells toward the pointer.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/gel-button.json"

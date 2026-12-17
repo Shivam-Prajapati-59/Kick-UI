@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "timeframe-tabs-demo",
   "title": "Timeframe Tabs example",
-  "description": "Usage example for Timeframe Tabs.",
+  "description": "Example showing timeframe tabs with controlled selection, a scrollable pill row, and an accessible tablist label.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/timeframe-tabs.json"

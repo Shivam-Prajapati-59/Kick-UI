@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "deposit-modal-demo",
   "title": "Deposit Modal example",
-  "description": "Usage example for Deposit Modal.",
+  "description": "Example showing a deposit modal with a USDC deposit address, amount, token and network icons, and open state.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/deposit-modal.json"

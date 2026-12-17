@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "wallet-card-demo",
   "title": "Wallet Card example",
-  "description": "Usage example for Wallet Card.",
+  "description": "Example showing a wallet balance card with a Base chain logo, address, rewards and a 24h price history chart.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/wallet-card.json"

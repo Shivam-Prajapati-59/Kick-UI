@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "swap-panel-demo",
   "title": "Swap Panel example",
-  "description": "Usage example for Swap Panel.",
+  "description": "Example showing a token swap panel with SOL, USDC and JUP tokens, a route, and an async swap handler.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/swap-panel.json"
