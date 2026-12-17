@@ -16,27 +16,36 @@ import { cn } from "@/lib/utils";
 /* ------------------------------------------------------------------ */
 
 export interface FeatureShowcaseItem {
+  /** Unique numeric identifier for the item. */
   id: number;
+  /** Title shown in the row and mockup alt text. */
   title: string;
+  /** Description shown when the row is expanded. */
   description: string;
-  /** A React node rendered as the row icon (e.g. a Lucide icon component) */
+  /** A React node rendered as the row icon, e.g. `<ShieldCheck size={24} />`. */
   icon: ReactNode;
+  /** Optional link for the CTA. Renders as an anchor when set. */
   href?: string;
+  /** CTA text shown when the row is expanded. The CTA is hidden when omitted. */
   cta?: string;
-  /** Path or URL to the main mockup image for this item */
+  /** Path or URL to the main mockup image for this item. */
   image: string;
-  /** Optional overlay image (e.g. a face-id badge) displayed on top of the mockup */
+  /** Optional overlay image (e.g. a face-id badge) displayed on top of the mockup. */
   overlayImage?: string;
 }
 
 export interface FeatureShowcaseProps {
+  /** Items to display. @default defaultFeatureItems (Authentication, Wallets, Policy, Sessions) */
   items?: FeatureShowcaseItem[];
+  /** Main headline, supports "\n" for line breaks. @default "Easily deploy, maintain,\nand connect wallets\nacross your product stack" */
   title?: string;
+  /** Sub-headline under the title. @default "Launch embedded wallets in under 7 minutes." */
   subtitle?: string;
-  /** The initially active item id (defaults to items[0].id) */
+  /** The initially active item id. @default items[0].id */
   defaultActiveId?: number;
-  /** Tailwind color class for the active accent (default: "text-blue-600") */
+  /** Tailwind color class for the active accent. @default "text-blue-600" */
   activeColor?: string;
+  /** Extra classes merged onto the root element. */
   className?: string;
 }
 

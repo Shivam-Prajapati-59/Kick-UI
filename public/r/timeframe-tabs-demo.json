@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timeframe-tabs-demo",
+  "title": "Timeframe Tabs example",
+  "description": "Usage example for Timeframe Tabs.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/timeframe-tabs.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/timeframe-tabs-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { TimeframeTabs } from \"@/components/ui/timeframe-tabs\";\n\nconst timeframes = [\"1m\", \"5m\", \"15m\", \"30m\", \"1H\", \"4H\"];\n\nexport function TimeframeTabsDemo() {\n  const [value, setValue] = useState(\"1H\");\n\n  return (\n    <TimeframeTabs\n      items={timeframes}\n      value={value}\n      onValueChange={setValue}\n      label=\"Chart timeframe\"\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

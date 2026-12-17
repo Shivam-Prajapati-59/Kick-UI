@@ -175,11 +175,11 @@ function shorten(address: string) {
 }
 
 export interface WalletCardProps {
-  /** Wallet name shown in the header. */
+  /** Wallet name shown in the header. @default "Main wallet" */
   label?: string;
   /** Network name, used for the accessible label and the logo fallback. */
   chain?: string;
-  /** Network logo URL. Without it the chain's first letter is shown instead. */
+  /** Network logo URL. Without it the first letter of the chain (or of the label, when no chain is set) is shown instead. */
   logo?: string;
   /** Full wallet address. The header shows it shortened; the copy button copies all of it. */
   address: string;
@@ -187,12 +187,13 @@ export interface WalletCardProps {
   rewards?: number;
   /** USD balance over the past 24h, oldest first. The last entry is the current balance. */
   history: number[];
-  /** Data state. Defaults to "ready". */
+  /** Data state. @default "ready" */
   status?: "ready" | "loading" | "failed" | "disconnected";
   /** Shown as a Retry button in the failed state, only when passed. */
   onRetry?: () => void;
   /** Called by the Connect wallet action in the disconnected state. */
   onConnect?: () => void;
+  /** Extra classes merged onto the root element. */
   className?: string;
 }
 

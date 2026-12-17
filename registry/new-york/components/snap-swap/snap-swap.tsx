@@ -51,6 +51,7 @@ export interface SnapSwapProps {
   defaultReceive?: string;
   /** Block colours; each value is any CSS colour. */
   colors?: SnapSwapColors;
+  /** Extra class name merged onto the root. */
   className?: string;
   /** Live quote source; on failure or when omitted the component uses its local estimate.
    *  Reject with an Error named "NoRouteError" or "PrecisionError" to show those states.

@@ -37,8 +37,11 @@ export function klineStreamUrl(timeframeId: string): string | null {
 }
 
 export interface KlineTick {
+  /** Parsed candle from the kline message. */
   candle: CandlestickData<UTCTimestamp>;
+  /** Parsed volume from the kline message. */
   volume: HistogramData<UTCTimestamp>;
+  /** Whether this candle is closed. */
   isClosed: boolean;
 }
 
@@ -160,7 +163,9 @@ export async function fetchHistory(
 }
 
 export interface KlineSubscription {
+  /** Called for each parsed tick. */
   onTick: (tick: KlineTick) => void;
+  /** Called when the socket disconnects. */
   onDisconnect: () => void;
 }
 

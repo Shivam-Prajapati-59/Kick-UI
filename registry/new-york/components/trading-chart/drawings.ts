@@ -13,52 +13,75 @@ export type DrawingTool =
   | "eraser";
 
 export interface DrawingAnchor {
+  /** Bar time the drawing anchors to. */
   time: UTCTimestamp;
+  /** Price level the drawing anchors to. */
   price: number;
 }
 
 export interface TrendDrawing {
+  /** Stable drawing id. */
   id: number;
   kind: "trend";
+  /** First anchor. */
   p1: DrawingAnchor;
+  /** Second anchor. */
   p2: DrawingAnchor;
+  /** Drawing colour. */
   color: string;
 }
 
 export interface HorizontalDrawing {
+  /** Stable drawing id. */
   id: number;
   kind: "horizontal";
+  /** Price level of the line. */
   price: number;
+  /** Drawing colour. */
   color: string;
 }
 
 export interface VerticalDrawing {
+  /** Stable drawing id. */
   id: number;
   kind: "vertical";
+  /** Bar time of the line. */
   time: UTCTimestamp;
+  /** Drawing colour. */
   color: string;
 }
 
 export interface RectangleDrawing {
+  /** Stable drawing id. */
   id: number;
   kind: "rectangle";
+  /** First anchor. */
   p1: DrawingAnchor;
+  /** Second anchor. */
   p2: DrawingAnchor;
+  /** Drawing colour. */
   color: string;
 }
 
 export interface FibDrawing {
+  /** Stable drawing id. */
   id: number;
   kind: "fib";
+  /** First anchor. */
   p1: DrawingAnchor;
+  /** Second anchor. */
   p2: DrawingAnchor;
+  /** Drawing colour. */
   color: string;
 }
 
 export interface BrushDrawing {
+  /** Stable drawing id. */
   id: number;
   kind: "brush";
+  /** Points of the freehand stroke. */
   points: DrawingAnchor[];
+  /** Drawing colour. */
   color: string;
 }
 

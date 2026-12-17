@@ -37,13 +37,17 @@ export interface OrderBookProps {
   onPriceClick?: (px: number) => void;
   /** Bid/ask notional meter under the book. @default true */
   showImbalance?: boolean;
+  /** Formats a price for display. @default defaultPrice */
   formatPrice?: (px: number) => string;
+  /** Formats a size for display. @default defaultSize */
   formatSize?: (sz: number) => string;
+  /** Formats a notional value for display. @default defaultNotional */
   formatNotional?: (usd: number) => string;
   /** Bid colour. @default theme-aware green (oklch(0.542 0.15 149.3) light, oklch(0.733 0.197 149.3) dark) */
   bidColor?: string;
   /** Ask colour. @default theme-aware orange-red (oklch(0.582 0.192 37.7) light, oklch(0.693 0.202 37.7) dark) */
   askColor?: string;
+  /** Extra class name merged onto the root. */
   className?: string;
 }
 

@@ -6,11 +6,13 @@ category: cards
 usage: |
   import GlyphCard from "@/components/ui/glyph-card";
 
+  // Logo uses next/image: add "assets.coingecko.com" to images.remotePatterns in next.config.ts.
+
   export function GlyphCardDemo() {
     return (
       <GlyphCard
         chain="Ethereum"
-        logo="/assets/chains/ethereum.png"
+        logo="https://assets.coingecko.com/coins/images/279/large/ethereum.png"
         address="0xB8d54f2a9b7c1d3e5f60718293a4b5c6d7e8563B"
         balance={1248.5}
         token={{ symbol: "USDC", amount: 1248.5, value: 1248.5 }}

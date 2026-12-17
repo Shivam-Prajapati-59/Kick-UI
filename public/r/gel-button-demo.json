@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gel-button-demo",
+  "title": "Gel Button example",
+  "description": "Usage example for Gel Button.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/gel-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/gel-button-demo.tsx",
+      "type": "registry:example",
+      "content": "import { GelButton } from \"@/components/ui/gel-button\";\n\nexport function GelButtonDemo() {\n  return <GelButton>New vault</GelButton>;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

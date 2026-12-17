@@ -13,10 +13,19 @@ usage: |
   // <Toaster position="bottom-right" />  (from "@/components/ui/sonner")
   // <TxToaster />  (default export of "@/components/ui/transaction-toast")
 
-  // Your own wallet and chain calls.
-  declare function signInWallet(): Promise<void>;
-  declare function swap(): Promise<string>;
-  declare function placeOrder(): Promise<void>;
+  // Replace these with your own wallet and backend calls.
+  async function signInWallet(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+
+  async function swap(): Promise<string> {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return "5Kd3Nf8vXq2mQw7zR1bY4tC9hJ6sL0aP3uG8eW5xZ2c"; // fake transaction hash
+  }
+
+  async function placeOrder(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
 
   export function TradeButton() {
     const trade = async () => {

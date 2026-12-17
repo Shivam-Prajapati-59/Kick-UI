@@ -8,6 +8,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Every component now has a usage example in the registry at
+  `/r/<name>-demo.json` (`registry:example`), built from its docs usage
+  snippet, so the shadcn MCP can show coding agents how to use it.
+  `llms.txt` and the agent skill point to them.
+- Usage snippets are copy-paste safe: images use full URLs (several pointed
+  at files that did not exist), next/image hosts are named, and the Swap
+  Panel and Transaction Toast snippets define their placeholder calls.
+- Every public prop of the components has a one-line description and its
+  default, so agents and editors read how to use it from the installed
+  source.
 - Trading Chart has `status` (`"ready" | "loading" | "failed"`) and `onRetry`:
   a same-size skeleton while loading, an error with an optional Retry button,
   and "No data yet" when a ready chart has no candles (it rendered nothing

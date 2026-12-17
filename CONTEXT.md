@@ -33,6 +33,9 @@ review exposes fuzziness.
 - **Artifact** — built JSON under `public/r/` served to the shadcn CLI.
   Committed, never hand-edited. Dependencies are auto-detected from
   imports; stale artifacts are pruned by the build.
+- **Example item** — `public/r/<name>-demo.json`, a `registry:example`
+  built from a component doc's `usage` snippet for agents to read; one per
+  `registry:ui` item, never installed.
 - **Pipeline** — `scripts/build-registry.mjs` (artifacts, hardened:
   auto-deps, shadcn-schema validation, pruning),
   `scripts/build-docs.mjs` (generated index and demo map), and

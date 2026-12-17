@@ -33,7 +33,8 @@ const registry = JSON.parse(
   fs.readFileSync(path.join(OUT_DIR, "registry.json"), "utf8"),
 );
 const homepage = config.homepage.replace(/\/+$/, "");
-const items = registry.items;
+// Examples are read-only usage code, not installable components.
+const items = registry.items.filter((item) => item.type !== "registry:example");
 
 let base = "";
 let server;

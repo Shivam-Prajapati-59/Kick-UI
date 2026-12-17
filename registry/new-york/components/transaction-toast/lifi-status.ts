@@ -8,11 +8,17 @@ import {
 
 // Subset of GET https://li.quest/v1/status that the toast needs.
 export type LifiStatus = {
+  /** Transfer status. */
   status: "NOT_FOUND" | "INVALID" | "PENDING" | "DONE" | "FAILED";
+  /** Substatus returned by the API. */
   substatus?: string;
+  /** Human-readable substatus message. */
   substatusMessage?: string;
+  /** Bridge tool name. */
   tool?: string;
+  /** Source chain transfer details. */
   sending?: { txHash?: string; txLink?: string; chainId?: number };
+  /** Destination chain transfer details. */
   receiving?: { txHash?: string; txLink?: string; chainId?: number };
 };
 

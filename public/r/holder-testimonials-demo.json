@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "holder-testimonials-demo",
+  "title": "Holder Testimonials example",
+  "description": "Usage example for Holder Testimonials.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/holder-testimonials.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/holder-testimonials-demo.tsx",
+      "type": "registry:example",
+      "content": "import HolderTestimonials, {\n  type HolderTestimonial,\n} from \"@/components/ui/holder-testimonials\";\n\nconst testimonials: HolderTestimonial[] = [\n  {\n    name: \"mira.eth\",\n    address: \"0x742d35Cc6634C0532925a3b844Bc454e4438f44e\",\n    role: \"DAO contributor\",\n    quote: \"Governance finally feels like a conversation instead of a shouting match.\",\n    chain: \"Ethereum\",\n    holding: { amount: \"12,400\", symbol: \"ARB\" },\n    verified: true,\n    since: \"2022\",\n  },\n];\n\nexport function HolderTestimonialsDemo() {\n  return <HolderTestimonials testimonials={testimonials} />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

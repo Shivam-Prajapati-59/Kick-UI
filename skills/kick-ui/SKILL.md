@@ -66,6 +66,8 @@ Kick UI components are props-driven and wallet-library agnostic: pass data in an
 
 Use the real component's props from its `/components/<slug>.md` page rather than guessing.
 
+Every component has a usage example at `https://www.kickui.xyz/r/<name>-demo.json`, also reachable through the shadcn MCP.
+
 ## Templates
 
 Templates install a full page the same way as a component, for example `npx shadcn@latest add @kick-ui/perps-landing` (or the full URL `https://www.kickui.xyz/r/perps-landing.json` for older shadcn CLI versions or if the directory is unreachable). Templates write a route plus their sections; the page's copy lives in its `data.ts`. The template's doc page lists exactly what it writes.

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scramble-text-demo",
+  "title": "Scramble Text example",
+  "description": "Usage example for Scramble Text.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/scramble-text.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/scramble-text-demo.tsx",
+      "type": "registry:example",
+      "content": "import ScrambleText from \"@/components/ui/scramble-text\";\n\nexport function ScrambleTextDemo() {\n  return <ScrambleText text=\"Kick UI\" className=\"text-5xl\" />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

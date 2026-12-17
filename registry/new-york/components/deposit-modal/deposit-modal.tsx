@@ -29,26 +29,35 @@ import {
 export interface DepositTokenInfo {
   /** e.g. `"USDC"` */
   symbol: string;
+  /** Token icon image URL. */
   iconUrl: string;
 }
 
 export interface DepositNetworkInfo {
   /** e.g. `"Solana"` */
   name: string;
+  /** Network icon image URL. */
   iconUrl: string;
   /** Any CSS color. Tints the glow, focus ring and copy confirmation. */
   color?: string;
 }
 
 export interface DepositModalProps {
+  /** Whether the modal is open. */
   open: boolean;
+  /** Fired when the open state changes. */
   onOpenChange: (open: boolean) => void;
+  /** Deposit address shown to the user. */
   address: string;
+  /** Deposit amount shown. @default "0.000" */
   amount?: string;
   /** Small label above the amount. */
   amountLabel?: string;
+  /** Token being deposited. */
   token: DepositTokenInfo;
+  /** Network the deposit goes to. */
   network: DepositNetworkInfo;
+  /** Base URL of the block explorer for the address link. @default "https://solscan.io/account" */
   explorerBaseUrl?: string;
   /** Shown in the footer strip, e.g. `"10"`. */
   minDeposit?: string;
@@ -56,7 +65,9 @@ export interface DepositModalProps {
   expiresAt?: Date | number;
   /** Extra footer copy, appended after the built-in "send only" warning. */
   notice?: React.ReactNode;
+  /** Refreshes the deposit details. */
   onRefresh?: () => void;
+  /** Whether a refresh is in flight. @default false */
   isRefreshing?: boolean;
   /** Data state. Defaults to "ready". */
   status?: "ready" | "loading" | "failed";

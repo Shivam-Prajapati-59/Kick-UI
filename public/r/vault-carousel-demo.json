@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "vault-carousel-demo",
+  "title": "Vault Carousel example",
+  "description": "Usage example for Vault Carousel.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/vault-carousel.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/vault-carousel-demo.tsx",
+      "type": "registry:example",
+      "content": "import VaultCarousel, {\n  type VaultFeature,\n} from \"@/components/ui/vault-carousel\";\n\nconst features: VaultFeature[] = [\n  {\n    name: \"Spend Guard\",\n    tagline: \"Smart-account spending policies\",\n    category: \"Custody\",\n    illustration: \"shield-lock\",\n    chain: \"Arbitrum\",\n    since: \"2023\",\n    metric: { value: \"$50k\", label: \"Default daily limit\" },\n    description:\n      \"Every outgoing transfer is checked against per-asset limits and an allowlist before it can be signed.\",\n  },\n  {\n    name: \"Biometric Unlock\",\n    tagline: \"Fingerprint-gated signing\",\n    category: \"Identity\",\n    illustration: \"fingerprint\",\n    chain: \"Any EVM\",\n    since: \"2023\",\n    metric: { value: \"1.2M\", label: \"Devices enrolled\" },\n    description:\n      \"Signing keys sit in the device secure enclave and only release a signature after a local fingerprint match.\",\n  },\n];\n\nexport function VaultCarouselDemo() {\n  return (\n    <VaultCarousel\n      features={features}\n      eyebrow=\"Security stack\"\n      title={\"Every key,\\nguarded twice\"}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

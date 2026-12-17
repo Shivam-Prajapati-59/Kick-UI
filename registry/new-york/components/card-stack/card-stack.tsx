@@ -6,10 +6,21 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export interface CardItem {
+  /** Unique key for the card. */
   id: string | number;
+  /** Display name, used as the image alt text. */
   name: string;
+  /** Image URL shown on the card. */
   image: string;
-  position: { x: number; y: number; rotate: number };
+  /** Fan-out position: horizontal and vertical offset in pixels, and rotation in degrees. */
+  position: {
+    /** Horizontal offset in px from the stack centre (negative = left). */
+    x: number;
+    /** Vertical offset in px (negative = up). */
+    y: number;
+    /** Rotation in degrees. */
+    rotate: number;
+  };
 }
 
 export const cryptoCards: CardItem[] = [
@@ -66,11 +77,17 @@ const CARD_VARIANTS: Variants = {
 };
 
 export interface CardStackProps {
+  /** Cards to display. @default cryptoCards (six major tokens) */
   items?: CardItem[];
+  /** Milliseconds before the fan-out begins. @default 600 */
   openDelay?: number;
+  /** Milliseconds after fan-out before cards settle. @default 500 */
   settleDelay?: number;
+  /** Vertical hover lift in pixels (negative = up). @default -20 */
   hoverOffset?: number;
+  /** Extra classes merged onto the root section. */
   className?: string;
+  /** Extra classes merged onto each card. */
   cardClassName?: string;
 }
 

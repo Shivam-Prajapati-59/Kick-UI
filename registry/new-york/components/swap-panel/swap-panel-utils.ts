@@ -1,5 +1,7 @@
 export interface SwapToken {
+  /** Token symbol, e.g. "SOL". */
   symbol: string;
+  /** Token full name shown in the picker. */
   name: string;
   /** Token logo. Without it the symbol's first letter is shown. */
   logo?: string;
@@ -12,15 +14,23 @@ export interface SwapToken {
 }
 
 export interface SwapQuote {
+  /** Quote mode, "market" or "limit". */
   mode: "market" | "limit";
+  /** Token being paid. */
   pay: SwapToken;
+  /** Token being received. */
   receive: SwapToken;
+  /** Input amount in the pay token's base unit. */
   amountIn: number;
   /** Exact sanitized amount entered by the user, for precision-safe base-unit conversion. */
   amountText: string;
+  /** Estimated output amount in the receive token's base unit. */
   amountOut: number;
+  /** Minimum amount received after slippage. */
   minReceived: number;
+  /** Slippage tolerance in percent. */
   slippage: number;
+  /** Limit price in receive per pay, set in limit mode. */
   limitPrice?: number;
 }
 export type Side = "pay" | "receive";

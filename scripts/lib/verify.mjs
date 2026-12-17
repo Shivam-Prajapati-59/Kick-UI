@@ -86,7 +86,10 @@ export function checkArtifacts({ registryNames, publicNames }) {
   }
   const declared = new Set(registryNames);
   for (const name of publicNames) {
-    if (!declared.has(name)) {
+    const exampleOf = name.endsWith("-demo")
+      ? name.slice(0, -"-demo".length)
+      : null;
+    if (!declared.has(name) && !(exampleOf && declared.has(exampleOf))) {
       errors.push(
         `orphan artifact "public/r/${name}.json" has no registry item. Delete it or re-add the item to registry.json.`,
       );

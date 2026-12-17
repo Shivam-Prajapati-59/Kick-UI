@@ -5,66 +5,104 @@ import { useSyncExternalStore } from "react";
 export type StepStatus = "pending" | "active" | "done" | "failed";
 
 export type TxStep = {
+  /** Stable step id used to address updates. */
   id: string;
+  /** Step label shown in the timeline. */
   label: string;
+  /** Optional detail line under the label. */
   detail?: string;
+  /** Current step status. */
   status: StepStatus;
+  /** Transaction hash, shown as an explorer link when set. */
   hash?: string;
+  /** Custom explorer URL for the hash. */
   explorerUrl?: string;
+  /** In-flight progress, shown as a bar. */
   progress?: { current: number; total: number; label?: string };
+  /** Step duration in ms, shown once done. */
   durationMs?: number;
+  /** Timestamp the step started, in ms. */
   startedAt?: number;
 };
 
 export type TxStatus = "signing" | "pending" | "success" | "failed";
 
 export type TxFailure = {
+  /** Failure message shown to the user. */
   message: string;
+  /** Where funds are held, shown when a refund is due. */
   fundsAt?: string;
+  /** Retry action for the failed step. */
   onRetry?: () => void | Promise<void>;
+  /** Withdraw action for the failed step. */
   onWithdraw?: () => void | Promise<void>;
 };
 
 export type TxToastData = {
+  /** Stable toast id. */
   id: string;
+  /** Toast title shown in the header. */
   title: string;
+  /** Optional subtitle under the title. */
   subtitle?: string;
-  // Asset logo shown left of the title.
+  /** Asset logo shown left of the title. */
   icon?: string;
+  /** Chains shown as chips under the body. */
   chains?: { name: string; color: string; icon?: string }[];
+  /** Timeline steps. */
   steps: TxStep[];
+  /** Overall toast status. */
   status: TxStatus;
+  /** Estimated time to completion in ms. */
   etaMs?: number;
+  /** Timestamp the toast started, in ms. */
   startedAt: number;
+  /** Fee shown under the status row. */
   fee?: string;
+  /** Amount paid, shown when set. */
   paid?: string;
+  /** Failure block shown when a step failed. */
   failure?: TxFailure;
-  /** Must be JSON-serializable to persist across reloads. */
+  /** Opaque metadata persisted across reloads. Must be JSON-serializable. */
   meta?: Record<string, unknown>;
 };
 
 export type TxToastInput = {
+  /** Optional stable id; auto-generated when omitted. */
   id?: string;
+  /** Toast title. */
   title: string;
+  /** Optional subtitle. */
   subtitle?: string;
+  /** Asset logo URL. */
   icon?: string;
+  /** Chains shown as chips. */
   chains?: { name: string; color: string; icon?: string }[];
+  /** Initial steps; all start pending except the first. */
   steps: { id: string; label: string; detail?: string }[];
+  /** Estimated time to completion in ms. */
   etaMs?: number;
+  /** Amount paid. */
   paid?: string;
+  /** Fee. */
   fee?: string;
-  /** Must be JSON-serializable to persist across reloads. */
+  /** Opaque metadata persisted across reloads. Must be JSON-serializable. */
   meta?: Record<string, unknown>;
 };
 
 export type TxToastHandle = {
+  /** Toast id. */
   id: string;
+  /** Patches a step by id (`id` and `status` are stripped from the patch). */
   update: (
     stepId: string,
     patch: Partial<Omit<TxStep, "id" | "status">>,
   ) => void;
+  /** Advances to the next step. */
   next: (patch?: Partial<TxStep>) => void;
+  /** Marks a step failed with a failure block. */
   fail: (stepId: string, failure: TxFailure) => void;
+  /** Dismisses the toast. */
   dismiss: () => void;
 };
 

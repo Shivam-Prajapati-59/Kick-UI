@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slide-text-button-demo",
+  "title": "Slide Text Button example",
+  "description": "Usage example for Slide Text Button.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/slide-text-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/slide-text-button-demo.tsx",
+      "type": "registry:example",
+      "content": "import SlideTextButton from \"@/components/ui/slide-text-button\";\n\nexport function SlideTextButtonDemo() {\n  return <SlideTextButton initialText=\"Start\" hoverText=\"Go\" />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

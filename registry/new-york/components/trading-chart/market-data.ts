@@ -9,8 +9,11 @@ import type {
 import { formatPriceByMagnitude } from "./trading-chart-utils";
 
 export interface Timeframe {
+  /** Timeframe id, e.g. "1H". */
   id: string;
+  /** Label shown on the timeframe pill. */
   label: string;
+  /** Timeframe length in seconds. */
   seconds: number;
 }
 
@@ -31,10 +34,15 @@ export const UP_COLOR = "#26a69a";
 export const DOWN_COLOR = "#ef5350";
 
 export interface OhlcvDataset {
+  /** Timeframe the candles belong to. */
   timeframe: Timeframe;
+  /** Candlestick data points. */
   candles: CandlestickData<UTCTimestamp>[];
+  /** Volume data points, matched to candles by time. */
   volumes: HistogramData<UTCTimestamp>[];
+  /** Fast moving average series. */
   maFast: LineData<UTCTimestamp>[];
+  /** Slow moving average series. */
   maSlow: LineData<UTCTimestamp>[];
 }
 

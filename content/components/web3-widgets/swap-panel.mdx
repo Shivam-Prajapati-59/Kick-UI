@@ -10,11 +10,18 @@ usage: |
     type SwapToken,
   } from "@/components/ui/swap-panel";
 
+  const CG = "https://assets.coingecko.com/coins/images";
   const tokens: SwapToken[] = [
-    { symbol: "SOL", name: "Solana", logo: "/tokens/sol.png", price: 142.31, balance: 12.4, decimals: 4 },
-    { symbol: "USDC", name: "USD Coin", logo: "/tokens/usdc.png", price: 1, balance: 2480.5, decimals: 2 },
+    { symbol: "SOL", name: "Solana", logo: `${CG}/4128/large/solana.png`, price: 142.31, balance: 12.4, decimals: 4 },
+    { symbol: "USDC", name: "USD Coin", logo: `${CG}/6319/large/USDC.png`, price: 1, balance: 2480.5, decimals: 2 },
     { symbol: "JUP", name: "Jupiter", price: 0.82, balance: 1640, decimals: 2 },
   ];
+
+  // Replace with your wallet or backend call.
+  async function submitSwap(quote: { amountText: string }) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return `0x${quote.amountText.replace(".", "").padEnd(64, "0")}`; // fake tx hash
+  }
 
   export function SwapPanelDemo() {
     return (

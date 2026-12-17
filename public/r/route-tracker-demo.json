@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "route-tracker-demo",
+  "title": "Route Tracker example",
+  "description": "Usage example for Route Tracker.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/route-tracker.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/route-tracker-demo.tsx",
+      "type": "registry:example",
+      "content": "import RouteTracker, {\n  type RouteSegment,\n} from \"@/components/ui/route-tracker\";\n\n// Logos use next/image: add \"www.kickui.xyz\" and \"assets.coingecko.com\" to images.remotePatterns in next.config.ts.\n\nconst ETH = \"https://www.kickui.xyz/assets/chains/ethereum.png\";\nconst SOL = \"https://www.kickui.xyz/assets/chains/solana.png\";\nconst ETH_LOGO = \"https://assets.coingecko.com/coins/images/279/large/ethereum.png\";\nconst USDC_LOGO = \"https://assets.coingecko.com/coins/images/6319/large/USDC.png\";\nconst SOL_LOGO = \"https://assets.coingecko.com/coins/images/4128/large/solana.png\";\n\n// ETH on Ethereum → SOL on Solana via USDC.\nconst segments: RouteSegment[] = [\n  {\n    kind: \"swap\",\n    from: { symbol: \"ETH\", chain: \"Ethereum\", logo: ETH_LOGO, chainLogo: ETH },\n    to: { symbol: \"USDC\", chain: \"Ethereum\", logo: USDC_LOGO, chainLogo: ETH },\n    via: \"Uniswap\",\n  },\n  {\n    kind: \"bridge\",\n    from: { symbol: \"USDC\", chain: \"Ethereum\", logo: USDC_LOGO, chainLogo: ETH },\n    to: { symbol: \"USDC\", chain: \"Solana\", logo: USDC_LOGO, chainLogo: SOL },\n    via: \"Circle CCTP\",\n  },\n  {\n    kind: \"swap\",\n    from: { symbol: \"USDC\", chain: \"Solana\", logo: USDC_LOGO, chainLogo: SOL },\n    to: { symbol: \"SOL\", chain: \"Solana\", logo: SOL_LOGO, chainLogo: SOL },\n    via: \"Jupiter\",\n  },\n];\n\nexport function RouteTrackerDemo({ step }: { step: number }) {\n  return <RouteTracker segments={segments} active={step} eta=\"~2 min\" />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

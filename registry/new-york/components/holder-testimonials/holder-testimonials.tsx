@@ -5,26 +5,44 @@ import { motion, useReducedMotion } from "motion/react";
 import { BadgeCheck, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type HolderTestimonial = {
+export type HolderTestimonial = {
+  /** Holder's display name. */
   name: string;
+  /** Wallet address (EVM or other). */
   address: `0x${string}` | string;
+  /** Optional role/title shown in the expanded view. */
   role?: string;
+  /** Testimonial quote text. */
   quote: string;
+  /** Optional avatar image URL. Falls back to initials. */
   avatar?: string;
+  /** Chain shown under the holding; picks the palette. Case-insensitive: ethereum, base, arc, bitcoin or solana (aliases eth, btc, sol). Other names use a neutral palette. */
   chain?: string;
-  holding?: { amount: string; symbol: string };
+  /** Optional holding shown in the footer. */
+  holding?: {
+    /** Pre-formatted amount, e.g. "1,240". */
+    amount: string;
+    /** Token symbol, e.g. "ETH". */
+    symbol: string;
+  };
+  /** Shows a verified badge next to the name. @default false */
   verified?: boolean;
+  /** Start date text, shown as "Since {since}" in the expanded view, e.g. "2021". */
   since?: string;
-  /** Overrides the chain palette. */
+  /** Overrides the chain palette background colour. */
   bg?: string;
+  /** Overrides the chain palette text colour. */
   text?: string;
 };
 
-type HolderTestimonialsProps = {
+export interface HolderTestimonialsProps {
+  /** Array of testimonials to display. */
   testimonials: HolderTestimonial[];
+  /** Accessible label for the tablist. @default "Holder testimonials" */
   label?: string;
+  /** Extra classes merged onto the root element. */
   className?: string;
-};
+}
 
 const EASE = [0.65, 0, 0.2, 1] as const;
 
@@ -454,4 +472,3 @@ export function HolderTestimonials({
 }
 
 export default HolderTestimonials;
-export type { HolderTestimonial, HolderTestimonialsProps };

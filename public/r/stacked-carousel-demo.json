@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stacked-carousel-demo",
+  "title": "Stacked Carousel example",
+  "description": "Usage example for Stacked Carousel.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/stacked-carousel.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/stacked-carousel-demo.tsx",
+      "type": "registry:example",
+      "content": "import type { ReactNode } from \"react\";\nimport { StackedCarousel } from \"@/components/ui/stacked-carousel\";\n\nconst items = [\n  { id: 1, label: \"Design\" },\n  { id: 2, label: \"Develop\" },\n  { id: 3, label: \"Ship\" },\n];\n\nexport function StackedCarouselDemo() {\n  return (\n    <StackedCarousel\n      items={items}\n      renderItem={(item): ReactNode => (\n        <span className=\"text-sm font-medium\">{item.label}</span>\n      )}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}
