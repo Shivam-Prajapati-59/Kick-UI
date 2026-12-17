@@ -66,6 +66,8 @@ Kick UI components are props-driven and wallet-library agnostic: pass data in an
 
 Use the real component's props from its `/components/<slug>.md` page rather than guessing.
 
+Every component has a usage example at `https://www.kickui.xyz/r/<name>-demo.json`, also reachable through the shadcn MCP.
+
 ## Templates
 
 Templates install a full page the same way as a component, for example `npx shadcn@latest add @kick-ui/perps-landing` (or the full URL `https://www.kickui.xyz/r/perps-landing.json` for older shadcn CLI versions or if the directory is unreachable). Templates write a route plus their sections; the page's copy lives in its `data.ts`. The template's doc page lists exactly what it writes.
@@ -92,7 +94,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Carousels
 
 - `nft-carousel` — A coverflow carousel for NFT and meme-coin launches, with side cards, autoplay, drag and swipe, bonding-curve progress and keyboard navigation.
-- `stacked-carousel` — A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.
+- `stacked-carousel` — A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.
 - `vault-carousel` — An animated, draggable carousel of isometric illustrated feature cards with filter chips, expandable detail panels, light and dark themes and reduced-motion support.
 - `wave-carousel` — A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.
 

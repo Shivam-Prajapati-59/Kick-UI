@@ -11,9 +11,10 @@ usage: |
   } from "@/components/ui/snap-swap";
   import { fetchJupiterQuote } from "@/components/ui/jupiter-feed";
 
+  const CG = "https://assets.coingecko.com/coins/images";
   const tokens: SnapSwapToken[] = [
-    { symbol: "SOL", name: "Solana", logo: "/tokens/sol.png", price: 142.31, balance: 12.4, decimals: 4 },
-    { symbol: "USDC", name: "USD Coin", logo: "/tokens/usdc.png", price: 1, balance: 2480.5, decimals: 2 },
+    { symbol: "SOL", name: "Solana", logo: `${CG}/4128/large/solana.png`, price: 142.31, balance: 12.4, decimals: 4 },
+    { symbol: "USDC", name: "USD Coin", logo: `${CG}/6319/large/USDC.png`, price: 1, balance: 2480.5, decimals: 2 },
     { symbol: "JUP", name: "Jupiter", price: 0.82, balance: 1640, decimals: 2 },
   ];
 
@@ -28,6 +29,7 @@ usage: |
       />
     );
   }
+usageDescription: Example showing a puzzle-block token swap card with SOL, USDC and JUP tokens, a live Jupiter quote, and quote source.
 props:
   - name: tokens
     type: SnapSwapToken[]

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "swap-panel-demo",
+  "title": "Swap Panel example",
+  "description": "Example showing a token swap panel with SOL, USDC and JUP tokens, a route, and an async swap handler.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/swap-panel.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/swap-panel-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport SwapPanel, {\n  type SwapToken,\n} from \"@/components/ui/swap-panel\";\n\nconst CG = \"https://assets.coingecko.com/coins/images\";\nconst tokens: SwapToken[] = [\n  { symbol: \"SOL\", name: \"Solana\", logo: `${CG}/4128/large/solana.png`, price: 142.31, balance: 12.4, decimals: 4 },\n  { symbol: \"USDC\", name: \"USD Coin\", logo: `${CG}/6319/large/USDC.png`, price: 1, balance: 2480.5, decimals: 2 },\n  { symbol: \"JUP\", name: \"Jupiter\", price: 0.82, balance: 1640, decimals: 2 },\n];\n\n// Replace with your wallet or backend call.\nasync function submitSwap(quote: { amountText: string }) {\n  await new Promise((resolve) => setTimeout(resolve, 1000));\n  return `0x${quote.amountText.replace(\".\", \"\").padEnd(64, \"0\")}`; // fake tx hash\n}\n\nexport function SwapPanelDemo() {\n  return (\n    <SwapPanel\n      tokens={tokens}\n      defaultPay=\"SOL\"\n      defaultReceive=\"USDC\"\n      route={[\"Orca\", \"Meteora\"]}\n      onSwap={async (quote) => {\n        await submitSwap(quote);\n      }}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -15,30 +15,46 @@ import { animate, useMotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export type NftCarouselItem = {
+  /** Image URL for the card. */
   image: string;
+  /** Token/project name shown at the bottom. */
   name: string;
+  /** Optional ticker badge, e.g. "BONK". */
   ticker?: string;
+  /** Optional creator label. */
   creator?: string;
+  /** Optional description shown in the card body. */
   description?: string;
+  /** Optional stat badge, e.g. "+24%". A leading "-" or "−" rotates the icon down. */
   stat?: string;
+  /** Optional market cap label, e.g. "$1.2M". */
   marketCap?: string;
   /** Bonding-curve progress, 0–100. The bar is hidden when omitted. */
   progress?: number;
-  /** CSS colour or gradient behind the image. Defaults to the `muted` token. */
+  /** CSS colour or gradient behind the image. @default theme "muted" token */
   background?: string;
+  /** Optional link; makes the card an anchor when set. */
   href?: string;
+  /** Renders the image with pixelated scaling. @default false */
   pixelated?: boolean;
 };
 
 export type NftCarouselProps = {
+  /** Items to display in the carousel. */
   items: NftCarouselItem[];
+  /** Zero-based index of the initially centered card. @default 0 */
   initialIndex?: number;
+  /** Autoplay interval in milliseconds. @default 4000 */
   interval?: number;
+  /** Enable automatic rotation. @default true */
   autoplay?: boolean;
+  /** Maximum card width in px; scales down on narrow viewports. @default 422 */
   cardWidth?: number;
-  /** Shows the pause/play toggle when autoplay is active. */
+  /** Shows the pause/play toggle when autoplay is active. @default true */
   showPauseControl?: boolean;
+  /** Accessible label for the carousel region. @default "NFT drops" */
   "aria-label"?: string;
+  /** Extra classes merged onto the root element. */
   className?: string;
 };
 

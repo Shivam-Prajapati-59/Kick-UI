@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature-showcase-demo",
+  "title": "Feature Showcase example",
+  "description": "Example showing a feature showcase with selectable rows, a title and subtitle, and synchronized mockup images.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/feature-showcase.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/feature-showcase-demo.tsx",
+      "type": "registry:example",
+      "content": "import FeatureShowcase from \"@/components/ui/feature-showcase\";\nimport { defaultFeatureItems } from \"@/components/ui/feature-showcase\";\n\nexport function FeatureShowcaseDemo() {\n  return (\n    <FeatureShowcase\n      items={defaultFeatureItems}\n      title={\"Easily deploy, maintain,\\nand connect wallets\"}\n      subtitle=\"Launch embedded wallets in under 7 minutes.\"\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

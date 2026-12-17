@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-focus-demo",
+  "title": "Text Focus example",
+  "description": "Example showing a text focus effect that frames the hovered word and blurs the other words.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/text-focus.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/text-focus-demo.tsx",
+      "type": "registry:example",
+      "content": "import TextFocus from \"@/components/ui/text-focus\";\n\nexport function TextFocusDemo() {\n  return (\n    <TextFocus\n      sentence=\"All Eyes on Me\"\n      borderColor=\"#22d3ee\"\n      blurAmount={3}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

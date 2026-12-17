@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "nft-carousel-demo",
+  "title": "NFT Carousel example",
+  "description": "Example showing a coverflow NFT carousel with Pixel Pope and Glasses Guy cards, autoplay and drag.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/nft-carousel.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/nft-carousel-demo.tsx",
+      "type": "registry:example",
+      "content": "import NftCarousel, { type NftCarouselItem } from \"@/components/ui/nft-carousel\";\n\nconst items: NftCarouselItem[] = [\n  // Nouns artwork is CC0. Swap in your own images, or copy Kick UI's /assets/nfts SVGs into /public.\n  { image: \"https://noun.pics/7.svg\", name: \"Pixel Pope\", ticker: \"$POPE\", creator: \"by 7xKX…aQ2\", description: \"The holiest frog on Solana.\", stat: \"+412% · 24h\", marketCap: \"$1.2M\", progress: 72, background: \"linear-gradient(160deg, #ffe9f3, #ffb3c7)\", pixelated: true },\n  { image: \"https://noun.pics/12.svg\", name: \"Glasses Guy\", ticker: \"$NOGG\", description: \"Deals alpha in complete silence.\", stat: \"+88% · 24h\", marketCap: \"$480K\", progress: 38, background: \"linear-gradient(160deg, #fff3d6, #ffd28a)\", pixelated: true },\n];\n\nexport function NftCarouselDemo() {\n  return (\n    <div className=\"w-full\">\n      <NftCarousel items={items} initialIndex={0} />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

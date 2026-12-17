@@ -18,8 +18,11 @@ import { EmbeddedWallet, type EmbeddedWalletProps } from "./embedded-wallet";
 export type EmbeddedWalletModalProps = Omit<EmbeddedWalletProps, "onClose"> & {
   /** Element that opens the wallet, like a connected-account button. */
   trigger?: ReactElement;
+  /** Controlled open state. */
   open?: boolean;
+  /** Uncontrolled initial open state. @default false */
   defaultOpen?: boolean;
+  /** Fired when the open state changes. */
   onOpenChange?: (open: boolean) => void;
 };
 

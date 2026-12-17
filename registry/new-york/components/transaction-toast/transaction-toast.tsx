@@ -996,6 +996,7 @@ function show(id: string) {
 export default function TxToaster({
   onResume,
 }: {
+  /** Re-attaches app logic to toasts restored after a reload. */
   onResume?: (toast: TxToastData, handle: TxToastHandle) => void;
 }) {
   const { toasts, announcement, announced } = useTxStore();

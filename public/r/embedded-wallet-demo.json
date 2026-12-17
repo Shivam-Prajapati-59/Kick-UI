@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embedded-wallet-demo",
+  "title": "Embedded Wallet example",
+  "description": "Example showing an embedded wallet modal with a Google identity, a Solana main wallet, and send and fee handlers.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/embedded-wallet.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/embedded-wallet-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { EmbeddedWalletModal } from \"@/components/ui/embedded-wallet-modal\";\nimport type { SendDraft } from \"@/components/ui/embedded-wallet\";\n\nconst solana = { id: \"solana\", name: \"Solana\", kind: \"solana\" as const };\n\nexport function WalletButton() {\n  async function send(draft: SendDraft) {\n    // Sign and submit with your wallet provider, then return a link.\n    return { explorerUrl: `https://solscan.io/account/${draft.to}` };\n  }\n\n  return (\n    <EmbeddedWalletModal\n      trigger={<button>Open wallet</button>}\n      identity={{ label: \"maya@example.com\", method: \"google\" }}\n      mainWallet={{\n        id: \"main\",\n        network: solana,\n        address: \"DemoWalletAddress11111111111111111111111111\",\n        tokens: [\n          {\n            symbol: \"SOL\",\n            balance: 3.42,\n            usdValue: 198.71,\n            network: solana,\n            native: true,\n          },\n        ],\n      }}\n      onSend={send}\n      estimateFee={async () => \"$0.002\"}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -15,6 +15,10 @@ export function GET() {
     `> ${SITE_CONFIG.description} Components use Tailwind CSS and Motion and can be installed as source code through the shadcn CLI.`,
   );
   lines.push("");
+  lines.push(
+    `Every component has a usage example at \`${SITE_CONFIG.url}/r/<name>-demo.json\`, also reachable through the shadcn MCP.`,
+  );
+  lines.push("");
   lines.push("## Start here");
   lines.push("");
   lines.push(

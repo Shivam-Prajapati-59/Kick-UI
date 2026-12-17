@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wave-carousel-demo",
+  "title": "Wave Carousel example",
+  "description": "Example showing a wavy image carousel with two Nouns tiles, a heading and a description.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/wave-carousel.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/wave-carousel-demo.tsx",
+      "type": "registry:example",
+      "content": "import WaveCarousel, { type WaveCarouselItem } from \"@/components/ui/wave-carousel\";\n\nconst items: WaveCarouselItem[] = [\n  // Nouns artwork is CC0. Swap in your own images, or copy Kick UI's /assets/nfts SVGs into /public.\n  { image: \"https://noun.pics/7.svg\", title: \"Noun #7\", fit: \"cover\", background: \"#ffb3c7\", href: \"#\", pixelated: true },\n  { image: \"https://noun.pics/12.svg\", title: \"Noun #12\", fit: \"cover\", background: \"#ffd28a\", href: \"#\", pixelated: true },\n];\n\nexport function WaveCarouselDemo() {\n  return (\n    <div className=\"h-[560px] w-full\">\n      <WaveCarousel items={items} heading=\"Collect the next drop\" description=\"Mint, trade and show off pixel art from creators onchain.\" />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

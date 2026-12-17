@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "animated-list-demo",
+  "title": "Animated List example",
+  "description": "Example showing an animated list with arrow-key selection and a custom row renderer for three items.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/animated-list.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/animated-list-demo.tsx",
+      "type": "registry:example",
+      "content": "import type { ReactNode } from \"react\";\nimport { AnimatedList } from \"@/components/ui/animated-list\";\n\nconst items = [\"Design\", \"Develop\", \"Ship\"];\n\nexport function AnimatedListDemo() {\n  return (\n    <AnimatedList\n      items={items}\n      renderItem={(item: string): ReactNode => <span>{item}</span>}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

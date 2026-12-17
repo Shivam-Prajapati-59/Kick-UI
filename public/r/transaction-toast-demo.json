@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "transaction-toast-demo",
+  "title": "Transaction Toast example",
+  "description": "Example showing a trade button that runs a multi-step transaction toast with signing, swap, order steps and failure recovery.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/transaction-toast.json",
+    "sonner"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/transaction-toast-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { txToast } from \"@/components/ui/transaction-toast-store\";\n\n// Mount once, e.g. in your root layout:\n// <Toaster position=\"bottom-right\" />  (from \"@/components/ui/sonner\")\n// <TxToaster />  (default export of \"@/components/ui/transaction-toast\")\n\n// Replace these with your own wallet and backend calls.\nasync function signInWallet(): Promise<void> {\n  await new Promise((resolve) => setTimeout(resolve, 1000));\n}\n\nasync function swap(): Promise<string> {\n  await new Promise((resolve) => setTimeout(resolve, 1000));\n  return \"5Kd3Nf8vXq2mQw7zR1bY4tC9hJ6sL0aP3uG8eW5xZ2c\"; // fake transaction hash\n}\n\nasync function placeOrder(): Promise<void> {\n  await new Promise((resolve) => setTimeout(resolve, 1000));\n}\n\nexport function TradeButton() {\n  const trade = async () => {\n    const toast = txToast({\n      title: \"Long BTC 5x · $500\",\n      subtitle: \"Pay with SOL · Trade on Hyperliquid\",\n      steps: [\n        { id: \"sign\", label: \"Sign in wallet\" },\n        { id: \"swap\", label: \"Swap SOL → USDC\", detail: \"Jupiter · Solana\" },\n        { id: \"order\", label: \"Place order\" },\n      ],\n      etaMs: 20000,\n    });\n    let step = \"sign\";\n    try {\n      await signInWallet();\n      toast.next();\n      step = \"swap\";\n      const hash = await swap();\n      toast.next({ hash, explorerUrl: `https://solscan.io/tx/${hash}` });\n      step = \"order\";\n      await placeOrder();\n      toast.next();\n    } catch {\n      toast.fail(step, { message: \"The trade did not go through.\" });\n    }\n  };\n\n  return <button onClick={trade}>Trade</button>;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

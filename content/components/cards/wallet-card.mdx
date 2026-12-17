@@ -6,6 +6,8 @@ category: cards
 usage: |
   import WalletCard from "@/components/ui/wallet-card";
 
+  // Logo uses next/image: add "www.kickui.xyz" to images.remotePatterns in next.config.ts.
+
   // USD value over the past 24h, oldest first. The last entry is the current balance.
   const history = [17760, 17810, 17930, 18020, 18110, 18190, 18270, 18240.35];
 
@@ -14,13 +16,14 @@ usage: |
       <WalletCard
         label="Main wallet"
         chain="Base"
-        logo="/assets/chains/base.png"
+        logo="https://www.kickui.xyz/assets/chains/base.png"
         address="0x4f2a9b7c1d3e5f60718293a4b5c6d7e8f901c91e"
         rewards={1521.32}
         history={history}
       />
     );
   }
+usageDescription: Example showing a wallet balance card with a Base chain logo, address, rewards and a 24h price history chart.
 props:
   - name: history
     type: number[]

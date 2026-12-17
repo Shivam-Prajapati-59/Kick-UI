@@ -1,55 +1,86 @@
 import type { Variants } from "motion/react";
 
 export interface SnapSwapToken {
+  /** Token symbol, e.g. "SOL". */
   symbol: string;
+  /** Token full name shown in the picker. */
   name: string;
+  /** Token logo image URL. */
   logo?: string;
+  /** USD price per token. */
   price: number;
+  /** Wallet balance in tokens, when known. */
   balance?: number;
+  /** Maximum fraction digits used when the token's amounts are displayed. */
   decimals?: number;
 }
 
 export interface SnapSwapColors {
+  /** Order block colour. Any CSS colour. */
   order?: string;
+  /** Slippage block colour. Any CSS colour. */
   slippage?: string;
+  /** Pay block colour. Any CSS colour. */
   pay?: string;
+  /** Receive block colour. Any CSS colour. */
   receive?: string;
+  /** Details block colour. Any CSS colour. */
   details?: string;
+  /** Action button colour. Any CSS colour. */
   action?: string;
 }
 
 export interface SnapSwapHop {
+  /** Source token of the leg. */
   from: string;
+  /** Destination token of the leg. */
   to: string;
+  /** Exchange venue for the leg. */
   venue: string;
-  share: number; // share in percent
+  /** Share of the route in percent. */
+  share: number;
 }
 
 export interface SnapSwapQuote {
+  /** Output amount in the receive token's base unit. */
   amountOut: number;
+  /** Minimum received after slippage. */
   minReceived: number;
-  priceImpact: number; // in percent
+  /** Price impact in percent. */
+  priceImpact: number;
+  /** Route legs. */
   hops: SnapSwapHop[];
 }
 
 export interface SnapSwapQuoteRequest {
+  /** Token being paid. */
   pay: SnapSwapToken;
+  /** Token being received. */
   receive: SnapSwapToken;
+  /** Amount in the pay token's base unit. */
   amount: number;
   /** The amount exactly as typed, for exact base-unit conversion. */
   amountText: string;
-  slippage: number; // in percent
+  /** Slippage tolerance in percent. */
+  slippage: number;
+  /** Abort signal for the quote request. */
   signal: AbortSignal;
 }
 
 export interface SnapSwapOrder extends SnapSwapQuote {
+  /** Order mode, "market" or "limit". */
   mode: SnapSwapMode;
+  /** Token being paid. */
   pay: SnapSwapToken;
+  /** Token being received. */
   receive: SnapSwapToken;
+  /** Input amount in the pay token's base unit. */
   amountIn: number;
   /** The amount exactly as typed, for exact base-unit conversion. */
   amountText: string;
+  /** Slippage tolerance in percent. */
   slippage: number;
+  /** Limit price in receive per pay, set in limit mode. */
   limitPrice?: number;
   /** Limit orders only: how long the order stays open, chosen in the expiry chips. */
   expiry?: "1h" | "1d" | "7d";

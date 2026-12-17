@@ -175,11 +175,11 @@ function shorten(address: string) {
 }
 
 export interface WalletCardProps {
-  /** Wallet name shown in the header. */
+  /** Wallet name shown in the header. @default "Main wallet" */
   label?: string;
   /** Network name, used for the accessible label and the logo fallback. */
   chain?: string;
-  /** Network logo URL. Without it the chain's first letter is shown instead. */
+  /** Network logo URL. Without it the first letter of the chain (or of the label, when no chain is set) is shown instead. */
   logo?: string;
   /** Full wallet address. The header shows it shortened; the copy button copies all of it. */
   address: string;
@@ -187,12 +187,13 @@ export interface WalletCardProps {
   rewards?: number;
   /** USD balance over the past 24h, oldest first. The last entry is the current balance. */
   history: number[];
-  /** Data state. Defaults to "ready". */
+  /** Data state. @default "ready" */
   status?: "ready" | "loading" | "failed" | "disconnected";
   /** Shown as a Retry button in the failed state, only when passed. */
   onRetry?: () => void;
   /** Called by the Connect wallet action in the disconnected state. */
   onConnect?: () => void;
+  /** Extra classes merged onto the root element. */
   className?: string;
 }
 
@@ -290,7 +291,7 @@ function WalletCard({
     const place = (p: number) => {
       const dot = dotRef.current;
       if (!dot) return;
-      dot.style.left = `clamp(6px, ${p * 100}%, calc(100% - 6px))`;
+      dot.style.left = `${p * 100}%`;
       dot.style.top = `${(yAt(points, p) / VIEW_H) * 100}%`;
     };
     place(progress.get());
@@ -597,10 +598,7 @@ function WalletCard({
             aria-hidden={loading || failed || disconnected || undefined}
             className={cn((loading || failed || disconnected) && "invisible")}
           >
-            <div
-              aria-hidden="true"
-              className="relative -mx-5 mt-1 h-20 max-[400px]:-mx-4"
-            >
+            <div aria-hidden="true" className="relative mt-1 h-20">
               {hasChart ? (
                 <>
                   <motion.svg
@@ -646,7 +644,7 @@ function WalletCard({
                     ref={dotRef}
                     className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2"
                     style={{
-                      left: 6,
+                      left: 0,
                       top: `${((points[0]?.y ?? VIEW_H / 2) / VIEW_H) * 100}%`,
                     }}
                   >

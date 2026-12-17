@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mag-dock-demo",
+  "title": "MagDock example",
+  "description": "Example showing a magnifying dock menu with Home, Mail, Close, Trash and Activity icons.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/mag-dock.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/mag-dock-demo.tsx",
+      "type": "registry:example",
+      "content": "import {\n  ActivityIcon,\n  HomeIcon,\n  MailIcon,\n  Trash2Icon,\n  XCircleIcon,\n} from \"lucide-react\";\nimport MagDock from \"@/components/ui/mag-dock\";\n\nconst items = [\n  { id: 1, icon: HomeIcon, name: \"Home\" },\n  { id: 2, icon: MailIcon, name: \"Mail\" },\n  { id: 3, icon: XCircleIcon, name: \"Close\" },\n  { id: 4, icon: Trash2Icon, name: \"Trash\" },\n  { id: 5, icon: ActivityIcon, name: \"Activity\" },\n];\n\nexport function MagDockDemo() {\n  return <MagDock items={items} />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pill-card-demo",
+  "title": "Pill Card example",
+  "description": "Example showing a pill card with SVG light trails running to four glowing icons.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/pill-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/pill-card-demo.tsx",
+      "type": "registry:example",
+      "content": "import PillCard from \"@/components/ui/pill-card\";\n\nexport function PillCardDemo() {\n  return (\n    <div className=\"flex min-h-[450px] items-center justify-center\">\n      <PillCard />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

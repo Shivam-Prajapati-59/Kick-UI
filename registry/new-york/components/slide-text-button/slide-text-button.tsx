@@ -50,9 +50,9 @@ export interface SlideTextButtonProps extends Omit<
   React.ComponentPropsWithoutRef<typeof motion.button>,
   "children" | "initial" | "whileHover" | "whileTap" | "variants"
 > {
-  /** Content at rest. Defaults to a built-in icon. */
+  /** Content shown at rest. @default built-in icon */
   initialText?: React.ReactNode;
-  /** Content after hover or keyboard focus. Defaults to a built-in icon. */
+  /** Content shown after hover or keyboard focus. @default built-in icon */
   hoverText?: React.ReactNode;
 }
 

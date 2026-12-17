@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wallet-card-demo",
+  "title": "Wallet Card example",
+  "description": "Example showing a wallet balance card with a Base chain logo, address, rewards and a 24h price history chart.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/wallet-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/wallet-card-demo.tsx",
+      "type": "registry:example",
+      "content": "import WalletCard from \"@/components/ui/wallet-card\";\n\n// Logo uses next/image: add \"www.kickui.xyz\" to images.remotePatterns in next.config.ts.\n\n// USD value over the past 24h, oldest first. The last entry is the current balance.\nconst history = [17760, 17810, 17930, 18020, 18110, 18190, 18270, 18240.35];\n\nexport function WalletCardDemo() {\n  return (\n    <WalletCard\n      label=\"Main wallet\"\n      chain=\"Base\"\n      logo=\"https://www.kickui.xyz/assets/chains/base.png\"\n      address=\"0x4f2a9b7c1d3e5f60718293a4b5c6d7e8f901c91e\"\n      rewards={1521.32}\n      history={history}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

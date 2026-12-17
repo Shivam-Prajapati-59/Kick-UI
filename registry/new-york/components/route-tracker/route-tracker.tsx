@@ -25,7 +25,9 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface RouteAsset {
+  /** Token symbol, e.g. "USDC". */
   symbol: string;
+  /** Chain name, e.g. "Ethereum". */
   chain: string;
   /** Token logo. Without it the symbol's first letter is shown. */
   logo?: string;
@@ -36,53 +38,68 @@ export interface RouteAsset {
 }
 
 export interface RouteSegment {
+  /** "swap" or "bridge" hop. */
   kind: "swap" | "bridge";
+  /** Source asset of this hop. */
   from: RouteAsset;
+  /** Destination asset of this hop. */
   to: RouteAsset;
   /** Protocol that runs this hop, e.g. "Uniswap" or "Circle CCTP". */
   via: string;
 }
 
+/** State of one route hop: finished, in progress, not started or failed. */
 export type RouteStepState = "done" | "active" | "pending" | "failed";
 
 export interface RouteTrackerLabels {
+  /** Label for swap hops. @default "Swap" */
   swap: string;
+  /** Label for bridge hops. @default "Bridge" */
   bridge: string;
-  /** Suffix for a swap's chain line, e.g. "on Solana". */
+  /** Suffix for a swap's chain line, e.g. "on Solana". @default (chain) => `on ${chain}` */
   on: (chain: string) => string;
+  /** "Step X of Y" formatter. @default (current, total) => `Step ${current} of ${total}` */
   step: (current: number, total: number) => string;
+  /** Total steps label. @default (total) => `${total} steps` */
   steps: (total: number) => string;
+  /** Completed state label. @default "Completed" */
   completed: string;
+  /** Failed state label. @default "Route failed" */
   failed: string;
-  /** Screen-reader words for each step state. */
+  /** Screen-reader words for each step state. @default { done: "completed", active: "in progress", failed: "failed", pending: "not started" } */
   states: Record<RouteStepState, string>;
-  /** Screen-reader prefix for the estimate. */
+  /** Screen-reader prefix for the estimate. @default "Estimated time" */
   eta: string;
-  /** Screen-reader suffix for the percentage. */
+  /** Screen-reader suffix for the percentage. @default "complete" */
   percent: string;
+  /** Explorer link aria-label. @default "View route in explorer (opens in a new tab)" */
   explorer: string;
 }
 
 export interface RouteTrackerProps {
+  /** Ordered route hops. */
   segments: RouteSegment[];
   /** Index of the hop in progress; `segments.length` means finished. */
   active: number;
-  /** The active hop failed. */
+  /** The active hop failed. @default false */
   failed?: boolean;
+  /** Title shown in the header. @default "Bridge route" */
   title?: string;
-  /** Heading level for the title, to fit the page outline. */
+  /** Heading level for the title, to fit the page outline. @default 3 */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   /** Estimated duration, e.g. "~3 min". Hidden once the route ends. */
   eta?: string;
   /** Explorer link for the route. */
   href?: string;
-  /** Route tile colour. Text on it switches to light or dark automatically. */
+  /** Route tile colour. Text on it switches to light or dark automatically. @default "#b0a2f6" */
   accent?: string;
-  /** Header badge and active-step colour. */
+  /** Header badge and active-step colour. @default "#a6ec8f" */
   highlight?: string;
-  /** Force the single-column layout, e.g. inside a narrow sidebar. */
+  /** Force the single-column layout, e.g. inside a narrow sidebar. @default false */
   stacked?: boolean;
+  /** Localised labels; falls back to English defaults. */
   labels?: Partial<RouteTrackerLabels>;
+  /** Extra classes merged onto the root element. */
   className?: string;
 }
 

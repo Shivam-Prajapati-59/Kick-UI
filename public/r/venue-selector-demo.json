@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "venue-selector-demo",
+  "title": "Venue Selector example",
+  "description": "Example showing a venue multi-select with four trading venues, controlled selection, and a labeled selected-count display.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/venue-selector.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/venue-selector-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport {\n  VenueSelector,\n  VenueSelectorContent,\n  VenueSelectorItem,\n  VenueSelectorTrigger,\n  VenueSelectorValue,\n} from \"@/components/ui/venue-selector\";\n\nconst venues = [\n  { value: \"hyperliquid\", label: \"Hyperliquid\" },\n  { value: \"lighter\", label: \"Lighter\" },\n  { value: \"pacifica\", label: \"Pacifica\" },\n  { value: \"aster\", label: \"Aster\" },\n];\n\nexport function VenueSelectorDemo() {\n  const [values, setValues] = useState([\"hyperliquid\", \"lighter\"]);\n\n  return (\n    <div className=\"w-56\">\n      <VenueSelector values={values} onValuesChange={setValues}>\n        <VenueSelectorTrigger>\n          <VenueSelectorValue\n            placeholder=\"Select a venue\"\n            singularLabel=\"venue\"\n            pluralLabel=\"venues\"\n          />\n        </VenueSelectorTrigger>\n        <VenueSelectorContent>\n          {venues.map((venue) => (\n            <VenueSelectorItem key={venue.value} value={venue.value}>\n              {venue.label}\n            </VenueSelectorItem>\n          ))}\n        </VenueSelectorContent>\n      </VenueSelector>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-card-demo",
+  "title": "Scroll Card example",
+  "description": "Example showing a scroll card that pins content while images and feature descriptions fade and reveal on scroll.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/scroll-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/scroll-card-demo.tsx",
+      "type": "registry:example",
+      "content": "import { ScrollCard } from \"@/components/ui/scroll-card\";\n\nexport function ScrollCardDemo() {\n  return <ScrollCard />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -13,17 +13,22 @@ import {
 import { useRef, useState, type RefObject } from "react";
 
 export interface ScrollCardFeature {
+  /** Feature title shown in the text column. */
   title: string;
+  /** Feature description shown under the title. */
   description: string;
+  /** Image URL shown in the sticky image column. */
   image: string;
 }
 
 export interface ScrollCardProps {
+  /** Features to render. @default defaultFeatures (four enterprise features) */
   features?: ScrollCardFeature[];
+  /** Extra classes merged onto the root section. */
   className?: string;
-  /** Height of the scroll container (default: "500vh") */
+  /** Height of the scroll container. @default "500vh" */
   scrollHeight?: string;
-  /** Optional scrollable parent for embedded previews. */
+  /** Scrollable ancestor that drives the animation, for embedded previews. Unset tracks the window. */
   scrollContainer?: RefObject<HTMLElement | null>;
 }
 

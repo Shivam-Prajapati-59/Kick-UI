@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "order-book-demo",
+  "title": "Order Book example",
+  "description": "Example showing an order book ladder with ETH bid and ask levels, a size label, and a price-click handler.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/order-book.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/order-book-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { OrderBook } from \"@/components/ui/order-book\";\n\nconst bids = [\n  { px: 3412.25, sz: 4.2 },\n  { px: 3411.75, sz: 9.8 },\n  { px: 3411.25, sz: 15.1 },\n];\nconst asks = [\n  { px: 3412.75, sz: 3.6 },\n  { px: 3413.25, sz: 11.4 },\n  { px: 3413.75, sz: 7.9 },\n];\n\nexport function EthBook() {\n  const [price, setPrice] = useState<number | null>(null);\n  return (\n    <div className=\"flex h-[420px] flex-col rounded-xl border\">\n      <OrderBook\n        bids={bids}\n        asks={asks}\n        sizeLabel=\"ETH\"\n        onPriceClick={setPrice}\n        className=\"flex-1\"\n      />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

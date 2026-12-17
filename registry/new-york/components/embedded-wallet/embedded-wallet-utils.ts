@@ -3,84 +3,134 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 
 export type WalletNetwork = {
+  /** Network id. */
   id: string;
+  /** Network name shown in badges and labels. */
   name: string;
+  /** Network logo image URL. */
   logo?: string;
+  /** Network kind used for address validation and fee reserve. */
   kind?: "evm" | "solana";
 };
 
 export type WalletToken = {
+  /** Token symbol, e.g. "USDC". */
   symbol: string;
+  /** Token name shown in the picker. */
   name?: string;
+  /** Token logo image URL. */
   logo?: string;
+  /** Token balance in the base unit. */
   balance: number;
+  /** Token balance in USD. */
   usdValue: number;
+  /** USD price per token. */
   price?: number;
   /** Percent. */
   change24h?: number;
+  /** Token network, shown as a chain badge when not native. */
   network?: WalletNetwork;
   /** The network's own coin; hides the network badge. */
   native?: boolean;
 };
 
 export type WalletAccount = {
+  /** Wallet account id. */
   id: string;
+  /** Account's network. */
   network: WalletNetwork;
+  /** Wallet address. */
   address: string;
+  /** Tokens held by the wallet. */
   tokens: WalletToken[];
+  /** Wallet creation status. */
   status?: "ready" | "creating" | "failed";
 };
 
 export type AccountIdentity = {
+  /** Identity label shown in the header. */
   label: string;
+  /** Sign-in method shown as a mark. */
   method: "google" | "email" | "apple" | "x" | "wallet";
+  /** Identity avatar image URL. */
   avatarUrl?: string;
 };
 
 export type SendDraft = {
+  /** Wallet to send from. */
   from: WalletAccount;
+  /** Token to send. */
   token: WalletToken;
+  /** Amount to send in the base unit. */
   amount: number;
+  /** Recipient address. */
   to: string;
 };
 
 export type SendResult = {
+  /** Explorer URL for the sent transaction. */
   explorerUrl?: string;
 };
 
 export type FundOption = {
+  /** Funding option id. */
   id: string;
+  /** Token the deposit arrives as. */
   token: { symbol: string; logo?: string };
+  /** Network the deposit arrives on. */
   network: WalletNetwork;
+  /** Deposit address shown to the user. */
   address: string;
+  /** Fee shown in the funding summary. */
   fee?: string;
+  /** Estimated arrival time shown in the summary. */
   eta?: string;
+  /** Minimum deposit shown in the summary. */
   minimum?: string;
 };
 
 export type EmbeddedWalletProps = {
+  /** Signed-in identity shown in the header. */
   identity: AccountIdentity;
+  /** The user's main wallet. */
   mainWallet: WalletAccount;
+  /** Created embedded wallets, one per chain. */
   embeddedWallets?: WalletAccount[];
+  /** 24h change shown under the total balance. */
   change24h?: { usd: number; percent: number };
+  /** Funding options offered in the fund page. */
   fundOptions?: FundOption[];
+  /** Funding status shown under the address. */
   fundStatus?: "idle" | "watching" | "received";
+  /** Fired when the user picks a funding option. */
   onFundOptionChange?: (option: FundOption) => void;
+  /** Fired by the "Buy with card instead" link. */
   onBuy?: () => void;
+  /** Fired when the user funds the wallet. */
   onFund?: () => void;
+  /** Fired by the swap tile. */
   onSwap?: () => void;
+  /** Sends a draft; returns an optional explorer URL. */
   onSend?: (draft: SendDraft) => Promise<SendResult | void>;
   /** Returns a formatted fee, like "$0.002". */
   estimateFee?: (draft: SendDraft) => Promise<string>;
   /** App name or logo; shows "Network fee sponsored by {feeSponsor}". */
   feeSponsor?: ReactNode;
+  /** Fired by the "Bridge to trade" button. */
   onBridge?: () => void;
+  /** Fired by the "Create wallets" button. */
   onCreateEmbeddedWallets?: () => void;
+  /** Retries creating a failed embedded wallet. */
   onRetryWallet?: (w: WalletAccount) => void;
+  /** Fired by the activity button. */
   onActivity?: () => void;
+  /** Fired by the settings button. */
   onSettings?: () => void;
+  /** Fired when the user closes the wallet. */
   onClose?: () => void;
+  /** Fired by the account switcher. */
   onSwitchAccount?: () => void;
+  /** Extra class name merged onto the root. */
   className?: string;
 };
 

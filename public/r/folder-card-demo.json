@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "folder-card-demo",
+  "title": "Folder Card example",
+  "description": "Example showing a folder card with a number, title, description, a rising Solana wallet image and custom colors.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/folder-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/folder-card-demo.tsx",
+      "type": "registry:example",
+      "content": "import FolderCard from \"@/components/ui/folder-card\";\n\nexport function FolderCardDemo() {\n  return (\n    <FolderCard\n      number=\"01\"\n      title=\"Link every chain\"\n      description=\"Hold Solana, EVM and more in a single wallet.\"\n      image={{ src: \"https://www.kickui.xyz/assets/folder-card/solana-wallet.webp\", alt: \"Solana wallet\" }}\n      frameColor=\"#050826\"\n      folderColor=\"#0b1042\"\n      foreground=\"#ffffff\"\n      background=\"radial-gradient(90% 70% at 15% 5%, #7b6bff 0%, transparent 60%), radial-gradient(80% 60% at 90% 30%, #22c1ff 0%, transparent 55%), linear-gradient(165deg, #3b2ce0 0%, #1b15b0 55%, #0b1042 100%)\"\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

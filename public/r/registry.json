@@ -24,6 +24,22 @@
       ]
     },
     {
+      "name": "pill-card-demo",
+      "type": "registry:example",
+      "title": "Pill Card example",
+      "description": "Example showing a pill card with SVG light trails running to four glowing icons.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/pill-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/pill-card-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "wallet-card",
       "type": "registry:ui",
       "title": "Wallet Card",
@@ -42,6 +58,22 @@
         {
           "path": "registry/new-york/components/wallet-card/wallet-card.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "wallet-card-demo",
+      "type": "registry:example",
+      "title": "Wallet Card example",
+      "description": "Example showing a wallet balance card with a Base chain logo, address, rewards and a 24h price history chart.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/wallet-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/wallet-card-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -68,6 +100,22 @@
       ]
     },
     {
+      "name": "glyph-card-demo",
+      "type": "registry:example",
+      "title": "Glyph Card example",
+      "description": "Example showing an ASCII wallet card with an Ethereum logo, address, balance, USDC token row and an add-funds button.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/glyph-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/glyph-card-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "folder-card",
       "type": "registry:ui",
       "title": "Folder Card",
@@ -89,6 +137,22 @@
       ]
     },
     {
+      "name": "folder-card-demo",
+      "type": "registry:example",
+      "title": "Folder Card example",
+      "description": "Example showing a folder card with a number, title, description, a rising Solana wallet image and custom colors.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/folder-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/folder-card-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "route-tracker",
       "type": "registry:ui",
       "title": "Route Tracker",
@@ -106,6 +170,22 @@
         {
           "path": "registry/new-york/components/route-tracker/route-tracker.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "route-tracker-demo",
+      "type": "registry:example",
+      "title": "Route Tracker example",
+      "description": "Example showing a cross-chain route tracker with ETH to USDC to SOL segments, an active step, and an ETA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/route-tracker.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/route-tracker-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -133,6 +213,22 @@
       ]
     },
     {
+      "name": "cursor-web-fluid-demo",
+      "type": "registry:example",
+      "title": "Cursor Web Fluid example",
+      "description": "Example showing a cursor fluid simulation with a contained trail, white ink and difference blend mode.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/cursor-web-fluid.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/cursor-web-fluid-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "scramble-text",
       "type": "registry:ui",
       "title": "Scramble Text",
@@ -152,6 +248,22 @@
       ]
     },
     {
+      "name": "scramble-text-demo",
+      "type": "registry:example",
+      "title": "Scramble Text example",
+      "description": "Example showing a scramble text link that decodes 'Kick UI' on hover with a left-to-right sweep.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/scramble-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/scramble-text-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "text-focus",
       "type": "registry:ui",
       "title": "Text Focus",
@@ -167,6 +279,22 @@
         {
           "path": "registry/new-york/components/text-focus/text-focus.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-focus-demo",
+      "type": "registry:example",
+      "title": "Text Focus example",
+      "description": "Example showing a text focus effect that frames the hovered word and blurs the other words.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/text-focus.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/text-focus-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -191,6 +319,22 @@
       ]
     },
     {
+      "name": "card-stack-demo",
+      "type": "registry:example",
+      "title": "Card Stack example",
+      "description": "Example showing a card stack of six token cards that fans out on load and lifts on hover.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/card-stack.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/card-stack-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "slide-text-button",
       "type": "registry:ui",
       "title": "Slide Text Button",
@@ -207,6 +351,22 @@
         {
           "path": "registry/new-york/components/slide-text-button/slide-text-button.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slide-text-button-demo",
+      "type": "registry:example",
+      "title": "Slide Text Button example",
+      "description": "Example showing a slide text button that slides from Start to Go with an expanding circular background on hover.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/slide-text-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/slide-text-button-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -231,6 +391,24 @@
       ]
     },
     {
+      "name": "mag-dock-demo",
+      "type": "registry:example",
+      "title": "MagDock example",
+      "description": "Example showing a magnifying dock menu with Home, Mail, Close, Trash and Activity icons.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/mag-dock.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/mag-dock-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "perspective-grid",
       "type": "registry:ui",
       "title": "Perspective Grid",
@@ -247,6 +425,22 @@
         {
           "path": "registry/new-york/components/perspective-grid/perspective-grid.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "perspective-grid-demo",
+      "type": "registry:example",
+      "title": "Perspective Grid example",
+      "description": "Example showing a perspective grid with Bitcoin, Ethereum, Solana and Base chain cards and a multi-chain heading.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/perspective-grid.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/perspective-grid-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -270,6 +464,22 @@
       ]
     },
     {
+      "name": "pixel-image-demo",
+      "type": "registry:example",
+      "title": "Pixel Image example",
+      "description": "Example showing a pixel image that dissolves from one Nouns SVG to another on hover.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/pixel-image.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/pixel-image-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "animated-list",
       "type": "registry:ui",
       "title": "Animated List",
@@ -285,6 +495,22 @@
         {
           "path": "registry/new-york/components/animated-list/animated-list.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "animated-list-demo",
+      "type": "registry:example",
+      "title": "Animated List example",
+      "description": "Example showing an animated list with arrow-key selection and a custom row renderer for three items.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/animated-list.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/animated-list-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -308,10 +534,26 @@
       ]
     },
     {
+      "name": "scroll-card-demo",
+      "type": "registry:example",
+      "title": "Scroll Card example",
+      "description": "Example showing a scroll card that pins content while images and feature descriptions fade and reveal on scroll.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/scroll-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/scroll-card-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "stacked-carousel",
       "type": "registry:ui",
       "title": "Stacked Carousel",
-      "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back. Pauses on hover or focus, and off with reduced motion.",
+      "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.",
       "category": "carousels",
       "categories": [
         "carousel"
@@ -323,6 +565,22 @@
         {
           "path": "registry/new-york/components/stacked-carousel/stacked-carousel.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stacked-carousel-demo",
+      "type": "registry:example",
+      "title": "Stacked Carousel example",
+      "description": "Example showing a card stack that advances on a timer or drag, with three items and a custom card renderer.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/stacked-carousel.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/stacked-carousel-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -347,6 +605,22 @@
       ]
     },
     {
+      "name": "timeframe-tabs-demo",
+      "type": "registry:example",
+      "title": "Timeframe Tabs example",
+      "description": "Example showing timeframe tabs with controlled selection, a scrollable pill row, and an accessible tablist label.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/timeframe-tabs.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/timeframe-tabs-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "venue-selector",
       "type": "registry:ui",
       "title": "Venue Selector",
@@ -364,6 +638,22 @@
         {
           "path": "registry/new-york/components/venue-selector/venue-selector.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "venue-selector-demo",
+      "type": "registry:example",
+      "title": "Venue Selector example",
+      "description": "Example showing a venue multi-select with four trading venues, controlled selection, and a labeled selected-count display.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/venue-selector.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/venue-selector-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -390,6 +680,22 @@
         {
           "path": "registry/new-york/components/deposit-modal/deposit-modal-parts.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "deposit-modal-demo",
+      "type": "registry:example",
+      "title": "Deposit Modal example",
+      "description": "Example showing a deposit modal with a USDC deposit address, amount, token and network icons, and open state.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/deposit-modal.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/deposit-modal-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -451,6 +757,22 @@
       ]
     },
     {
+      "name": "embedded-wallet-demo",
+      "type": "registry:example",
+      "title": "Embedded Wallet example",
+      "description": "Example showing an embedded wallet modal with a Google identity, a Solana main wallet, and send and fee handlers.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/embedded-wallet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/embedded-wallet-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "swap-panel",
       "type": "registry:ui",
       "title": "Swap Panel",
@@ -492,6 +814,22 @@
         {
           "path": "registry/new-york/components/swap-panel/swap-panel-picker.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "swap-panel-demo",
+      "type": "registry:example",
+      "title": "Swap Panel example",
+      "description": "Example showing a token swap panel with SOL, USDC and JUP tokens, a route, and an async swap handler.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/swap-panel.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/swap-panel-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -545,6 +883,22 @@
       ]
     },
     {
+      "name": "snap-swap-demo",
+      "type": "registry:example",
+      "title": "Snap Swap example",
+      "description": "Example showing a puzzle-block token swap card with SOL, USDC and JUP tokens, a live Jupiter quote, and quote source.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/snap-swap.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/snap-swap-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "transaction-toast",
       "type": "registry:ui",
       "title": "Transaction Toast",
@@ -579,6 +933,23 @@
       ]
     },
     {
+      "name": "transaction-toast-demo",
+      "type": "registry:example",
+      "title": "Transaction Toast example",
+      "description": "Example showing a trade button that runs a multi-step transaction toast with signing, swap, order steps and failure recovery.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/transaction-toast.json",
+        "sonner"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/transaction-toast-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "feature-showcase",
       "type": "registry:ui",
       "title": "Feature Showcase",
@@ -595,6 +966,22 @@
         {
           "path": "registry/new-york/components/feature-showcase/feature-showcase.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "feature-showcase-demo",
+      "type": "registry:example",
+      "title": "Feature Showcase example",
+      "description": "Example showing a feature showcase with selectable rows, a title and subtitle, and synchronized mockup images.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/feature-showcase.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/feature-showcase-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -665,6 +1052,24 @@
       ]
     },
     {
+      "name": "trading-chart-demo",
+      "type": "registry:example",
+      "title": "Trading Chart example",
+      "description": "Example showing a BTC candlestick chart with live OHLCV data, timeframe tabs, and a reconnecting socket feed.",
+      "dependencies": [
+        "lightweight-charts"
+      ],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/trading-chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/trading-chart-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "order-book",
       "type": "registry:ui",
       "title": "Order Book",
@@ -679,6 +1084,22 @@
         {
           "path": "registry/new-york/components/order-book/order-book.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "order-book-demo",
+      "type": "registry:example",
+      "title": "Order Book example",
+      "description": "Example showing an order book ladder with ETH bid and ask levels, a size label, and a price-click handler.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/order-book.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/order-book-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -702,6 +1123,22 @@
       ]
     },
     {
+      "name": "pill-button-demo",
+      "type": "registry:example",
+      "title": "Pill Button example",
+      "description": "Example showing a glass pill button with a flag image and a Russian label.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/pill-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/pill-button-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "pixel-button",
       "type": "registry:ui",
       "title": "Pixel Button",
@@ -717,6 +1154,22 @@
         {
           "path": "registry/new-york/components/pixel-button/pixel-button.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pixel-button-demo",
+      "type": "registry:example",
+      "title": "Pixel Button example",
+      "description": "Example showing a pixel button labeled Swap with a halftone dot ripple spreading from the pointer on press.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/pixel-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/pixel-button-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -740,6 +1193,22 @@
       ]
     },
     {
+      "name": "gel-button-demo",
+      "type": "registry:example",
+      "title": "Gel Button example",
+      "description": "Example showing a glass gel button labeled New vault whose border swells toward the pointer.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/gel-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/gel-button-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "stardust-button",
       "type": "registry:ui",
       "title": "Stardust Button",
@@ -753,6 +1222,22 @@
         {
           "path": "registry/new-york/components/stardust-button/stardust-button.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stardust-button-demo",
+      "type": "registry:example",
+      "title": "Stardust Button example",
+      "description": "Example showing a stardust button with a rotating multicolor border, a halo and a star grid on hover.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/stardust-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/stardust-button-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -818,6 +1303,22 @@
       ]
     },
     {
+      "name": "vault-carousel-demo",
+      "type": "registry:example",
+      "title": "Vault Carousel example",
+      "description": "Example showing an isometric feature carousel with Spend Guard and Biometric Unlock cards, an eyebrow and title.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/vault-carousel.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/vault-carousel-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "holder-testimonials",
       "type": "registry:ui",
       "title": "Holder Testimonials",
@@ -835,6 +1336,22 @@
         {
           "path": "registry/new-york/components/holder-testimonials/holder-testimonials.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "holder-testimonials-demo",
+      "type": "registry:example",
+      "title": "Holder Testimonials example",
+      "description": "Example showing a holder testimonials accordion with one verified Ethereum holder quote and holding.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/holder-testimonials.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/holder-testimonials-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },
@@ -858,6 +1375,22 @@
       ]
     },
     {
+      "name": "wave-carousel-demo",
+      "type": "registry:example",
+      "title": "Wave Carousel example",
+      "description": "Example showing a wavy image carousel with two Nouns tiles, a heading and a description.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/wave-carousel.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/wave-carousel-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "nft-carousel",
       "type": "registry:ui",
       "title": "NFT Carousel",
@@ -874,6 +1407,22 @@
         {
           "path": "registry/new-york/components/nft-carousel/nft-carousel.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "nft-carousel-demo",
+      "type": "registry:example",
+      "title": "NFT Carousel example",
+      "description": "Example showing a coverflow NFT carousel with Pixel Pope and Glasses Guy cards, autoplay and drag.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/nft-carousel.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/nft-carousel-demo.tsx",
+          "type": "registry:example"
         }
       ]
     },

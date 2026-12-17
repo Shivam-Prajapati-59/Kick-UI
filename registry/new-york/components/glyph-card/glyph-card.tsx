@@ -8,14 +8,18 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 export interface GlyphCardToken {
+  /** Token symbol, e.g. "ETH". */
   symbol: string;
+  /** Token amount held. */
   amount: number;
   /** USD value of `amount`. */
   value: number;
+  /** Token logo URL. Without it the symbol's first letter is shown. */
   logo?: string;
 }
 
 export interface GlyphCardProps {
+  /** Chain name shown in the header. */
   chain: string;
   /** Network logo URL. Without it the chain's first letter is shown. */
   logo?: string;
@@ -23,17 +27,19 @@ export interface GlyphCardProps {
   address: string;
   /** Total balance in USD. */
   balance: number;
+  /** Optional token holding to display under the balance. */
   token?: GlyphCardToken;
-  /** Accent colour for the glyph field and card tint (any CSS colour). */
+  /** Accent colour for the glyph field and card tint (any CSS colour). @default "#8b65ec" */
   color?: string;
   /** Shows the round + button when set. */
   onAdd?: () => void;
-  /** Data state. Defaults to "ready". */
+  /** Data state. @default "ready" */
   status?: "ready" | "loading" | "failed" | "disconnected";
   /** Shown as a Retry button in the failed state, only when passed. */
   onRetry?: () => void;
   /** Called by the Connect wallet action in the disconnected state. */
   onConnect?: () => void;
+  /** Extra classes merged onto the root element. */
   className?: string;
 }
 

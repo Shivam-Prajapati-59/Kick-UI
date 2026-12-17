@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cursor-web-fluid-demo",
+  "title": "Cursor Web Fluid example",
+  "description": "Example showing a cursor fluid simulation with a contained trail, white ink and difference blend mode.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/cursor-web-fluid.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/cursor-web-fluid-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport CursorWebFluid from \"@/components/ui/cursor-web-fluid\";\n\nexport function CursorWebFluidDemo() {\n  return (\n    <div className=\"relative h-96 overflow-hidden rounded-xl\">\n      <div className=\"pointer-events-none absolute inset-0 z-10 flex items-center justify-center\">\n        <p className=\"text-lg font-semibold\">Move your cursor here</p>\n      </div>\n      <CursorWebFluid\n        contained\n        inkColor=\"#ffffff\"\n        blendMode=\"difference\"\n        dyeDissipation={0.97}\n        velocityDissipation={0.97}\n        curl={30}\n        forceStrength={8}\n        threshold={0.6}\n      />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

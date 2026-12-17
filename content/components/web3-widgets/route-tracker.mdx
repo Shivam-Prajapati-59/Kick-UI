@@ -8,27 +8,32 @@ usage: |
     type RouteSegment,
   } from "@/components/ui/route-tracker";
 
-  const ETH = "/chains/ethereum.png";
-  const SOL = "/chains/solana.png";
+  // Logos use next/image: add "www.kickui.xyz" and "assets.coingecko.com" to images.remotePatterns in next.config.ts.
+
+  const ETH = "https://www.kickui.xyz/assets/chains/ethereum.png";
+  const SOL = "https://www.kickui.xyz/assets/chains/solana.png";
+  const ETH_LOGO = "https://assets.coingecko.com/coins/images/279/large/ethereum.png";
+  const USDC_LOGO = "https://assets.coingecko.com/coins/images/6319/large/USDC.png";
+  const SOL_LOGO = "https://assets.coingecko.com/coins/images/4128/large/solana.png";
 
   // ETH on Ethereum → SOL on Solana via USDC.
   const segments: RouteSegment[] = [
     {
       kind: "swap",
-      from: { symbol: "ETH", chain: "Ethereum", logo: "/tokens/eth.png", chainLogo: ETH },
-      to: { symbol: "USDC", chain: "Ethereum", logo: "/tokens/usdc.png", chainLogo: ETH },
+      from: { symbol: "ETH", chain: "Ethereum", logo: ETH_LOGO, chainLogo: ETH },
+      to: { symbol: "USDC", chain: "Ethereum", logo: USDC_LOGO, chainLogo: ETH },
       via: "Uniswap",
     },
     {
       kind: "bridge",
-      from: { symbol: "USDC", chain: "Ethereum", logo: "/tokens/usdc.png", chainLogo: ETH },
-      to: { symbol: "USDC", chain: "Solana", logo: "/tokens/usdc.png", chainLogo: SOL },
+      from: { symbol: "USDC", chain: "Ethereum", logo: USDC_LOGO, chainLogo: ETH },
+      to: { symbol: "USDC", chain: "Solana", logo: USDC_LOGO, chainLogo: SOL },
       via: "Circle CCTP",
     },
     {
       kind: "swap",
-      from: { symbol: "USDC", chain: "Solana", logo: "/tokens/usdc.png", chainLogo: SOL },
-      to: { symbol: "SOL", chain: "Solana", logo: "/tokens/sol.png", chainLogo: SOL },
+      from: { symbol: "USDC", chain: "Solana", logo: USDC_LOGO, chainLogo: SOL },
+      to: { symbol: "SOL", chain: "Solana", logo: SOL_LOGO, chainLogo: SOL },
       via: "Jupiter",
     },
   ];
@@ -36,6 +41,7 @@ usage: |
   export function RouteTrackerDemo({ step }: { step: number }) {
     return <RouteTracker segments={segments} active={step} eta="~2 min" />;
   }
+usageDescription: Example showing a cross-chain route tracker with ETH to USDC to SOL segments, an active step, and an ETA.
 props:
   - name: segments
     type: RouteSegment[]

@@ -11,14 +11,15 @@ const springTransition = {
 } as const;
 
 export interface TimeframeTabsProps {
-  /** The pills to render, in order. */
+  /** The pills to render, in order. Each must be unique; it is also the value passed to onValueChange. */
   items: string[];
-  /** Currently active pill. */
+  /** Currently active pill; should match one of `items`. */
   value: string;
   /** Called with the pill value when the user clicks one. */
   onValueChange: (value: string) => void;
-  /** Optional accessible label for the tablist (defaults to "Tabs"). */
+  /** Optional accessible label for the tablist. @default "Tabs" */
   label?: string;
+  /** Extra classes merged onto the outer wrapper. */
   className?: string;
   /**
    * Trailing actions rendered after the pill row — a divider, a dropdown
@@ -108,7 +109,12 @@ export function TimeframeTabs({
 }
 
 /** Ready-made vertical divider for use inside a TimeframeTabs' children slot. */
-export function TimeframeTabsDivider({ className }: { className?: string }) {
+export function TimeframeTabsDivider({
+  className,
+}: {
+  /** Extra classes merged onto the divider. */
+  className?: string;
+}) {
   return (
     <div className={cn("bg-border mx-1.5 h-6 w-px shrink-0", className)} />
   );

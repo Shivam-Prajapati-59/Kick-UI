@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stardust-button-demo",
+  "title": "Stardust Button example",
+  "description": "Example showing a stardust button with a rotating multicolor border, a halo and a star grid on hover.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/stardust-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/stardust-button-demo.tsx",
+      "type": "registry:example",
+      "content": "import { StardustButton } from \"@/components/ui/stardust-button\";\n\nexport function StardustButtonDemo() {\n  return <StardustButton>Get Started</StardustButton>;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

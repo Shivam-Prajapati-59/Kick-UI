@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "glyph-card-demo",
+  "title": "Glyph Card example",
+  "description": "Example showing an ASCII wallet card with an Ethereum logo, address, balance, USDC token row and an add-funds button.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/glyph-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/glyph-card-demo.tsx",
+      "type": "registry:example",
+      "content": "import GlyphCard from \"@/components/ui/glyph-card\";\n\n// Logo uses next/image: add \"assets.coingecko.com\" to images.remotePatterns in next.config.ts.\n\nexport function GlyphCardDemo() {\n  return (\n    <GlyphCard\n      chain=\"Ethereum\"\n      logo=\"https://assets.coingecko.com/coins/images/279/large/ethereum.png\"\n      address=\"0xB8d54f2a9b7c1d3e5f60718293a4b5c6d7e8563B\"\n      balance={1248.5}\n      token={{ symbol: \"USDC\", amount: 1248.5, value: 1248.5 }}\n      onAdd={() => console.log(\"add funds\")}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

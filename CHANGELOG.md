@@ -8,6 +8,26 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Every component now has a usage example in the registry at
+  `/r/<name>-demo.json` (`registry:example`), built from its docs usage
+  snippet, so the shadcn MCP can show coding agents how to use it.
+  `llms.txt` and the agent skill point to them.
+- Usage snippets are copy-paste safe: images use full URLs (several pointed
+  at files that did not exist), next/image hosts are named, and the Swap
+  Panel and Transaction Toast snippets define their placeholder calls.
+- Every public prop of the components has a one-line description and its
+  default, so agents and editors read how to use it from the installed
+  source.
+- Example items have descriptions that say what they show
+  (`usageDescription` in the docs frontmatter), and components can ship
+  extra examples (`moreExamples`, published as `<name>-demo-2` and up).
+- `bun registry:agent-check` checks every component the way the shadcn MCP
+  does (search, view, example) against a local registry, and runs in
+  `bun run test`. `registry:check` now fails on usage snippets with
+  site-only image paths, unknown imports or no exported component, and on
+  descriptions outside 80 to 200 characters.
+- CONTRIBUTING.md has an "Agent-ready checklist", and the repo has a pull
+  request template.
 - Trading Chart has `status` (`"ready" | "loading" | "failed"`) and `onRetry`:
   a same-size skeleton while loading, an error with an optional Retry button,
   and "No data yet" when a ready chart has no candles (it rendered nothing
@@ -107,6 +127,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- New social preview image (`og-image.png`) built from real component shots:
+  "Animated components for Web3 apps." over a tilted board of the trading
+  chart, swap panel, glyph card, folder card, transaction toast and more.
 - Kick UI is listed in the shadcn registry directory, so install instructions
   everywhere (component pages, README, docs, `llms.txt`, agent skill) lead with
   `npx shadcn@latest add @kick-ui/<name>`, with no registry setup in any shadcn
@@ -134,6 +157,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Wallet Card's balance chart stays inside the card padding, so the live dot
+  sits on the end of the line and its pulse no longer spills past the edge.
+  The docs preview is taller, so the card and its state switcher fit without
+  scrolling.
 - Swap Panel and Snap Swap pass `amountText`, the amount exactly as typed, to
   `onSwap` next to the parsed number, so values like `1.000000000000000001`
   reach your swap code without rounding.

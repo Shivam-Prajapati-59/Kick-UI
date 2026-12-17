@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "snap-swap-demo",
+  "title": "Snap Swap example",
+  "description": "Example showing a puzzle-block token swap card with SOL, USDC and JUP tokens, a live Jupiter quote, and quote source.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/snap-swap.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/snap-swap-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport SnapSwap, {\n  type SnapSwapToken,\n} from \"@/components/ui/snap-swap\";\nimport { fetchJupiterQuote } from \"@/components/ui/jupiter-feed\";\n\nconst CG = \"https://assets.coingecko.com/coins/images\";\nconst tokens: SnapSwapToken[] = [\n  { symbol: \"SOL\", name: \"Solana\", logo: `${CG}/4128/large/solana.png`, price: 142.31, balance: 12.4, decimals: 4 },\n  { symbol: \"USDC\", name: \"USD Coin\", logo: `${CG}/6319/large/USDC.png`, price: 1, balance: 2480.5, decimals: 2 },\n  { symbol: \"JUP\", name: \"Jupiter\", price: 0.82, balance: 1640, decimals: 2 },\n];\n\nexport function SnapSwapDemo() {\n  return (\n    <SnapSwap\n      tokens={tokens}\n      defaultPay=\"SOL\"\n      defaultReceive=\"USDC\"\n      getQuote={fetchJupiterQuote}\n      quoteSource=\"Jupiter\"\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

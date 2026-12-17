@@ -6,7 +6,7 @@ import type { HTMLMotionProps } from "motion/react";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-/** Props for the animated pixel button. */
+/** Props for the animated pixel button. Extends native button props minus animation handlers. */
 export type PixelButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "onAnimationStart" | "onAnimationEnd"

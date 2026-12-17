@@ -30,6 +30,7 @@ import {
 export type { SwapQuote, SwapToken };
 
 export interface SwapPanelProps {
+  /** Tokens offered to pick from on each side. */
   tokens: SwapToken[];
   /** Symbol of the token on the pay side. Defaults to the first token. */
   defaultPay?: string;
@@ -45,6 +46,7 @@ export interface SwapPanelProps {
   route?: string[];
   /** Seconds between automatic quote refreshes. */
   refreshInterval?: number;
+  /** Refreshes the quote on demand. */
   onRefreshQuote?: () => void;
   /** Required for the swap button to work: without it the button stays disabled. */
   onSwap?: (quote: SwapQuote) => Promise<void> | void;
@@ -56,6 +58,7 @@ export interface SwapPanelProps {
   onConnect?: () => void;
   /** Any CSS background that fills the primary button. Keep it light. */
   accent?: string;
+  /** Extra class name merged onto the root. */
   className?: string;
 }
 export default function SwapPanel({

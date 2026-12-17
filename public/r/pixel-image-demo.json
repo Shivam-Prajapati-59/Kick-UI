@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pixel-image-demo",
+  "title": "Pixel Image example",
+  "description": "Example showing a pixel image that dissolves from one Nouns SVG to another on hover.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/pixel-image.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/pixel-image-demo.tsx",
+      "type": "registry:example",
+      "content": "import PixelImage from \"@/components/ui/pixel-image\";\n\nexport function PixelImageDemo() {\n  return (\n    <PixelImage\n      defaultImage=\"https://www.kickui.xyz/assets/nfts/noun-420.svg\"\n      hoverImage=\"https://www.kickui.xyz/assets/nfts/noun-777.svg\"\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

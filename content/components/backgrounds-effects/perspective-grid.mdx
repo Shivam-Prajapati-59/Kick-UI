@@ -8,10 +8,10 @@ usage: |
   import PerspectiveGrid from "@/components/ui/perspective-grid";
 
   const chains: Chain[] = [
-    { id: 1, name: "Bitcoin", symbol: "BTC", logo: "/assets/chains/bitcoin.png" },
-    { id: 2, name: "Ethereum", symbol: "ETH", logo: "/assets/chains/ethereum.png" },
-    { id: 3, name: "Solana", symbol: "SOL", logo: "/assets/chains/solana.png" },
-    { id: 4, name: "Base", symbol: "BASE", logo: "/assets/chains/base.png" },
+    { id: 1, name: "Bitcoin", symbol: "BTC", logo: "https://www.kickui.xyz/assets/chains/bitcoin.png" },
+    { id: 2, name: "Ethereum", symbol: "ETH", logo: "https://www.kickui.xyz/assets/chains/ethereum.png" },
+    { id: 3, name: "Solana", symbol: "SOL", logo: "https://www.kickui.xyz/assets/chains/solana.png" },
+    { id: 4, name: "Base", symbol: "BASE", logo: "https://www.kickui.xyz/assets/chains/base.png" },
   ];
 
   export function PerspectiveGridDemo() {
@@ -23,6 +23,7 @@ usage: |
       />
     );
   }
+usageDescription: Example showing a perspective grid with Bitcoin, Ethereum, Solana and Base chain cards and a multi-chain heading.
 props:
   - name: chains
     type: Chain[]

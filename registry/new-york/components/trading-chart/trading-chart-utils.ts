@@ -14,7 +14,9 @@ export type IndicatorId =
   "ma20" | "ema50" | "bollinger" | "vwap" | "rsi" | "macd";
 
 export interface IndicatorDef {
+  /** Indicator id. */
   id: IndicatorId;
+  /** Label shown in the indicators menu. */
   label: string;
   /** Renders on the main pane, or in its own sub-pane. */
   pane: "main" | "sub";
@@ -144,10 +146,16 @@ export function formatPriceByMagnitude(value: number) {
 }
 
 export interface OhlcLegend {
+  /** Open price. */
   open: number;
+  /** High price. */
   high: number;
+  /** Low price. */
   low: number;
+  /** Close price. */
   close: number;
+  /** Volume, or null when hidden. */
   volume: number | null;
+  /** Bar time. */
   time: UTCTimestamp;
 }

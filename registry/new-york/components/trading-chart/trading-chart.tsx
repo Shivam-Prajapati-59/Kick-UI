@@ -62,7 +62,9 @@ export type { ChartType, Drawing, DrawingAnchor, DrawingTool, IndicatorId };
 export type { TradingFeedStatus, UTCTimestamp };
 
 export interface TradingChartTimeframe {
+  /** Timeframe id, e.g. "1H". */
   id: string;
+  /** Label shown on the timeframe pill. */
   label: string;
 }
 
@@ -135,6 +137,7 @@ export interface TradingChartProps {
   defaultIndicators?: IndicatorId[];
   /** Called with the next indicators on toggle. */
   onIndicatorsChange?: (ids: IndicatorId[]) => void;
+  /** Extra class name merged onto the card. */
   className?: string;
 }
 

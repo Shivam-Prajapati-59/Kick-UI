@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pill-button-demo",
+  "title": "Pill Button example",
+  "description": "Example showing a glass pill button with a flag image and a Russian label.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/pill-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/pill-button-demo.tsx",
+      "type": "registry:example",
+      "content": "import { PillButton } from \"@/components/ui/pill-button\";\n\nexport function PillButtonDemo() {\n  return (\n    <PillButton>\n      <img\n        src=\"https://cdn.prod.website-files.com/6840859dc0e82803d10f5190/685503b55e9cc865a796e3e6_Russia.svg\"\n        alt=\"Russian\"\n        className=\"h-10 w-10 object-contain\"\n      />\n      <span>Russian</span>\n    </PillButton>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

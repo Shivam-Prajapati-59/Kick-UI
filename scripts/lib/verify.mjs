@@ -86,9 +86,141 @@ export function checkArtifacts({ registryNames, publicNames }) {
   }
   const declared = new Set(registryNames);
   for (const name of publicNames) {
-    if (!declared.has(name)) {
+    const exampleOf = /^(.+)-demo(?:-\d+)?$/.exec(name)?.[1] ?? null;
+    if (!declared.has(name) && !(exampleOf && declared.has(exampleOf))) {
       errors.push(
         `orphan artifact "public/r/${name}.json" has no registry item. Delete it or re-add the item to registry.json.`,
+      );
+    }
+  }
+  return errors;
+}
+
+export function checkDescriptions({ items }) {
+  const errors = [];
+  for (const { name, description } of items) {
+    const length =
+      typeof description === "string" ? description.trim().length : 0;
+    if (length < 80 || length > 200) {
+      errors.push(
+        `"${name}" description is ${length} characters; it must be 80-200 so agents can tell what the component does.`,
+      );
+    }
+  }
+  return errors;
+}
+
+// Names under https://ui.shadcn.com/r that snippets may install as bare deps.
+const SHADCN_PRIMITIVES = new Set([
+  "accordion",
+  "alert",
+  "alert-dialog",
+  "aspect-ratio",
+  "avatar",
+  "badge",
+  "breadcrumb",
+  "button",
+  "button-group",
+  "calendar",
+  "card",
+  "carousel",
+  "chart",
+  "checkbox",
+  "collapsible",
+  "combobox",
+  "command",
+  "context-menu",
+  "dialog",
+  "drawer",
+  "dropdown-menu",
+  "empty",
+  "field",
+  "hover-card",
+  "input",
+  "input-group",
+  "input-otp",
+  "item",
+  "kbd",
+  "label",
+  "menubar",
+  "native-select",
+  "navigation-menu",
+  "pagination",
+  "popover",
+  "progress",
+  "radio-group",
+  "resizable",
+  "scroll-area",
+  "select",
+  "separator",
+  "sheet",
+  "sidebar",
+  "skeleton",
+  "slider",
+  "sonner",
+  "spinner",
+  "switch",
+  "table",
+  "tabs",
+  "textarea",
+  "toggle",
+  "toggle-group",
+  "tooltip",
+]);
+
+const ASSET_EXTENSION =
+  /\.(?:png|jpe?g|gif|svg|webp|avif|ico|mp4|webm|mov|mp3|wav|ogg|woff2?|ttf|otf)$/i;
+
+function hasRootRelativeAssetPath(code) {
+  for (const match of code.matchAll(/(["'`])(\/[^"'`]*)\1/g)) {
+    const value = match[2];
+    if (value.startsWith("//")) continue;
+    const pathPart = value.split(/[?#]/)[0];
+    if (
+      ["/assets/", "/images/", "/img/", "/fonts/", "/media/", "/videos/"].some(
+        (dir) => pathPart.startsWith(dir),
+      ) ||
+      ASSET_EXTENSION.test(pathPart)
+    ) {
+      return value;
+    }
+  }
+  return null;
+}
+
+/**
+ * Hard rules for usage snippets (and each moreExamples[].code):
+ * full https asset URLs only, imports resolve to own files / Kick UI items /
+ * shadcn primitives, and the snippet exports a component.
+ * Each snippet: { itemName, label, code, itemFiles }.
+ */
+export function checkSnippets({ snippets, registryNames }) {
+  const errors = [];
+  const knownItems = new Set(registryNames);
+  for (const { itemName, label, code, itemFiles } of snippets) {
+    const where = `${itemName} ${label} snippet`;
+    const assetPath = hasRootRelativeAssetPath(code);
+    if (assetPath) {
+      errors.push(
+        `${where} uses root-relative asset path "${assetPath}". Use a full https URL so the example works in any app.`,
+      );
+    }
+    const ownFiles = new Set(itemFiles);
+    for (const match of code.matchAll(/["']@\/components\/ui\/([^"']+)["']/g)) {
+      const imported = match[1];
+      if (
+        !ownFiles.has(imported) &&
+        !knownItems.has(imported) &&
+        !SHADCN_PRIMITIVES.has(imported)
+      ) {
+        errors.push(
+          `${where} imports "@/components/ui/${imported}", which is not one of its files, another Kick UI item, or a shadcn primitive.`,
+        );
+      }
+    }
+    if (!/\bexport\s+(?:default\b|function\b|async\s+function\b)/.test(code)) {
+      errors.push(
+        `${where} must export a component (use \`export function\` or \`export default\`).`,
       );
     }
   }
