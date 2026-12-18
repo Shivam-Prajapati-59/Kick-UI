@@ -37,6 +37,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "added": "2026-12-07"
   },
   {
+    "slug": "glass-crack-button",
+    "title": "Glass Crack Button",
+    "description": "A React glass button that fractures into pieces around each click, splits in two on the third tap, and fuses back together while colours flow inside.",
+    "category": "buttons",
+    "added": "2026-12-18"
+  },
+  {
     "slug": "pill-button",
     "title": "Pill Button",
     "description": "A React glass pill button with theme-aware edge light, spring hover and focus states, and a pointer-positioned press ripple.",

@@ -1209,6 +1209,49 @@
       ]
     },
     {
+      "name": "glass-crack-button",
+      "type": "registry:ui",
+      "title": "Glass Crack Button",
+      "description": "A React glass button that fractures into pieces around each click, splits in two on the third tap, and fuses back together while colours flow inside.",
+      "category": "buttons",
+      "categories": [
+        "button"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/glass-crack-button/glass-crack-button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/glass-crack-button/glass-crack-button-glass.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/glass-crack-button/glass-crack-button-fracture.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-crack-button-demo",
+      "type": "registry:example",
+      "title": "Glass Crack Button example",
+      "description": "Example showing a glass crack button labeled Tap to crack that splits apart on the third tap.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/glass-crack-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/glass-crack-button-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "stardust-button",
       "type": "registry:ui",
       "title": "Stardust Button",

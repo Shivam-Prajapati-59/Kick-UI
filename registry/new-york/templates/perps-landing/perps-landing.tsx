@@ -37,7 +37,7 @@ export default function PerpsLanding() {
       <div
         id="top"
         style={themeVars}
-        className="bg-background text-foreground relative min-h-screen w-full"
+        className="bg-background text-foreground relative min-h-screen w-full overflow-x-clip"
       >
         <div className="border-border relative mx-auto w-full max-w-[82rem] border-x">
           <div

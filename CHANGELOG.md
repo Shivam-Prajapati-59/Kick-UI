@@ -8,6 +8,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Glass Crack Button (`glass-crack-button`): a glass pill button that fractures
+  into pieces where you tap. The third tap splits it along the cracks, small
+  pieces fall out, and it fuses back after about a second. Colors follow the
+  theme's chart tokens or a `colors` prop, `onBreak` fires on the split, and
+  reduced motion keeps the cracks without the movement.
 - Every component now has a usage example in the registry at
   `/r/<name>-demo.json` (`registry:example`), built from its docs usage
   snippet, so the shadcn MCP can show coding agents how to use it.
@@ -157,6 +162,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The Perps Landing template no longer scrolls sideways on phones: the corner
+  diamonds on the right edge of each section stuck out 6px past the screen.
 - Wallet Card's balance chart stays inside the card padding, so the live dot
   sits on the end of the line and its pulse no longer spills past the edge.
   The docs preview is taller, so the card and its state switcher fit without

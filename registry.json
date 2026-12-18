@@ -491,6 +491,26 @@
       ]
     },
     {
+      "name": "glass-crack-button",
+      "type": "registry:ui",
+      "categories": ["button"],
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "registry/new-york/components/glass-crack-button/glass-crack-button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/glass-crack-button/glass-crack-button-glass.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/glass-crack-button/glass-crack-button-fracture.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "stardust-button",
       "type": "registry:ui",
       "categories": ["button"],

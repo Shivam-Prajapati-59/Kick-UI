@@ -23,6 +23,9 @@ rule below changes or a new pattern is added.
   `src/app/globals.css`.
 - DM Sans reads small: sidebar, card and subtitle text is 15px, group headings
   13px.
+- The docs sidebar column is 270px wide
+  (`src/app/(site)/(browse)/layout.tsx`), so the longest item name with a
+  New/Updated badge stays on one line.
 - `/preview/*` renders components in the host font (`.component-preview`).
 
 ## Surfaces (Kick utilities, `src/app/globals.css`)

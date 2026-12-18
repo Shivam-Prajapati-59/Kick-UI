@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "glass-crack-button-demo",
+  "title": "Glass Crack Button example",
+  "description": "Example showing a glass crack button labeled Tap to crack that splits apart on the third tap.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/glass-crack-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/glass-crack-button-demo.tsx",
+      "type": "registry:example",
+      "content": "import { GlassCrackButton } from \"@/components/ui/glass-crack-button\";\n\nexport function GlassCrackButtonDemo() {\n  return (\n    <GlassCrackButton onBreak={() => console.log(\"broken\")}>\n      Tap to crack\n    </GlassCrackButton>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}
