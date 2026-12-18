@@ -14,7 +14,7 @@ export default function BrowseLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Container className="flex-1 items-start lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-5">
+    <Container className="flex-1 items-start lg:grid lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-5">
       <aside className="fixed top-(--navbar-height) z-30 hidden h-[calc(100vh-var(--navbar-height))] w-full shrink-0 lg:sticky lg:block">
         <div className="h-full w-full pr-3">
           <Sidebar badges={getNavBadges()} />

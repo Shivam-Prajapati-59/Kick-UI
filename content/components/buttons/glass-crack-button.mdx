@@ -1,0 +1,44 @@
+---
+title: Glass Crack Button
+seoTitle: React Glass Crack Button with Shatter Animation
+description: "A React glass button that cracks where you tap, splits along its cracks on the third tap and fuses back together, with colors flowing inside."
+category: buttons
+added: 2026-12-18
+usage: |
+  import { GlassCrackButton } from "@/components/ui/glass-crack-button";
+
+  export function GlassCrackButtonDemo() {
+    return (
+      <GlassCrackButton onBreak={() => console.log("broken")}>
+        Tap to crack
+      </GlassCrackButton>
+    );
+  }
+usageDescription: Example showing a glass crack button labeled Tap to crack that logs a message when the third tap splits it.
+props:
+  - name: children
+    type: React.ReactNode
+    description: The label, optionally with an icon before it.
+  - name: colors
+    type: string[]
+    default: '["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"]'
+    description: Two to four colors for the glass, left to right. Any CSS color or variable.
+  - name: onBreak
+    type: "() => void"
+    description: Runs when the third tap splits the glass in two.
+  - name: className
+    type: string
+    description: Classes merged with the default button styles.
+  - name: disabled
+    type: boolean
+    default: "false"
+    description: Fades the button and turns off cracking.
+  - name: type
+    type: '"button" | "submit" | "reset"'
+    default: '"button"'
+    description: The native button type.
+---
+
+GlassCrackButton cracks into pieces around each tap, and the gaps between the pieces are the cracks. The third tap splits it along those cracks, a few small pieces fall out, and the glass fuses back together about a second later. Keyboard presses crack it from the center, and on Android phones each tap also vibrates.
+
+`onClick` runs on every tap and `onBreak` runs when the glass splits. Colors follow the theme's chart tokens; set your own with `colors={["#1a3fd0", "#25c8ec", "#e2407a", "#ef2a2a"]}`. Reduced motion keeps the cracks and drops the movement.

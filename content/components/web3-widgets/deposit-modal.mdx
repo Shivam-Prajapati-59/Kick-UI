@@ -10,6 +10,8 @@ usage: |
   import { useState } from "react";
   import DepositModal from "@/components/ui/deposit-modal";
 
+  // Icons use next/image: add "assets.coingecko.com" to images.remotePatterns in next.config.ts.
+
   export function DepositModalDemo() {
     const [open, setOpen] = useState(false);
 
@@ -24,11 +26,13 @@ usage: |
           amountLabel="Amount to deposit"
           token={{
             symbol: "USDC",
-            iconUrl: "https://example.com/usdc.png",
+            iconUrl:
+              "https://assets.coingecko.com/coins/images/6319/standard/USDC.png",
           }}
           network={{
             name: "Solana",
-            iconUrl: "https://example.com/solana.png",
+            iconUrl:
+              "https://assets.coingecko.com/coins/images/4128/standard/solana.png",
           }}
           minDeposit="10"
         />
