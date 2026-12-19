@@ -2,56 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { demos, type DemoName } from "@/generated/demo-map";
-import {
-  compactPreviewComponents,
-  previewStages,
-  type PreviewStage,
-} from "./previews";
-
-function ScaledDemo({
-  Demo,
-  stage,
-}: {
-  Demo: React.ComponentType;
-  stage: PreviewStage;
-}) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(stage.maxScale);
-
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-
-    const measure = () => {
-      setScale(
-        Math.min(
-          stage.maxScale,
-          frame.clientWidth / stage.width,
-          frame.clientHeight / stage.height,
-        ),
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, [stage]);
-
-  return (
-    <div ref={frameRef} className="relative size-full">
-      <div
-        className="absolute top-1/2 left-1/2 origin-center"
-        style={{
-          width: stage.width,
-          height: stage.height,
-          transform: `translate(-50%, -50%) scale(${scale})`,
-        }}
-      >
-        <Demo />
-      </div>
-    </div>
-  );
-}
+import { compactPreviewComponents } from "./previews";
 
 export function CatalogPreview({
   slug,
@@ -86,7 +37,6 @@ export function CatalogPreview({
 
   const name = slug as DemoName;
   const Demo = compactPreviewComponents[name] ?? demos[name];
-  const stage = previewStages[name];
   const showDemo = nearViewport;
 
   return (
@@ -101,13 +51,9 @@ export function CatalogPreview({
         />
       ) : null}
       {showDemo && Demo ? (
-        stage ? (
-          <ScaledDemo Demo={Demo} stage={stage} />
-        ) : (
-          <div className="relative flex size-full items-center justify-center">
-            <Demo />
-          </div>
-        )
+        <div className="relative flex size-full items-center justify-center">
+          <Demo />
+        </div>
       ) : null}
       {!Demo && nearViewport ? (
         <span className="text-muted-foreground text-sm">

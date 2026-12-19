@@ -8,6 +8,30 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Video catalog previews for 25 cards (animated-list, card-stack, cursor-web-fluid,
+  deposit-modal, embedded-wallet, feature-showcase, folder-card, glyph-card,
+  holder-testimonials, mag-dock, nft-carousel, order-book, perspective-grid, pill-card, pixel-image,
+  route-tracker, scroll-card, snap-swap, stacked-carousel, swap-panel,
+  timeframe-tabs, trading-chart, vault-carousel, wallet-card, wave-carousel).
+  - Pointer moves in the recordings glide on a smooth eased curve, and input
+    carets are hidden so they do not blink.
+  - Videos keep the same colours as their posters, and timer-driven demos
+    (order-book, stacked-carousel, nft-carousel) play at their real speed.
+  - On touch, a card starts its video only after resting in view for 0.4s,
+    so scrolling quickly past the catalog does not download every video.
+  - Modal previews (deposit-modal, embedded-wallet) are cropped to the dialog.
+  - Interactive widgets get 9-14s feature tours instead of one move:
+    swap-panel and snap-swap type an amount, flip the pair, use Half and Max,
+    and change settings; embedded-wallet visits Send, Receive and Fund;
+    holder-testimonials clicks through every holder.
+  - They show a short looping video of the real component on hover, or while
+    in view on touch, with a WebP poster at rest.
+  - Reduced motion keeps the poster.
+  - Captured at 60 fps by `bun run previews:capture` into
+    `src/generated/preview-videos.ts`, with files in `public/previews/<slug>/`.
+  - The other cards keep their stills or live previews. Their hand-made stills
+    were removed.
+- Catalog card previews sit in an inset rounded frame inside the card.
 - Glass Crack Button (`glass-crack-button`): a glass pill button that fractures
   into pieces where you tap. The third tap splits it along the cracks, small
   pieces fall out, and it fuses back after about a second. Colors follow the

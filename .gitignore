@@ -48,3 +48,6 @@ PROJECT_OVERVIEW.md
 .agents/skills/
 .claude/skills/
 skills-lock.json
+
+# Preview capture debug shots
+.preview-debug/

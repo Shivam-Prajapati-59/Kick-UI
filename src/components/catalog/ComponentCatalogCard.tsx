@@ -54,16 +54,18 @@ export function ComponentCatalogCard({
   return (
     <article
       onClick={handleCardClick}
-      className="group border-border/60 bg-card hover:border-foreground/60 focus-within:border-foreground/60 focus-within:ring-ring flex h-full min-h-[300px] cursor-pointer flex-col overflow-hidden rounded-[28px] border transition-colors focus-within:ring-2"
+      className="group border-border/60 bg-card focus-within:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 flex h-full min-h-[300px] cursor-pointer flex-col overflow-hidden rounded-[28px] border [transition:background-color_200ms_cubic-bezier(0.23,1,0.32,1),border-color_200ms_cubic-bezier(0.23,1,0.32,1),transform_120ms_cubic-bezier(0.23,1,0.32,1)] focus-within:ring-2 motion-safe:active:scale-[0.99]"
     >
-      <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden p-5">
-        {preview}
-        {badge && (
-          <NavBadge badge={badge} className="absolute top-4 right-4 ml-0" />
-        )}
+      <div className="p-2 pb-0">
+        <div className="bg-background relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[20px] p-3">
+          {preview}
+          {badge && (
+            <NavBadge badge={badge} className="absolute top-3 right-3 ml-0" />
+          )}
+        </div>
       </div>
 
-      <div className="mt-auto space-y-2 px-5 pb-6">
+      <div className="mt-auto space-y-2 px-5 pt-4 pb-6">
         <h3 className="text-base font-semibold">
           <Link href={href} className="rounded-sm focus-visible:outline-none">
             {title}

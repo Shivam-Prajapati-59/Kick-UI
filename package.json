@@ -20,6 +20,7 @@
     "registry:agent-check": "bun scripts/agent-check.mjs",
     "registry:install-check": "bun scripts/check-install.mjs",
     "templates:shots": "bun scripts/capture-template-shots.mjs",
+    "previews:capture": "bun scripts/capture-preview-videos.mjs",
     "docs:build": "bun scripts/build-docs.mjs",
     "docs:check": "bun scripts/build-docs.mjs --check",
     "test:seo": "bun tests/e2e/seo.mjs",
