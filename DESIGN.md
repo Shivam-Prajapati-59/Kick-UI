@@ -77,6 +77,12 @@ light edge and deeper inset shadow.
   files): `kick-well` track, `rounded-(--kick-radius)`, `p-[3px]`; active item is
   a `kick-key` keycap with `text-foreground`; inactive items are
   `text-muted-foreground`. Colour and shadow transition at 150ms ease-out.
+- **Catalog cards** (`ComponentCatalogCard`): the preview sits in an inset media
+  well, 8px from the 28px card's top and sides, `rounded-[20px]`, `p-3`, no ring,
+  `bg-background` (the same fill as `/preview/*`, so captured videos blend in).
+  The title block starts 16px below the well. Hover (fine pointers only) lifts
+  the card to `bg-muted/50` over 200ms; press scales it to 0.99 over 120ms. No
+  zoom: the video playing is the hover feedback, and videos have no fade or blur.
 - **Toolbar buttons** (reload, fullscreen): `KickButton` soft, `bezel`,
   `size="icon"`, 36px.
 - **Guide action links** (e.g. "Add to Cursor"): an `action` block in

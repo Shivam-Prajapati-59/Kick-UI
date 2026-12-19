@@ -39,7 +39,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "glass-crack-button",
     "title": "Glass Crack Button",
-    "description": "A React glass button that fractures into pieces around each click, splits in two on the third tap, and fuses back together while colours flow inside.",
+    "description": "A React glass button that cracks where you tap, splits along its cracks on the third tap and fuses back together, with colors flowing inside.",
     "category": "buttons",
     "added": "2026-12-18"
   },

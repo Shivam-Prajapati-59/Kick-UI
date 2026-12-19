@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "glass-crack-button-demo",
   "title": "Glass Crack Button example",
-  "description": "Example showing a glass crack button labeled Tap to crack that splits apart on the third tap.",
+  "description": "Example showing a glass crack button labeled Tap to crack that logs a message when the third tap splits it.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/glass-crack-button.json"
