@@ -44,24 +44,36 @@ props:
     description: Blend mode used to render the fluid over the preview surface.
   - name: dyeDissipation
     type: number
-    default: "0.97"
+    default: "0.95"
     description: How quickly the fluid trail fades.
   - name: velocityDissipation
     type: number
-    default: "0.97"
+    default: "0.95"
     description: How quickly fluid velocity dissipates.
   - name: curl
     type: number
-    default: "30"
+    default: "25"
     description: Vorticity strength that controls fluid swirling.
   - name: forceStrength
     type: number
-    default: "8"
+    default: "7.5"
     description: Cursor force applied to the fluid.
   - name: threshold
     type: number
-    default: "0.6"
+    default: "1"
     description: Display threshold used for the fluid texture.
 ---
 
-Move the pointer across the canvas to inject velocity and dye into the fluid simulation. Set `contained` for a positioned section, or keep the default viewport overlay.
+Move the pointer across the canvas to inject velocity and dye into the fluid simulation. On touch screens, dragging a finger does the same. The effect runs in WebGL through `three`, which the CLI installs with the component.
+
+## Placement
+
+By default the canvas is fixed over the whole viewport at `zIndex={100}`. Set `contained` to fill the nearest positioned parent instead, such as one hero section. Either way the canvas ignores pointer events, so links and buttons under it stay clickable.
+
+`blendMode="difference"` inverts whatever sits under the ink. For a plain coloured trail, set `blendMode="normal"` and pass a CSS colour or a theme variable name such as `"--primary"` to `inkColor`.
+
+## Performance
+
+The frame loop stops once the ink has faded and starts again on the next movement, so an idle page does no work. If a page feels heavy, lower `dyeResolution`, `simResolution` or `pressureIterations`. Keep `dyeDissipation` below 1, or the ink never fades and the loop never stops.
+
+With reduced motion enabled the component renders nothing. Without WebGL it leaves an empty, transparent canvas.

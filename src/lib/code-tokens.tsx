@@ -81,6 +81,28 @@ export const terminalTokens: CodeToken[] = [
   },
 ];
 
+/** TSX palette, matching the colours of `code-theme.ts`. */
+export const tsxTokens: CodeToken[] = [
+  {
+    // Not after a colon, so `https://` stays part of its string.
+    pattern: "(?<!:)//[^\\n]*|/\\*[\\s\\S]*?\\*/",
+    className: "text-gray-500 italic dark:text-gray-400",
+  },
+  {
+    pattern: '"[^"\\n]*"|`[^`]*`',
+    className: "text-teal-700 dark:text-teal-300",
+  },
+  {
+    pattern: "(?<=</?)[A-Za-z][\\w.]*",
+    className: "text-pink-700 dark:text-sky-300",
+  },
+  {
+    pattern:
+      "\\b(?:import|export|default|from|type|interface|const|let|function|return|async|await|new|if|else|throw|as|null|true|false|undefined)\\b(?!\\s*[=:](?!=))",
+    className: "text-violet-600 dark:text-orange-300",
+  },
+];
+
 /** Line-preserving render for tokenized terminal text. */
 export function TokenizedLines({
   text,

@@ -19,4 +19,14 @@ props:
     description: Content shown after hover or keyboard focus.
 ---
 
-SlideTextButton changes between two React nodes in a vertical slide and expands a circular background when the button is hovered or focused.
+SlideTextButton swaps between two React nodes in a vertical slide while a circle grows to fill the background. It runs on hover and on keyboard focus.
+
+## Content
+
+`initialText` and `hoverText` accept text, icons or any other node, and both default to icons. The button is 70 × 66px by default, sized for an icon. For words, set a wider size with `className`, such as `className="w-40"`.
+
+## Accessibility
+
+Set your own `aria-label`. The default is "Slide text button", which tells a screen reader nothing about what the button does. Describe the action, for example `aria-label="Open portfolio"`.
+
+Other Motion button props, such as `onClick` and `disabled`, pass through to the button. With reduced motion enabled the content swaps without sliding.

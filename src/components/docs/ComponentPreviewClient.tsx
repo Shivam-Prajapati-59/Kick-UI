@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -48,6 +49,8 @@ interface ComponentPreviewClientProps {
   propsData?: PropItem[];
   fullPreview?: boolean;
   className?: string;
+  /** Server-rendered usage section, shown above the props. */
+  children?: ReactNode;
 }
 
 const viewports = [
@@ -77,6 +80,7 @@ export function ComponentPreviewClient({
   propsData = [],
   fullPreview = false,
   className,
+  children,
 }: ComponentPreviewClientProps) {
   const [activeTab, setActiveTab] = useState("preview");
   const [previewKey, setPreviewKey] = useState(0);
@@ -374,7 +378,8 @@ export function ComponentPreviewClient({
         </TabsContent>
 
         {activeTab === "preview" && (
-          <div className="mt-12">
+          <div className="mt-12 space-y-12">
+            {children}
             <PropsTable propsData={propsData} />
           </div>
         )}

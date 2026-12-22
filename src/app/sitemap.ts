@@ -5,8 +5,8 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import { getTemplateDocs, docHref } from "@/lib/component-docs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // No lastModified: we don't track real content-modification timestamps,
-  // and fabricated `new Date()` values erode crawler trust in the signal.
+  // lastModified only where the doc records a real `added`/`updated` date:
+  // fabricated `new Date()` values erode crawler trust in the signal.
   // `/playground` is deliberately excluded: it serves `noindex`, and a
   // sitemap must list only URLs intended for indexing.
   const staticRoutes = [
@@ -23,10 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((component) => (component.category as string) !== "templates")
     .map((component) => ({
       url: `${SITE_CONFIG.url}/components/${component.slug}`,
+      lastModified: component.updated ?? component.added,
     }));
 
   const templateRoutes = getTemplateDocs().map((doc) => ({
     url: `${SITE_CONFIG.url}${docHref(doc)}`,
+    lastModified: doc.updated ?? doc.added,
   }));
 
   const guideRoutes = guideSections

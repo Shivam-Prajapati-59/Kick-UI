@@ -1,5 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import {
+  ComponentNotes,
+  ComponentUsage,
+} from "@/components/docs/ComponentDocs";
 import { ComponentPreviewClient } from "@/components/docs/ComponentPreviewClient";
 import { JsonLd } from "@/components/common/JsonLd";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
@@ -157,7 +161,9 @@ export default async function TemplateDocPage({
           }
           usage={component.usage}
           propsData={component.props}
-        />
+        >
+          <ComponentUsage usage={component.usage} />
+        </ComponentPreviewClient>
       </CodeOptionsProvider>
 
       <div className="flex justify-end">
@@ -170,6 +176,8 @@ export default async function TemplateDocPage({
           Open full page
         </Link>
       </div>
+
+      <ComponentNotes body={component.body} />
 
       {componentIndex.filter(
         (item) =>

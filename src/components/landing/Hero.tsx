@@ -46,7 +46,7 @@ const Hero = () => {
             {/* Hero Text */}
             <div className="max-w-3xl space-y-4">
               <h1 className="text-3xl leading-tight font-light md:text-5xl lg:text-4xl xl:text-5xl">
-                <span className="block">{title.line1}</span>
+                <span className="block">{title.line1}</span>{" "}
                 <span className="block font-medium md:whitespace-nowrap 2xl:text-[3.5rem]">
                   {title.line2}
                 </span>

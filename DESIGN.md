@@ -113,6 +113,13 @@ light edge and deeper inset shadow.
 - **Install command line**: `kick-well`, h-9, Terminal icon, syntax-coloured
   tokens (npx pink, `shadcn@latest` foreground, `add` purple, URL lavender), copy
   button with icon crossfade. Content-width on wide screens, full row on phones.
+- **Component and template page order**: preview, Usage, Props, written docs,
+  then related components. Usage and the written docs come from the `.mdx` file
+  (`ComponentDocs.tsx`), prose is `max-w-3xl leading-7`, and code over 25 lines
+  collapses to 38rem behind an Expand button. This code is highlighted on the
+  server (`DocsCodeFrame`); do not use `CodeHighlighter` here, it ships a heavy
+  script. The body supports only `##` headings, paragraphs, flat `-` lists, code
+  fences, `` `code` ``, `**bold**` and links.
 - **Source code files** (`RegistrySource.tsx`): up to 4 files use the
   segmented control (wraps, never scrolls sideways). More than 4: a file
   explorer from md up: a `kick-well` file tree (14rem at md, 16rem at lg,

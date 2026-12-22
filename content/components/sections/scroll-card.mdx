@@ -21,4 +21,16 @@ props:
     description: Height of the scroll container that drives the transitions.
 ---
 
-ScrollCard pins the content in the viewport while scroll progress changes the active image and expands its matching description. It uses reduced-motion behavior when requested by the user.
+ScrollCard pins its content to the viewport while the reader scrolls. Scroll progress slides each new image over the last one and opens the matching description.
+
+## Your content
+
+Pass `features` with a `title`, `description` and `image`. Titles must be unique. The default images live on this site and are not installed with the component. Images use `next/image`, so add remote hosts to `images.remotePatterns`.
+
+## Scroll length
+
+`scrollHeight` sets how much scrolling the section takes. The default `500vh` suits four features. Use a smaller value for fewer, or the section feels slow.
+
+The pinning relies on `position: sticky`, which stops working if a parent has `overflow: hidden`. To run it inside a scrollable box instead of the page, pass that element's ref as `scrollContainer` and set the pinned height with `className="[--scroll-card-viewport-height:28rem]"`.
+
+With reduced motion enabled, images fade in place instead of sliding and shrinking.

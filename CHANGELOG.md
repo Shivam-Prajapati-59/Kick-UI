@@ -8,6 +8,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Component and template pages now show the usage example and the written docs
+  on the page itself, below the preview. Before, only the Copy prompt button and
+  the markdown versions had them.
+- Fuller docs for 16 components that had only a line or two, covering options,
+  accessibility, reduced motion and limits.
+- The sitemap gives a last-changed date for components and templates that have one.
 - AI agents can read any component, template or docs page as markdown from its
   normal URL by sending an `Accept: text/markdown` header, and `llms.txt` links
   straight to the markdown versions.
@@ -201,6 +207,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Props tables on phones: descriptions get a readable width, so rows are no
+  longer very tall.
+- Cursor Web Fluid docs listed the wrong defaults for five props.
+- The homepage heading reads as separate words to search engines and screen
+  readers instead of "UIyou".
 - Docs navbar: the GitHub link now shows on phones (icon only) and tablets
   (with the star count).
 - Docs mobile menu: closes when a tablet is rotated to a desktop width, instead

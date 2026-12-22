@@ -20,4 +20,16 @@ props:
     description: Classes merged onto the interactive text element.
 ---
 
-ScrambleText is an accessible link with a stable text layout underneath the animated glyphs. Hover or focus starts the character sweep, while reduced motion keeps the original text visible.
+ScrambleText is a link whose letters scramble on hover or keyboard focus, then settle from left to right into the real text.
+
+## Timing
+
+`characterDuration` sets how long each letter takes to settle, 80ms by default, so longer text takes longer. `updateInterval` sets how often the random letters change. Style the unsettled letters with `scrambledColor` and `scrambledOpacity`.
+
+## Layout
+
+An invisible copy of the text holds the width, so the scramble never pushes nearby content. Spaces are not scrambled, which keeps word shapes readable.
+
+## Accessibility
+
+It renders an `<a>`, and `href` defaults to `"#"`, so set a real destination. Screen readers get the plain text, never the random letters. With reduced motion enabled the text does not scramble.

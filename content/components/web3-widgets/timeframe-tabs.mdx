@@ -45,3 +45,17 @@ props:
     type: React.ReactNode
     description: Content rendered after the tab row, such as a divider or menu.
 ---
+
+TimeframeTabs is the row of intervals above a trading chart. The highlight slides to the selected interval, and the row scrolls sideways when it runs out of room.
+
+## Selection
+
+The component is controlled: keep the selected value in state and pass `value` and `onValueChange`. If `items` changes, for example when a user pins another interval, tabs animate in and out. Several rows on one page do not affect each other.
+
+## Trailing actions
+
+`children` render after the tabs and stay outside the scrolling row and the tablist. Use them for an indicator menu or a settings button, with the exported `TimeframeTabsDivider` between the two.
+
+## Accessibility
+
+The row is a `tablist` and each interval is a `tab` with `aria-selected`. Set `label` to name the group, such as "Chart timeframe". Every tab is its own Tab stop, and arrow keys do not move between them. With reduced motion enabled the highlight switches without sliding.

@@ -31,4 +31,14 @@ props:
     description: Icons, labels, and optional click callbacks rendered in the dock.
 ---
 
-MagDock scales and lifts the icon nearest the pointer, then shows its label in a tooltip. Pass an `onClick` callback on an item to connect the dock to navigation.
+MagDock grows and lifts the icons near the pointer, like the macOS dock, and shows the hovered icon's label in a tooltip.
+
+## Items
+
+Each entry in `items` has an `id`, `icon`, `name` and `onClick`. `icon` takes a component, such as `Home` from lucide-react, not an element like `<Home />`, and fills half of its tile. `name` is used for the tooltip and as the button's accessible label, so keep it short and specific. Every item is a button, so to navigate, call your router inside `onClick`.
+
+## Motion
+
+Icons rest at 40px. Within 150px of the pointer they grow to as much as 72px and rise by up to 14px, on springs. Leave room above the dock for the lift and the tooltip.
+
+With reduced motion enabled the icons stay at 40px. When reduced transparency or higher contrast is requested, the blurred background becomes solid.

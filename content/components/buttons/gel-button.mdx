@@ -32,4 +32,16 @@ props:
     description: Tints the glass, glow, label and shadow; set it with an arbitrary property class.
 ---
 
-GelButton draws its outline as one shape, so the border can swell toward the pointer and follow it around the edge. On touch screens, a tap swells the border under the finger. Pressing dents the swell in and releasing springs it out. Recolor it with `className="[--gel-button-color:#2b74ff]"`.
+GelButton draws its outline as one shape, so the border can swell toward the pointer and follow it around the edge. On touch screens, a tap swells the border under the finger. Pressing dents the swell in and releasing springs it out.
+
+## Loading and success
+
+Set `status="loading"` to squeeze the pill into a round spinner, then `status="success"` to stretch it back with a check mark. The button does not return to `idle` by itself, so set that when you are ready. Clicks are ignored unless the status is `idle`.
+
+## Colour and size
+
+Recolor it with `className="[--gel-button-color:#2b74ff]"`. The body, glow and text are all mixed from that one colour, which defaults to `--primary`. The outline follows the button's real size, so padding, height and text classes work as usual.
+
+## Accessibility
+
+It is a native `<button>` that accepts every button prop. The focus ring follows the moving outline, `aria-busy` is set while loading, and screen readers hear "Working" and "Done". With reduced motion enabled the swell is removed and status changes switch without springs.

@@ -39,4 +39,18 @@ props:
     description: Additional classes merged onto the root element.
 ---
 
-FeatureShowcase pairs each selectable row with a main image and an optional overlay image. The active row controls the displayed mockup, link, and call to action.
+FeatureShowcase pairs a list of features with a product image. Selecting a row opens its description and link, and swaps the image beside it.
+
+## Your content
+
+Pass your own `items`. The defaults are sample wallet features whose images live on this site and are not installed with the component. Each item takes an `image` and an optional `overlayImage`, a small badge that pops in on top. Leave out `cta` to hide the link, or leave out `href` to show the text without one. Use `\n` in `title` for a line break.
+
+`activeColor` takes a Tailwind text class, such as `text-primary`, and colours the active icon and link.
+
+## Layout
+
+The list and image sit side by side from 1024px and stack below that. The image is hidden under 640px, so phones get the list alone. Do not put information only in the image.
+
+## Notes
+
+Images use `next/image` with `unoptimized`, so remote hosts need no config, but compress the files yourself. Rows are buttons with `aria-expanded`. With reduced motion enabled, rows open instantly and images fade without sliding.

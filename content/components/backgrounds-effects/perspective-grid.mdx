@@ -44,4 +44,16 @@ props:
     description: Additional classes for the grid container, merged with cn.
 ---
 
-Use `Chain` records to render logos for known networks or a symbol fallback when a logo is unavailable. Cards animate into view and lift slightly on hover.
+PerspectiveGrid shows chain logos on a plane tilted back by 45 degrees. Cards fade and rise in one after another the first time the grid scrolls into view, and each card lifts slightly on hover.
+
+## Your own chains
+
+Pass `chains` with an `id`, `name`, `symbol` and optional `logo`. The built-in list points at logo files on this site, which are not installed with the component, so without your own files each card shows its symbol instead. That fallback tile uses the brand colour for the 24 built-in symbols and grey for any other.
+
+Logos are plain `<img>` elements, so any host works without `images.remotePatterns`, and `name` is used as the alt text.
+
+## Layout and text
+
+The grid has 4 columns on phones, then 5, 6 and 8 as the screen widens. Change that with `gridClassName`. A string `title` breaks into lines at each `<br />`, and a `>` is always added after `subtitle`.
+
+The cards are not links. With reduced motion enabled they fade in without rising or scaling.
