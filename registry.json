@@ -887,6 +887,36 @@
           "target": "components/perps-terminal/sections/depth-chart.tsx"
         }
       ]
+    },
+    {
+      "name": "bridge-hero",
+      "type": "registry:ui",
+      "categories": ["hero", "web3"],
+      "docs": "Renders a three.js coin ring in a Web Worker (falls back to the main thread). Coin logos must be same-origin or CORS-enabled. `three` and `@types/three` are installed with the component.",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/new-york/components/bridge-hero/bridge-hero.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/bridge-hero/bridge-hero-scene.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/bridge-hero/bridge-hero-three.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/bridge-hero/bridge-hero-worker.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/bridge-hero/bridge-hero-phone.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

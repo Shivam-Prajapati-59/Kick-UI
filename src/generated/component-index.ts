@@ -142,6 +142,12 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "navigation-lists"
   },
   {
+    "slug": "bridge-hero",
+    "title": "Bridge Hero",
+    "description": "A hero section with a 3D ring of chain coins around the headline and a phone that builds itself in.",
+    "category": "sections"
+  },
+  {
     "slug": "feature-showcase",
     "title": "Feature Showcase",
     "description": "An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.",

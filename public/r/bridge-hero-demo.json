@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bridge-hero-demo",
+  "title": "Bridge Hero example",
+  "description": "Example showing a bridge hero with a ring of nine chain coins, a two-line headline and a placeholder phone screen.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/bridge-hero.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/bridge-hero-demo.tsx",
+      "type": "registry:example",
+      "content": "import BridgeHero, { type BridgeHeroCoin } from \"@/components/ui/bridge-hero\";\n\nconst coins: BridgeHeroCoin[] = [\n  { name: \"Bitcoin\", logo: \"https://example.com/logos/bitcoin.png\", color: \"#f7931a\" },\n  { name: \"Ethereum\", logo: \"https://example.com/logos/ethereum.png\", color: \"#627eea\", markScale: 0.62, whiteMark: true },\n  { name: \"Solana\", logo: \"https://example.com/logos/solana.png\", color: \"#9945ff\", face: \"#101014\" },\n  { name: \"Avalanche\", logo: \"https://example.com/logos/avalanche.png\", color: \"#e84142\" },\n  { name: \"Base\", color: \"#0052ff\" },\n  { name: \"BNB\", logo: \"https://example.com/logos/bnb.png\", color: \"#f3ba2f\" },\n  { name: \"Polygon\", logo: \"https://example.com/logos/polygon.png\", color: \"#8247e5\" },\n  { name: \"Arbitrum\", logo: \"https://example.com/logos/arbitrum.png\", color: \"#28a0f0\", face: \"#2d374b\" },\n  { name: \"USDC\", color: \"#2775ca\" },\n];\n\nexport function BridgeHeroDemo() {\n  return (\n    <BridgeHero\n      title={<>Bridge any token<br />to any chain in seconds.</>}\n      description=\"Pick a token and where it should land.\"\n      coins={coins}\n      onPhoneReady={() => {}}\n    >\n      <div className=\"flex flex-1 flex-col gap-3 p-6\">\n        <span className=\"text-2xl font-semibold\">Swap</span>\n        <div className=\"h-20 rounded-2xl bg-muted\" />\n        <button className=\"h-12 rounded-xl bg-primary text-primary-foreground\">\n          Swap\n        </button>\n      </div>\n    </BridgeHero>\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

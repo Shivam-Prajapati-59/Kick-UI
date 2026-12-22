@@ -18,8 +18,7 @@
  * Captures are configured in scripts/lib/preview-captures/*.mjs (entry shape
  * documented in trial.mjs).
  * Env: BASE_URL, PREVIEW_WAIT_MS, PREVIEW_TIMEOUT_MS, PREVIEW_CONCURRENCY
- * (parallel tabs, default 3), BROWSER_PATH, FFMPEG_PATH,
- * CAPTURE_MODE (`virtual` default, or `screencast` fallback).
+ * (parallel tabs, default 3), BROWSER_PATH, FFMPEG_PATH.
  */
 
 import crypto from "node:crypto";
@@ -54,12 +53,10 @@ const timeoutOverride = process.env.PREVIEW_TIMEOUT_MS;
 // contention) plus 1 min of setup; set once jobs are known.
 let hardTimeoutMs =
   timeoutOverride != null ? Number(timeoutOverride) : Number.NaN;
-const CAPTURE_MODE = process.env.CAPTURE_MODE ?? "virtual";
 
 const VIEWPORT_WIDTH = 1000;
 const VIEWPORT_HEIGHT = 750;
 const CAPTURE_WIDTH = 1600;
-const CAPTURE_HEIGHT = 1200;
 const OUTPUT_WIDTH = 800;
 const OUTPUT_HEIGHT = 600;
 const THEMES = ["light", "dark"];
@@ -135,11 +132,6 @@ function validateConfig() {
       `PREVIEW_CONCURRENCY must be a positive integer, got: ${process.env.PREVIEW_CONCURRENCY}`,
     );
   }
-  if (CAPTURE_MODE !== "virtual" && CAPTURE_MODE !== "screencast") {
-    throw new Error(
-      `CAPTURE_MODE must be "virtual" or "screencast", got: ${CAPTURE_MODE}`,
-    );
-  }
 }
 
 function frameCountFor(durationMs) {
@@ -182,6 +174,21 @@ function collectJobs() {
     }
     if (!Number.isFinite(capture.waitMs) || capture.waitMs < 0) {
       throw new Error(`Invalid waitMs for "${slug}": ${capture.waitMs}`);
+    }
+    if (
+      capture.startSelector != null &&
+      (typeof capture.startSelector !== "string" ||
+        !capture.startSelector.trim())
+    ) {
+      throw new Error(
+        `Invalid startSelector for "${slug}": ${JSON.stringify(capture.startSelector)}`,
+      );
+    }
+    capture.crf = { webm: 30, mp4: 22, ...capture.crf };
+    if (!Object.values(capture.crf).every(Number.isFinite)) {
+      throw new Error(
+        `Invalid crf for "${slug}": ${JSON.stringify(capture.crf)}`,
+      );
     }
     capture.clipPadding = capture.clipPadding ?? DEFAULT_CLIP_PADDING;
     if (!Number.isFinite(capture.clipPadding) || capture.clipPadding < 0) {
@@ -228,11 +235,10 @@ function collectJobs() {
       );
     }
     for (const step of capture.setup ?? []) {
-      const at =
-        typeof step.selector === "string" ||
-        (Number.isFinite(step.x) && Number.isFinite(step.y)) ||
-        (Number.isFinite(step.fx) && Number.isFinite(step.fy));
-      if (!at || !["move", "click"].includes(step.type ?? "click")) {
+      if (
+        typeof step.selector !== "string" ||
+        !["move", "click"].includes(step.type ?? "click")
+      ) {
         throw new Error(
           `Invalid setup step for "${slug}": ${JSON.stringify(step)}`,
         );
@@ -275,7 +281,6 @@ function collectJobs() {
         }
         continue;
       }
-      const absolute = Number.isFinite(action.x) && Number.isFinite(action.y);
       const relative = Number.isFinite(action.fx) && Number.isFinite(action.fy);
       const wheel =
         action.wheel != null && Number.isFinite(action.wheel.deltaY);
@@ -283,8 +288,8 @@ function collectJobs() {
       const valid =
         Number.isFinite(action.atMs) &&
         action.atMs >= 0 &&
-        ["move", "down", "up", "click"].includes(type) &&
-        (action.leave === true || wheel || absolute || relative) &&
+        ["move", "click"].includes(type) &&
+        (action.leave === true || wheel || relative) &&
         !(action.leave === true && (wheel || action.type));
       if (!valid) {
         throw new Error(
@@ -364,48 +369,20 @@ function findBrowser() {
   return found;
 }
 
-/** Locate a working ffmpeg, honouring FFMPEG_PATH then the WinGet link then PATH. */
-function findFfmpeg() {
+/** Locate a working ffmpeg/ffprobe, honouring FFMPEG_PATH, WinGet links then PATH. */
+function findTool(name) {
+  const binary = process.platform === "win32" ? `${name}.exe` : name;
   const candidates = [];
-  if (process.env.FFMPEG_PATH) {
+  if (name === "ffmpeg" && process.env.FFMPEG_PATH) {
     const configured = process.env.FFMPEG_PATH;
     if (!fs.existsSync(configured)) {
       throw new Error(`FFMPEG_PATH does not exist: ${configured}`);
     }
     candidates.push(configured);
   }
-  if (process.platform === "win32" && process.env.LOCALAPPDATA) {
-    candidates.push(
-      path.join(
-        process.env.LOCALAPPDATA,
-        "Microsoft",
-        "WinGet",
-        "Links",
-        "ffmpeg.exe",
-      ),
-    );
+  if (name === "ffprobe" && ffmpeg) {
+    candidates.push(path.join(path.dirname(ffmpeg), binary));
   }
-  const binary = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
-  for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
-    if (dir) candidates.push(path.join(dir, binary));
-  }
-  for (const candidate of candidates) {
-    if (!fs.existsSync(candidate)) continue;
-    const probe = spawnSync(candidate, ["-version"], {
-      stdio: "ignore",
-      windowsHide: true,
-    });
-    if (probe.status === 0) return candidate;
-  }
-  throw new Error(
-    "No working ffmpeg found. Install ffmpeg or set FFMPEG_PATH to the executable.",
-  );
-}
-
-/** Locate ffprobe beside ffmpeg (WinGet links share one folder) or on PATH. */
-function findFfprobe(ffmpegPath) {
-  const binary = process.platform === "win32" ? "ffprobe.exe" : "ffprobe";
-  const candidates = [path.join(path.dirname(ffmpegPath), binary)];
   if (process.platform === "win32" && process.env.LOCALAPPDATA) {
     candidates.push(
       path.join(
@@ -427,6 +404,11 @@ function findFfprobe(ffmpegPath) {
       windowsHide: true,
     });
     if (probe.status === 0) return candidate;
+  }
+  if (name === "ffmpeg") {
+    throw new Error(
+      "No working ffmpeg found. Install ffmpeg or set FFMPEG_PATH to the executable.",
+    );
   }
   throw new Error(
     "No working ffprobe found beside ffmpeg or on PATH. Install ffmpeg (with ffprobe).",
@@ -706,15 +688,15 @@ function resolveActions(actions, clip) {
         char,
       }));
     }
-    let x = action.x;
-    let y = action.y;
+    let x;
+    let y;
     if (action.leave === true) {
       x = 5;
       y = 5;
     } else if (Number.isFinite(action.fx)) {
       x = clip.x + action.fx * clip.width;
       y = clip.y + action.fy * clip.height;
-    } else if (!Number.isFinite(x)) {
+    } else {
       x = clip.x + clip.width / 2;
       y = clip.y + clip.height / 2;
     }
@@ -809,14 +791,12 @@ async function dispatchAction(cdp, action) {
     return;
   }
   await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
-  const press = { x, y, button: "left", clickCount: 1 };
-  if (action.type === "down" || action.type === "click") {
+  if (action.type === "click") {
+    const press = { x, y, button: "left", clickCount: 1 };
     await cdp.send("Input.dispatchMouseEvent", {
       ...press,
       type: "mousePressed",
     });
-  }
-  if (action.type === "up" || action.type === "click") {
     await cdp.send("Input.dispatchMouseEvent", {
       ...press,
       type: "mouseReleased",
@@ -1123,72 +1103,9 @@ async function captureVirtualFrames(cdp, slug, theme, capture, workDir, clip) {
     previousHash = hash;
   }
 
-  if (
-    !capture.static &&
-    frameCount > 1 &&
-    identicalPairs / (frameCount - 1) > 0.9
-  ) {
+  if (frameCount > 1 && identicalPairs / (frameCount - 1) > 0.9) {
     throw new Error(
       `${slug} (${theme}): animation did not advance under the virtual clock (${identicalPairs}/${frameCount - 1} consecutive frames identical)`,
-    );
-  }
-  return frameCount;
-}
-
-/**
- * Fallback real-time screencast capture, resampled to the fixed frame count.
- * It records the whole viewport (no clip crop).
- */
-async function captureScreencastFrames(cdp, slug, theme, capture, workDir) {
-  const frames = [];
-  const onEvent = (message) => {
-    if (message.method !== "Page.screencastFrame") return;
-    const { data, metadata, sessionId } = message.params;
-    frames.push({ data, timestamp: metadata.timestamp });
-    cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
-  };
-  cdp.on(onEvent);
-  await cdp.send("Page.startScreencast", {
-    format: "png",
-    maxWidth: CAPTURE_WIDTH,
-    maxHeight: CAPTURE_HEIGHT,
-    everyNthFrame: 1,
-  });
-
-  const startedAt = Date.now();
-  const actions = [...(capture.actions ?? [])].sort((a, b) => a.atMs - b.atMs);
-  let nextAction = 0;
-  try {
-    for (;;) {
-      const elapsed = Date.now() - startedAt;
-      if (elapsed >= capture.durationMs) break;
-      while (
-        nextAction < actions.length &&
-        elapsed >= actions[nextAction].atMs
-      ) {
-        await dispatchAction(cdp, actions[nextAction++]);
-      }
-      await delay(10);
-    }
-    await cdp.send("Page.stopScreencast");
-  } finally {
-    cdp.off(onEvent);
-  }
-  if (frames.length === 0) {
-    throw new Error(`No screencast frames captured for ${slug} (${theme})`);
-  }
-
-  const frameCount = frameCountFor(capture.durationMs);
-  const recordStart = frames[0].timestamp;
-  let cursor = 0;
-  for (let index = 0; index < frameCount; index++) {
-    const at = recordStart + index / FPS;
-    while (cursor + 1 < frames.length && frames[cursor + 1].timestamp <= at) {
-      cursor++;
-    }
-    fs.writeFileSync(
-      path.join(workDir, frameName(index)),
-      Buffer.from(frames[cursor].data, "base64"),
     );
   }
   return frameCount;
@@ -1234,7 +1151,7 @@ async function encodeAndStage(slug, theme, workDir, capture, frameCount) {
       "-c:v",
       "libvpx-vp9",
       "-crf",
-      "30",
+      String(capture.crf.webm),
       "-b:v",
       "0",
       "-row-mt",
@@ -1255,7 +1172,7 @@ async function encodeAndStage(slug, theme, workDir, capture, frameCount) {
       "-c:v",
       "libx264",
       "-crf",
-      "22",
+      String(capture.crf.mp4),
       "-preset",
       "slow",
       "-tune",
@@ -1395,34 +1312,30 @@ async function debugShot(cdp, slug, area, actions) {
 
 /**
  * Real-time steps before measuring (e.g. open a modal): click a selector's
- * centre, an x/y point or an fx/fy viewport fraction, 300ms apart, then wait
- * setupWaitMs for the result to settle.
+ * centre, 300ms apart, then wait setupWaitMs for the result to settle.
  */
 async function runSetup(cdp, capture) {
   if (!capture.setup?.length) return;
   for (const step of capture.setup) {
-    let { x, y } = step;
-    if (typeof step.selector === "string") {
-      const point = await evaluate(
-        cdp,
-        `(() => {
-          const el = document.querySelector(${JSON.stringify(step.selector)});
-          if (!el) return null;
-          const r = el.getBoundingClientRect();
-          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        })()`,
+    const point = await evaluate(
+      cdp,
+      `(() => {
+        const el = document.querySelector(${JSON.stringify(step.selector)});
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      })()`,
+    );
+    if (!point) {
+      throw new Error(
+        `Setup selector ${JSON.stringify(step.selector)} matched nothing`,
       );
-      if (!point) {
-        throw new Error(
-          `Setup selector ${JSON.stringify(step.selector)} matched nothing`,
-        );
-      }
-      ({ x, y } = point);
-    } else if (Number.isFinite(step.fx)) {
-      x = step.fx * capture.viewport.width;
-      y = step.fy * capture.viewport.height;
     }
-    await dispatchAction(cdp, { x, y, type: step.type ?? "click" });
+    await dispatchAction(cdp, {
+      x: point.x,
+      y: point.y,
+      type: step.type ?? "click",
+    });
     await delay(300);
   }
   await delay(capture.setupWaitMs);
@@ -1449,11 +1362,9 @@ try { localStorage.setItem("theme", ${JSON.stringify(theme)}); } catch {}
   else document.addEventListener("DOMContentLoaded", add, { once: true });
 })();`,
     });
-    if (CAPTURE_MODE === "virtual") {
-      await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
-        source: VIRTUAL_CLOCK_SOURCE,
-      });
-    }
+    await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: VIRTUAL_CLOCK_SOURCE,
+    });
 
     const url = `${baseUrl}/preview/${encodeURIComponent(slug)}?t=${theme}`;
     const navigate = async () => {
@@ -1475,7 +1386,22 @@ try { localStorage.setItem("theme", ${JSON.stringify(theme)}); } catch {}
     });
     await navigate();
     let bbox;
-    if (capture.waitMs < MEASURE_WAIT_MS) {
+    if (capture.startSelector) {
+      await delay(capture.waitMs);
+      bbox = await measurePreview(cdp, slug, capture.measureSelector);
+      // Resolves once the new document is in place, before its load event.
+      await cdp.send("Page.navigate", { url });
+      const deadline = Date.now() + 30000;
+      const found = `!!document.querySelector(${JSON.stringify(capture.startSelector)})`;
+      while (!(await evaluate(cdp, found))) {
+        if (Date.now() > deadline) {
+          throw new Error(
+            `${slug} (${theme}): startSelector never appeared: ${capture.startSelector}`,
+          );
+        }
+        await delay(10);
+      }
+    } else if (capture.waitMs < MEASURE_WAIT_MS) {
       // Short pre-roll (card-stack): measure the settled layout, then reload
       // and record from the start.
       await delay(MEASURE_WAIT_MS);
@@ -1492,7 +1418,7 @@ try { localStorage.setItem("theme", ${JSON.stringify(theme)}); } catch {}
     const area = clipFor(bbox, capture.clipPadding, capture.viewport);
     const run = { ...capture, actions: resolveActions(capture.actions, area) };
     console.log(
-      `· ${slug} ${theme}: clip ${Math.round(area.width)}x${Math.round(area.height)} at ${Math.round(area.x)},${Math.round(area.y)} (bbox ${Math.round(bbox.width)}x${Math.round(bbox.height)}), ${CAPTURE_MODE}`,
+      `· ${slug} ${theme}: clip ${Math.round(area.width)}x${Math.round(area.height)} at ${Math.round(area.x)},${Math.round(area.y)} (bbox ${Math.round(bbox.width)}x${Math.round(bbox.height)})`,
     );
 
     if (debug) {
@@ -1529,10 +1455,14 @@ try { localStorage.setItem("theme", ${JSON.stringify(theme)}); } catch {}
 
     const workDir = path.join(tempDir, `${slug}-${theme}`);
     fs.mkdirSync(workDir, { recursive: true });
-    const frameCount =
-      CAPTURE_MODE === "screencast"
-        ? await captureScreencastFrames(cdp, slug, theme, run, workDir)
-        : await captureVirtualFrames(cdp, slug, theme, run, workDir, clip);
+    const frameCount = await captureVirtualFrames(
+      cdp,
+      slug,
+      theme,
+      run,
+      workDir,
+      clip,
+    );
     return await encodeAndStage(slug, theme, workDir, run, frameCount);
   } finally {
     await closeTarget(browserPort, cdp, target);
@@ -1681,8 +1611,8 @@ try {
     hardTimeoutMs = rounds * 120000 * (1 + 0.25 * (concurrency - 1)) + 60000;
   }
   if (!DEBUG) {
-    ffmpeg = findFfmpeg();
-    ffprobe = findFfprobe(ffmpeg);
+    ffmpeg = findTool("ffmpeg");
+    ffprobe = findTool("ffprobe");
   }
 
   await assertServer();

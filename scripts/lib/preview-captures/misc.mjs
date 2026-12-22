@@ -182,6 +182,14 @@ const captures = {
       { atMs: 8400, leave: true },
     ],
   },
+  "bridge-hero": {
+    // One coin pulse: the phone builds itself in and an amount is typed.
+    durationMs: 6000,
+    posterAtMs: 3500,
+    // The phone's build-in layer.
+    startSelector: ".t-gen",
+    crf: { webm: 40, mp4: 25 },
+  },
 };
 
 export default captures;

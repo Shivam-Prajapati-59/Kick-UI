@@ -1,0 +1,69 @@
+---
+title: Bridge Hero
+seoTitle: 3D Coin Ring Bridge Hero Section for React
+description: A hero section with a 3D ring of chain coins around the headline and a phone that builds itself in.
+category: sections
+fullPreview: true
+usage: |
+  import BridgeHero, { type BridgeHeroCoin } from "@/components/ui/bridge-hero";
+
+  const coins: BridgeHeroCoin[] = [
+    { name: "Bitcoin", logo: "https://example.com/logos/bitcoin.png", color: "#f7931a" },
+    { name: "Ethereum", logo: "https://example.com/logos/ethereum.png", color: "#627eea", markScale: 0.62, whiteMark: true },
+    { name: "Solana", logo: "https://example.com/logos/solana.png", color: "#9945ff", face: "#101014" },
+    { name: "Avalanche", logo: "https://example.com/logos/avalanche.png", color: "#e84142" },
+    { name: "Base", color: "#0052ff" },
+    { name: "BNB", logo: "https://example.com/logos/bnb.png", color: "#f3ba2f" },
+    { name: "Polygon", logo: "https://example.com/logos/polygon.png", color: "#8247e5" },
+    { name: "Arbitrum", logo: "https://example.com/logos/arbitrum.png", color: "#28a0f0", face: "#2d374b" },
+    { name: "USDC", color: "#2775ca" },
+  ];
+
+  export function BridgeHeroDemo() {
+    return (
+      <BridgeHero
+        title={<>Bridge any token<br />to any chain in seconds.</>}
+        description="Pick a token and where it should land."
+        coins={coins}
+        onPhoneReady={() => {}}
+      >
+        <div className="flex flex-1 flex-col gap-3 p-6">
+          <span className="text-2xl font-semibold">Swap</span>
+          <div className="h-20 rounded-2xl bg-muted" />
+          <button className="h-12 rounded-xl bg-primary text-primary-foreground">
+            Swap
+          </button>
+        </div>
+      </BridgeHero>
+    );
+  }
+usageDescription: Example showing a bridge hero with a ring of nine chain coins, a two-line headline and a placeholder phone screen.
+props:
+  - name: title
+    type: React.ReactNode
+    description: Headline content, usually two lines. The component styles the heading wrapper; style each line yourself.
+  - name: description
+    type: React.ReactNode
+    description: Supporting copy rendered below the title.
+  - name: coins
+    type: BridgeHeroCoin[]
+    description: Chain and token discs in the ring, in order around the headline.
+  - name: children
+    type: React.ReactNode
+    description: App screen inside the phone, laid out at 402x865pt below its status bar.
+  - name: onPhoneReady
+    type: "() => void"
+    description: Called once when the phone has built itself in, so scripted content can start then.
+  - name: reveal
+    type: "(phone: HTMLElement) => Promise<unknown> | void"
+    description: Custom phone build-in called after the ring is ready; replaces the built-in reveal.
+  - name: className
+    type: string
+    description: Additional classes merged onto the root element. The section defaults to one screen tall.
+---
+
+BridgeHero draws the coin ring with three.js in a Web Worker and falls back to the main thread where workers or OffscreenCanvas are unavailable. Logo images (PNG, WebP or SVG) are painted into canvas textures, so their URLs must be same-origin or CORS-enabled. If WebGL is unavailable, the ring is simply left out and the copy and phone still show. The section honours `prefers-reduced-motion`, defaults to one screen tall, and can be resized with `className`.
+
+## Coin data
+
+`BridgeHeroCoin` is: `name` (ring label, also the face fallback), `color` (brand colour as a hex string), `logo` (optional same-origin or CORS-enabled PNG, WebP or SVG image URL; a missing or failed logo shows the name's first letter), `face` (optional CSS colour behind the logo), `markScale` (optional logo size as a share of the face, default `1`; use a smaller value for a bare mark), and `whiteMark` (optional, recolours a bare mark white). Coins without a `logo` show the first letter of the name.

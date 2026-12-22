@@ -28,11 +28,13 @@
  *   starts (PREVIEW_WAIT_MS overrides the default). Below 1500, the layout is
  *   measured after 1500ms, then the page reloads and recording starts after
  *   `waitMs`, which catches mount animations from the start.
+ * @property {string} [startSelector] Measure after `waitMs`, then reload and
+ *   start recording once this appears instead of after the load event, which
+ *   can come seconds later on a cold page. `setup` is not run.
+ * @property {{ webm?: number, mp4?: number }} [crf] Compression, higher is
+ *   smaller (default webm 30, mp4 22). Raise it for busy full-frame motion.
  * @property {number} [clipPadding=0.06] Padding around the measured content,
  *   as a fraction of its size on each side.
- * @property {boolean} [static=false] Allow a video whose frames barely change.
- *   Without it, the capture fails when over 90% of consecutive frames are
- *   identical (animation did not advance).
  * @property {{ width: number, height: number }} [viewport] Desktop viewport in
  *   CSS px (default 1000x750, always at 2x). Raise it when the demo is bigger
  *   than the default and would otherwise fall back to a full-viewport clip.
@@ -53,11 +55,7 @@
  * @property {number} [setupWaitMs=800] Settle time after the setup steps.
  *
  * @typedef {object} PreviewSetupStep
- * @property {string} [selector] Click the first match's centre.
- * @property {number} [fx] Or x as a fraction of the viewport width.
- * @property {number} [fy] And y as a fraction of the viewport height.
- * @property {number} [x] Or absolute viewport x in CSS px.
- * @property {number} [y] And absolute viewport y.
+ * @property {string} selector Click the first match's centre.
  * @property {"move" | "click"} [type="click"]
  *
  * @typedef {object} PreviewAction
@@ -65,14 +63,11 @@
  *   fire just before the frame that covers `atMs`.
  * @property {number} [fx] Pointer x as a fraction (0..1) of the clip width.
  * @property {number} [fy] Pointer y as a fraction (0..1) of the clip height.
- * @property {number} [x] Absolute pointer x in viewport CSS px (use fx/fy
- *   unless you need a fixed point).
- * @property {number} [y] Absolute pointer y in viewport CSS px.
- * @property {"move" | "down" | "up" | "click"} [type="move"] Pointer event.
+ * @property {"move" | "click"} [type="move"] Pointer event.
  *   "click" is a left-button press and release in the same frame. Pointer
  *   position is required for every type.
  * @property {{ deltaY: number, deltaX?: number }} [wheel] A wheel scroll at
- *   the clip centre (or at fx/fy, x/y if given). No `type` needed.
+ *   the clip centre (or at fx/fy if given). No `type` needed.
  * @property {true} [leave] Move the pointer off the content to (5, 5),
  *   ending hover. No position needed.
  * @property {[number, number][]} [path] Smooth pointer glide through these
@@ -85,7 +80,7 @@
  *   fires per character). Only `atMs` and `text`; focus the input first with
  *   a click action.
  *
- * Every action needs `atMs` plus one of: a position (fx+fy or x+y), a `wheel`
+ * Every action needs `atMs` plus one of: a position (fx+fy), a `wheel`
  * (position optional), `leave: true`, `text` or `path`. Pointer moves are
  * instant jumps; use `path` for a smooth sweep.
  */

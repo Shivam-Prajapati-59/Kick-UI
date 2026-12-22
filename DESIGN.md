@@ -77,6 +77,12 @@ light edge and deeper inset shadow.
   files): `kick-well` track, `rounded-(--kick-radius)`, `p-[3px]`; active item is
   a `kick-key` keycap with `text-foreground`; inactive items are
   `text-muted-foreground`. Colour and shadow transition at 150ms ease-out.
+- **Preview frame height**: each component's frame height comes from
+  `src/components/docs/preview-sizes.ts` (desktop, tablet, mobile). On screens
+  under `sm` the default (desktop) view uses the mobile height via CSS
+  (`max-sm:`), so phones never get a desktop-height frame. Set heights from
+  measured content so nothing scrolls inside the frame; one-screen sections
+  (Bridge Hero) fill whatever height they get.
 - **Catalog cards** (`ComponentCatalogCard`): the preview sits in an inset media
   well, 8px from the 28px card's top and sides, `rounded-[20px]`, `p-3`, no ring,
   `bg-background` (the same fill as `/preview/*`, so captured videos blend in).

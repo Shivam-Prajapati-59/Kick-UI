@@ -359,5 +359,19 @@ export const previewVideos: Record<string, PreviewVideo> = {
       "webm": "dark.5a19dac3.webm",
       "mp4": "dark.d70185e8.mp4"
     }
+  },
+  "bridge-hero": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.bed56f1c.webp",
+      "webm": "light.8b549c9d.webm",
+      "mp4": "light.ada260db.mp4"
+    },
+    "dark": {
+      "poster": "dark.8dfbd707.webp",
+      "webm": "dark.39dc82bc.webm",
+      "mp4": "dark.4e93a362.mp4"
+    }
   }
 };
