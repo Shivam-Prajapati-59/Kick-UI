@@ -134,6 +134,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 ### Sections
 
+- `bridge-hero` — A hero section with a 3D ring of chain coins around the headline and a phone that builds itself in.
 - `feature-showcase` — An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.
 - `scroll-card` — A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.
 

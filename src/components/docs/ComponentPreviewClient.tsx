@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  type CSSProperties,
+} from "react";
 import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -88,6 +94,7 @@ export function ComponentPreviewClient({
     ({ value }) => value === viewport,
   )?.width;
   const previewHeight = getPreviewHeight(slug, viewport, fullPreview);
+  const mobilePreviewHeight = getPreviewHeight(slug, "mobile", fullPreview);
   const frameKey = `${slug}-${previewKey}`;
 
   const handleReload = useCallback(() => {
@@ -347,10 +354,21 @@ export function ComponentPreviewClient({
                 setIsSpinning(false);
                 syncPreviewTheme();
               }}
-              style={{ height: isFullscreen ? "100vh" : previewHeight }}
+              style={
+                {
+                  "--preview-h": `${previewHeight}px`,
+                  "--preview-h-mobile": `${mobilePreviewHeight}px`,
+                  height: isFullscreen ? "100vh" : undefined,
+                } as CSSProperties
+              }
               // Visible from first paint: the preview HTML is server-rendered,
               // so waiting for hydration only hid a finished demo.
-              className="bg-background block w-full border-0"
+              className={cn(
+                "bg-background block h-(--preview-h) w-full border-0",
+                viewport === "desktop" &&
+                  !isFullscreen &&
+                  "max-sm:h-(--preview-h-mobile)",
+              )}
             />
           </div>
         </TabsContent>

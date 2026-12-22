@@ -6,6 +6,9 @@
  * an exact 1/60 s step however slow the capture is.
  */
 (() => {
+  // Workers keep real time, so make the page use its main-thread fallback.
+  delete window.Worker;
+
   const realPerfNow = performance.now.bind(performance);
   const realDateNow = Date.now;
   const realRaf = window.requestAnimationFrame.bind(window);

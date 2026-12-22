@@ -11,7 +11,6 @@ type ComponentCatalogCardProps = {
   description: string;
   preview: ReactNode;
   badge?: NavBadgeKind;
-  href?: string;
 };
 
 export function ComponentCatalogCard({
@@ -20,10 +19,9 @@ export function ComponentCatalogCard({
   description,
   preview,
   badge,
-  href: hrefProp,
 }: ComponentCatalogCardProps) {
   const router = useTransitionRouter();
-  const href = hrefProp ?? `/components/${slug}`;
+  const href = `/components/${slug}`;
 
   function handleCardClick(event: MouseEvent<HTMLElement>) {
     if (

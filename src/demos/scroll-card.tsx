@@ -8,12 +8,12 @@ export default function ScrollCardDemo() {
   return (
     <div
       ref={scrollContainer}
-      className="scrollbar-hide h-[40rem] w-full overflow-y-auto"
+      className="scrollbar-hide h-[30rem] w-full overflow-y-auto"
     >
       <ScrollCard
         scrollContainer={scrollContainer}
         scrollHeight="500%"
-        className="[--scroll-card-viewport-height:38rem]"
+        className="[--scroll-card-viewport-height:28rem]"
       />
     </div>
   );

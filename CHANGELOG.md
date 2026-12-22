@@ -8,7 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Video catalog previews for 25 cards (animated-list, card-stack, cursor-web-fluid,
+- Bridge Hero: new `reveal` prop to plug in a custom phone build-in.
+- Bridge Hero section (3D coin ring around the headline and a phone that builds itself in).
+- Video catalog previews for 26 cards (animated-list, bridge-hero, card-stack, cursor-web-fluid,
   deposit-modal, embedded-wallet, feature-showcase, folder-card, glyph-card,
   holder-testimonials, mag-dock, nft-carousel, order-book, perspective-grid, pill-card, pixel-image,
   route-tracker, scroll-card, snap-swap, stacked-carousel, swap-panel,
@@ -156,6 +158,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Eight shared chain logos (Bitcoin, Ethereum, Solana and others) are re-compressed to
+  about a third of their size.
 - New social preview image (`og-image.png`) built from real component shots:
   "Animated components for Web3 apps." over a tilted board of the trading
   chart, swap panel, glyph card, folder card, transaction toast and more.
@@ -186,6 +190,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Docs previews on phones now use each component's phone height, and several preview heights were corrected so components no longer overflow their frame.
 - The Perps Landing template no longer scrolls sideways on phones: the corner
   diamonds on the right edge of each section stuck out 6px past the screen.
 - Wallet Card's balance chart stays inside the card padding, so the live dot
