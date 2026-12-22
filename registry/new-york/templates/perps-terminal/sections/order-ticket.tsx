@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, Minus, Plus, Tag } from "lucide-react";
 import {
   estimateOrder,
@@ -235,6 +235,7 @@ export function OrderTicket({
   kind?: "perp" | "spot";
   onPlace: (input: OrderInput, ctx: MarketCtx) => string | undefined;
 }) {
+  const uid = useId();
   const spot = kind === "spot";
   const [side, setSide] = useState<Side>("long");
   const [marginMode, setMarginMode] = useState<MarginMode>("cross");
@@ -309,11 +310,13 @@ export function OrderTicket({
   // The order quantity is always whole lots: coin amounts must already be, USD
   // amounts round down (the tolerance absorbs float error at a lot boundary).
   const fillSize =
-    Number.isFinite(parsedSize) && parsedSize > 0 && !tooPrecise
-      ? unit === "coin"
-        ? parsedSize
-        : Math.floor((parsedSize / px) * lot + 1e-9) / lot
-      : 0;
+    unit === "usd" && pickedSize !== null
+      ? pickedSize
+      : Number.isFinite(parsedSize) && parsedSize > 0 && !tooPrecise
+        ? unit === "coin"
+          ? parsedSize
+          : Math.floor((parsedSize / px) * lot + 1e-9) / lot
+        : 0;
   const tpValue = !spot && tpSl ? toLevel(tpStr) : undefined;
   const slValue = !spot && tpSl ? toLevel(slStr) : undefined;
   const orderInput: OrderInput = {
@@ -519,7 +522,9 @@ export function OrderTicket({
         : "Size must be a whole number"
       : parsedSize > 0 && fillSize === 0
         ? "Size is below the minimum lot"
-        : undefined;
+        : Number.isNaN(parsedSize) && sizeStr !== "" && sizeStr !== "."
+          ? "Enter a plain number, like 1000.5"
+          : undefined;
   const blocked = !!(estimate.error || tpError || slError);
   const pnlFor = (trigger: number | undefined) =>
     trigger === undefined || isBadLevel(trigger) || !result
@@ -588,7 +593,7 @@ export function OrderTicket({
                     disabled={unavailable}
                     title={unavailable ? ISOLATED_ONLY : undefined}
                     aria-describedby={
-                      unavailable ? "ticket-isolated-only" : undefined
+                      unavailable ? `${uid}-ticket-isolated-only` : undefined
                     }
                     aria-pressed={marginModeValue === option.id}
                     className={`h-6 rounded-md px-2 text-xs font-bold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-(--terminal-accent) focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-40 ${
@@ -602,7 +607,7 @@ export function OrderTicket({
                 );
               })}
               {noCross ? (
-                <span id="ticket-isolated-only" className="sr-only">
+                <span id={`${uid}-ticket-isolated-only`} className="sr-only">
                   {ISOLATED_ONLY}
                 </span>
               ) : null}
@@ -611,7 +616,7 @@ export function OrderTicket({
               type="button"
               onClick={() => setLeverageOpen((open) => !open)}
               aria-expanded={leverageOpen}
-              aria-controls="leverage-panel"
+              aria-controls={`${uid}-leverage-panel`}
               className="bg-background/60 hover:bg-border border-border/60 ml-auto flex h-7 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold tabular-nums transition-colors outline-none focus-visible:outline-2 focus-visible:outline-(--terminal-accent) focus-visible:outline-solid"
             >
               {effectiveLeverage}x
@@ -627,7 +632,7 @@ export function OrderTicket({
       </div>
 
       <div
-        id="leverage-panel"
+        id={`${uid}-leverage-panel`}
         className="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
         style={{ gridTemplateRows: leverageOpen ? "1fr" : "0fr" }}
       >
@@ -925,7 +930,9 @@ export function OrderTicket({
             aria-label={`Size in ${unit === "coin" ? name : "USD"}`}
             required
             aria-invalid={!!sizeError}
-            aria-describedby={sizeError ? "ticket-size-error" : undefined}
+            aria-describedby={
+              sizeError ? `${uid}-ticket-size-error` : undefined
+            }
             className="text-foreground min-w-0 flex-1 [appearance:textfield] bg-transparent text-right text-base tabular-nums outline-none placeholder:text-(--terminal-subtle) [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </label>
@@ -949,7 +956,7 @@ export function OrderTicket({
       </div>
       {sizeError ? (
         <p
-          id="ticket-size-error"
+          id={`${uid}-ticket-size-error`}
           role="alert"
           className="text-xs text-(--terminal-short)"
         >
@@ -1035,7 +1042,7 @@ export function OrderTicket({
               }}
               placeholder="Price"
               aria-invalid={!!tpError}
-              aria-describedby={tpError ? "ticket-tp-error" : undefined}
+              aria-describedby={tpError ? `${uid}-ticket-tp-error` : undefined}
               inputMode="decimal"
               className="text-foreground min-w-0 flex-1 [appearance:textfield] bg-transparent text-right text-sm tabular-nums outline-none placeholder:text-(--terminal-subtle) [&::-webkit-inner-spin-button]:appearance-none"
             />
@@ -1045,7 +1052,7 @@ export function OrderTicket({
           </label>
           {tpError ? (
             <p
-              id="ticket-tp-error"
+              id={`${uid}-ticket-tp-error`}
               role="alert"
               className="text-xs text-(--terminal-short)"
             >
@@ -1065,7 +1072,7 @@ export function OrderTicket({
               }}
               placeholder="Price"
               aria-invalid={!!slError}
-              aria-describedby={slError ? "ticket-sl-error" : undefined}
+              aria-describedby={slError ? `${uid}-ticket-sl-error` : undefined}
               inputMode="decimal"
               className="text-foreground min-w-0 flex-1 [appearance:textfield] bg-transparent text-right text-sm tabular-nums outline-none placeholder:text-(--terminal-subtle) [&::-webkit-inner-spin-button]:appearance-none"
             />
@@ -1075,7 +1082,7 @@ export function OrderTicket({
           </label>
           {slError ? (
             <p
-              id="ticket-sl-error"
+              id={`${uid}-ticket-sl-error`}
               role="alert"
               className="text-xs text-(--terminal-short)"
             >

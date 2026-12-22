@@ -8,11 +8,10 @@ import {
   useInView,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
 } from "motion/react";
 import { metrics, monthlyVolume } from "../data";
 import { IsoBox, iso, type IsoBoxSpec } from "../iso";
-import { Reveal, Section, SectionTab } from "../primitives";
+import { Reveal, Section, SectionTab, useReducedMotion } from "../primitives";
 
 const SCALE = 26;
 const MAX_H = 6;
@@ -32,7 +31,7 @@ const max = Math.max(...monthlyVolume.map((p) => p.volume));
 const labelled = new Set([0, Math.floor(count / 2), count - 1]);
 
 export function Metrics() {
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const chartRef = useRef<SVGSVGElement>(null);
   const inView = useInView(chartRef, { once: true, amount: 0.4 });
   const [hovered, setHovered] = useState<number | null>(null);

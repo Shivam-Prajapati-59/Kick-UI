@@ -7,7 +7,6 @@ import {
   RefreshCw,
   SendHorizonalIcon,
 } from "lucide-react";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { StackedCarousel } from "@registry/new-york/components/stacked-carousel/stacked-carousel";
 
@@ -29,15 +28,10 @@ export interface TransactionItemData {
 }
 
 export const Spinner = () => (
-  <motion.div
-    animate={{ rotate: 360 }}
-    transition={{ duration: 0.9, ease: "linear", repeat: Infinity }}
-  >
-    <LoaderCircle
-      className="h-3.5 w-3.5 text-center text-white"
-      strokeWidth={3}
-    />
-  </motion.div>
+  <LoaderCircle
+    className="size-3.5 animate-spin text-white [animation-duration:900ms] motion-reduce:animate-none"
+    strokeWidth={3}
+  />
 );
 
 export function resolveIcon(icon: TransactionItemData["icon"]) {

@@ -8,6 +8,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- AI agents can read any component, template or docs page as markdown from its
+  normal URL by sending an `Accept: text/markdown` header, and `llms.txt` links
+  straight to the markdown versions.
+- AI tools can discover the Kick UI agent skill at
+  `/.well-known/agent-skills/index.json`.
 - Bridge Hero: new `reveal` prop to plug in a custom phone build-in.
 - Bridge Hero section (3D coin ring around the headline and a phone that builds itself in).
 - Video catalog previews for 26 cards (animated-list, bridge-hero, card-stack, cursor-web-fluid,
@@ -158,6 +163,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The homepage announcement now points to Bridge Hero.
+- New and Updated badges have a cleaner design, and now also mark Bridge
+  Hero as new and Stacked Carousel, Swap Panel and Snap Swap as updated.
+- Pill Card, Stacked Carousel, Wave Carousel and the Perps Landing hero stop
+  animating while off screen, and Cursor Web Fluid stops once its ink has faded.
+- Catalog preview videos and posters are cached by browsers for a year.
 - Eight shared chain logos (Bitcoin, Ethereum, Solana and others) are re-compressed to
   about a third of their size.
 - New social preview image (`og-image.png`) built from real component shots:
@@ -190,6 +201,51 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Docs navbar: the GitHub link now shows on phones (icon only) and tablets
+  (with the star count).
+- Docs mobile menu: closes when a tablet is rotated to a desktop width, instead
+  of covering the page with no way to close it.
+- Docs theme shortcut: holding D switches the theme once instead of flashing,
+  and the theme reveal is skipped under reduced motion.
+- Docs install box: components without dependencies no longer show "No command
+  available" when "Manual" was the last used mode.
+- Docs code blocks: the copy button is visible on keyboard focus and on touch.
+- Snap Swap: a token balance of `NaN` or `Infinity` no longer crashes it.
+- Transaction Toast: step progress stays between 0 and 100%, also with a total of 0.
+- Scramble Text: emoji are no longer split into broken characters.
+- Animated List: arrow keys scroll to the selected row without `data-index`,
+  Enter activates the selected row, and the list shows a focus ring.
+- Pill Card: the connecting lines stay visible under reduced motion, and the
+  label that looked like a button is no longer focusable.
+- Feature Showcase: falls back to the first item when the active one is missing.
+- Holder Testimonials: "Copied" shows only on the holder that was copied.
+- Holder Testimonials: the layout no longer jumps while the page loads; the
+  server sends the right sizes for phones and desktops.
+- Stacked Carousel: a manual step restarts the autoplay timer, and removing
+  items no longer misplaces cards.
+- Wave Carousel: right-click and a second finger no longer start a drag, and
+  dragging a linked tile with the mouse is no longer cancelled by the browser.
+- Cursor Web Fluid: the first pointer move no longer causes a burst.
+- Perps Terminal: two terminals on one page no longer share element ids, and it
+  no longer re-renders when a price update changes nothing.
+- Perps Terminal: markets without sample data show a loading order book instead
+  of made-up prices around $1, the USD size slider keeps the exact size it
+  picked, and an unreadable size such as `1e3` says why.
+- Perps Terminal: a resting limit order no longer saves the whole demo account
+  on every price update, toasts stay open while hovered, and the Close and
+  Cancel buttons name their market for screen readers.
+- Trading Chart demo: candles missed while the connection was down are loaded
+  after it reconnects.
+- Trading Terminal: adding to a position while it closes no longer leaves it
+  stuck, invalid rows from the backend or the candle feed are ignored, the token
+  info card follows the page scroll, and the "Verified" mark and each Close
+  button are read properly by screen readers.
+- Trading Terminal: Close works when `onAccount` is passed without `onOrder`,
+  and the docs show a full example of connecting your own backend.
+- Perps Landing: the volume bars show for visitors with reduced motion, clicking
+  a nav menu no longer closes the one that hover just opened, the mobile menu
+  closes when the window widens, the first menu opens in place, and the hero
+  chart is large enough to read on tablets. BTC prices now agree across the page.
 - Docs previews on phones now use each component's phone height, and several preview heights were corrected so components no longer overflow their frame.
 - The Perps Landing template no longer scrolls sideways on phones: the corner
   diamonds on the right edge of each section stuck out 6px past the screen.
@@ -293,6 +349,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
+- Mag Dock: the `active` item prop, which had no effect.
 - The custom `/api/mcp` server, its generated catalogue, and its SDK-specific
   test suite. The standard shadcn MCP server now provides agent access to the
   Kick UI registry.

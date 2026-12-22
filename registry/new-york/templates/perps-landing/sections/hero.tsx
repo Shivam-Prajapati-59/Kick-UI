@@ -6,12 +6,11 @@ import {
   motion,
   useInView,
   useMotionValueEvent,
-  useReducedMotion,
   useSpring,
 } from "motion/react";
 import { hero, heroStats } from "../data";
 import { IsoBox, iso, type IsoBoxSpec } from "../iso";
-import { Button, Display, Eyebrow } from "../primitives";
+import { Button, Display, Eyebrow, useReducedMotion } from "../primitives";
 
 // `hero.title` is two lines: the ink lead, then the muted rest.
 const [heroLead, heroRest] = hero.title.split("\n");
@@ -56,7 +55,7 @@ const END = COUNT * STEP + 0.2;
 const FRONT = W + 0.5; // y of the guide lines, just in front of the candles
 
 const z = (price: number) => (price - 2) * K;
-const usd = (price: number) => 62000 + price * 300;
+const usd = (price: number) => 95240 + price * 300;
 const fmt = (n: number) =>
   n.toLocaleString("en-US", {
     minimumFractionDigits: 1,
@@ -160,7 +159,7 @@ const StaticCandles = memo(function StaticCandles({
 });
 
 function HeroChart() {
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
   // Moving content must be stoppable: this holds the price feed and the
@@ -204,7 +203,7 @@ function HeroChart() {
             BTC-PERP · 1H
           </p>
           <p className="text-muted-foreground mt-0.5 font-mono text-[10px] tracking-[0.08em] uppercase">
-            Index 64,196.0 · 50× max
+            Index 97,436.0 · 50× max
           </p>
         </div>
         {reduce ? null : (
@@ -272,7 +271,7 @@ function HeroChart() {
           stroke="var(--halyard-accent)"
           strokeWidth={1.5}
         />
-        {still ? (
+        {still || !inView ? (
           <circle
             cx={arcPeak[0]}
             cy={arcPeak[1] + 20}
@@ -364,24 +363,26 @@ function HeroChart() {
           strokeDasharray="3 4"
           vectorEffect="non-scaling-stroke"
         />
-        <rect
-          x={markTo[0] + 6}
-          y={markTo[1] - 11}
-          width={118}
-          height={22}
-          fill="var(--foreground)"
-        />
-        <text
-          x={markTo[0] + 65}
-          y={markTo[1] + 4}
-          textAnchor="middle"
-          fontSize="10"
-          letterSpacing="0.8"
-          fill="var(--background)"
-          className="font-mono uppercase tabular-nums"
-        >
-          Mark {fmt(mark)}
-        </text>
+        <g className="hidden sm:inline">
+          <rect
+            x={markTo[0] + 6}
+            y={markTo[1] - 11}
+            width={118}
+            height={22}
+            fill="var(--foreground)"
+          />
+          <text
+            x={markTo[0] + 65}
+            y={markTo[1] + 4}
+            textAnchor="middle"
+            fontSize="10"
+            letterSpacing="0.8"
+            fill="var(--background)"
+            className="font-mono uppercase tabular-nums"
+          >
+            Mark {fmt(mark)}
+          </text>
+        </g>
       </svg>
 
       <p className="mt-2 flex items-center justify-end gap-2 font-mono text-[10px] tracking-[0.14em] text-[var(--halyard-accent)] uppercase">
@@ -398,7 +399,7 @@ function HeroChart() {
 export function Hero() {
   return (
     <section id="hero" className="relative">
-      <div className="grid items-center gap-12 px-6 pt-16 pb-14 sm:px-10 sm:pt-20 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-12 lg:px-14">
+      <div className="grid items-center gap-12 px-6 pt-16 pb-14 sm:px-10 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:px-14">
         <div>
           <Eyebrow>{hero.eyebrow}</Eyebrow>
           <Display

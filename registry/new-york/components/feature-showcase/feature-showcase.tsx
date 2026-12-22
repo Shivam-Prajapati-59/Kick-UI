@@ -122,7 +122,9 @@ const FeatureShowcase = ({
   );
   const prefersReducedMotion = useReducedMotion();
 
-  const activeItem = items.find((item) => item.id === activeId);
+  // Falls back to the first item when activeId is missing from items.
+  const activeItem = items.find((item) => item.id === activeId) ?? items[0];
+  const activeKey = activeItem?.id;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -146,7 +148,7 @@ const FeatureShowcase = ({
           </div>
           <div className="flex flex-col gap-2">
             {items.map((item) => {
-              const isActive = item.id === activeId;
+              const isActive = item.id === activeKey;
               return (
                 <div
                   key={item.id}
@@ -261,7 +263,7 @@ const FeatureShowcase = ({
         <div className="relative hidden h-[400px] w-full overflow-hidden sm:block sm:h-[500px] md:h-[600px] lg:h-[700px] lg:w-1/2 xl:h-[800px]">
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeId}
+              key={activeKey}
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -30 }}

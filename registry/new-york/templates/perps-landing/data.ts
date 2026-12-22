@@ -6,20 +6,12 @@
 
 export const brand = {
   name: "Halyard",
-  tagline: "Trade perps. Earn the other side.",
 };
 
 export interface NavLink {
   label: string;
   href: string;
 }
-
-export const navLinks: NavLink[] = [
-  { label: "Trade", href: "#" },
-  { label: "Earn", href: "#vaults" },
-  { label: "Fees", href: "#fees" },
-  { label: "FAQ", href: "#faq" },
-];
 
 export interface NavMenuLink {
   title: string;
@@ -152,13 +144,13 @@ export const navMenus: NavMenu[] = [
           {
             title: "Docs",
             description: "Guides and API reference.",
-            href: "#",
+            href: "#top",
             icon: "book",
           },
           {
             title: "Blog",
             description: "Notes from the build.",
-            href: "#",
+            href: "#top",
             icon: "pen",
           },
         ],
@@ -175,7 +167,7 @@ export const navMenus: NavMenu[] = [
           {
             title: "Status",
             description: "Uptime and incidents.",
-            href: "#",
+            href: "#top",
             icon: "pulse",
           },
         ],
@@ -195,8 +187,8 @@ export const hero = {
   eyebrow: "Halyard · Perps + yield layer",
   title: "Trade perps.\nEarn the other side.",
   lead: "Halyard routes every perpetual through an on-chain book, then hands the other side of the trade to a vault instead of a hidden desk. Funding settles hourly, and depositors collect it.",
-  // Placeholder: point this at your app. A bare "#" re-renders the page
-  // mid-animation in Next.js, so even the placeholder targets an anchor.
+  // "#top" marks a placeholder link: point each one at your app. A bare "#"
+  // re-renders the page mid-animation in Next.js.
   primary: { label: "Launch app", href: "#top" },
   secondary: { label: "Explore vaults", href: "#vaults" },
 };
@@ -587,7 +579,7 @@ export const footerColumns: FooterColumn[] = [
   {
     title: "Product",
     links: [
-      { label: "Trade", href: "#" },
+      { label: "Trade", href: "#top" },
       { label: "Vaults", href: "#vaults" },
       { label: "Fees", href: "#fees" },
       { label: "How it works", href: "#how-it-works" },
@@ -596,27 +588,27 @@ export const footerColumns: FooterColumn[] = [
   {
     title: "Resources",
     links: [
-      { label: "Docs", href: "#" },
-      { label: "API", href: "#" },
-      { label: "Status", href: "#" },
-      { label: "Changelog", href: "#" },
+      { label: "Docs", href: "#top" },
+      { label: "API", href: "#top" },
+      { label: "Status", href: "#top" },
+      { label: "Changelog", href: "#top" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About", href: "#" },
-      { label: "Careers", href: "#" },
-      { label: "Brand", href: "#" },
-      { label: "Contact", href: "#" },
+      { label: "About", href: "#top" },
+      { label: "Careers", href: "#top" },
+      { label: "Brand", href: "#top" },
+      { label: "Contact", href: "#top" },
     ],
   },
 ];
 
 export const socials: NavLink[] = [
-  { label: "X", href: "#" },
-  { label: "Discord", href: "#" },
-  { label: "GitHub", href: "#" },
+  { label: "X", href: "#top" },
+  { label: "Discord", href: "#top" },
+  { label: "GitHub", href: "#top" },
 ];
 
 export const chains = ["Ethereum", "Arbitrum", "Base", "Solana"];

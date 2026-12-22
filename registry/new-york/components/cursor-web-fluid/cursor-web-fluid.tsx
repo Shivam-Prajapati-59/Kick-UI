@@ -92,6 +92,15 @@ interface DoubleFBO {
 
 /* ─── simulation class ────────────────────────────────────────────── */
 
+// Frames until a splat's dye falls below the visible threshold (see _tick).
+function inkFadeFrames(dissipation: number) {
+  if (dissipation >= 1) return Infinity;
+  if (dissipation <= 0) return 1;
+  return Math.ceil(
+    Math.log((0.001 * (1 - dissipation)) / 6) / Math.log(dissipation),
+  );
+}
+
 class FluidSimulation {
   config: FluidConfig;
   renderer!: THREE.WebGLRenderer;
@@ -117,18 +126,26 @@ class FluidSimulation {
     velocityX: number;
     velocityY: number;
     moved: boolean;
+    hasPosition: boolean;
   };
   private _animId = 0;
+  private _running = false;
+  private _lastTime = 0;
+  private _fadeFrames: number;
+  private _inkFrames = 0;
   private _onResize: () => void;
   private _onMouseMove: (e: MouseEvent) => void;
+  private _onTouchStart: () => void;
   private _onTouchMove: (e: TouchEvent) => void;
 
   private _resizeObserver!: ResizeObserver;
 
   constructor(canvas: HTMLCanvasElement, config: FluidConfig) {
     this.config = config;
+    this._fadeFrames = inkFadeFrames(config.dyeDissipation);
     this._onResize = () => {};
     this._onMouseMove = () => {};
+    this._onTouchStart = () => {};
     this._onTouchMove = () => {};
     try {
       this._setupRenderer(canvas);
@@ -176,6 +193,8 @@ class FluidSimulation {
         this.renderer.setSize(width, height);
         this.width = width * this.dpr;
         this.height = height * this.dpr;
+        // Resizing clears the canvas, so draw a frame even if the loop stopped.
+        this._loop();
       }
     });
 
@@ -288,7 +307,14 @@ class FluidSimulation {
   }
 
   _setupInput() {
-    this.mouse = { x: 0, y: 0, velocityX: 0, velocityY: 0, moved: false };
+    this.mouse = {
+      x: 0,
+      y: 0,
+      velocityX: 0,
+      velocityY: 0,
+      moved: false,
+      hasPosition: false,
+    };
     const getRect = () => this.renderer.domElement.getBoundingClientRect();
 
     const onMove = (x: number, y: number) => {
@@ -302,17 +328,30 @@ class FluidSimulation {
         localX > rect.width ||
         localY < 0 ||
         localY > rect.height
-      )
+      ) {
+        this.mouse.hasPosition = false;
         return;
+      }
 
       const sx = localX * this.dpr;
       const sy = localY * this.dpr;
+
+      // The first point after entering has no previous point to measure from.
+      if (!this.mouse.hasPosition) {
+        this.mouse.x = sx;
+        this.mouse.y = sy;
+        this.mouse.velocityX = 0;
+        this.mouse.velocityY = 0;
+        this.mouse.hasPosition = true;
+        return;
+      }
 
       this.mouse.velocityX = (sx - this.mouse.x) * this.config.forceStrength;
       this.mouse.velocityY = (sy - this.mouse.y) * this.config.forceStrength;
       this.mouse.x = sx;
       this.mouse.y = sy;
       this.mouse.moved = true;
+      this._loop();
     };
 
     this._onMouseMove = (e: MouseEvent) => onMove(e.clientX, e.clientY);
@@ -320,8 +359,14 @@ class FluidSimulation {
     // must never block native scrolling on touch devices.
     this._onTouchMove = (e: TouchEvent) =>
       onMove(e.touches[0].clientX, e.touches[0].clientY);
+    this._onTouchStart = () => {
+      this.mouse.hasPosition = false;
+    };
 
     window.addEventListener("mousemove", this._onMouseMove);
+    window.addEventListener("touchstart", this._onTouchStart, {
+      passive: true,
+    });
     window.addEventListener("touchmove", this._onTouchMove, { passive: true });
   }
 
@@ -395,32 +440,45 @@ class FluidSimulation {
     this._pass(this.material.display, null);
   }
 
+  // Starts the frame loop if it is not already running.
   _loop() {
-    let lastTime = performance.now();
-    const tick = () => {
-      const now = performance.now();
-      const dt = Math.min((now - lastTime) / 1000, 0.016);
-      lastTime = now;
-      if (this.mouse.moved) {
-        this._splat(
-          this.mouse.x,
-          this.mouse.y,
-          this.mouse.velocityX,
-          this.mouse.velocityY,
-        );
-        this.mouse.moved = false;
-      }
-      this._simulate(dt);
-      this._render();
-      this._animId = requestAnimationFrame(tick);
-    };
-    tick();
+    if (this._running) return;
+    this._running = true;
+    this._lastTime = performance.now();
+    this._animId = requestAnimationFrame(() => this._tick());
+  }
+
+  _tick() {
+    const now = performance.now();
+    const dt = Math.min((now - this._lastTime) / 1000, 0.016);
+    this._lastTime = now;
+    if (this.mouse.moved) {
+      this._splat(
+        this.mouse.x,
+        this.mouse.y,
+        this.mouse.velocityX,
+        this.mouse.velocityY,
+      );
+      this.mouse.moved = false;
+      this._inkFrames = this._fadeFrames;
+    }
+    this._simulate(dt);
+    this._render();
+    // Each frame advects the dye once, so this stops after the last frame that can show ink.
+    this._inkFrames -= 1;
+    if (this._inkFrames <= 0) {
+      this._running = false;
+      return;
+    }
+    this._animId = requestAnimationFrame(() => this._tick());
   }
 
   dispose() {
+    this._running = false;
     cancelAnimationFrame(this._animId);
     this._resizeObserver?.disconnect();
     window.removeEventListener("mousemove", this._onMouseMove);
+    window.removeEventListener("touchstart", this._onTouchStart);
     window.removeEventListener("touchmove", this._onTouchMove);
     this.velocity?.read.dispose();
     this.velocity?.write.dispose();

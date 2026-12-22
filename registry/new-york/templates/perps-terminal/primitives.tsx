@@ -166,28 +166,6 @@ export function formatFunding(rate: number): string {
 const LONG_TEXT = "text-[var(--terminal-long)]";
 const SHORT_TEXT = "text-[var(--terminal-short)]";
 
-export function Change({
-  value,
-  className,
-}: {
-  value: number;
-  className?: string;
-}) {
-  const up = value >= 0;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-0.5 tabular-nums",
-        up ? LONG_TEXT : SHORT_TEXT,
-        className,
-      )}
-    >
-      <span aria-hidden="true">{up ? "▲" : "▼"}</span>
-      {formatPct(value)}
-    </span>
-  );
-}
-
 /** Long/short coloured text for a plain number. */
 export function Signed({
   value,

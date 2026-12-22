@@ -31,6 +31,7 @@ import {
   createSeedBook,
   createSeedCandles,
   createSeedTrades,
+  hasSeed,
   intervalSeconds,
   seedMarket,
   seedMarkets,
@@ -726,7 +727,12 @@ function createThrottle<T>(ms: number, apply: (value: T) => void) {
       pending = value;
       if (timer) return;
       timer = setInterval(() => {
-        if (pending === null) return;
+        if (pending === null) {
+          // Quiet feed: stop waking up until the next push.
+          if (timer) clearInterval(timer);
+          timer = null;
+          return;
+        }
         const next = pending;
         pending = null;
         apply(next);
@@ -843,14 +849,16 @@ export function useMarkets(): { markets: Market[]; status: FeedStatus } {
     }
 
     const throttle = createThrottle<Record<string, number>>(1_000, (mids) => {
-      setMarkets((current) =>
-        current.map((market) => {
+      setMarkets((current) => {
+        const next = current.map((market) => {
           // HIP-3 perps carry their own dex-scoped feed; spot mids stream too.
           if (market.kind === "perp" && market.dex !== null) return market;
           const px = mids[market.coin];
-          return px ? { ...market, midPx: px } : market;
-        }),
-      );
+          return px && px !== market.midPx ? { ...market, midPx: px } : market;
+        });
+        // Same array when no price moved, so the terminal skips the render.
+        return next.some((market, i) => market !== current[i]) ? next : current;
+      });
     });
 
     const off = subscribe(
@@ -1052,7 +1060,8 @@ export function useTrades(coin: string): {
 } {
   const feedStatus = useFeedStatus();
   const seed = useMemo(
-    () => createSeedTrades(coin, seedMarket(coin).markPx),
+    () =>
+      hasSeed(coin) ? createSeedTrades(coin, seedMarket(coin).markPx) : [],
     [coin],
   );
   const [state, setState] = useState<{

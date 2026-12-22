@@ -129,7 +129,7 @@ export function Fees() {
               </ul>
 
               <Button
-                href="#"
+                href="#top"
                 variant={index === featured ? "secondary" : "primary"}
                 arrow
                 className="mt-8 w-[calc(100%-6px)]"

@@ -449,7 +449,17 @@ function TimelineRow({
         {step.progress && step.status === "active" ? (
           <div className="mt-1 flex items-center gap-2">
             <Bar
-              percent={(step.progress.current / step.progress.total) * 100}
+              percent={
+                step.progress.total > 0
+                  ? Math.min(
+                      Math.max(
+                        (step.progress.current / step.progress.total) * 100,
+                        0,
+                      ),
+                      100,
+                    )
+                  : 0
+              }
               status="pending"
               className="w-20"
             />

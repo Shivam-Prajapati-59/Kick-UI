@@ -205,7 +205,9 @@ export function exceedsBalance(
   balance: number,
   decimals?: number,
 ) {
-  if (decimals === undefined) return Number.parseFloat(amountText) > balance;
+  if (decimals === undefined || !Number.isFinite(balance)) {
+    return Number.parseFloat(amountText) > balance;
+  }
   const balanceText = plainDecimal(balance);
   const scale = Math.max(
     decimals,

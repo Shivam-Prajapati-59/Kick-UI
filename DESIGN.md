@@ -26,6 +26,11 @@ rule below changes or a new pattern is added.
 - The docs sidebar column is 270px wide
   (`src/app/(site)/(browse)/layout.tsx`), so the longest item name with a
   New/Updated badge stays on one line.
+- New/Updated badges (`NavBadge`) are flat 18px chips with 5px
+  corners, since raised means pressable: brand tint for New, neutral with a
+  dashed border for Updated. The fill is opaque so it reads over preview videos. They come from the `added` and
+  `updated` doc dates (21 and 14 days, newest 8), so set the date when a
+  component ships or changes in a way users notice.
 - `/preview/*` renders components in the host font (`.component-preview`).
 
 ## Surfaces (Kick utilities, `src/app/globals.css`)

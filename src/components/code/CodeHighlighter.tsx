@@ -178,7 +178,7 @@ export default function CodeHighlighter({
         className={cn(
           "absolute top-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-md",
           "border-border text-muted-foreground border",
-          "opacity-0 transition-all duration-200 group-hover:opacity-100",
+          "opacity-0 transition-all duration-200 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100",
           copied
             ? "bg-emerald-600/20 text-emerald-400 opacity-100"
             : "bg-background hover:bg-muted hover:text-foreground",

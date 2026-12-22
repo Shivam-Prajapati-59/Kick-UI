@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useState,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -217,24 +212,6 @@ export function personAvatar(name: string): string {
   return `https://api.dicebear.com/9.x/notionists/svg?seed=${encodeURIComponent(name)}`;
 }
 
-export function Panel({
-  className,
-  children,
-  ...props
-}: { className?: string; children: ReactNode } & HTMLAttributes<HTMLElement>) {
-  return (
-    <section
-      className={cn(
-        "border-border bg-card text-card-foreground rounded-xl border",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </section>
-  );
-}
-
 export function Empty({
   children,
   className,
@@ -267,54 +244,5 @@ export function XLogo({
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
       <path d="M18.9 2h3.68l-8.04 9.19L24 22h-7.4l-5.8-7.58L4.16 22H.48l8.6-9.83L0 2h7.59l5.24 6.93L18.9 2Zm-1.29 17.8h2.04L6.49 4.09H4.3l13.31 15.71Z" />
     </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Controls                                                          */
-/* ------------------------------------------------------------------ */
-
-export function Segmented<T extends string>({
-  options,
-  value,
-  onChange,
-  label,
-  className,
-}: {
-  options: { id: T; label: string }[];
-  value: T;
-  onChange: (id: T) => void;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <div
-      role="tablist"
-      aria-label={label}
-      onKeyDown={onTablistKeyDown}
-      className={cn(
-        "bg-muted/60 border-border inline-flex items-center gap-0.5 rounded-lg border p-0.5",
-        className,
-      )}
-    >
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          role="tab"
-          aria-selected={value === option.id}
-          tabIndex={value === option.id ? 0 : -1}
-          onClick={() => onChange(option.id)}
-          className={cn(
-            "flex-1 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--terminal-accent) focus-visible:outline-solid",
-            value === option.id
-              ? "bg-card text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
   );
 }

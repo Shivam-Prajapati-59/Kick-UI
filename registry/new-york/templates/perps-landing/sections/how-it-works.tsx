@@ -5,7 +5,6 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -14,7 +13,14 @@ import {
 import { cn } from "@/lib/utils";
 import { layers } from "../data";
 import { IsoBox, iso, sortBoxes, type IsoBoxSpec } from "../iso";
-import { Chip, Display, Reveal, Section, SectionTab } from "../primitives";
+import {
+  Chip,
+  Display,
+  Reveal,
+  Section,
+  SectionTab,
+  useReducedMotion,
+} from "../primitives";
 
 const SCALE = 26;
 const PLATE = 6;
@@ -78,7 +84,7 @@ function buildScene(): Plate[] {
 }
 
 export function HowItWorks() {
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   // null during SSR/first paint so the desktop scene renders without a flash.
   const [compact, setCompact] = useState<boolean | null>(null);

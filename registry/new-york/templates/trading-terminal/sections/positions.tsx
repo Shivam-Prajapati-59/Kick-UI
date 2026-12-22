@@ -195,6 +195,7 @@ export function Positions({
                               <button
                                 type="button"
                                 disabled={closing}
+                                aria-label={`${closing ? "Closing" : "Close"} ${position.symbol} ${position.side} position`}
                                 onClick={() => onClose(position.id)}
                                 className="border-muted text-muted-foreground hover:bg-muted hover:text-foreground h-6 rounded-md border px-1.5 text-xs font-bold transition-[color,background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-(--terminal-accent) active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
                               >

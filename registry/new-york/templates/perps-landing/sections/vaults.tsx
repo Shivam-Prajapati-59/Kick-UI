@@ -112,7 +112,7 @@ export function Vaults() {
             </dl>
 
             <Button
-              href="#"
+              href="#top"
               variant="secondary"
               size="sm"
               arrow

@@ -172,14 +172,14 @@ export default function Navbar({
               </span>
             </button>
 
-            {/* GitHub link + star count */}
-            <div className="relative hidden lg:block">
+            {/* GitHub link + star count (icon only on phones) */}
+            <div className="relative">
               <KickButton
                 asChild
                 variant="soft"
                 size="sm"
                 bezel
-                className="group text-muted-foreground hover:text-foreground flex items-center gap-2"
+                className="group text-muted-foreground hover:text-foreground flex items-center gap-2 max-sm:w-8 max-sm:has-[>svg]:px-0"
               >
                 <Link
                   href={navbarConfig.links.github}
@@ -198,7 +198,7 @@ export default function Navbar({
                     inherit currentColor, so it vanishes in dark mode. */}
                   <Github className="h-4 w-4" />
                   {starCount !== null && (
-                    <>
+                    <span className="contents max-sm:hidden">
                       {/* Divider — inset from the button padding so it reads as
                         an internal split rather than an outer border. */}
                       <KickButtonSeparator />
@@ -209,11 +209,15 @@ export default function Navbar({
                       <span className="text-sm font-medium tabular-nums">
                         {formatStarCount(starCount)}
                       </span>
-                    </>
+                    </span>
                   )}
                 </Link>
               </KickButton>
-              {isHome && <StarArrow show={!scrolled} />}
+              {isHome && (
+                <div className="hidden lg:block">
+                  <StarArrow show={!scrolled} />
+                </div>
+              )}
             </div>
             <ThemeToggleButton />
 

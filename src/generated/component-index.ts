@@ -115,7 +115,8 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "stacked-carousel",
     "title": "Stacked Carousel",
     "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.",
-    "category": "carousels"
+    "category": "carousels",
+    "updated": "2026-12-22"
   },
   {
     "slug": "vault-carousel",
@@ -145,7 +146,8 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "bridge-hero",
     "title": "Bridge Hero",
     "description": "A hero section with a 3D ring of chain coins around the headline and a phone that builds itself in.",
-    "category": "sections"
+    "category": "sections",
+    "added": "2026-12-22"
   },
   {
     "slug": "feature-showcase",
@@ -219,13 +221,15 @@ export const componentIndex: ComponentIndexItem[] = [
     "slug": "snap-swap",
     "title": "Snap Swap",
     "description": "A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.",
-    "category": "web3-widgets"
+    "category": "web3-widgets",
+    "updated": "2026-12-17"
   },
   {
     "slug": "swap-panel",
     "title": "Swap Panel",
     "description": "A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an async swap handler.",
-    "category": "web3-widgets"
+    "category": "web3-widgets",
+    "updated": "2026-12-17"
   },
   {
     "slug": "timeframe-tabs",

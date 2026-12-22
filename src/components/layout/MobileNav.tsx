@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 
@@ -34,6 +34,17 @@ export function MobileNav({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const closeMobileNav = () => setOpen(false);
+
+  // The menu button is hidden at lg, so a rotated tablet would keep the panel open with no way to close it.
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [open]);
 
   return (
     <Sheet open={open} onOpenChange={setOpen} modal={false}>

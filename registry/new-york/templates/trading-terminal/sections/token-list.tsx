@@ -293,11 +293,14 @@ export function TokenList({
       });
     };
     window.addEventListener("resize", sync);
+    // The card is fixed, so it has to follow its row when the page scrolls.
+    window.addEventListener("scroll", sync, { passive: true });
     const observer =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
     if (observer && panelRef.current) observer.observe(panelRef.current);
     return () => {
       window.removeEventListener("resize", sync);
+      window.removeEventListener("scroll", sync);
       observer?.disconnect();
     };
   }, [hoveredId, closeCard]);

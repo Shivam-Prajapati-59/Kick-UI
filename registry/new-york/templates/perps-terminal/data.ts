@@ -296,6 +296,11 @@ export function createRng(seed: number) {
   };
 }
 
+/** False for markets `seedMarket` only has generic values for. */
+export function hasSeed(coin: string) {
+  return seedMarkets.some((market) => market.coin === coin);
+}
+
 export function seedMarket(coin: string): MarketSeed {
   return (
     seedMarkets.find((market) => market.coin === coin) ?? {

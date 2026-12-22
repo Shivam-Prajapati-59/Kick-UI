@@ -185,6 +185,7 @@ export function TokenHeader({
             src={token.image}
           />
           <span
+            role="img"
             aria-label="Verified"
             title="Verified"
             className="ring-background absolute -right-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full bg-(--terminal-accent) ring-2"

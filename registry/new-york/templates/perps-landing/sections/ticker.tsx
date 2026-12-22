@@ -9,6 +9,7 @@ import {
 } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import { formatPrice, markets, type Market } from "../data";
+import { useReducedMotion } from "../primitives";
 
 const SPEED = 55; // pixels per second
 
@@ -142,16 +143,5 @@ function StaticTicker() {
 }
 
 export function Ticker() {
-  // Read the preference after mount so server and client markup match.
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  return reduced ? <StaticTicker /> : <TickerTrack />;
+  return useReducedMotion() ? <StaticTicker /> : <TickerTrack />;
 }

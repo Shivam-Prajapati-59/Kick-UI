@@ -73,7 +73,7 @@ export default function WaveCarousel({
   const bottomRowRef = useRef<HTMLDivElement | null>(null);
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [size, setSize] = useState({ w: 0 });
   const [entered, setEntered] = useState(false);
 
   const half = Math.max(1, Math.ceil(items.length / 2));
@@ -122,10 +122,14 @@ export default function WaveCarousel({
   const visibleRef = useRef(false);
   const hiddenRef = useRef(false);
   const lastTimeRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const startLoopRef = useRef<() => void>(() => {});
   const phaseRef = useRef(0);
   const hoverRef = useRef(0);
   const hoverTargetRef = useRef(0);
   const pointerSamplesRef = useRef<{ x: number; t: number }[]>([]);
+  const dragPointerRef = useRef<number | null>(null);
+  const hoveredTileRef = useRef<Element | null>(null);
 
   // ResizeObserver
   useEffect(() => {
@@ -133,11 +137,11 @@ export default function WaveCarousel({
     if (!el) return;
     const obs = new ResizeObserver((entries) => {
       const r = entries[0]?.contentRect;
-      if (r) setSize({ w: r.width, h: r.height });
+      if (r) setSize({ w: r.width });
     });
     obs.observe(el);
     const r = el.getBoundingClientRect();
-    setSize({ w: r.width, h: r.height });
+    setSize({ w: r.width });
     return () => obs.disconnect();
   }, []);
 
@@ -149,6 +153,7 @@ export default function WaveCarousel({
       (entries) => {
         const v = entries[0]?.isIntersecting ?? false;
         visibleRef.current = v;
+        if (v) startLoopRef.current();
         if (v && !entered) setEntered(true);
       },
       { threshold: 0.1 },
@@ -161,15 +166,17 @@ export default function WaveCarousel({
   useEffect(() => {
     const onVis = () => {
       hiddenRef.current = document.hidden;
+      if (!document.hidden) startLoopRef.current();
     };
     document.addEventListener("visibilitychange", onVis);
     hiddenRef.current = document.hidden;
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  // rAF loop
+  // rAF loop: runs only while on screen in a visible tab, or during a drag.
   useEffect(() => {
-    let raf = 0;
+    const isActive = () =>
+      draggingRef.current || (visibleRef.current && !hiddenRef.current);
     const loop = (now: number) => {
       if (lastTimeRef.current == null) lastTimeRef.current = now;
       const dt = Math.min(0.05, (now - lastTimeRef.current) / 1000);
@@ -180,8 +187,8 @@ export default function WaveCarousel({
         (hoverTargetRef.current - hoverRef.current) *
         (1 - Math.pow(0.99, dtMs));
 
-      if ((!visibleRef.current || hiddenRef.current) && !draggingRef.current) {
-        raf = requestAnimationFrame(loop);
+      if (!isActive()) {
+        rafRef.current = null;
         return;
       }
 
@@ -237,14 +244,23 @@ export default function WaveCarousel({
         });
       }
 
-      raf = requestAnimationFrame(loop);
+      rafRef.current = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    // Restarting resets the clock so the first frame does not jump.
+    const start = () => {
+      if (rafRef.current !== null) return;
+      lastTimeRef.current = null;
+      rafRef.current = requestAnimationFrame(loop);
+    };
+    startLoopRef.current = start;
+    start();
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     size.w,
-    size.h,
     tile,
     gap,
     speed,
@@ -258,7 +274,11 @@ export default function WaveCarousel({
   ]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (!e.isPrimary) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     draggingRef.current = true;
+    dragPointerRef.current = e.pointerId;
+    startLoopRef.current();
     dragStartXRef.current = e.clientX;
     dragStartTopRef.current = topOffsetRef.current;
     dragStartBottomRef.current = bottomOffsetRef.current;
@@ -269,7 +289,7 @@ export default function WaveCarousel({
     containerRef.current?.classList.add("cursor-grabbing");
   };
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!draggingRef.current) return;
+    if (!draggingRef.current || e.pointerId !== dragPointerRef.current) return;
     if (e.buttons === 0) {
       // Released outside the root before the drag captured the pointer.
       draggingRef.current = false;
@@ -295,8 +315,9 @@ export default function WaveCarousel({
     while (samples.length > 0 && t - samples[0].t > 100) samples.shift();
   };
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (!draggingRef.current) return;
+    if (!draggingRef.current || e.pointerId !== dragPointerRef.current) return;
     draggingRef.current = false;
+    dragPointerRef.current = null;
     const samples = pointerSamplesRef.current;
     const newest = samples[samples.length - 1];
     const oldest = samples[0];
@@ -318,6 +339,12 @@ export default function WaveCarousel({
     }
     containerRef.current?.classList.remove("cursor-grabbing");
   };
+  const handlePointerCancel = (e: React.PointerEvent) => {
+    if (!draggingRef.current || e.pointerId !== dragPointerRef.current) return;
+    // A cancelled gesture ends without a fling.
+    pointerSamplesRef.current = [];
+    handlePointerUp(e);
+  };
 
   const handleClickCapture = (e: React.MouseEvent) => {
     // detail 0 = keyboard activation; never block it because of an old drag.
@@ -336,11 +363,26 @@ export default function WaveCarousel({
       pauseRef.current.hover || pauseRef.current.focus ? 1 : 0;
   };
   const handleTilePointerEnter = (e: React.PointerEvent) => {
-    if (e.pointerType === "mouse") setPause("hover", true);
+    if (e.pointerType !== "mouse") return;
+    hoveredTileRef.current = e.currentTarget;
+    setPause("hover", true);
   };
-  const handleTilePointerLeave = () => setPause("hover", false);
+  const handleTilePointerLeave = () => {
+    hoveredTileRef.current = null;
+    setPause("hover", false);
+  };
   const handleTileFocus = () => setPause("focus", true);
   const handleTileBlur = () => setPause("focus", false);
+
+  // A tile that unmounts fires no pointerleave or blur, so re-check the pause when tiles change.
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    if (!hoveredTileRef.current?.isConnected) pauseRef.current.hover = false;
+    if (!root.contains(document.activeElement)) pauseRef.current.focus = false;
+    hoverTargetRef.current =
+      pauseRef.current.hover || pauseRef.current.focus ? 1 : 0;
+  }, [topInstances.length, bottomInstances.length]);
 
   const words = (heading ?? "").split(" ").filter(Boolean);
 
@@ -463,10 +505,12 @@ export default function WaveCarousel({
         className,
       )}
       style={{ touchAction: "pan-y" }}
+      // Native link dragging would cancel the pointer stream mid-swipe.
+      onDragStart={(e) => e.preventDefault()}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
     >
       {/* tile layer with mask */}
       <div

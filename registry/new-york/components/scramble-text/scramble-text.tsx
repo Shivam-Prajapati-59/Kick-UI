@@ -34,7 +34,7 @@ const ScrambleText = ({
   scrambledOpacity = 0.83,
 }: ScrambleTextProps) => {
   const baseChars = useMemo(
-    () => text.split("").map((char) => ({ char, isScrambled: false })),
+    () => Array.from(text, (char) => ({ char, isScrambled: false })),
     [text],
   );
   const [charArray, setCharArray] = useState(baseChars);
@@ -49,6 +49,7 @@ const ScrambleText = ({
       return;
     }
 
+    const chars = Array.from(text);
     let startTimestamp = 0;
     let lastMutationTime = 0;
 
@@ -64,12 +65,12 @@ const ScrambleText = ({
       // Reduce char flipping speed to 60ms (approx ~16fps) for a readable, smooth glitch effect
       if (currentTime - lastMutationTime >= updateInterval) {
         setCharArray(() => {
-          return text.split("").map((letter, index) => {
+          return chars.map((letter, index) => {
             if (letter === " ") return { char: " ", isScrambled: false };
 
             // Lock the character in if the sweep has reached it
             if (index < Math.floor(iteration)) {
-              return { char: text[index], isScrambled: false };
+              return { char: letter, isScrambled: false };
             }
 
             // Otherwise show a random character
@@ -84,11 +85,11 @@ const ScrambleText = ({
       }
 
       // Continue until the sweep has fully passed the end of the text
-      if (iteration < text.length) {
+      if (iteration < chars.length) {
         animationRef.current = requestAnimationFrame(animate);
       } else {
         setCharArray(
-          text.split("").map((char) => ({ char, isScrambled: false })),
+          Array.from(text, (char) => ({ char, isScrambled: false })),
         );
       }
     };
