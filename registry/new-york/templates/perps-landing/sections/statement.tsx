@@ -3,13 +3,12 @@
 import { useRef } from "react";
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from "motion/react";
 import { statement } from "../data";
-import { Section, SectionTab } from "../primitives";
+import { Section, SectionTab, useReducedMotion } from "../primitives";
 
 // The first sentence is the claim; the rest is set in grey.
 const cut = statement.indexOf(". ") + 1;
@@ -17,7 +16,7 @@ const words = statement.split(" ");
 const leadCount = statement.slice(0, cut).split(" ").length;
 
 export function Statement() {
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const textRef = useRef<HTMLParagraphElement>(null);
   // Words light up while the paragraph travels from the lower part of the
   // viewport to just above the middle, so reading pace follows scroll pace.

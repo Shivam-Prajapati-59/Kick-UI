@@ -54,6 +54,8 @@ export function Toasts({
 
   const resumeToast = useCallback(
     (id: string) => {
+      // Hover and focus can both end; only the first one restarts the timer.
+      if (!pausedIds.current.has(id)) return;
       pausedIds.current = new Set(
         [...pausedIds.current].filter((x) => x !== id),
       );
@@ -127,6 +129,8 @@ export function Toasts({
             transition={{ type: "spring", bounce: 0, duration: 0.25 }}
             onFocus={() => pauseToast(item.id)}
             onBlur={() => resumeToast(item.id)}
+            onPointerEnter={() => pauseToast(item.id)}
+            onPointerLeave={() => resumeToast(item.id)}
             className="border-border bg-popover text-popover-foreground pointer-events-auto relative flex gap-2.5 overflow-hidden rounded-lg border py-2 pr-8 pl-3 text-xs shadow-lg"
           >
             <span

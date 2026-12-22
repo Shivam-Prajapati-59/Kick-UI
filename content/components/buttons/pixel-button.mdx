@@ -28,4 +28,16 @@ props:
     description: Button background and ripple tint; set it with an arbitrary property class.
 ---
 
-PixelButton scales on press and draws a halftone ripple from the pointer. Keyboard activation and reduced-motion preferences are supported. Recolor it with `className="[--pixel-button-color:#4f5bff] text-white"`.
+PixelButton scales down on press and sends a halftone ripple of dots from the point you press. The dots start small near the pointer and grow as the wave crosses the button.
+
+## Colour
+
+Recolor it with `className="[--pixel-button-color:#4f5bff] text-white"`. The default is `--primary` with `--primary-foreground` text. The dots are a pale tint of the button's current background, read on each press, so they follow theme changes without extra setup.
+
+## Behaviour
+
+Pressing again before a ripple ends starts another one on top. Enter and Space send the ripple from the centre. The canvas draws only while a ripple is running and resizes with the button.
+
+It accepts native button props, including `disabled` and `type`, which defaults to `"button"`. It has no separate disabled look, so add one with classes such as `disabled:opacity-50`.
+
+With reduced motion enabled, the ripple and scale are replaced by a brief brightness flash.

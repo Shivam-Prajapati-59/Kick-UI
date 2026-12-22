@@ -24,7 +24,7 @@ props:
     type: "(position: Position) => Promise<CloseResult | void> | CloseResult | void"
     description: Closes a position on your backend, used together with onOrder. Resolve when it has closed; return the executed exit price and realised PnL to record the settlement. Throw an Error to keep it open and show the message.
   - name: onAccount
-    type: "() => Promise<AccountSnapshot | void> | AccountSnapshot | void"
+    type: "() => Promise<AccountSnapshot> | AccountSnapshot"
     description: Reads cash and positions from your backend in place of the demo account. Called on mount and after fills, closes and deposits; without it a backend account starts empty. Only used with onOrder. Read once on mount, so give the terminal a new key to switch account readers.
   - name: onDeposit
     type: "() => void | Promise<void>"
@@ -247,8 +247,55 @@ position when it does, and shows the error message if it throws. Pass
 position stays open and a notice says why. Pass `onAccount` to read cash and
 positions from your backend in place of the demo account; it loads on mount and
 refreshes after fills, closes and deposits, and without it a backend account
-starts empty. Demo and backend mode are fixed at mount, so change the terminal's
-`key` to switch.
+starts empty. With `onAccount`, that snapshot is the only record: the values your
+other handlers return are not booked. Demo and backend mode are fixed at mount,
+so change the terminal's `key` to switch.
+
+Functions can't be passed from a server page, so put the handlers in a client
+component and render it from `app/trade/page.tsx`:
+
+```tsx
+// components/my-terminal.tsx
+"use client";
+
+import TradingTerminal, {
+  type AccountSnapshot,
+  type OrderRequest,
+} from "@/components/trading-terminal/trading-terminal";
+import type { Position } from "@/components/trading-terminal/data";
+
+async function post(path: string, body: unknown) {
+  const response = await fetch(path, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error("Order rejected");
+}
+
+async function readAccount(): Promise<AccountSnapshot> {
+  const response = await fetch("/api/account");
+  if (!response.ok) throw new Error("Account unavailable");
+  return response.json();
+}
+
+export function MyTerminal() {
+  return (
+    <TradingTerminal
+      onOrder={(order: OrderRequest) => post("/api/orders", order)}
+      onClosePosition={(position: Position) =>
+        post("/api/positions/close", { id: position.id })
+      }
+      onAccount={readAccount}
+      onDeposit={() => window.location.assign("/deposit")}
+    />
+  );
+}
+```
+
+`onAccount` returns `{ cash, positions, closed }`. Each position needs `id`,
+`tokenId`, `symbol`, `side` (`"buy"` or `"sell"`), `amount`, `entry`, `usd` and
+`collateral`; closed ones add `exit` and `realisedPnl`. Rows that don't match
+are left out.
 
 ## Fonts
 

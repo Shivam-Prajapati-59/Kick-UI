@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ChevronDown, Search, Star } from "lucide-react";
 import type { AssetCtx, Market } from "../market";
 import { useFundingCountdown } from "../market";
@@ -247,9 +254,10 @@ export function MarketBar({
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const keyboardNav = useRef(false);
   const searchReset = useRef(false);
-  const listId = "perps-market-list";
-  const panelId = "perps-market-panel";
-  const tabId = (id: TabId) => `perps-market-tab-${id}`;
+  const uid = useId();
+  const listId = `${uid}-list`;
+  const panelId = `${uid}-panel`;
+  const tabId = (id: TabId) => `${uid}-tab-${id}`;
   const countdown = useFundingCountdown();
   const [fundingPeriod, setFundingPeriod] = useState<FundingPeriod>("1h");
 

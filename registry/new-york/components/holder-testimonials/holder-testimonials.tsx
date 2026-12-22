@@ -135,8 +135,10 @@ export function HolderTestimonials({
   className,
 }: HolderTestimonialsProps) {
   const [selected, setSelected] = useState(0);
-  const [tablistWidth, setTablistWidth] = useState(700);
-  const [copied, setCopied] = useState<string | null>(null);
+  // Null until measured; CSS breakpoints size the first paint, so the server
+  // sends the layout the measurement then confirms.
+  const [tablistWidth, setTablistWidth] = useState<number | null>(null);
+  const [copied, setCopied] = useState<number | null>(null);
   const reduce = useReducedMotion();
   const tabRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tablistRef = useRef<HTMLDivElement | null>(null);
@@ -160,10 +162,12 @@ export function HolderTestimonials({
   }, []);
 
   // Horizontal only when the open tab (min 280) and the collapsed ones fit.
-  const isVertical = tablistWidth < Math.max(560, 280 + (count - 1) * 52);
+  const measured = tablistWidth !== null;
+  const isVertical =
+    measured && tablistWidth < Math.max(560, 280 + (count - 1) * 52);
   const activeWidth = Math.max(
     280,
-    tablistWidth - (count - 1) * 48 - (count - 1) * 4,
+    (tablistWidth ?? 700) - (count - 1) * 48 - (count - 1) * 4,
   );
 
   const moveFocus = (i: number) => {
@@ -194,13 +198,13 @@ export function HolderTestimonials({
     }
   };
 
-  const copyAddress = async (address: string) => {
+  const copyAddress = async (index: number) => {
     try {
-      await navigator.clipboard.writeText(address);
+      await navigator.clipboard.writeText(testimonials[index].address);
     } catch {
       return;
     }
-    setCopied(address);
+    setCopied(index);
     window.clearTimeout(resetTimer.current);
     resetTimer.current = window.setTimeout(() => setCopied(null), 1500);
   };
@@ -216,9 +220,12 @@ export function HolderTestimonials({
       aria-label={label}
       aria-orientation={isVertical ? "vertical" : "horizontal"}
       className={cn(
-        isVertical
-          ? "flex w-[700px] max-w-full flex-col items-center gap-[4px]"
-          : "flex h-[434px] w-[700px] max-w-full items-center gap-1",
+        "flex w-[700px] max-w-full items-center gap-1",
+        !measured
+          ? "flex-col sm:h-[434px] sm:flex-row"
+          : isVertical
+            ? "flex-col"
+            : "h-[434px]",
         className,
       )}
     >
@@ -237,29 +244,34 @@ export function HolderTestimonials({
             key={`${item.name}-${i}`}
             role="none"
             animate={
-              isVertical
-                ? {
-                    // Overwrites the px width left over from horizontal mode.
-                    width: "100%",
-                    height: active ? 380 : 48,
-                    borderRadius: active ? 14 : 24,
-                  }
-                : {
-                    width: active ? activeWidth : 48,
-                    height: active ? 434 : 354,
-                    borderRadius: active ? 14 : 24,
-                  }
+              !measured
+                ? undefined
+                : isVertical
+                  ? {
+                      // Overwrites the px width left over from horizontal mode.
+                      width: "100%",
+                      height: active ? 380 : 48,
+                      borderRadius: active ? 14 : 24,
+                    }
+                  : {
+                      width: active ? activeWidth : 48,
+                      height: active ? 434 : 354,
+                      borderRadius: active ? 14 : 24,
+                    }
             }
             whileHover={
               !active && !isVertical && !reduce ? { height: 366 } : undefined
             }
             transition={tabTransition}
-            className={
-              isVertical
-                ? "relative isolate w-full overflow-hidden text-left"
-                : "relative isolate flex-none overflow-hidden text-left"
-            }
+            // Sizes for the first paint; the animated ones override them.
+            className={cn(
+              "relative isolate w-full flex-none overflow-hidden text-left",
+              active
+                ? "h-[380px] rounded-[14px] sm:h-[434px] sm:w-[calc(100%-var(--collapsed))]"
+                : "h-12 rounded-[24px] sm:h-[354px] sm:w-12",
+            )}
             style={{
+              ["--collapsed" as string]: `${(count - 1) * 52}px`,
               backgroundColor: paletteFor(item).bg,
               color: paletteFor(item).text,
               cursor: active ? "default" : "pointer",
@@ -289,12 +301,13 @@ export function HolderTestimonials({
               className="pointer-events-none absolute top-0 left-0 h-[434px] overflow-hidden"
               style={{
                 // Final size from the start, so text never rewraps mid-animation.
-                width: isVertical ? "100%" : activeWidth,
-                height: isVertical ? 380 : undefined,
+                width: isVertical || !measured ? "100%" : activeWidth,
+                height: isVertical ? 380 : measured ? undefined : "100%",
               }}
             >
               <motion.div
                 className="absolute top-[22px] right-[22px] bottom-[100px] left-[22px] flex flex-col overflow-hidden"
+                initial={false}
                 animate={
                   active
                     ? { opacity: 1, y: 0 }
@@ -330,11 +343,14 @@ export function HolderTestimonials({
                   </div>
                 </div>
                 <p
-                  className={
-                    isVertical
-                      ? "pointer-events-auto m-0 mt-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain text-[22px] leading-[1.12] tracking-[-0.03em] outline-none focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid"
-                      : "pointer-events-auto m-0 mt-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain text-[28px] leading-[1.12] tracking-[-0.03em] outline-none focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid"
-                  }
+                  className={cn(
+                    "pointer-events-auto m-0 mt-[22px] min-h-0 flex-1 overflow-y-auto overscroll-contain leading-[1.12] tracking-[-0.03em] outline-none focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid",
+                    !measured
+                      ? "text-[22px] sm:text-[28px]"
+                      : isVertical
+                        ? "text-[22px]"
+                        : "text-[28px]",
+                  )}
                   role="region"
                   aria-label={`Quote from ${item.name}`}
                   tabIndex={active ? 0 : -1}
@@ -345,6 +361,7 @@ export function HolderTestimonials({
 
               <motion.div
                 className="absolute right-[22px] bottom-[22px] left-[22px] flex items-center gap-3 pt-4"
+                initial={false}
                 animate={
                   active
                     ? { opacity: 1, y: 0 }
@@ -355,6 +372,7 @@ export function HolderTestimonials({
                 <motion.div
                   aria-hidden
                   className="absolute top-0 right-0 left-0 h-px origin-left bg-current opacity-25"
+                  initial={false}
                   animate={active ? { scaleX: 1 } : { scaleX: 0 }}
                   transition={enter(0.25)}
                 />
@@ -376,7 +394,7 @@ export function HolderTestimonials({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      void copyAddress(item.address);
+                      void copyAddress(i);
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -386,7 +404,7 @@ export function HolderTestimonials({
                     className="pointer-events-auto mt-[3px] flex items-center gap-1 font-mono text-[12px] opacity-75 outline-none hover:opacity-100 focus-visible:underline"
                     aria-label="Copy address"
                   >
-                    {copied === item.address ? (
+                    {copied === i ? (
                       <>
                         <Check size={12} aria-hidden="true" />
                         <span aria-live="polite">Copied</span>
@@ -421,6 +439,7 @@ export function HolderTestimonials({
                   ? "pointer-events-none absolute top-0 right-0 left-0 flex h-[48px] flex-row items-center"
                   : "pointer-events-none absolute top-0 bottom-0 left-0 w-[48px]"
               }
+              initial={false}
               animate={active ? { opacity: 0 } : { opacity: 1 }}
               transition={{ duration: reduce ? 0 : 0.2 }}
             >
@@ -441,7 +460,12 @@ export function HolderTestimonials({
                 </div>
               ) : (
                 <>
-                  <div className="flex h-full w-full items-center justify-center pb-[42px]">
+                  <div
+                    className={cn(
+                      "flex h-full w-full items-center justify-center pb-[42px]",
+                      !measured && "max-sm:hidden",
+                    )}
+                  >
                     <span
                       className="text-[14px] font-medium tracking-[-0.01em] whitespace-nowrap"
                       style={{

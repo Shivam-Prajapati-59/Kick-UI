@@ -43,4 +43,16 @@ props:
     description: Additional classes for the outer wrapper, merged with cn.
 ---
 
-PixelImage divides the image into tiles and reveals the hover source in a randomized wave. The effect responds to pointer entry and respects reduced-motion preferences.
+PixelImage divides the image into tiles and fades them out in a random order to reveal a second image behind them. Every hover, in and out, uses a new order.
+
+## Timing and grid
+
+The default is 10 × 10 tiles. `waveDuration` sets how long the wave takes to reach every tile and `tileDuration` sets how long one tile takes to fade. Each tile is an animated element, so a 30 × 30 grid means 900 of them. Raise `cols` and `rows` with care.
+
+## Images
+
+The frame is square and up to 500px wide. Use square images: `defaultImage` is stretched to fill the frame, while `hoverImage` is cropped to cover it. Resize the frame with a width class in `className`.
+
+Both images are CSS backgrounds, so screen readers do not announce them. If the picture carries meaning, describe it in nearby text.
+
+The reveal needs a pointer that can hover. With reduced motion enabled the first image stays in place and the second is not shown, so do not put anything essential in it.

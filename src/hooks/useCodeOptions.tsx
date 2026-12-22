@@ -11,16 +11,10 @@ import {
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
 
-export type Language = "JS" | "TS";
-export type StylePreset = "CSS" | "TW";
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 export type InstallMode = "cli" | "manual";
 
 export interface CodeOptionsContextValue {
-  language: Language;
-  setLanguage: (l: Language) => void;
-  style: StylePreset;
-  setStyle: (s: StylePreset) => void;
   packageManager: PackageManager;
   setPackageManager: (p: PackageManager) => void;
   installMode: InstallMode;
@@ -98,27 +92,15 @@ const CodeOptionsContext = createContext<CodeOptionsContextValue | null>(null);
 interface CodeOptionsProviderProps {
   children: ReactNode;
   /** Override defaults for specific pages if needed */
-  defaultLanguage?: Language;
-  defaultStyle?: StylePreset;
   defaultPackageManager?: PackageManager;
   defaultInstallMode?: InstallMode;
 }
 
 export function CodeOptionsProvider({
   children,
-  defaultLanguage = "TS",
-  defaultStyle = "TW",
   defaultPackageManager = "npm",
   defaultInstallMode = "cli",
 }: CodeOptionsProviderProps) {
-  const [language, setLanguage] = usePersistedState<Language>(
-    "lang",
-    defaultLanguage,
-  );
-  const [style, setStyle] = usePersistedState<StylePreset>(
-    "style",
-    defaultStyle,
-  );
   const [packageManager, setPackageManager] = usePersistedState<PackageManager>(
     "pkg",
     defaultPackageManager,
@@ -131,10 +113,6 @@ export function CodeOptionsProvider({
   return (
     <CodeOptionsContext.Provider
       value={{
-        language,
-        setLanguage,
-        style,
-        setStyle,
         packageManager,
         setPackageManager,
         installMode,

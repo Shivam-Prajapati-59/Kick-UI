@@ -559,10 +559,18 @@ export function useCandles(
       const request = new AbortController();
       controller = request;
       try {
-        const history = await withDeadline(request.signal, (signal) =>
+        const loaded = await withDeadline(request.signal, (signal) =>
           source.fetchCandles(tokenRef.current, timeframe, signal),
         );
         if (cancelled || request !== controller) return;
+        // A custom source can return bad rows; one NaN breaks the whole chart.
+        const history = {
+          ...loaded,
+          candles: loaded.candles.filter((c) =>
+            [c.open, c.high, c.low, c.close].every(Number.isFinite),
+          ),
+          volumes: loaded.volumes.filter((v) => Number.isFinite(v.value)),
+        };
         if (history.candles.length === 0) throw new Error("empty candles");
         attempt = 0;
         setDataset({

@@ -5,7 +5,7 @@ export type NavBadges = Record<string, NavBadgeKind>;
 
 const DAY = 86_400_000;
 const WINDOW_DAYS = { new: 21, updated: 14 } as const;
-const MAX_BADGES = 5;
+const MAX_BADGES = 8;
 
 /**
  * Slugs that get a New/Updated chip, from the `added`/`updated` doc dates.

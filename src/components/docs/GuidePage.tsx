@@ -1,10 +1,9 @@
-import { Link } from "next-view-transitions";
-import type { ReactNode } from "react";
 import { FileLabel } from "../code/CodeOptions";
 import CodeHighlighter from "../code/CodeHighlighter";
 import CommandTabs from "../code/CommandTabs";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
 import { CursorLogo } from "./ai-links";
+import { parseGuideInline } from "./inline-markup";
 import { KickButton } from "@/components/custom/KickButton";
 import {
   getGuidePage,
@@ -12,53 +11,7 @@ import {
   type GuideContentSection,
 } from "@/config/docs";
 
-const INLINE_PATTERN = /(`[^`]+`)|\[([^\]]+)\]\(([^)]+)\)/g;
-
-/**
- * Minimal inline markup for guide prose: `code` spans and [label](href)
- * links (internal hrefs render as client-side Links). Code spans win on
- * overlap, so literal brackets inside backticks stay untouched.
- */
-export function parseGuideInline(text: string): ReactNode[] {
-  const parts: ReactNode[] = [];
-  let lastIndex = 0;
-  let key = 0;
-  for (const match of text.matchAll(INLINE_PATTERN)) {
-    const [full, code, label, href] = match;
-    const index = match.index ?? 0;
-    if (index > lastIndex) parts.push(text.slice(lastIndex, index));
-    if (code !== undefined) {
-      parts.push(<code key={key}>{code.slice(1, -1)}</code>);
-    } else if (label !== undefined && href !== undefined) {
-      const internal = href.startsWith("/");
-      parts.push(
-        internal ? (
-          <Link
-            key={key}
-            href={href}
-            className="text-primary font-medium hover:underline"
-          >
-            {label}
-          </Link>
-        ) : (
-          <a
-            key={key}
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary font-medium hover:underline"
-          >
-            {label}
-          </a>
-        ),
-      );
-    }
-    key += 1;
-    lastIndex = index + full.length;
-  }
-  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
-  return parts;
-}
+export { parseGuideInline };
 
 function GuideBlockView({ block }: { block: GuideBlock }) {
   switch (block.kind) {

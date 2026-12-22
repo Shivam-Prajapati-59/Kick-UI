@@ -31,6 +31,14 @@ export interface AnimatedListProps<T> {
   className?: string;
 }
 
+// Consumers may or may not put data-index on their rows; fall back to position.
+function rowAt(container: HTMLElement, index: number) {
+  const row =
+    container.querySelector<HTMLElement>(`[data-index="${index}"]`) ??
+    container.children[index];
+  return (row as HTMLElement | undefined) ?? null;
+}
+
 export function AnimatedList<T>({
   items,
   renderItem,
@@ -43,9 +51,6 @@ export function AnimatedList<T>({
 
   // Performance Optimization: GPU Accelerated Scroll Gradients
   const { scrollYProgress } = useScroll({ container: listRef });
-  // Top blend stays visible from load (mirrors the bottom blend's
-  // always-on presence) instead of fading in only after scrolling.
-  const topGradientOpacity = useTransform(scrollYProgress, [0, 0.05], [1, 1]);
   const bottomGradientOpacity = useTransform(
     scrollYProgress,
     [0.95, 1],
@@ -63,17 +68,23 @@ export function AnimatedList<T>({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     // Only arrow keys are intercepted — Tab/Shift+Tab must keep their native
     // behavior so keyboard users are never trapped inside the list.
-    if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      keyboardNavRef.current = true;
-      setSelectedIndex((prev) => Math.min(prev + 1, items.length - 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      keyboardNavRef.current = true;
-      setSelectedIndex((prev) => Math.max(prev - 1, 0));
+      const next =
+        e.key === "ArrowDown"
+          ? Math.min(selectedIndex + 1, items.length - 1)
+          : Math.max(selectedIndex - 1, 0);
+      // Only a real move scrolls; at either end the mouse keeps control.
+      if (next !== selectedIndex) {
+        keyboardNavRef.current = true;
+        setSelectedIndex(next);
+      }
     } else if (e.key === "Enter") {
+      // Let a focused button or link inside a row keep its own Enter.
+      if (e.target !== e.currentTarget) return;
       if (selectedIndex >= 0 && selectedIndex < items.length) {
-        handleItemClick(selectedIndex);
+        const row = rowAt(e.currentTarget, selectedIndex);
+        row?.click();
       }
     }
   };
@@ -83,9 +94,7 @@ export function AnimatedList<T>({
       return;
     keyboardNavRef.current = false;
     const container = listRef.current;
-    const selectedItem = container.querySelector(
-      `[data-index="${selectedIndex}"]`,
-    ) as HTMLElement | null;
+    const selectedItem = rowAt(container, selectedIndex);
 
     if (selectedItem) {
       const extraMargin = 50;
@@ -116,7 +125,7 @@ export function AnimatedList<T>({
         ref={listRef}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className="scrollbar-hide h-[400px] w-full overflow-y-auto p-4 outline-none focus:outline-none"
+        className="scrollbar-hide focus-visible:ring-ring h-[400px] w-full overflow-y-auto rounded-lg p-4 outline-none focus-visible:ring-2"
       >
         {items.map((item, index) => (
           <React.Fragment key={index}>
@@ -133,10 +142,7 @@ export function AnimatedList<T>({
       </motion.div>
 
       {/* Top Gradient */}
-      <motion.div
-        className="from-background ease pointer-events-none absolute top-0 right-0 left-0 h-12.5 bg-linear-to-b to-transparent transition-opacity duration-300"
-        style={{ opacity: topGradientOpacity }}
-      ></motion.div>
+      <div className="from-background pointer-events-none absolute top-0 right-0 left-0 h-12.5 bg-linear-to-b to-transparent"></div>
 
       {/* Bottom Gradient */}
       <motion.div

@@ -118,11 +118,11 @@ export interface TradingTerminalProps {
   ) => Promise<CloseResult | void> | CloseResult | void;
   /**
    * Reads cash and positions from your backend in place of the demo account.
-   * Called on mount and after fills, closes and deposits; without it a
-   * backend account starts empty. Read once on mount: give the terminal a new
+   * Called on mount and after fills, closes and deposits, and replaces what
+   * they returned; without it a backend account starts empty. Read once on mount: give the terminal a new
    * `key` to switch account readers.
    */
-  onAccount?: () => Promise<AccountSnapshot | void> | AccountSnapshot | void;
+  onAccount?: () => Promise<AccountSnapshot> | AccountSnapshot;
   /** Opens your deposit flow. Without it Deposit opens the demo modal. */
   onDeposit?: () => void | Promise<void>;
 }
@@ -137,7 +137,7 @@ interface StoredAccount {
 const POSITION_NUMBERS = ["amount", "entry", "usd", "collateral"];
 const CLOSED_NUMBERS = [...POSITION_NUMBERS, "exit", "realisedPnl"];
 
-// One bad number in a saved row would turn the cash balance into NaN.
+// One bad number in a saved or backend row would turn the cash balance into NaN.
 function isStoredPosition(entry: unknown, numbers: string[]) {
   const row = entry as Record<string, unknown> | null;
   return (
@@ -195,7 +195,8 @@ export default function TradingTerminal({
   useEffect(() => {
     onOrderRef.current = onOrder;
   }, [onOrder]);
-  const [fetchAccount] = useState(() => onAccount);
+  // The demo account never reads a backend one.
+  const [fetchAccount] = useState(() => (onOrder ? onAccount : undefined));
   // Fixed for the mount: one source's data never shows under another.
   const [source] = useState(dataSource);
   const [tokenId, setTokenId] = useState(() =>
@@ -267,6 +268,7 @@ export default function TradingTerminal({
   );
 
   const pricesRef = useRef(seedPrices);
+  const positionsRef = useRef<Position[]>([]);
   const idCounter = useRef(0);
   const depositTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Single source of truth for cash: every fill, close and deposit debits or
@@ -302,8 +304,12 @@ export default function TradingTerminal({
     const nextCash = Number.isFinite(snapshot.cash) ? snapshot.cash : 0;
     cashRef.current = nextCash;
     setCash(nextCash);
-    const list = Array.isArray(snapshot.positions) ? snapshot.positions : [];
-    const closedList = Array.isArray(snapshot.closed) ? snapshot.closed : [];
+    const list = (
+      Array.isArray(snapshot.positions) ? snapshot.positions : []
+    ).filter((p) => isStoredPosition(p, POSITION_NUMBERS));
+    const closedList = (
+      Array.isArray(snapshot.closed) ? snapshot.closed : []
+    ).filter((p) => isStoredPosition(p, CLOSED_NUMBERS));
     setPositions(list);
     setClosed(closedList);
     openIds.current = new Set(list.map((p) => p.id));
@@ -323,6 +329,10 @@ export default function TradingTerminal({
   useEffect(() => {
     pricesRef.current = prices;
   }, [prices]);
+  // A close awaits the backend; an add booked meanwhile must be seen after it.
+  useEffect(() => {
+    positionsRef.current = positions;
+  }, [positions]);
 
   useEffect(() => {
     return () => {
@@ -601,12 +611,15 @@ export default function TradingTerminal({
           const result = (await handler(order)) as OrderResult | undefined;
           if (result) {
             const price =
-              typeof result.price === "number" && Number.isFinite(result.price)
+              typeof result.price === "number" &&
+              Number.isFinite(result.price) &&
+              result.price > 0
                 ? result.price
                 : order.price;
             const amount =
               typeof result.amount === "number" &&
-              Number.isFinite(result.amount)
+              Number.isFinite(result.amount) &&
+              result.amount > 0
                 ? result.amount
                 : order.amount;
             const fee =
@@ -728,7 +741,7 @@ export default function TradingTerminal({
         : position.entry - exit) * position.amount;
     // Refund the posted collateral (order minus fee) plus realised PnL.
     updateCash(position.collateral + pnl);
-    const currentPosition = positions.find((item) => item.id === id);
+    const currentPosition = positionsRef.current.find((item) => item.id === id);
     if (!currentPosition || currentPosition.amount <= position.amount + 1e-12)
       openIds.current.delete(id);
     pendingCloseRef.current.delete(id);

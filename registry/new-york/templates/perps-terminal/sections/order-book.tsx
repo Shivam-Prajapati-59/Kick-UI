@@ -13,7 +13,13 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
 import { OrderBook as BookLadder } from "@/components/ui/order-book";
-import { useOrderBook, useTrades, type FeedStatus } from "../market";
+import { hasSeed } from "../data";
+import {
+  useOrderBook,
+  useTrades,
+  type BookLevel,
+  type FeedStatus,
+} from "../market";
 import {
   formatBookPrice,
   formatCompact,
@@ -233,6 +239,8 @@ function FeedBadge({ status }: { status: FeedStatus }) {
 
 // Memoised: the book runs on its own feed, so the terminal's price ticks
 // (marks, account) don't need to re-render it.
+const NO_LEVELS: BookLevel[] = [];
+
 export const OrderBook = memo(function OrderBook({
   coin,
   label,
@@ -252,7 +260,11 @@ export const OrderBook = memo(function OrderBook({
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
 
-  const book = useOrderBook(coin, sigFigs);
+  const feed = useOrderBook(coin, sigFigs);
+  // Without its own seed a market's levels are generic, around $1: show none
+  // until the real ones arrive.
+  const waiting = feed.source === "seed" && !hasSeed(coin);
+  const book = waiting ? { ...feed, bids: NO_LEVELS, asks: NO_LEVELS } : feed;
   const { trades, status: tradesStatus } = useTrades(coin);
 
   // The finest raw level price sets the ladder's precision, so labels never
@@ -375,6 +387,13 @@ export const OrderBook = memo(function OrderBook({
           <BookLadder
             bids={book.bids}
             asks={book.asks}
+            status={
+              waiting
+                ? book.status === "simulated"
+                  ? "failed"
+                  : "loading"
+                : "ready"
+            }
             sizeLabel={base}
             unit={unit === "usd" ? "quote" : "base"}
             onPriceClick={onPickPrice}

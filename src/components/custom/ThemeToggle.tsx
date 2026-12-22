@@ -4,7 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
-  useState,
+  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { useTheme } from "next-themes";
@@ -17,17 +17,18 @@ export interface ThemeToggleButtonProps {
   className?: string;
 }
 
+const noopSubscribe = () => () => {};
+
 export const ThemeToggleButton = ({
   showLabel = false,
   className,
 }: ThemeToggleButtonProps) => {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
   const { setTheme, resolvedTheme } = useTheme();
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -38,6 +39,7 @@ export const ThemeToggleButton = ({
   // shortcut provably never hijacks text entry.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (
         !!target &&
@@ -62,7 +64,10 @@ export const ThemeToggleButton = ({
   }, [toggleTheme]);
 
   const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (!document.startViewTransition) {
+    if (
+      !document.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       toggleTheme();
       return;
     }

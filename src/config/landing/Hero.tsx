@@ -12,8 +12,8 @@ const componentCount = componentIndex.length - 1;
 
 export const heroConfig = {
   badgeLabel: "New",
-  badgeText: "Trading chart with indicators",
-  badgeHref: "/components/trading-chart",
+  badgeText: "Bridge hero with 3D chain coins",
+  badgeHref: "/components/bridge-hero",
 
   title: {
     line1: "Animated Web3 UI",

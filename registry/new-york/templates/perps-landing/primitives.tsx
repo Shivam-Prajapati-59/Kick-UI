@@ -1,9 +1,30 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import {
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** False on the server and while hydrating, so both render the same markup. */
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /*  Layout                                                            */

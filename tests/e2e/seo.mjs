@@ -111,10 +111,13 @@ async function html(path) {
   const sm = await html("/sitemap.xml");
   assert(sm.status === 200, "sitemap 200");
   const foundComponentUrls = [
-    ...sm.text.matchAll(/<loc>([^<]*\/components\/[^<]*)<\/loc>/g),
+    ...sm.text.matchAll(
+      /<loc>([^<]*\/(?:components|templates)\/[^<]*)<\/loc>/g,
+    ),
   ].map((match) => match[1]);
   const expectedComponentUrls = registryConfig.items.map(
-    (item) => `${registryConfig.homepage}/components/${item.name}`,
+    (item) =>
+      `${registryConfig.homepage}/${item.categories?.includes("template") ? "templates" : "components"}/${item.name}`,
   );
   const missingUrls = expectedComponentUrls.filter(
     (url) => !foundComponentUrls.includes(url),
@@ -126,7 +129,7 @@ async function html(path) {
     missingUrls.length === 0 &&
       extraUrls.length === 0 &&
       foundComponentUrls.length === expectedComponentUrls.length,
-    `sitemap lists all ${EXPECTED_COMPONENT_URLS} components`,
+    `sitemap lists all ${EXPECTED_COMPONENT_URLS} components and templates`,
     `missing=${missingUrls.join(",") || "none"} extra=${extraUrls.join(",") || "none"} found=${foundComponentUrls.length}`,
   );
   const rb = await html("/robots.txt");

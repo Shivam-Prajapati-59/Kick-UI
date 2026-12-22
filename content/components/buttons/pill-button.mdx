@@ -32,4 +32,16 @@ props:
     description: Native button behavior selected for the underlying element.
 ---
 
-PillButton forwards standard motion button props while adding theme-aware glass edges, hover and focus glow, pressed depth, and a ripple from the pointer position.
+PillButton is a translucent glass pill. The light along its left and right edges widens on hover and focus, pressing flattens the surface, and a ripple spreads from the exact point you press.
+
+## Content and size
+
+Children sit in a row with a small gap, so an icon followed by a label works without a wrapper. The button is 68px tall with less padding on the left, which suits a round icon first. For text only, even it out with `className="px-6"`.
+
+## Theme
+
+The edge light is dark in light mode and white in dark mode. It switches on the `.dark` class that shadcn projects already use. The surface uses `--background`, so whatever is behind the button shows through, blurred.
+
+## Accessibility
+
+It is a native `<button>` with `type="button"` by default, and it passes other Motion button props through. With reduced motion enabled the glow, press and ripple are turned off. With reduced transparency or higher contrast requested, the glass becomes a solid background.

@@ -83,6 +83,19 @@ export default function TradingChartDemo() {
     let unsubscribe: (() => void) | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let attempt = 0;
+    let missedBars = false;
+    const controller = new AbortController();
+
+    // Candles that closed while the socket was down never arrive as ticks.
+    const backfill = () => {
+      fetchHistory(timeframeId, controller.signal)
+        .then((real) => {
+          if (!cancelled) setBase(real);
+        })
+        .catch(() => {
+          // Keep the chart as it is; the live bar still updates.
+        });
+    };
 
     const pushTick = (
       candle: CandlestickData<UTCTimestamp>,
@@ -90,6 +103,7 @@ export default function TradingChartDemo() {
     ) => {
       if (cancelled) return;
       const prevLive = liveBarRef.current;
+      if (prevLive && candle.time < prevLive.candle.time) return;
       if (prevLive && prevLive.candle.time < candle.time) {
         // New interval: fold the finalized bar into history so its live
         // values are kept instead of snapping back to the fetched ones.
@@ -117,10 +131,15 @@ export default function TradingChartDemo() {
             attempt = 0;
             setFeedStatus("live");
             pushTick(tick.candle, tick.volume);
+            if (missedBars) {
+              missedBars = false;
+              backfill();
+            }
           },
           onDisconnect: () => {
             if (cancelled) return;
             unsubscribe = null;
+            missedBars = true;
             // Reconnect forever with capped backoff; the last dataset stays
             // visible (frozen) with a connecting dot meanwhile.
             setFeedStatus("connecting");
@@ -135,7 +154,6 @@ export default function TradingChartDemo() {
       }
     };
 
-    const controller = new AbortController();
     fetchHistory(timeframeId, controller.signal)
       .then((real) => {
         if (cancelled) return;

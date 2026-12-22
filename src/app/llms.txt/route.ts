@@ -27,7 +27,7 @@ export function GET() {
   for (const section of guideSections) {
     for (const page of section.pages) {
       lines.push(
-        `- [${page.title}](${SITE_CONFIG.url}${guideHref(page.slug)}): ${page.description}`,
+        `- [${page.title}](${SITE_CONFIG.url}${guideHref(page.slug)}.md): ${page.description}`,
       );
     }
   }
@@ -53,7 +53,7 @@ export function GET() {
     lines.push("");
     for (const item of items) {
       lines.push(
-        `- [${item.title}](${SITE_CONFIG.url}/components/${item.slug}): ${item.description}`,
+        `- [${item.title}](${SITE_CONFIG.url}/components/${item.slug}.md): ${item.description}`,
       );
     }
     lines.push("");
@@ -85,7 +85,7 @@ export function GET() {
     `- [Use with AI agents](${SITE_CONFIG.url}/docs/ai): shadcn MCP setup (\`npx shadcn@latest mcp init\`) and the Kick UI agent skill (\`npx skills add Shivam-Prajapati-59/Kick-UI\`).`,
   );
   lines.push(
-    "- Markdown component pages: each component page has a markdown version at `/components/<slug>.md`.",
+    "- Markdown pages: every component, template and docs page also answers at its URL plus `.md`, or at the same URL with an `Accept: text/markdown` header.",
   );
 
   return new Response(lines.join("\n"), {

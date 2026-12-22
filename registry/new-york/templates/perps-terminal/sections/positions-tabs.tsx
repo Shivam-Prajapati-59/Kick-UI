@@ -195,7 +195,7 @@ function TpSlEditor({
   onClear: () => void;
   onCancel: () => void;
 }) {
-  const { coin } = position;
+  const id = useId();
   const [tpValue, setTpValue] = useState(position.tp?.toString() ?? "");
   const [slValue, setSlValue] = useState(position.sl?.toString() ?? "");
   const [tpEdited, setTpEdited] = useState(false);
@@ -203,13 +203,13 @@ function TpSlEditor({
   const [error, setError] = useState<string | null>(null);
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <label className="sr-only" htmlFor={`${coin}-tp`}>
+      <label className="sr-only" htmlFor={`${id}-tp`}>
         Take profit
       </label>
       {/* Text inputs: a number input reports unparsable text as empty, which
           would silently clear the stored value. */}
       <input
-        id={`${coin}-tp`}
+        id={`${id}-tp`}
         type="text"
         inputMode="decimal"
         placeholder="TP"
@@ -224,11 +224,11 @@ function TpSlEditor({
           focusRing,
         )}
       />
-      <label className="sr-only" htmlFor={`${coin}-sl`}>
+      <label className="sr-only" htmlFor={`${id}-sl`}>
         Stop loss
       </label>
       <input
-        id={`${coin}-sl`}
+        id={`${id}-sl`}
         type="text"
         inputMode="decimal"
         placeholder="SL"
@@ -321,6 +321,7 @@ function PositionsTable({
   onSetTpSl: (coin: string, tp?: number, sl?: number) => void;
   onSelectCoin: (coin: string) => void;
 }) {
+  const names = useContext(NamesContext);
   const [editing, setEditing] = useState<string | null>(null);
   // The button that opened the editor, to hand focus back on close.
   const openerRef = useRef<HTMLButtonElement | null>(null);
@@ -505,6 +506,7 @@ function PositionsTable({
                 <button
                   type="button"
                   onClick={() => onClose(position.coin)}
+                  aria-label={`Market close ${names[position.coin] ?? position.coin} ${position.side}`}
                   className={cn(
                     "border-muted text-muted-foreground hover:bg-muted hover:text-foreground h-6 rounded-md border px-1.5 text-xs font-bold transition-[color,background-color,scale] duration-150 active:scale-[0.97]",
                     focusRing,
@@ -515,6 +517,7 @@ function PositionsTable({
                 <button
                   type="button"
                   onClick={() => onClose(position.coin, 0.5)}
+                  aria-label={`Close 50% of ${names[position.coin] ?? position.coin} ${position.side}`}
                   className={cn(
                     "border-muted text-muted-foreground hover:bg-muted hover:text-foreground h-6 rounded-md border px-1.5 text-xs font-bold transition-[color,background-color,scale] duration-150 active:scale-[0.97]",
                     focusRing,
@@ -558,6 +561,7 @@ function OpenOrdersTable({
   szDecimals: Record<string, number>;
   onCancel: (orderId: string) => void;
 }) {
+  const names = useContext(NamesContext);
   const now = useToday();
   if (orders.length === 0) return <EmptyState text="No open orders" />;
   const grid =
@@ -629,6 +633,7 @@ function OpenOrdersTable({
               <button
                 type="button"
                 onClick={() => onCancel(order.id)}
+                aria-label={`Cancel ${names[order.coin] ?? order.coin} ${order.side} order`}
                 className={cn(
                   "text-muted-foreground hover:text-foreground w-fit text-xs font-medium",
                   focusRing,

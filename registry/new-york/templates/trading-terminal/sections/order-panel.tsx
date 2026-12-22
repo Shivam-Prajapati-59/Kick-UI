@@ -199,7 +199,6 @@ export function OrderPanel({
           <span className="text-(--terminal-subtle) select-none">$</span>
           <input
             ref={inputRef}
-            id={`amount-${token.id}`}
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(sanitize(e.target.value, 2))}

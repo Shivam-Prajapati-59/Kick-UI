@@ -10,6 +10,8 @@ const DOC_FILES = [
 
 const OG_COMPONENT_IMAGES = ["./public/og/components/**/*"];
 
+const MARKDOWN_SECTIONS = ["components", "templates", "docs"];
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   // component-docs reads these at render time (including ISR revalidation);
@@ -38,7 +40,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
-    return [
+    const afterFiles = [
       {
         source: "/components/:slug\\.md",
         destination: "/md/components/:slug",
@@ -66,6 +68,22 @@ const nextConfig: NextConfig = {
         destination: "https://us.i.posthog.com/:path*",
       },
     ];
+
+    return {
+      // Agents that ask for markdown get it at the page's own URL.
+      beforeFiles: MARKDOWN_SECTIONS.map((section) => ({
+        source: `/${section}/:slug([a-z0-9-]+)`,
+        has: [
+          {
+            type: "header" as const,
+            key: "accept",
+            value: "(.*)text/markdown(.*)",
+          },
+        ],
+        destination: `/md/${section}/:slug`,
+      })),
+      afterFiles,
+    };
   },
   // PostHog's API paths end in "/" and would otherwise get a 308 redirect.
   // Every page sets a canonical URL, so "/page/" and "/page" don't compete.
@@ -85,6 +103,25 @@ const nextConfig: NextConfig = {
         destination: `${SITE_CONFIG.url}/:path*`,
         permanent: true,
       })),
+    ];
+  },
+  // Preview file names carry a content hash (public/previews/<slug>/light.<hash>.webp),
+  // so they can be cached forever. Every file under public/previews is hashed.
+  async headers() {
+    return [
+      ...MARKDOWN_SECTIONS.map((section) => ({
+        source: `/${section}/:slug([a-z0-9-]+)`,
+        headers: [{ key: "Vary", value: "Accept" }],
+      })),
+      {
+        source: "/previews/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
     ];
   },
 };

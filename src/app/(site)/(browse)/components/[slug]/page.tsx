@@ -1,5 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
+import {
+  ComponentNotes,
+  ComponentUsage,
+} from "@/components/docs/ComponentDocs";
 import { ComponentPreviewClient } from "@/components/docs/ComponentPreviewClient";
 import { PageAiActions } from "@/components/docs/PageAiActions";
 import { JsonLd } from "@/components/common/JsonLd";
@@ -186,8 +190,12 @@ export default async function ComponentDocPage({
           registryUrl={component.registryUrl}
           usage={component.usage}
           propsData={component.props}
-        />
+        >
+          <ComponentUsage usage={component.usage} />
+        </ComponentPreviewClient>
       </CodeOptionsProvider>
+
+      <ComponentNotes body={component.body} />
 
       {relatedComponents.length > 0 ? (
         <section className="space-y-4">

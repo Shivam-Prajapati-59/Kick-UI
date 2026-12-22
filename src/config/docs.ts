@@ -595,7 +595,7 @@ export function Example({ active }: { active: boolean }) {
               },
               {
                 kind: "paragraph",
-                text: "Every component page also has a markdown version at `/components/<slug>.md` with its install command, dependencies, props and usage.",
+                text: "Every component page also has a markdown version at `/components/<slug>.md` with its install command, dependencies, props and usage. Agents that send an `Accept: text/markdown` header get the same version at the normal page URL, for components, templates and docs pages.",
               },
             ],
           },

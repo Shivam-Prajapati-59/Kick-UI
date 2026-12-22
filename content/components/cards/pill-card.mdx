@@ -16,4 +16,14 @@ usage: |
 usageDescription: Example showing a pill card with SVG light trails running to four glowing icons.
 ---
 
-The card has no content props. The header chip, title and description are written in `pill-card.tsx`, so edit them there. The trails loop forever. With reduced motion enabled they play once and the icons stay static.
+PillCard shows one source feeding four services: short trails run from the header chip down to four icons, and each icon lights up as its trail arrives.
+
+## Editing it
+
+The card has no props. The header chip, title and description are written in `pill-card.tsx`, so edit them there. The four icons come from the `ICON_LIST` array at the top of the file, and `CYCLE` sets the length of one loop, 2.4 seconds by default.
+
+The card is 450px tall and up to 350px wide. The trails are drawn from its measured size, so they still meet the icons in a narrower column. Colours come from `--card`, `--secondary`, `--border` and `--primary`.
+
+## Motion
+
+The loop runs only while the card is on screen. With reduced motion enabled the trails become plain lines and the icons stay static.

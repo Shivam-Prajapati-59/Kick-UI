@@ -122,7 +122,9 @@ const FeatureShowcase = ({
   );
   const prefersReducedMotion = useReducedMotion();
 
-  const activeItem = items.find((item) => item.id === activeId);
+  // Falls back to the first item when activeId is missing from items.
+  const activeItem = items.find((item) => item.id === activeId) ?? items[0];
+  const activeKey = activeItem?.id;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -132,7 +134,7 @@ const FeatureShowcase = ({
           className,
         )}
       >
-        {/* â”€â”€â”€ Left: Content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* Left: Content */}
         <div className="z-10 flex w-full flex-col justify-start py-2 lg:w-1/2 lg:py-4">
           <div className="mb-8 max-w-xl lg:mb-10">
             <h2 className="text-[28px] leading-[1.1] font-medium tracking-tight whitespace-pre-line sm:text-[36px] lg:text-[42px] xl:text-[48px]">
@@ -146,7 +148,7 @@ const FeatureShowcase = ({
           </div>
           <div className="flex flex-col gap-2">
             {items.map((item) => {
-              const isActive = item.id === activeId;
+              const isActive = item.id === activeKey;
               return (
                 <div
                   key={item.id}
@@ -257,11 +259,11 @@ const FeatureShowcase = ({
           </div>
         </div>
 
-        {/* â”€â”€â”€ Right: Phone mockup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* Right: Phone mockup */}
         <div className="relative hidden h-[400px] w-full overflow-hidden sm:block sm:h-[500px] md:h-[600px] lg:h-[700px] lg:w-1/2 xl:h-[800px]">
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeId}
+              key={activeKey}
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -30 }}
@@ -309,7 +311,7 @@ const FeatureShowcase = ({
             </motion.div>
           </AnimatePresence>
 
-          {/* Bottom gradient â€” feathered shadow */}
+          {/* Bottom gradient: feathered shadow */}
           <div className="from-background via-background/80 pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-32 bg-linear-to-t to-transparent md:h-40 lg:h-48" />
         </div>
       </div>

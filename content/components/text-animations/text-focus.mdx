@@ -30,4 +30,14 @@ props:
     description: Blur radius in pixels applied to inactive words.
 ---
 
-TextFocus wraps the active word with four animated corner marks and applies the configured blur to the remaining words. The frame is repositioned when the text container resizes.
+TextFocus blurs a sentence except for one word, which sits inside four corner marks. Hovering another word moves the frame to it and brings it into focus.
+
+## Options
+
+`sentence` is split on spaces, and the first word starts in focus. `borderColor` accepts any CSS colour and also tints the glow. `blurAmount` is in pixels. Keep it low, around 2 to 4, if people need to read the whole line.
+
+The text size is set in the component file, `text-4xl` and `text-5xl` on large screens. There is no `className` prop, so change the size there. Words wrap on narrow screens and the frame is measured again when the layout changes.
+
+## Accessibility
+
+The effect follows the mouse only, so treat it as decoration. The words remain ordinary text for screen readers, but the component renders a `<div>`, so wrap it in a heading element if it is a heading. With reduced motion enabled the frame jumps to the new word instead of gliding.

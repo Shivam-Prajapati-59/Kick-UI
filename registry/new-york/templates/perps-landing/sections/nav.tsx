@@ -161,6 +161,8 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [panelLeft, setPanelLeft] = useState(0);
+  // The panel slides between triggers, but opens in place.
+  const [slide, setSlide] = useState(false);
   const [caretLeft, setCaretLeft] = useState(0);
   const [mobileOpen, setMobileOpen] = useState<string | null>(null);
 
@@ -191,12 +193,13 @@ export function Nav() {
 
   const openMenu = (label: string) => {
     cancelClose();
+    setSlide(activeMenu !== null);
     setActiveMenu(label);
   };
 
   const toggleMenu = (label: string) => {
-    cancelClose();
-    setActiveMenu((prev) => (prev === label ? null : label));
+    if (activeMenu === label) setActiveMenu(null);
+    else openMenu(label);
   };
 
   const activeMenuObj: NavMenu | undefined = navMenus.find(
@@ -292,8 +295,15 @@ export function Nav() {
       mobileToggleRef.current?.focus();
       setOpen(false);
     };
+    // The toggle is hidden from this width up, so nothing could close it.
+    const desktop = window.matchMedia("(min-width: 810px)");
+    const onDesktop = () => setOpen(false);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    desktop.addEventListener("change", onDesktop);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
+    };
   }, [open]);
 
   return (
@@ -335,7 +345,12 @@ export function Nav() {
               aria-controls={
                 activeMenu === menu.label ? "halyard-nav-panel" : undefined
               }
-              onClick={() => toggleMenu(menu.label)}
+              // Hover already opened it for a mouse, so a click keeps it open.
+              onClick={(event) => {
+                const { pointerType } = event.nativeEvent as PointerEvent;
+                if (pointerType === "mouse") openMenu(menu.label);
+                else toggleMenu(menu.label);
+              }}
               // Hover opens only for a real mouse, and focus only for the
               // keyboard: a tap would otherwise open, then toggle shut.
               onPointerEnter={(event) => {
@@ -378,7 +393,7 @@ export function Nav() {
             ref={mobileToggleRef}
             type="button"
             aria-expanded={open}
-            aria-controls="halyard-mobile-nav"
+            aria-controls={open ? "halyard-mobile-nav" : undefined}
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
             className="border-border text-foreground hover:bg-muted/60 focus-visible:ring-ring grid size-9 place-items-center rounded-full border transition-colors outline-none focus-visible:ring-2 min-[810px]:hidden"
@@ -421,7 +436,7 @@ export function Nav() {
                   duration: 0.28,
                   ease: [0.2, 0.7, 0.1, 1],
                 },
-                left: { duration: 0.25, ease: [0.2, 0.7, 0.1, 1] },
+                left: { duration: slide ? 0.25 : 0, ease: [0.2, 0.7, 0.1, 1] },
               }}
               style={{
                 position: "absolute",

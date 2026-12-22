@@ -52,6 +52,12 @@ button reuses `hero.primary`). Other section headings are written in each
 section file under `components/perps-landing/sections/`, so edit those files
 for that copy.
 
+Links set to `#top` are placeholders: search for it in `data.ts`,
+`sections/vaults.tsx` and `sections/fees.tsx`, and point each one at your app.
+The newsletter form in `sections/footer.tsx` sends nothing until you replace
+its `onSubmit`. If you rename a nav menu, rename its key in `menuArt` in
+`sections/nav.tsx` too, or its drawing disappears.
+
 ## Rebranding
 
 The page defines three CSS variables on its root element in

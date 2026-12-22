@@ -70,3 +70,19 @@ props:
     type: string
     description: Required. The value this item adds to the selection.
 ---
+
+VenueSelector lets a trader pick several venues at once. The closed field shows a count, such as "2 venues", and the list opens inside the same box.
+
+## Selection
+
+Pass `values` and `onValuesChange` to control it, or `defaultValues` to let it manage its own state. Set `singularLabel` and `pluralLabel` on `VenueSelectorValue` to name what is being counted, so the same parts also work for chains, tokens or markets.
+
+## Layout
+
+The list expands in place and pushes the content below it down. It is not a floating menu, so leave space for it or put it in a panel that can grow. The selector fills its parent, so set the width on a wrapper.
+
+## Keyboard and accessibility
+
+Enter, Space or an arrow key opens the list and moves focus to the first selected venue, or the first one if none is selected. Arrow keys move and wrap around, Home and End jump to the ends, and Enter or Space toggles a venue. Escape closes the list and returns focus to the field, and a click outside also closes it. Items accept `disabled` and are then skipped.
+
+The list is a `listbox` that announces multiple selection. With reduced motion enabled it opens without the height animation.

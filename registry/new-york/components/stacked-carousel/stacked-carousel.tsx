@@ -12,6 +12,7 @@ import {
 import {
   animate,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
@@ -48,6 +49,9 @@ const project = (velocity: number) => (velocity / 1000) * (0.99 / (1 - 0.99));
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
+// useInView only re-observes when its ref changes, so it gets a new ref once the root mounts.
+const NO_ROOT: { current: Element | null } = { current: null };
+
 export function StackedCarousel<T>({
   items,
   renderItem,
@@ -65,6 +69,10 @@ export function StackedCarousel<T>({
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [manualPaused, setManualPaused] = useState(false);
+  // Bumped on every manual step so the autoplay interval restarts from it.
+  const [manualStepCount, setManualStepCount] = useState(0);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(items.length > 0 ? rootRef : NO_ROOT);
   const isPaused = isHovered || isFocusWithin || isDragging || manualPaused;
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingNextRef = useRef<number | null>(null);
@@ -92,10 +100,6 @@ export function StackedCarousel<T>({
     onAdvanceRef.current = onAdvance;
   }, [onAdvance]);
 
-  useEffect(() => {
-    activeIndexRef.current = activeIndex;
-  }, [activeIndex]);
-
   const commitPendingAdvance = useCallback(() => {
     if (advanceTimer.current) {
       window.clearTimeout(advanceTimer.current);
@@ -115,7 +119,9 @@ export function StackedCarousel<T>({
   const advanceStack = useCallback(() => {
     if (isAdvancingRef.current || items.length === 0) return;
 
-    const nextIndex = (activeIndexRef.current + 1) % items.length;
+    // Items can shrink under the ref, so wrap it before stepping.
+    const nextIndex =
+      ((activeIndexRef.current % items.length) + 1) % items.length;
     if (reduceMotion) {
       activeIndexRef.current = nextIndex;
       setActiveIndex(nextIndex);
@@ -132,13 +138,15 @@ export function StackedCarousel<T>({
   const stepBy = useCallback(
     (delta: number) => {
       if (dragRef.current.locked || items.length < 2) return;
+      setManualStepCount((count) => count + 1);
       if (delta > 0) {
         advanceStack();
         return;
       }
       if (isAdvancingRef.current) commitPendingAdvance();
       const nextIndex =
-        (activeIndexRef.current - 1 + items.length) % items.length;
+        ((activeIndexRef.current % items.length) - 1 + items.length) %
+        items.length;
       activeIndexRef.current = nextIndex;
       setActiveIndex(nextIndex);
       onAdvanceRef.current?.(nextIndex);
@@ -164,11 +172,19 @@ export function StackedCarousel<T>({
   );
 
   useEffect(() => {
-    // Respect prefers-reduced-motion and pause on hover/focus (WCAG 2.2.2).
-    if (items.length < 2 || shouldReduceMotion || isPaused) return;
+    // Respect prefers-reduced-motion and pause on hover/focus (WCAG 2.2.2); autoplay only on screen.
+    if (items.length < 2 || shouldReduceMotion || isPaused || !inView) return;
     const timer = window.setInterval(advanceStack, interval);
     return () => window.clearInterval(timer);
-  }, [advanceStack, interval, items.length, shouldReduceMotion, isPaused]);
+  }, [
+    advanceStack,
+    interval,
+    items.length,
+    shouldReduceMotion,
+    isPaused,
+    inView,
+    manualStepCount,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -270,8 +286,7 @@ export function StackedCarousel<T>({
     const delta = quickFlick
       ? clamp(Math.sign(projected), -1, 1)
       : clamp(Math.round(position), -1, 1);
-    if (delta > 0) advanceStack();
-    else if (delta < 0) stepBy(-1);
+    if (delta !== 0) stepBy(delta);
     settleOffset(vx);
   };
 
@@ -321,9 +336,11 @@ export function StackedCarousel<T>({
 
   const stackHeight = (items.length - 1) * 13 + 82;
   const canAutoplay = items.length > 1 && !shouldReduceMotion;
+  const currentIndex = activeIndex % items.length;
 
   return (
     <div
+      ref={rootRef}
       role="region"
       aria-roledescription="carousel"
       aria-label="Stacked carousel"
@@ -376,7 +393,7 @@ export function StackedCarousel<T>({
         >
           {items.map((item, index) => {
             const position =
-              (index - activeIndex + items.length) % items.length;
+              (index - currentIndex + items.length) % items.length;
             const isActive = position === 0;
             const itemKey =
               item != null && typeof item === "object" && "id" in item

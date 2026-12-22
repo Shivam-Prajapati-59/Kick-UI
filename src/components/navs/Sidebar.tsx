@@ -1,18 +1,9 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTrigger,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
 
 import { motion } from "motion/react";
 import {
@@ -36,13 +27,11 @@ function NavItem({
   label,
   badge,
   isActive,
-  closeMobile,
 }: {
   path: string;
   label: string;
   badge?: NavBadges[string];
   isActive: boolean;
-  closeMobile: () => void;
 }) {
   // External profile links leave the app in a new tab; internal links
   // stay client-side rendered.
@@ -53,21 +42,6 @@ function NavItem({
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noreferrer" : undefined}
       data-sidebar-active={isActive ? "true" : undefined}
-      onClick={(event) => {
-        if (
-          event.defaultPrevented ||
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        ) {
-          return;
-        }
-        // No manual scrolling: Next.js restores scroll natively on
-        // navigation, and a forced scrollTo fights the transition.
-        closeMobile();
-      }}
       className={cn(
         "group relative flex cursor-pointer items-center rounded-md px-3 py-1.5 text-[15px] transition-colors duration-150",
         isActive
@@ -114,12 +88,10 @@ function CategorySection({
   category,
   badges,
   pathname,
-  closeMobile,
 }: {
   category: SidebarCategory;
   badges: NavBadges;
   pathname: string;
-  closeMobile: () => void;
 }) {
   if (category.items.length === 0) return null;
 
@@ -152,7 +124,6 @@ function CategorySection({
                 label={item.label}
                 badge={badges[item.slug]}
                 isActive={pathname === path}
-                closeMobile={closeMobile}
               />
             </div>
           );
@@ -167,11 +138,9 @@ function CategorySection({
 function StaticSection({
   section,
   pathname,
-  closeMobile,
 }: {
   section: SidebarStaticSection;
   pathname: string;
-  closeMobile: () => void;
 }) {
   const isSectionActive = section.items.some((item) => pathname === item.href);
   const Icon = staticSectionIcons[section.title];
@@ -195,7 +164,6 @@ function StaticSection({
               path={item.href}
               label={item.label}
               isActive={pathname === item.href}
-              closeMobile={closeMobile}
             />
           </div>
         ))}
@@ -208,9 +176,7 @@ function StaticSection({
 
 export default function Sidebar({ badges }: { badges: NavBadges }) {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
   const desktopScrollRef = useRef<HTMLDivElement>(null);
-  const mobileScrollRef = useRef<HTMLDivElement>(null);
 
   /**
    * Reveal the active item instead of resetting the list to the top.
@@ -221,33 +187,28 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
    * page itself still — Element.scrollIntoView would walk up and scroll the
    * window too, which fights the sticky sidebar.
    *
-   * Both containers are handled: the mobile sheet and the desktop rail render
-   * the same nav tree, and only one of them is mounted at a time.
+   * Only the desktop rail is rendered: the sidebar is hidden below lg.
    */
   useEffect(() => {
-    for (const ref of [desktopScrollRef, mobileScrollRef]) {
-      const container = ref.current;
-      if (!container) continue;
+    const container = desktopScrollRef.current;
+    if (!container) return;
 
-      const active = container.querySelector<HTMLElement>(
-        '[data-sidebar-active="true"]',
-      );
-      if (!active) continue;
+    const active = container.querySelector<HTMLElement>(
+      '[data-sidebar-active="true"]',
+    );
+    if (!active) return;
 
-      const containerBox = container.getBoundingClientRect();
-      const activeBox = active.getBoundingClientRect();
+    const containerBox = container.getBoundingClientRect();
+    const activeBox = active.getBoundingClientRect();
 
-      // Only move when the item is actually clipped, so re-selecting a
-      // visible item leaves the list exactly where the reader left it.
-      if (activeBox.top < containerBox.top) {
-        container.scrollTop -= containerBox.top - activeBox.top;
-      } else if (activeBox.bottom > containerBox.bottom) {
-        container.scrollTop += activeBox.bottom - containerBox.bottom;
-      }
+    // Only move when the item is actually clipped, so re-selecting a
+    // visible item leaves the list exactly where the reader left it.
+    if (activeBox.top < containerBox.top) {
+      container.scrollTop -= containerBox.top - activeBox.top;
+    } else if (activeBox.bottom > containerBox.bottom) {
+      container.scrollTop += activeBox.bottom - containerBox.bottom;
     }
   }, [pathname]);
-
-  const closeMobile = () => setIsOpen(false);
 
   const visibleCategories = useMemo(() => getActiveCategories(), []);
 
@@ -259,7 +220,6 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
             key={section.title}
             section={section}
             pathname={pathname}
-            closeMobile={closeMobile}
           />
         ))}
         {visibleCategories.map((cat) => (
@@ -268,7 +228,6 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
             category={cat}
             badges={badges}
             pathname={pathname}
-            closeMobile={closeMobile}
           />
         ))}
       </div>
@@ -276,56 +235,19 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
   );
 
   return (
-    <>
-      {/* ─── Mobile Header & Sheet ─────────────────────────────── */}
-      <div className="flex w-full items-center justify-between pb-4 lg:hidden">
-        <span className="text-muted-foreground text-sm font-semibold">
-          Components Menu
-        </span>
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-muted-foreground h-8"
-            >
-              <Menu className="mr-2 h-4 w-4" data-icon="inline-start" />
-              Menu
-            </Button>
-          </SheetTrigger>
-          <SheetContent
-            side="left"
-            className="bg-background border-r-border/10 w-[300px] p-0 ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:duration-200 data-[state=open]:duration-300 motion-reduce:animate-none! motion-reduce:transition-none"
-          >
-            <SheetHeader className="border-border/10 flex h-14 items-center justify-start border-b px-4">
-              <SheetTitle className="text-foreground font-bold">
-                Kick UI
-              </SheetTitle>
-            </SheetHeader>
-            <div
-              ref={mobileScrollRef}
-              className="scrollbar-hide h-[calc(100vh-3.5rem)] overflow-y-auto pt-6"
-            >
-              {NavigationContent}
-            </div>
-          </SheetContent>
-        </Sheet>
-      </div>
-
-      {/* ─── Desktop Sidebar ───────────────────────────────────── */}
-      <div className="relative hidden h-full w-full lg:block">
-        <div className="relative h-full overflow-hidden">
-          <div
-            ref={desktopScrollRef}
-            className="scrollbar-hide h-full overflow-y-auto px-2"
-          >
-            {NavigationContent}
-          </div>
-
-          {/* Bottom fade‑out gradient */}
-          <div className="from-background pointer-events-none absolute bottom-0 left-0 z-10 h-24 w-full bg-linear-to-t to-transparent" />
+    /* ─── Desktop Sidebar ───────────────────────────────────── */
+    <div className="relative hidden h-full w-full lg:block">
+      <div className="relative h-full overflow-hidden">
+        <div
+          ref={desktopScrollRef}
+          className="scrollbar-hide h-full overflow-y-auto px-2"
+        >
+          {NavigationContent}
         </div>
+
+        {/* Bottom fade‑out gradient */}
+        <div className="from-background pointer-events-none absolute bottom-0 left-0 z-10 h-24 w-full bg-linear-to-t to-transparent" />
       </div>
-    </>
+    </div>
   );
 }

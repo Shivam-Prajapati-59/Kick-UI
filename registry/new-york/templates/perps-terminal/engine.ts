@@ -1792,20 +1792,20 @@ export function onMarks(
     if (order.kind !== "limit" || !isOpen(order.id)) continue;
     const mark = marks[order.coin];
     if (!isPrice(mark) || !isPrice(order.limitPx)) continue;
-    // An unchanged mark cannot fill; require the mark to cross the limit
-    // strictly after the order is placed (marks proxy maker fills).
+    // Require the mark to cross the limit strictly after the order is placed
+    // (marks proxy maker fills).
     const crossed =
       order.side === "long" ? mark < order.limitPx : mark > order.limitPx;
     const prevMark = order.lastMarkPx;
-    const unchanged = prevMark === mark;
     const wasCrossed =
       prevMark !== undefined &&
       (order.side === "long"
         ? prevMark < order.limitPx
         : prevMark > order.limitPx);
-    if (!crossed || unchanged || wasCrossed) {
-      if (unchanged) continue;
-      // Track the latest mark so a later crossing can be detected.
+    if (!crossed || wasCrossed) {
+      // Only a mark that moves back off the limit changes what a later one
+      // means; tracking every tick would save the whole account each time.
+      if (crossed || !wasCrossed) continue;
       const next = get();
       next.openOrders = next.openOrders.map((open) =>
         open.id === order.id ? { ...open, lastMarkPx: mark } : open,

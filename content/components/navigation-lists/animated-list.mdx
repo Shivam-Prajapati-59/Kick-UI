@@ -27,4 +27,20 @@ props:
     description: Callback that renders an item with its index, selection state, and interaction handlers.
 ---
 
-AnimatedList keeps the selected item in view as users move with the arrow keys, and lets each row control its own markup through `renderItem`. Mouse entry and clicks also update selection.
+AnimatedList keeps the selected item in view as users move with the arrow keys, and lets each row control its own markup through `renderItem`. Mouse entry and clicks also update the selection.
+
+## Rendering rows
+
+`renderItem` receives the item, its index, whether it is selected, `onMouseEnter`, `onClick` and `listRef`. Attach the two handlers to your row, and use the selected flag to style it.
+
+## Keyboard
+
+Focus the list, then use the up and down arrows to move the selection and Enter to click the selected row. Tab is left alone, so focus can always leave the list. A selected row scrolls into view with 50px to spare.
+
+The list container does not set a listbox role. If screen reader users need to choose from it, add the roles and labels your case calls for.
+
+## Size
+
+The list is 500px wide and 400px tall. Set the width with `className`. The height is set in the component file, so change it there. The fades at the top and bottom use `--background`, and the bottom one disappears at the end of the list.
+
+With reduced motion enabled, scrolling to the selected row is instant.

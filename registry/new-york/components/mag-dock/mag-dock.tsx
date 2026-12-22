@@ -19,8 +19,6 @@ export interface MagDockItem {
   icon: React.ElementType;
   /** Accessible label and tooltip text. */
   name: string;
-  /** Declared but not read by the dock. */
-  active?: boolean;
   /** Called when the item is clicked. */
   onClick?: () => void;
 }

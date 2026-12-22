@@ -58,7 +58,7 @@ export default function CliInstallation({
 }: CliInstallationProps) {
   const { resolvedTheme } = useTheme();
   const {
-    installMode: mode,
+    installMode: savedMode,
     setInstallMode: setMode,
     packageManager,
     setPackageManager,
@@ -71,6 +71,8 @@ export default function CliInstallation({
   }, [dependencies, slug]);
 
   const hasManual = !!commands.manual;
+  // A saved "manual" has nothing to show on pages without dependencies; keep the saved preference.
+  const mode = hasManual ? savedMode : "cli";
 
   /* ---- copy state ---- */
   const [copied, setCopied] = useState(false);

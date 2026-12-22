@@ -2,8 +2,8 @@ import type { NavBadgeKind } from "@/lib/nav-badges";
 import { cn } from "@/lib/utils";
 
 /**
- * Small chip after a nav label: tinted for new, dashed slot for updated.
- * Inline, so a long label wraps with the chip on its last word.
+ * Small chip after a nav label: brand tint for new, neutral with a dashed
+ * border for updated. Inline, so a long label wraps with the chip.
  */
 export function NavBadge({
   badge,
@@ -15,9 +15,9 @@ export function NavBadge({
   return (
     <span
       className={cn(
-        "ml-2 inline-block rounded-[5px] border px-1.5 py-px text-[11px] leading-4 font-medium tracking-normal whitespace-nowrap",
+        "ml-2 inline-flex h-[18px] items-center rounded-[5px] border px-1.5 align-middle text-[11px] leading-none font-medium tracking-normal whitespace-nowrap",
         badge === "new"
-          ? "border-primary/25 bg-primary/10 text-primary"
+          ? "border-primary/30 text-primary bg-[color-mix(in_oklch,var(--primary)_10%,var(--background))]"
           : "border-foreground/30 bg-background text-muted-foreground border-dashed",
         className,
       )}
