@@ -102,7 +102,7 @@ export function MobileNav({
                   <h3 className="text-muted-foreground/60 flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
                     {Icon && (
                       <Icon
-                        className="h-3.5 w-3.5 shrink-0"
+                        className="size-4 shrink-0 [--icon-accent:var(--primary)]"
                         aria-hidden="true"
                       />
                     )}
@@ -138,7 +138,10 @@ export function MobileNav({
               return (
                 <section key={category.title} className="space-y-4">
                   <h3 className="text-muted-foreground/60 flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className="size-4 shrink-0 [--icon-accent:var(--primary)]"
+                      aria-hidden="true"
+                    />
                     {category.title}
                   </h3>
                   <div className="space-y-4">

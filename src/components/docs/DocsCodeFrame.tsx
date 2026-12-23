@@ -41,20 +41,20 @@ export function DocsCodeFrame({
   };
 
   return (
-    <div className="group border-border relative overflow-hidden rounded-lg border bg-slate-50 dark:bg-zinc-900">
+    <div className="group border-border dark:bg-background relative overflow-hidden rounded-lg border bg-slate-50">
       <pre
         ref={preRef}
         tabIndex={0}
         aria-label="Code example"
         className={cn(
-          "scrollbar-hide focus-visible:ring-ring overflow-x-auto rounded-lg p-4 font-mono text-sm leading-6 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+          "scrollbar-hide focus-visible:ring-ring overflow-x-auto rounded-lg p-4 font-mono text-sm leading-6 [--code-light-weight:600] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset dark:[--code-light-weight:400]",
           collapsed && "max-h-[38rem] overflow-y-hidden",
         )}
       >
         {children}
       </pre>
       {collapsed && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-b from-transparent to-slate-50 dark:to-zinc-900" />
+        <div className="dark:to-background pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-b from-transparent to-slate-50" />
       )}
       {collapsible && (
         <button

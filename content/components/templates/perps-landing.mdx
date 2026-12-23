@@ -20,6 +20,8 @@ screenshots:
     alt: "Four yield vault cards"
 ---
 
+A ready-made landing page for a perps exchange. Install it, change the copy in one data file and point the links at your app.
+
 ## Install
 
 ```bash
@@ -43,20 +45,18 @@ inline SVG, so the template makes no network requests.
 
 ## Editing content
 
-The lists the sections render live in `components/perps-landing/data.ts`:
-markets, layers, features, vaults, fee tiers, FAQ entries and footer links.
-Change them there and the sections follow. The hero's copy is there too, in
-`hero`: `title` is the headline, split into two lines at its line break, plus
-the lead paragraph and both button labels and links (the nav's Launch app
-button reuses `hero.primary`). Other section headings are written in each
-section file under `components/perps-landing/sections/`, so edit those files
-for that copy.
+Most of the copy lives in `components/perps-landing/data.ts`:
 
-Links set to `#top` are placeholders: search for it in `data.ts`,
-`sections/vaults.tsx` and `sections/fees.tsx`, and point each one at your app.
-The newsletter form in `sections/footer.tsx` sends nothing until you replace
-its `onSubmit`. If you rename a nav menu, rename its key in `menuArt` in
-`sections/nav.tsx` too, or its drawing disappears.
+- **Lists:** markets, layers, features, vaults, fee tiers, FAQ entries and footer links.
+- **Hero:** `hero.title` is the headline, split into two lines at its line break. The lead paragraph and both buttons' labels and links are there too. The nav's Launch app button reuses `hero.primary`.
+
+Other section headings are written in each file under `components/perps-landing/sections/`.
+
+Before you ship, check these three:
+
+- **Placeholder links:** search for `#top` in `data.ts`, `sections/vaults.tsx` and `sections/fees.tsx`, and point each one at your app.
+- **Newsletter form:** the form in `sections/footer.tsx` sends nothing until you replace its `onSubmit`.
+- **Nav menus:** if you rename one, rename its key in `menuArt` in `sections/nav.tsx` too, or its drawing disappears.
 
 ## Rebranding
 
@@ -67,11 +67,7 @@ other colour comes from shadcn tokens, so light and dark mode both work.
 
 ## Fonts and motion
 
-The installed `app/perps/page.tsx` loads one font, Fraunces, through
-`next/font` and exposes it as `--font-display` for the serif headlines. Delete
-those lines and the headlines fall back to your site font. Everything else
-inherits your app's `--font-sans` and `--font-mono`. The illustrations are
-isometric SVG drawn from `iso.tsx`, so they follow your theme. Scroll reveals,
-the mobile menu and the ticker all respect `prefers-reduced-motion`; with it
-on, the ticker renders as a static wrapped list and sections only fade in,
-without any movement.
+- **Headlines:** `app/perps/page.tsx` loads one font, Fraunces, through `next/font` and exposes it as `--font-display`. Delete those lines and the headlines use your site font.
+- **Everything else:** inherits your app's `--font-sans` and `--font-mono`.
+- **Illustrations:** isometric SVG, drawn from `iso.tsx`, so they follow your theme.
+- **Reduced motion:** the ticker becomes a static wrapped list, and sections only fade in, without any movement.

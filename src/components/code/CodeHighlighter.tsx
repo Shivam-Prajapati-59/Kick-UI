@@ -128,7 +128,7 @@ export default function CodeHighlighter({
     <div className={cn("group relative my-3", className)}>
       {/* Code container */}
       <div
-        className="border-border scrollbar-hide relative overflow-hidden rounded-lg border bg-slate-50 dark:bg-zinc-900"
+        className="border-border scrollbar-hide dark:bg-background relative overflow-hidden rounded-lg border bg-slate-50"
         style={{
           maxHeight:
             shouldCollapse && !expanded
@@ -153,7 +153,7 @@ export default function CodeHighlighter({
 
         {/* Gradient fade when collapsed */}
         {shouldCollapse && !expanded && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-linear-to-b from-transparent to-slate-50 dark:to-zinc-900" />
+          <div className="dark:to-background pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-linear-to-b from-transparent to-slate-50" />
         )}
 
         {/* Expand/Collapse button */}

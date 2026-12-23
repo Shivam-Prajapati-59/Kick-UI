@@ -1,6 +1,9 @@
-import type { SVGProps } from "react";
+import type { ComponentType, SVGProps } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { componentIndex } from "@/generated/component-index";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
 
 export function V0Logo(props: SVGProps<SVGSVGElement>) {
   return (
@@ -45,10 +48,60 @@ export function buildAiPrompt(slug: string, title: string) {
   ].join("\n");
 }
 
-export function getAiLinks(slug: string, title: string, previewPath?: string) {
-  const registryJsonUrl = `${SITE_CONFIG.url}/r/${slug}.json`;
-  const prompt = buildAiPrompt(slug, title);
+/** Guides have nothing to install, so the prompt points at the steps. */
+export function buildGuidePrompt(slug: string, title: string) {
+  return [
+    `Help me follow the Kick UI "${title}" guide in my project.`,
+    `Guide: ${SITE_CONFIG.url}/docs/${slug}.md`,
+    "Read the guide first, then do the steps that fit my setup.",
+  ].join("\n");
+}
 
+interface AiLink {
+  label: string;
+  href: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  iconClassName: string;
+  hint?: string;
+}
+
+/** Tools that open with a prompt already filled in. */
+export function getPromptLinks(prompt: string): AiLink[] {
+  const text = encodeURIComponent(prompt);
+  return [
+    {
+      label: "ChatGPT",
+      href: `https://chatgpt.com/?hints=search&q=${text}`,
+      icon: ChatGPTLogo,
+      iconClassName: "size-4 text-foreground",
+    },
+    {
+      label: "Claude",
+      href: `https://claude.ai/new?q=${text}`,
+      icon: ClaudeLogo,
+      iconClassName: "size-4 text-[#D97757]",
+    },
+    {
+      label: "Cursor",
+      href: `https://cursor.com/link/prompt?text=${text}`,
+      icon: CursorLogo,
+      iconClassName: "size-4 text-foreground",
+    },
+    {
+      label: "VS Code",
+      href: `vscode://GitHub.Copilot-Chat/chat?prompt=${text}`,
+      icon: VSCodeLogo,
+      iconClassName: "size-4 text-[#007ACC]",
+    },
+  ];
+}
+
+export function getAiLinks(
+  slug: string,
+  title: string,
+  previewPath?: string,
+): AiLink[] {
+  const registryJsonUrl = `${SITE_CONFIG.url}/r/${slug}.json`;
   return [
     {
       label: "v0",
@@ -59,25 +112,60 @@ export function getAiLinks(slug: string, title: string, previewPath?: string) {
         ? `Preview opens at /; go to ${previewPath}`
         : undefined,
     },
-    {
-      label: "ChatGPT",
-      href: `https://chatgpt.com/?hints=search&q=${encodeURIComponent(prompt)}`,
-      icon: ChatGPTLogo,
-      iconClassName: "size-4 text-foreground",
-    },
-    {
-      label: "Claude",
-      href: `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
-      icon: ClaudeLogo,
-      iconClassName: "size-4 text-[#D97757]",
-    },
-    {
-      label: "Cursor",
-      href: `https://cursor.com/link/prompt?text=${encodeURIComponent(prompt)}`,
-      icon: CursorLogo,
-      iconClassName: "size-4 text-foreground",
-    },
+    ...getPromptLinks(buildAiPrompt(slug, title)),
   ];
+}
+
+/** The "Open in" rows, shared by the Copy page menu and the install toolbar. */
+export function AiLinkItems({ links }: { links: AiLink[] }) {
+  return links.map(({ label, href, icon: Icon, iconClassName, hint }) => {
+    // An app link would leave a blank tab behind, and does nothing on a phone.
+    const opensApp = !href.startsWith("https:");
+    return (
+      <DropdownMenuItem
+        key={label}
+        asChild
+        className={cn(
+          "cursor-pointer rounded-[calc(var(--kick-radius)-5px)] py-2",
+          hint && "items-start",
+          opensApp && "pointer-coarse:hidden",
+        )}
+      >
+        <a
+          href={href}
+          {...(!opensApp && { target: "_blank", rel: "noopener noreferrer" })}
+        >
+          <Icon
+            aria-hidden="true"
+            className={cn(iconClassName, hint && "mt-0.5")}
+          />
+          {hint ? (
+            <span className="flex flex-col">
+              <span className="text-sm">{label}</span>
+              <span className="text-muted-foreground text-xs">{hint}</span>
+            </span>
+          ) : (
+            label
+          )}
+          <ArrowUpRight
+            aria-hidden="true"
+            className={cn(
+              "text-muted-foreground ml-auto size-3.5",
+              hint && "mt-0.5",
+            )}
+          />
+        </a>
+      </DropdownMenuItem>
+    );
+  });
+}
+
+export function VSCodeLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z" />
+    </svg>
+  );
 }
 
 export function CursorLogo(props: SVGProps<SVGSVGElement>) {

@@ -1,159 +1,80 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { Space_Grotesk } from "next/font/google";
-import { motion } from "motion/react";
+import { useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-// Below the fold, so it loads on render instead of competing with first paint.
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: "700",
-  preload: false,
-});
-
-interface FooterWordmarkProps {
-  text?: string;
-  className?: string;
-}
+/** "KICKUI" in Space Grotesk Bold, widened 2x, so no font has to load. */
+const LETTERS =
+  "M1 140.2V3.7H52.9V57.9H60L149.3 3.7H215.8L100.9 71L219.7 140.2H151.3L60 84.9H52.9V140.2ZM227.6 140.2V3.7H279.5V140.2ZM416.5 143Q365.3 143 335.4 128.8Q305.5 114.7 305.5 88.4V55.6Q305.5 29.3 335.4 15.1Q365.3 1 416.5 1Q467.2 1 494.9 14.7Q522.7 28.5 522.7 52.5V53.7H471.5V51.7Q471.5 39.6 458 31.8Q444.4 24 416.5 24Q388.9 24 373.2 32.4Q357.4 40.8 357.4 55.2V88.8Q357.4 103 373.2 111.5Q388.9 120 416.5 120Q444.4 120 458 112.1Q471.5 104.2 471.5 92.3V88.8H522.7V91.5Q522.7 115.5 494.9 129.2Q467.2 143 416.5 143ZM545.5 140.2V3.7H597.4V57.9H604.5L693.8 3.7H760.3L645.4 71L764.2 140.2H695.8L604.5 84.9H597.4V140.2ZM878.3 143Q844.5 143 820.3 136.8Q796.1 130.7 783.3 119.3Q770.5 107.9 770.5 92.3V3.7H822.5V93Q822.5 105.5 836.8 112.7Q851.2 120 878.3 120Q905.5 120 919.8 112.7Q934.2 105.5 934.2 93V3.7H986.1V92.3Q986.1 107.9 973.3 119.3Q960.5 130.7 936.4 136.8Q912.2 143 878.3 143ZM1016.8 140.2V3.7H1068.7V140.2Z";
+const WIDTH = 1069.7;
+const HEIGHT = 144;
 
 /**
- * Giant footer wordmark, outline-only style (stroke, no fill) — thin
- * bordered letters that sit quietly against the background, with a
- * brighter gradient stroke revealed under the cursor through a radial
- * mask.
- *
- * Robustness rules learned the hard way — glyphs are never geometrically
- * distorted (no spacingAndGlyphs stretching, no dash-draw tricks), the
- * aspect ratio is explicit, and the base layer needs no mask or hover
- * state to read at full opacity.
- *
- * Gradient/mask ids are unique per instance so repeats never collide.
- * Touch devices simply never trigger the spotlight; the solid outline
- * carries full visibility on its own.
+ * Giant outlined wordmark. A colored copy shows under the cursor through a
+ * round mask, moved without React so the pointer never re-renders anything.
  */
-export default function FooterWordmark({
-  text = "KICKUI",
-  className,
-}: FooterWordmarkProps) {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [cursor, setCursor] = useState({ x: 0, y: 0 });
-  const [hovered, setHovered] = useState(false);
-  const [maskPosition, setMaskPosition] = useState({ cx: "50%", cy: "50%" });
-  const uid = useId().replace(/:/g, "");
-  const gradientId = `kw-gradient-${uid}`;
-  const maskId = `kw-mask-${uid}`;
-  const textMaskId = `kw-textmask-${uid}`;
-
-  useEffect(() => {
-    if (!svgRef.current) return;
-    const rect = svgRef.current.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    setMaskPosition({
-      cx: `${((cursor.x - rect.left) / rect.width) * 100}%`,
-      cy: `${((cursor.y - rect.top) / rect.height) * 100}%`,
-    });
-  }, [cursor]);
+export default function FooterWordmark({ className }: { className?: string }) {
+  const id = useId();
+  const spot = useRef<SVGRadialGradientElement>(null);
 
   return (
     <svg
-      ref={svgRef}
-      viewBox="0 0 1200 200"
-      preserveAspectRatio="xMidYMid meet"
-      xmlns="http://www.w3.org/2000/svg"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onMouseMove={(event) => setCursor({ x: event.clientX, y: event.clientY })}
-      className={cn(
-        "block h-auto w-full cursor-pointer select-none",
-        spaceGrotesk.className,
-        className,
-      )}
-      style={{ aspectRatio: "1200 / 200" }}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      fill="none"
+      strokeWidth="1.25"
       aria-hidden="true"
-      focusable="false"
+      onPointerMove={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        const scale = WIDTH / box.width;
+        spot.current?.setAttribute(
+          "cx",
+          String((event.clientX - box.left) * scale),
+        );
+        spot.current?.setAttribute(
+          "cy",
+          String((event.clientY - box.top) * scale),
+        );
+      }}
+      className={cn("group block h-auto w-full overflow-visible", className)}
     >
       <defs>
         <linearGradient
-          id={gradientId}
+          id={`${id}color`}
           gradientUnits="userSpaceOnUse"
-          x1="0"
-          y1="0"
-          x2="1200"
-          y2="0"
+          x2={WIDTH}
         >
-          {hovered && (
-            <>
-              <stop offset="0%" stopColor="#8b5cf6" />
-              <stop offset="50%" stopColor="#d946ef" />
-              <stop offset="100%" stopColor="#06b6d4" />
-            </>
-          )}
+          <stop stopColor="#8b5cf6" />
+          <stop offset="50%" stopColor="#d946ef" />
+          <stop offset="100%" stopColor="#06b6d4" />
         </linearGradient>
-
-        <motion.radialGradient
-          id={maskId}
+        <radialGradient
+          ref={spot}
+          id={`${id}spot`}
           gradientUnits="userSpaceOnUse"
-          r="22%"
-          initial={{ cx: "50%", cy: "50%" }}
-          animate={maskPosition}
-          transition={{ duration: 0.12, ease: "easeOut" }}
+          cx={WIDTH / 2}
+          cy={HEIGHT / 2}
+          r="170"
         >
-          <stop offset="0%" stopColor="white" />
+          <stop stopColor="white" />
           <stop offset="100%" stopColor="black" />
-        </motion.radialGradient>
-        <mask id={textMaskId}>
-          <rect
-            x="0"
-            y="0"
-            width="1200"
-            height="200"
-            fill={`url(#${maskId})`}
-          />
+        </radialGradient>
+        <mask id={`${id}mask`} maskUnits="userSpaceOnUse">
+          <rect width={WIDTH} height={HEIGHT} fill={`url(#${id}spot)`} />
         </mask>
       </defs>
-
-      {/* Outline base — stroke only, no fill */}
-      <motion.text
-        x="600"
-        y="160"
-        textAnchor="middle"
-        textLength="1100"
-        lengthAdjust="spacingAndGlyphs"
-        fill="none"
+      <path
+        d={LETTERS}
         stroke="currentColor"
-        strokeWidth="1.5"
         strokeOpacity="0.6"
-        fontSize="195"
-        fontWeight="700"
-        letterSpacing="-0.04em"
-        className="text-foreground font-bold tracking-tighter"
-        initial={{ opacity: 0, y: 26 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: "easeOut" }}
-      >
-        {text}
-      </motion.text>
-
-      {/* Cursor spotlight — bright gradient outline revealed through the mask */}
-      <text
-        x="600"
-        y="160"
-        textAnchor="middle"
-        textLength="1100"
-        lengthAdjust="spacingAndGlyphs"
-        fill="none"
-        stroke={`url(#${gradientId})`}
-        strokeWidth="1.5"
-        mask={`url(#${textMaskId})`}
-        fontSize="195"
-        fontWeight="700"
-        letterSpacing="-0.04em"
-        className="font-bold tracking-tighter"
-        style={{ opacity: hovered ? 1 : 0 }}
-      >
-        {text}
-      </text>
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        d={LETTERS}
+        stroke={`url(#${id}color)`}
+        mask={`url(#${id}mask)`}
+        vectorEffect="non-scaling-stroke"
+        className="opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100"
+      />
     </svg>
   );
 }

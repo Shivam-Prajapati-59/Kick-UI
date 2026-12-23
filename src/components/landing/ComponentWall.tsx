@@ -14,7 +14,10 @@ export default function ComponentWall() {
       <h2 className="from-foreground/25 via-foreground to-foreground/25 mx-auto w-fit bg-linear-to-r bg-clip-text px-5 pb-[0.15em] text-center text-[min(8.6vw,9svh)] leading-none font-medium tracking-tighter text-transparent lg:text-[min(5.375rem,9svh)]">
         Featured components
       </h2>
-      <ComponentWallStage titles={TITLES} />
+      {/* As wide as the footer below it. */}
+      <div className="lg:container lg:mx-auto lg:px-4">
+        <ComponentWallStage titles={TITLES} />
+      </div>
       <div className="flex justify-center px-5">
         <KickButton asChild size="lg">
           <Link href="/components">

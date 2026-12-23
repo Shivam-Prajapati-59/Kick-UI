@@ -121,10 +121,30 @@ props:
     description: Classes for the wallet panel.
 ---
 
-The item installs the wallet files into `components/ui`: import `EmbeddedWallet` from `embedded-wallet` or `EmbeddedWalletModal` from `embedded-wallet-modal`; the other `embedded-wallet-*` files are internal parts. It also installs Pixel Button. `EmbeddedWalletModal` opens the wallet as a bottom sheet on phones and a dialog from 640px up. `EmbeddedWallet` is the bare panel, for a page or a popover of your own; pass `onClose` to show its close button.
+The wallet only renders what you pass it, so it works with any embedded wallet provider. Balances, the fee and sending all come from your props and handlers.
 
-The wallet only renders what you pass it, so it works with any embedded wallet provider. Balances, the fee and sending all come from your props and handlers. Actions without a handler are hidden, and Send and Swap stay disabled while every balance is zero. Without a `feeSponsor`, Max keeps 0.001 SOL or 0.0001 of an EVM chain's coin back to pay the fee.
+## What gets installed
 
-Escape steps back one screen, and on the home screen it closes the modal. Focus moves into each screen as it opens, and back to the action you came from when you return home. The balance rolls to its new value after a send, and screen readers hear when an address is copied. With reduced motion, slides become fades and the balance updates in place.
+The wallet files go into `components/ui`, along with Pixel Button. Import one of these two; the other `embedded-wallet-*` files are internal parts.
 
-Colours come from your theme tokens, and the main buttons use Pixel Button with `--primary`, so they follow your brand. Logos are plain `<img>` elements, so any host works without `images.remotePatterns`. QR codes are drawn locally with the `qrcode` package.
+- `EmbeddedWalletModal`: imported from `embedded-wallet-modal`. It opens as a bottom sheet on phones and a dialog from 640px up.
+- `EmbeddedWallet`: imported from `embedded-wallet`. It is the bare panel, for a page or a popover of your own. Pass `onClose` to show its close button.
+
+## Actions and fees
+
+- Actions without a handler are hidden.
+- Send and Swap stay disabled while every balance is zero.
+- Without a `feeSponsor`, Max keeps back 0.001 SOL, or 0.0001 of an EVM chain's coin, to pay the fee.
+
+## Keyboard and accessibility
+
+- Escape steps back one screen. On the home screen it closes the modal.
+- Focus moves into each screen as it opens, and back to the action you came from when you return home.
+- Screen readers hear when an address is copied.
+- With reduced motion, slides become fades and the balance updates in place instead of rolling.
+
+## Styling
+
+- **Colors:** come from your theme tokens, and the main buttons use Pixel Button with `--primary`, so they follow your brand.
+- **Logos:** plain `<img>` elements, so any host works without `images.remotePatterns`.
+- **QR codes:** drawn locally with the `qrcode` package.

@@ -58,14 +58,47 @@ props:
     description: Additional classes for the section root.
 ---
 
-The `VaultFeature` shape: `name` (card title), `tagline` (one-line summary under the title), `category` (used for the filter chips), `illustration` (one of the built-in `VaultArtKind` values), and the optional `chain` (chain badge), `since` (shown as "Since <year>" in the open panel), `metric` (`{ value, label }`), and `description` (detail panel body).
+A draggable carousel of feature cards with isometric illustrations. Opening a card shows its details.
 
-Built-in illustration kinds and their accent art: `shield-lock` (shield), `fingerprint` (phone), `face-id` (ID card), `multisig` (multisig), `vault` (safe), `key` (padlock), `radar` (radar), `robot` (robot). Each kind maps to a distinct isometric illustration.
+It installs as several `vault-*.tsx` files in `components/ui`. They must stay together, so do not delete or rename them.
 
-Theming uses the `dark` class: the surface, ink, muted text and hairlines switch between light cream and dark slate palettes automatically.
+## Item fields
 
-Accessibility: the carousel is a region with keyboard support (arrow keys move between cards, Escape collapses an open panel), and every control carries an aria label. The open panel announces its content.
+Each `VaultFeature` needs four fields:
 
-Motion: with reduced motion enabled, cards and illustrations render fully static with no idle animation. Idle animation also pauses while the carousel is off-screen. Opening and closing a card become instant.
+- `name`: the card title.
+- `tagline`: a one-line summary under the title.
+- `category`: used for the filter chips.
+- `illustration`: one of the built-in kinds listed below.
 
-Install note: the component is installed as several `vault-*.tsx` files into `components/ui` that must stay together. Don't delete or rename individual files.
+The rest are optional:
+
+- `chain`: a chain badge.
+- `since`: shown as "Since …" in the open panel.
+- `metric`: `{ value, label }`.
+- `description`: the text of the detail panel.
+
+## Illustrations
+
+Each `VaultArtKind` has its own isometric drawing:
+
+- `shield-lock`: a shield.
+- `fingerprint`: a phone.
+- `face-id`: an ID card.
+- `multisig`: a multisig.
+- `vault`: a safe.
+- `key`: a padlock.
+- `radar`: a radar.
+- `robot`: a robot.
+
+## Theme
+
+Colors follow the `dark` class. The surface, ink, muted text and hairlines switch between a light cream and a dark slate palette on their own.
+
+## Accessibility
+
+- **Keyboard:** arrow keys move between cards, and Escape closes an open panel.
+- **Screen readers:** the carousel is a region, every control has a label, and the open panel announces its content.
+- **Reduced motion:** cards and illustrations are fully static, and opening or closing a card is instant.
+
+Idle animation also pauses while the carousel is off-screen.

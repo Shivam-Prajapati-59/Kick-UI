@@ -255,18 +255,21 @@ props:
     description: Called with the next indicators on toggle.
 ---
 
-The optional chart toolbar (behind `showChartToolbar`) adds a compact row of
-pro charting controls inside the chart card: chart type switching (candles,
-hollow candles, OHLC bars, line, area, Heikin Ashi), multi-select indicators
-(MA, EMA, Bollinger Bands, VWAP on the main pane; RSI and MACD in sub-panes),
-log scale, auto-fit, PNG screenshot, and fullscreen. All of it is opt-in; pass
-`showChartToolbar` to enable it and drive the chart type or indicator selection
-through the controlled props.
+A candlestick chart built on lightweight-charts. You pass in the candles, and it draws price, volume, timeframe tabs and crosshair values, with optional drawing tools.
+
+## Chart toolbar
+
+Pass `showChartToolbar` to add a compact row of controls inside the chart card:
+
+- **Chart types:** candles, hollow candles, OHLC bars, line, area and Heikin Ashi.
+- **Indicators on the main pane:** MA, EMA, Bollinger Bands and VWAP.
+- **Indicators in their own panes:** RSI and MACD.
+- **View:** log scale, auto-fit, PNG screenshot and fullscreen.
+
+You can also drive the chart type and the selected indicators through the controlled props.
 
 ## States
 
-Set `status="loading"` until the first history arrives: the plot and the header
-figures become skeletons that take the same space as the real chart, so nothing
-shifts when candles land. Set `status="failed"` when the feed cannot be read; a
-Retry button shows only if you pass `onRetry`. There is no empty status: a ready
-chart with empty `candles` shows "No data yet" instead of an empty plot.
+- `status="loading"`: use it until the first history arrives. Skeletons take the same space as the real chart, so nothing shifts when candles land.
+- `status="failed"`: use it when the feed cannot be read. A Retry button shows only if you pass `onRetry`.
+- **Empty:** there is no status for this. A ready chart with empty `candles` shows "No data yet".

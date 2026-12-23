@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/components",
     "/templates",
+    "/changelog",
     "/llms.txt",
     "/llms-full.txt",
   ].map((route) => ({

@@ -1,16 +1,22 @@
 import type { ReactNode } from "react";
-import {
-  terminalTokens,
-  tokenizeText,
-  tsxTokens,
-  type CodeToken,
-} from "@/lib/code-tokens";
+// The index file also loads the browser-only highlighters, so import directly.
+import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
+import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
+import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism-light";
+import { codeTheme } from "@/lib/code-theme";
+import { cn } from "@/lib/utils";
 import { DocsCodeFrame } from "./DocsCodeFrame";
 import { parseGuideInline } from "./inline-markup";
 
 const MAX_LINES = 25;
 
-type Block =
+SyntaxHighlighter.registerLanguage("bash", bash);
+SyntaxHighlighter.registerLanguage("tsx", tsx);
+
+/** DocsCodeFrame already renders the <pre>. */
+const Bare = ({ children }: { children?: ReactNode }) => children;
+
+export type Block =
   | { kind: "heading" | "paragraph"; text: string }
   | { kind: "list"; items: string[] }
   | { kind: "code"; language: string; text: string };
@@ -19,7 +25,7 @@ type Block =
  * shortcut: covers only the Markdown our docs use (headings, paragraphs, flat
  * lists, fences); switch to a Markdown library if they need tables or nesting.
  */
-function parseBlocks(markdown: string): Block[] {
+export function parseBlocks(markdown: string): Block[] {
   const blocks: Block[] = [];
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   let open: Block | null = null;
@@ -58,53 +64,95 @@ function parseBlocks(markdown: string): Block[] {
 }
 
 /** Highlighted on the server, so the code is in the HTML and costs no JS. */
-function DocsCode({ code, tokens }: { code: string; tokens: CodeToken[] }) {
+function DocsCode({ code, language }: { code: string; language: string }) {
   return (
     <DocsCodeFrame collapsible={code.split("\n").length > MAX_LINES}>
-      <code>{tokenizeText(code, tokens, "code")}</code>
+      <SyntaxHighlighter language={language} style={codeTheme} PreTag={Bare}>
+        {code}
+      </SyntaxHighlighter>
     </DocsCodeFrame>
   );
 }
 
-function DocsHeading({ children }: { children: string }) {
+export const headingId = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/[^a-z0-9]+/g, "-");
+
+export function DocsHeading({ children }: { children: string }) {
   return (
     <h2
-      id={children
-        .toLowerCase()
-        .replace(/'/g, "")
-        .replace(/[^a-z0-9]+/g, "-")}
-      className="scroll-mt-24 pt-4 text-2xl font-semibold tracking-tight first:pt-0"
+      id={headingId(children)}
+      className="scroll-mt-24 text-2xl font-semibold tracking-tight"
     >
       {children}
     </h2>
   );
 }
 
-function DocsBlock({ block }: { block: Block }): ReactNode {
+/** Splits a list item that opens with `**Label:**` or `` `name`: ``. */
+export function labelOf(item: string) {
+  const match =
+    /^(?:\*\*([^*]+):\*\*|(`[^`]+`(?:(?:,| and| or) `[^`]+`)*):) /.exec(item);
+  if (!match) return undefined;
+  const text = item.slice(match[0].length);
+  return {
+    label: match[1] ?? match[2].replaceAll("`", ""),
+    isCode: !match[1],
+    text: text[0].toUpperCase() + text.slice(1),
+  };
+}
+
+function DocsList({ items }: { items: string[] }) {
+  const rows = items.map(labelOf);
+  if (rows.some((row) => !row)) {
+    return (
+      <ul className="text-muted-foreground marker:text-muted-foreground/60 max-w-3xl list-disc space-y-2 pl-5 leading-7 text-pretty wrap-anywhere">
+        {items.map((item, index) => (
+          <li key={index}>{parseGuideInline(item)}</li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <dl className="divide-y">
+      {rows.map((row) => (
+        <div
+          key={row!.label}
+          className="grid gap-x-8 gap-y-1 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[13rem_minmax(0,1fr)]"
+        >
+          <dt
+            className={cn(
+              "text-foreground leading-7 wrap-anywhere",
+              row!.isCode ? "font-mono text-sm leading-7" : "font-medium",
+            )}
+          >
+            {row!.label}
+          </dt>
+          <dd className="text-muted-foreground leading-7 text-pretty wrap-anywhere">
+            {parseGuideInline(row!.text)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function DocsBlock({ block }: { block: Block }): ReactNode {
   switch (block.kind) {
     case "heading":
-      return <DocsHeading>{block.text}</DocsHeading>;
+      return null; // ComponentNotes turns headings into topics.
     case "paragraph":
       return (
-        <p className="text-muted-foreground max-w-3xl leading-7 wrap-anywhere">
+        <p className="text-muted-foreground max-w-3xl leading-7 text-pretty wrap-anywhere">
           {parseGuideInline(block.text)}
         </p>
       );
     case "list":
-      return (
-        <ul className="text-muted-foreground max-w-3xl list-disc space-y-2 pl-5 leading-7 wrap-anywhere">
-          {block.items.map((item, index) => (
-            <li key={index}>{parseGuideInline(item)}</li>
-          ))}
-        </ul>
-      );
+      return <DocsList items={block.items} />;
     case "code":
-      return (
-        <DocsCode
-          code={block.text}
-          tokens={block.language === "bash" ? terminalTokens : tsxTokens}
-        />
-      );
+      return <DocsCode code={block.text} language={block.language || "text"} />;
   }
 }
 
@@ -114,21 +162,7 @@ export function ComponentUsage({ usage }: { usage?: string }) {
   return (
     <section className="space-y-4">
       <DocsHeading>Usage</DocsHeading>
-      <DocsCode code={usage.trim()} tokens={tsxTokens} />
-    </section>
-  );
-}
-
-/** The doc's MDX body, which the `.md` pages for AI agents also serve. */
-export function ComponentNotes({ body }: { body: string }) {
-  const blocks = parseBlocks(body);
-  if (blocks.length === 0) return null;
-  return (
-    <section className="space-y-4">
-      {blocks[0].kind !== "heading" && <DocsHeading>How it works</DocsHeading>}
-      {blocks.map((block, index) => (
-        <DocsBlock key={index} block={block} />
-      ))}
+      <DocsCode code={usage.trim()} language="tsx" />
     </section>
   );
 }

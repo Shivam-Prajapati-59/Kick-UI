@@ -35,7 +35,10 @@ MagDock grows and lifts the icons near the pointer, like the macOS dock, and sho
 
 ## Items
 
-Each entry in `items` has an `id`, `icon`, `name` and `onClick`. `icon` takes a component, such as `Home` from lucide-react, not an element like `<Home />`, and fills half of its tile. `name` is used for the tooltip and as the button's accessible label, so keep it short and specific. Every item is a button, so to navigate, call your router inside `onClick`.
+- `id`: a unique key.
+- `icon`: a component, such as `Home` from lucide-react, not an element like `<Home />`. It fills half of its tile.
+- `name`: the tooltip and the button's accessible label, so keep it short and specific.
+- `onClick`: runs when the icon is pressed. Every item is a button, so call your router here to navigate.
 
 ## Motion
 

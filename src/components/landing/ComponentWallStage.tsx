@@ -15,9 +15,9 @@ import { previewVideos } from "@/generated/preview-videos";
 import { cn } from "@/lib/utils";
 import { wallVideos } from "./wall-videos";
 
-const COLUMNS = 32;
+const COLUMNS = 36;
 const ROWS = 6;
-const LOOP_MS = 96_000;
+const LOOP_MS = 108_000;
 /** The wall opens with Folder Card in the middle. */
 const FIRST_COLUMN = 31;
 
@@ -61,15 +61,18 @@ const BOXES: [string, number, number, number, number][] = [
   ["vault-carousel", 28, 4, 4, 2],
   ["folder-card", 30, 0, 2, 3],
   ["stardust-button", 30, 3, 2, 1],
+  ["curved-gallery", 32, 0, 4, 3],
+  ["transaction-toast", 32, 3, 4, 3],
 ];
 
 const angleOf = (column: number) => (column / COLUMNS) * 360;
 
-/** Sizes are shares of the ring's radius, so the wall scales as one. */
-const size = (share: number) =>
-  `calc(var(--radius-wall) * ${share.toFixed(4)})`;
+/** Sizes are shares of `--wall-unit`, so the wall scales as one. */
+const size = (share: number) => `calc(var(--wall-unit) * ${share.toFixed(4)})`;
 const GAP = 0.015;
 const ROW = 0.156;
+/** The ring's radius: more columns make it wider, not its boxes. */
+const RADIUS = COLUMNS / 32;
 
 /** A flat box whose left and right edges both touch the ring. */
 function boxStyle(
@@ -79,13 +82,13 @@ function boxStyle(
   rows: number,
 ): CSSProperties {
   const half = (columns / COLUMNS) * Math.PI;
-  const width = size(2 * Math.sin(half) - GAP);
+  const width = size(2 * RADIUS * Math.sin(half) - GAP);
   return {
     top: size(row * ROW),
     left: `calc(${width} / -2)`,
     width,
     height: size(rows * ROW - GAP),
-    transform: `rotateY(${angleOf(column + columns / 2)}deg) translateZ(${size(Math.cos(half))})`,
+    transform: `rotateY(${angleOf(column + columns / 2)}deg) translateZ(${size(RADIUS * Math.cos(half))})`,
   };
 }
 
@@ -198,14 +201,14 @@ export default function ComponentWallStage({
       }}
       onPointerLeave={() => setHovered(false)}
       onBlur={() => setFocused(false)}
-      // Boxes melt away before they turn side-on. The radius follows the screen's
+      // Boxes melt away before they turn side-on. The size follows the screen's
       // height, so the title, the wall and the button fit in one view.
-      className="group/wall relative mx-auto my-3 w-[min(100%,calc(var(--radius-wall)*1.42))] overflow-x-clip mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.18)_6%,rgb(0_0_0/0.6)_14%,rgb(0_0_0/0.88)_20%,rgb(0_0_0/0.97)_25%,black_31%,black_69%,rgb(0_0_0/0.97)_75%,rgb(0_0_0/0.88)_80%,rgb(0_0_0/0.6)_86%,rgb(0_0_0/0.18)_94%,transparent)] py-6 [--radius-wall-max:440px] [--radius-wall:clamp(320px,(100svh-18rem)*1.07,var(--radius-wall-max))] md:[--radius-wall-max:620px] lg:[--radius-wall-max:800px] 2xl:[--radius-wall-max:1200px]"
+      className="group/wall relative mx-auto my-3 w-[min(100%,calc(var(--wall-unit)*1.9))] overflow-x-clip mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.18)_6%,rgb(0_0_0/0.6)_14%,rgb(0_0_0/0.88)_20%,rgb(0_0_0/0.97)_25%,black_31%,black_69%,rgb(0_0_0/0.97)_75%,rgb(0_0_0/0.88)_80%,rgb(0_0_0/0.6)_86%,rgb(0_0_0/0.18)_94%,transparent)] py-6 [--wall-unit-max:440px] [--wall-unit:clamp(320px,(100svh-18rem)*1.07,var(--wall-unit-max))] md:[--wall-unit-max:620px] lg:[--wall-unit-max:800px] 2xl:[--wall-unit-max:1200px]"
     >
-      <div style={{ height: size(ROWS * ROW - GAP), perspective: size(2.25) }}>
+      <div style={{ height: size(ROWS * ROW - GAP), perspective: size(5.5) }}>
         <div
           className="h-full transform-3d"
-          style={{ transform: `translateZ(${size(-1)})` }}
+          style={{ transform: `translateZ(${size(-RADIUS)})` }}
         >
           <div
             ref={ringRef}
@@ -230,7 +233,7 @@ export default function ComponentWallStage({
                     turn.current!.currentTime =
                       ((column + columns / 2) / COLUMNS) * LOOP_MS;
                   }}
-                  className="group absolute rounded-[calc(var(--radius-wall)*0.022)] outline-none backface-hidden"
+                  className="group absolute rounded-[calc(var(--wall-unit)*0.022)] outline-none backface-hidden"
                   style={boxStyle(column, row, columns, rows)}
                 >
                   <div className="bg-background group-focus-visible:outline-ring absolute inset-0 overflow-hidden rounded-[inherit] transition-[scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 motion-safe:group-hover:scale-[1.03] motion-safe:group-active:scale-100 motion-safe:group-active:duration-100">
@@ -249,12 +252,12 @@ export default function ComponentWallStage({
                     {/* Spotlight: hovering one box dims all the others. */}
                     <span className="bg-background pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 [@media(hover:hover)]:group-has-[[data-tile]:hover]/wall:group-[:not(:hover)]:opacity-55" />
                     <span
-                      className="bg-background text-foreground pointer-events-none absolute inset-x-0 mx-auto flex w-fit items-center gap-0.5 rounded-full py-0.5 pr-1.5 pl-2.5 text-[clamp(12px,calc(var(--radius-wall)*0.02),14px)] leading-[1.4] font-medium whitespace-nowrap opacity-0 shadow-sm inset-ring inset-ring-black/10 transition-[opacity,translate,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-hover:duration-200 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-focus-visible:duration-0 motion-safe:translate-y-2 motion-safe:scale-95 dark:inset-ring-white/15"
+                      className="bg-background text-foreground pointer-events-none absolute inset-x-0 mx-auto flex w-fit items-center gap-0.5 rounded-full py-0.5 pr-1.5 pl-2.5 text-[clamp(12px,calc(var(--wall-unit)*0.02),14px)] leading-[1.4] font-medium whitespace-nowrap opacity-0 shadow-sm inset-ring inset-ring-black/10 transition-[opacity,translate,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-hover:duration-200 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-focus-visible:duration-0 motion-safe:translate-y-2 motion-safe:scale-95 dark:inset-ring-white/15"
                       // One-row boxes have less room under the component.
                       style={{
                         bottom:
                           rows === 1
-                            ? "calc(var(--radius-wall) * 0.025 - 7px)"
+                            ? "calc(var(--wall-unit) * 0.025 - 7px)"
                             : size(0.034),
                       }}
                     >

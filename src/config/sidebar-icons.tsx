@@ -1,29 +1,19 @@
 import {
-  Bot,
-  Download,
-  GalleryHorizontal,
-  Layers,
-  LayoutDashboard,
-  LayoutTemplate,
-  ListTree,
-  MousePointerClick,
-  Sparkles,
-  Type,
-  Wallet,
-} from "lucide-react";
+  AgentIcon,
+  ButtonIcon,
+  CardsIcon,
+  CarouselIcon,
+  EffectsIcon,
+  InstallIcon,
+  LayoutIcon,
+  MenuIcon,
+  SectionIcon,
+  TypeIcon,
+  WalletIcon,
+  type KickIcon,
+} from "@/components/svgs/icons/KickIcons";
 import XIcon from "@/components/svgs/brand/XIcon";
 import type { ComponentCategory } from "@/lib/component-categories";
-import type { ComponentType } from "react";
-
-/**
- * Any component that accepts `className` and renders an icon.
- *
- * Deliberately not `LucideIcon`: lucide exports `ForwardRefExoticComponent`,
- * which a plain function component does not structurally satisfy. Both the
- * lucide icons and the hand-rolled `XIcon` brand component fit this type,
- * which is what lets one map hold either source.
- */
-type SidebarIcon = ComponentType<{ className?: string }>;
 
 /**
  * Icons for the sidebar section headings.
@@ -44,27 +34,24 @@ type SidebarIcon = ComponentType<{ className?: string }>;
  */
 
 /** Per-category icon. Total by design: every category must have one. */
-export const categoryIcons: Record<ComponentCategory, SidebarIcon> = {
-  "web3-widgets": Wallet,
-  carousels: GalleryHorizontal,
-  cards: Layers,
-  buttons: MousePointerClick,
-  "text-animations": Type,
-  "backgrounds-effects": Sparkles,
-  "navigation-lists": ListTree,
-  sections: LayoutTemplate,
-  templates: LayoutDashboard,
+export const categoryIcons: Record<ComponentCategory, KickIcon> = {
+  "web3-widgets": WalletIcon,
+  carousels: CarouselIcon,
+  cards: CardsIcon,
+  buttons: ButtonIcon,
+  "text-animations": TypeIcon,
+  "backgrounds-effects": EffectsIcon,
+  "navigation-lists": MenuIcon,
+  sections: SectionIcon,
+  templates: LayoutIcon,
 };
 
 /**
  * Per-static-section icon, keyed by `SidebarStaticSection.title`.
- *
- * Mixed sources on purpose: "Follow for Updates" uses the project's own
- * `XIcon` brand component (lucide's `Twitter` is the retired bird glyph),
- * while the guide sections stay on lucide like every other heading.
+ * "Follow for Updates" uses the `XIcon` brand mark; the rest are KickIcons.
  */
-export const staticSectionIcons: Partial<Record<string, SidebarIcon>> = {
+export const staticSectionIcons: Partial<Record<string, KickIcon>> = {
   "Follow for Updates": XIcon,
-  Installation: Download,
-  "AI & Agents": Bot,
+  Installation: InstallIcon,
+  "AI & Agents": AgentIcon,
 };

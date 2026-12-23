@@ -174,6 +174,20 @@ export const wallVideos: Record<string, PreviewVideo> = {
       mp4: "text-focus-dark.05e11dad.mp4",
     },
   },
+  "transaction-toast": {
+    width: 1000,
+    height: 604,
+    light: {
+      poster: "transaction-toast-light.a26fba22.webp",
+      webm: "transaction-toast-light.1805c221.webm",
+      mp4: "transaction-toast-light.32a913ac.mp4",
+    },
+    dark: {
+      poster: "transaction-toast-dark.cfd829f2.webp",
+      webm: "transaction-toast-dark.77cf6632.webm",
+      mp4: "transaction-toast-dark.cd1eebd7.mp4",
+    },
+  },
   "venue-selector": {
     width: 600,
     height: 476,

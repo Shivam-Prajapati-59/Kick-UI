@@ -18,7 +18,7 @@ const previewHeights: Record<
   "perspective-grid": { desktop: 780, tablet: 780, mobile: 760 },
   "trading-chart": { desktop: 600, tablet: 650, mobile: 680 },
   "order-book": { desktop: 580, tablet: 580, mobile: 580 },
-  "deposit-modal": { desktop: 448, tablet: 448, mobile: 520 },
+  "deposit-modal": { desktop: 500, tablet: 500, mobile: 520 },
   "embedded-wallet": { desktop: 720, tablet: 720, mobile: 760 },
   "wallet-card": { desktop: 600, tablet: 600, mobile: 580 },
   "glyph-card": { desktop: 420, tablet: 420, mobile: 420 },

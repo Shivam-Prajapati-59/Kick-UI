@@ -59,12 +59,16 @@ props:
     description: Additional classes for the card.
 ---
 
-The card reads `--primary`, `--background`, `--card`, `--success` and `--destructive`, so it follows your theme in light and dark mode.
+A card with a wallet's balance, its change and a small chart. A light follows the pointer around its border.
 
-The logo uses `next/image`. Local paths work as they are, and a remote URL needs its host added to `images.remotePatterns` in `next.config.ts`.
+- **Theme:** the card reads `--primary`, `--background`, `--card`, `--success` and `--destructive`, so it follows light and dark mode.
+- **Logo:** uses `next/image`. A remote URL needs its host added to `images.remotePatterns` in `next.config.ts`; local paths work as they are.
+- **Motion:** the border light stays off for touch. With reduced motion, the chart appears already drawn and the light becomes a plain ring.
 
-The border light only follows fine pointers and stays off for touch. With reduced motion enabled, the chart appears already drawn and the hover light becomes a plain ring. The copy button needs a secure context (HTTPS or localhost) to reach the clipboard.
+The copy button needs a secure context (HTTPS or localhost) to reach the clipboard.
 
 ## States
 
-Set `status="loading"` while balance data is loading: the balance, change and chart keep their layout but render as pulsing placeholders, and the card exposes `aria-busy`. Set `status="failed"` to show a "Couldn't load balance." message with a Retry button only when `onRetry` is passed. Set `status="disconnected"` to hide the address and balance values and show a Connect wallet action that calls `onConnect`.
+- `status="loading"`: use it while balance data is loading. The balance, change and chart keep their layout and show as pulsing placeholders, and the card exposes `aria-busy`.
+- `status="failed"`: shows "Couldn't load balance.", with a Retry button only if you pass `onRetry`.
+- `status="disconnected"`: hides the address and balance values and shows a Connect wallet action that calls `onConnect`.

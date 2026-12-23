@@ -59,12 +59,16 @@ props:
     description: Additional classes for the card.
 ---
 
-The background is a plain 2D canvas, so it needs no WebGL. It redraws at 12 frames a second for a stepped retro look, pauses while the card is off-screen, and shows a single still frame when reduced motion is enabled.
+A wallet balance card on a moving field of glyphs, tinted to match a chain.
 
-The card is always light, so it reads the same on light and dark pages. Pick `color` to match the chain; the card tint is mixed from it automatically.
+- **Background:** a plain 2D canvas, so it needs no WebGL. It redraws at 12 frames a second for a stepped retro look, pauses off-screen and stays still with reduced motion.
+- **Color:** pick `color` to match the chain, and the card's tint is mixed from it. The card is always light, so it reads the same on light and dark pages.
+- **Logos:** use `next/image`. A remote URL needs its host added to `images.remotePatterns` in `next.config.ts`; local paths work as they are.
 
-Logos use `next/image`. Local paths work as they are, and a remote URL needs its host added to `images.remotePatterns` in `next.config.ts`. The copy button needs a secure context (HTTPS or localhost) to reach the clipboard.
+The copy button needs a secure context (HTTPS or localhost) to reach the clipboard.
 
 ## States
 
-Set `status="loading"` while balance data is loading: the balance and token row keep their layout but render as pulsing placeholders, the glyph field stays still, and the card exposes `aria-busy`. Set `status="failed"` to show a "Couldn't load balance." message with a Retry button only when `onRetry` is passed. Set `status="disconnected"` to hide the address and balance values and show a Connect wallet action that calls `onConnect`.
+- `status="loading"`: use it while balance data is loading. The balance and token row keep their layout and show as pulsing placeholders, the glyph field stays still and the card exposes `aria-busy`.
+- `status="failed"`: shows "Couldn't load balance.", with a Retry button only if you pass `onRetry`.
+- `status="disconnected"`: hides the address and balance values and shows a Connect wallet action that calls `onConnect`.

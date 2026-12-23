@@ -37,10 +37,36 @@ props:
     description: Additional classes for the tablist root.
 ---
 
-The `HolderTestimonial` shape: `name` (ENS or display name), `address` (full wallet address, shown truncated and copied on click), `quote` (testimonial body), and the optional `role`, `avatar` (image URL; the holder's initials are used when missing or it fails to load), `chain` (network name), `holding` (`{ amount, symbol }` holder chip), `verified` (shows a verified badge), `since` (shown as "Since <value>"), and `bg` / `text` (hex overrides for the tab colors). By default the colors come from `chain`: a muted take on each network's brand hue (Ethereum, Base, Arc, Bitcoin, Solana; `eth`, `btc` and `sol` work as aliases) with text that keeps 7:1 contrast or better, and a neutral sand for unknown chains. The map is exported as `chainPalettes`.
+A row of tabs, one per holder. The open tab shows the quote and the others stay collapsed. Below 560px it switches to a vertical layout. The component is a single `holder-testimonials.tsx` file.
 
-Accessibility: the component is a `tablist` with `tab` elements; arrow keys move between tabs (Up/Down in vertical mode), Enter/Space selects, and only the active tab is in the tab order. The address copy button is a real button with keyboard support and announces "Copied" through an aria-live region. The copy button stops propagation so it does not re-select its tab.
+## Testimonial fields
 
-Motion: hover grows collapsed tabs from 354px to 366px in horizontal mode. With reduced motion enabled all transitions become instant. The component switches between horizontal and vertical layouts below 560px automatically.
+Each `HolderTestimonial` needs three fields:
 
-Install note: the component is a single `holder-testimonials.tsx` file.
+- `name`: an ENS or display name.
+- `address`: the full wallet address, shown shortened and copied on click.
+- `quote`: the testimonial text.
+
+The rest are optional:
+
+- `role`: the holder's role.
+- `avatar`: an image URL. The holder's initials show when it is missing or fails to load.
+- `chain`: the network name, which also sets the tab's colors.
+- `holding`: `{ amount, symbol }` for the holder chip.
+- `verified`: shows a verified badge.
+- `since`: shown as "Since …".
+- `bg` and `text`: hex values that override the tab's colors.
+
+## Colors
+
+By default the colors come from `chain`: a muted take on the brand color of Ethereum, Base, Arc, Bitcoin or Solana. `eth`, `btc` and `sol` work as aliases, and unknown chains get a neutral sand. Text keeps a contrast of 7:1 or better. The map is exported as `chainPalettes`.
+
+## Accessibility
+
+- The component is a `tablist`. Arrow keys move between tabs (Up and Down when vertical), and Enter or Space selects one.
+- Only the active tab is in the tab order.
+- The copy button works from the keyboard, announces "Copied" and does not re-select its tab.
+
+## Motion
+
+On hover, a collapsed tab grows from 354px to 366px in the horizontal layout. With reduced motion enabled, all transitions become instant.

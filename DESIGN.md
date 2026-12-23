@@ -95,10 +95,11 @@ light edge and deeper inset shadow.
   the card to `bg-muted/50` over 200ms; press scales it to 0.99 over 120ms. No
   zoom: the video playing is the hover feedback, and videos have no fade or blur.
 - **Homepage component wall** (`ComponentWall`, `ComponentWallStage`): `BOXES`
-  tiles a 32-column, 6-row ring with no gaps, so moving a box means moving its
-  neighbours. The ring's radius follows the screen height, so
-  title, wall and button fit in one view. It turns once in 96s and opens on Folder
-  Card. Only boxes near
+  tiles a 36-column, 6-row ring with no gaps, so moving a box means moving its
+  neighbours. Its size follows the screen height, so title, wall and button fit in
+  one view, and on desktop it is as wide as the footer line. To widen it, add
+  columns, because stretching boxes crops the recordings. It turns once in 108s
+  and opens on Folder Card. Only boxes near
   the middle play (fewer on phones), and hover, keyboard focus and leaving
   the screen all stop it; reduced motion keeps it still. No pause button (owner's
   call). Hover
@@ -107,6 +108,9 @@ light edge and deeper inset shadow.
   with an up-right arrow that slides in 75ms after it. Components whose catalog card
   is a live demo, or whose 4:3 recording a box would cut off, have wall-only recordings in `public/previews/wall/`, listed in
   `wall-videos.ts`.
+- **Homepage footer** (`LandingFooter`): text, divider and wordmark share the page
+  container's edges, the same as the navbar. Links are 15px, and at least 44px tall
+  on touch screens. Never link `/playground`, which is an empty workspace.
 - **Toolbar buttons** (reload, fullscreen): `KickButton` soft, `bezel`,
   `size="icon"`, 36px.
 - **Guide action links** (e.g. "Add to Cursor"): an `action` block in
@@ -132,9 +136,37 @@ light edge and deeper inset shadow.
   nothing shows twice. Usage and the written docs come from the `.mdx` file
   (`ComponentDocs.tsx`), prose is `max-w-3xl leading-7`, and code over 25 lines
   collapses to 38rem behind an Expand button. This code is highlighted on the
-  server (`DocsCodeFrame`); do not use `CodeHighlighter` here, it ships a heavy
-  script. The body supports only `##` headings, paragraphs, flat `-` lists, code
-  fences, `` `code` ``, `**bold**` and links.
+  server (`DocsCodeFrame`) with the same colours as the Code tab, both from
+  `code-theme.ts`; do not use `CodeHighlighter` here, it ships a heavy script. The body supports only `##` headings, paragraphs, flat `-` lists, code
+  fences, `` `code` ``, `**bold**` and links. Keep it easy to scan: paragraphs of
+  one to three sentences, then a list. Inline code is a small `bg-muted` chip
+  (`inline-markup.tsx`).
+- **Written docs layout** (`ComponentNotes.tsx`): an overview first, details on
+  click. One h2 ("How it works", or "Setup guide" on templates), then:
+  1. An opening line at `text-lg` that says what the component is.
+  2. Optional key facts: a list of exactly three `**Label:**` items before the
+     first `##` becomes three small cards.
+  3. One panel with a row per `##` topic: keycap icon, name, a one-line preview
+     (the topic's labels, or its first sentence) and a chevron. Rows are native
+     `<details>`, so they need no JavaScript and closed text stays in the HTML.
+     The first row starts open; with three topics or fewer, all do.
+     Inside a topic, a list whose items all open with `**Label:**` or `` `name`: ``
+     lines up in two columns and stacks on phones; do not mix labelled and plain
+     items. Rows open in 200ms and close in 150ms with the strong ease-out, and
+     switch instantly under reduced motion. The text itself never animates.
+- **Icons** (`src/components/svgs/icons/KickIcons.tsx`): docs topics, sidebar
+  sections and the changelog use one two-tone set on Lucide's 24px grid and 2px
+  line, starting from Lucide shapes where a known one exists. One part is the
+  accent: an accent line, with a 20% tint inside closed shapes, never a solid
+  block, which overpowers the outline at 16px. Set `--icon-accent` on a parent to
+  color it (`--primary` in keycaps and the sidebar); it follows the text color
+  otherwise. Pick a shape people know, and check it at 16px. The AI agent robot is
+  the one solid icon. Small controls
+  (copy, search, close, arrows) stay on lucide, because people know them.
+- **Changelog** (`/changelog`): rendered from `CHANGELOG.md`, one block per
+  `## YYYY-MM-DD: Title`. "New components" entries become catalog cards, other
+  sections become expandable rows, and "Internal" is skipped. Only the latest
+  release starts open. Every entry opens with a short `**Label:**`.
 - **Source code files** (`RegistrySource.tsx`): up to 4 files use the
   segmented control (wraps, never scrolls sideways). More than 4: a file
   explorer from md up: a `kick-well` file tree (14rem at md, 16rem at lg,
@@ -151,9 +183,15 @@ light edge and deeper inset shadow.
 - **Copy page split button**: sizes to its longest label. Labels are stacked
   in one grid cell so the width never jumps between "Copy page", "Copied" and
   "Failed".
-- **Open in menu** (v0, ChatGPT, Claude, Cursor): real brand logos (Simple
-  Icons, CC0, paths byte-identical to the source), trailing `ArrowUpRight`,
-  `collisionPadding={12}`, aligned to the trigger.
+- **Guide pages** (`/docs/<slug>`) carry the same Copy page split button in the
+  title row. Their menu has no v0 row, because a guide has nothing to install.
+- **Open in menu** (v0, ChatGPT, Claude, Cursor, VS Code): real brand logos
+  (Simple Icons, CC0, paths byte-identical to the source), trailing
+  `ArrowUpRight`, `collisionPadding={12}`, aligned to the trigger. Rows come from
+  `AiLinkItems`. Links that open a
+  desktop app (VS Code, "Add to Cursor") are hidden on touch screens.
+- **Demo state switch** (Ready, Loading, Failed): 12px or more from the
+  component, never touching it.
 
 ## Motion
 

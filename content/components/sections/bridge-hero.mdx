@@ -63,8 +63,22 @@ props:
     description: Additional classes merged onto the root element. The section defaults to one screen tall.
 ---
 
-BridgeHero draws the coin ring with three.js in a Web Worker and falls back to the main thread where workers or OffscreenCanvas are unavailable. Logo images (PNG, WebP or SVG) are painted into canvas textures, so their URLs must be same-origin or CORS-enabled. If WebGL is unavailable, the ring is simply left out and the copy and phone still show. The section honours `prefers-reduced-motion`, defaults to one screen tall, and can be resized with `className`.
+BridgeHero draws a turning ring of coins with three.js, around your headline and a phone that builds itself in. It is one screen tall by default; resize it with `className`.
+
+- **Performance:** the ring runs in a Web Worker, or on the main thread where workers or OffscreenCanvas are unavailable.
+- **No WebGL:** the ring is left out, and the copy and phone still show.
+- **Reduced motion:** the section honors `prefers-reduced-motion`.
 
 ## Coin data
 
-`BridgeHeroCoin` is: `name` (ring label, also the face fallback), `color` (brand colour as a hex string), `logo` (optional same-origin or CORS-enabled PNG, WebP or SVG image URL; a missing or failed logo shows the name's first letter), `face` (optional CSS colour behind the logo), `markScale` (optional logo size as a share of the face, default `1`; use a smaller value for a bare mark), and `whiteMark` (optional, recolours a bare mark white). Coins without a `logo` show the first letter of the name.
+Each `BridgeHeroCoin` needs two fields:
+
+- `name`: the ring label.
+- `color`: the brand color, as a hex string.
+
+The rest are optional:
+
+- `logo`: a PNG, WebP or SVG image URL. It is painted into a canvas, so it must be same-origin or CORS-enabled. A missing or failed logo shows the name's first letter.
+- `face`: a CSS color behind the logo.
+- `markScale`: the logo's size as a share of the face. Defaults to `1`; use a smaller value for a bare mark.
+- `whiteMark`: recolors a bare mark white.

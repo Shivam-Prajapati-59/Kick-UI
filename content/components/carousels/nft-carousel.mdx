@@ -53,12 +53,51 @@ props:
     description: Additional classes for the root element.
 ---
 
-The `NftCarouselItem` shape: `image` (card artwork, cover-cropped), `name` (shown on the card and used in the dot labels), and the optional `ticker` (glass chip in the top-right, e.g. `$POPE`), `creator` (secondary line next to the name), `description` (body copy, clamped to three lines below a 640px root width and four lines at 640px and above), `stat` (top-left pill with an arrow badge that points down when the value starts with a minus, e.g. `+412% · 24h`), `marketCap` (right side of the name row, rendered as "MC …"), `progress` (0–100 bonding-curve bar, labelled "Graduated" at 100), `background` (CSS color or gradient behind the image, defaults to the `muted` token), `href` (makes the active card a link) and `pixelated` (keeps pixel art crisp when the card scales).
+A looping stack of cards you can drag, step through with the arrow keys or leave to play on its own. The component is a single `nft-carousel.tsx` file and needs `motion` (v12) for its springs and pointer tracking.
 
-Motion: one continuous position value drives the stack, so each card's offset, scale, opacity and depth are interpolated from its distance to that value and springs, drags and interrupted animations all move the same cards along the same path. Choosing a slide directly from the dots or a card click takes the shortest way round the loop, while the arrow keys and autoplay step a fixed one card; every move settles on a critically damped spring (0.5s, no bounce), so mashing the arrows retargets the motion instead of restarting it. Dragging tracks the pointer 1:1 once it passes 6px, and on release the finger's velocity is projected forward with Apple's deceleration curve to choose a destination card, at most two cards away, which is reached by a spring that inherits that velocity and bounces slightly only after a real flick. The active card's gradient, chips and text enter staggered from about 120ms after the change, while outgoing content leaves faster and in reverse with no stagger, so the exit reads as quicker than the arrival. On first view the cards fan out from the centre in a single scale-and-fade entrance, autoplay becomes eligible once that entrance reaches 60% and pauses while the carousel is off-screen, and the root has no background of its own so it blends into the page. With `prefers-reduced-motion`, slides jump instead of translating, dragging still tracks the pointer but releases instantly, content cross-fades over 200ms and autoplay is off.
+## Item fields
 
-Accessibility: the root is a labelled `region` with `aria-roledescription="carousel"` and takes focus, so ArrowLeft and ArrowRight move between slides; an arrow pressed while the active card's link has focus moves focus to the region first, so it never lands on a card that is about to be hidden. The dots are a `group` of native buttons labelled "Show {name}", marked with `aria-current` and padded to a 24px target, and the progress fill restarts with every slide. Autoplay pauses on hover, focus, drag, hidden tabs and reduced motion, and resumes when the pause clears. Inactive cards are `aria-hidden` and out of the pointer path once parked; a visually hidden live region announces "Slide 3 of 6: Peanut the Squirrel" whenever autoplay is paused. Drag captures the pointer only after 6px of movement so taps still click, clicks that follow a drag are suppressed, and only the initiating pointer drives a swipe.
+Each `NftCarouselItem` needs two fields:
 
-Install note: the component is a single `nft-carousel.tsx` file, but it needs `motion` (v12) for the springs and pointer tracking.
+- `image`: the card artwork, cropped to cover.
+- `name`: shown on the card and used in the dot labels.
 
-Demo artwork: live pump.fun coin images hotlinked from the DexScreener CDN (not bundled), owned by their creators; market caps and 24h moves are a 2026-11-18 snapshot. The usage example above uses CC0 Nouns art, which is safe to ship.
+The rest are optional:
+
+- `ticker`: a glass chip in the top right, such as `$POPE`.
+- `creator`: a secondary line next to the name.
+- `description`: body copy, cut to three lines when the carousel is under 640px wide and four lines from 640px.
+- `stat`: a pill in the top left, such as `+412% · 24h`. Its arrow points down when the value starts with a minus.
+- `marketCap`: shown on the right of the name row as "MC …".
+- `progress`: a bonding-curve bar from 0 to 100, labelled "Graduated" at 100.
+- `background`: a CSS color or gradient behind the image. Defaults to the `muted` token.
+- `href`: makes the active card a link.
+- `pixelated`: keeps pixel art crisp when the card scales.
+
+## Moving between cards
+
+- **Dots or a card click:** take the shortest way round the loop.
+- **Arrow keys and autoplay:** step one card.
+- **Dragging:** follows the pointer once it passes 6px. On release, the speed of the flick picks the card to land on, at most two away.
+- **Settling:** moves end on a 0.5s spring with no bounce, and only a real flick adds a slight one. Pressing the arrows quickly redirects the motion instead of restarting it.
+- **Card content:** the active card's chips and text enter one after another, about 120ms after the change. The old card's content leaves faster.
+
+## Autoplay
+
+Autoplay starts once the entrance is 60% done. It pauses on hover, focus and drag, in hidden tabs and while the carousel is off-screen, then resumes.
+
+With `prefers-reduced-motion`, autoplay is off, slides jump instead of sliding and content cross-fades over 200ms. Dragging still works.
+
+## Accessibility
+
+- **Keyboard:** the root is a labelled carousel `region` that takes focus. ArrowLeft and ArrowRight move between slides, even when the active card's link has focus.
+- **Dots:** native buttons labelled "Show {name}", with `aria-current` and a 24px target.
+- **Announcements:** while autoplay is paused, a hidden live region reads out changes such as "Slide 3 of 6: Peanut the Squirrel".
+- **Inactive cards:** are `aria-hidden` and cannot be clicked once parked.
+- **Taps:** still click, because the drag starts only after 6px. Clicks that follow a drag are ignored, and only the first pointer drives a swipe.
+
+## Artwork
+
+The demo uses live pump.fun coin images from the DexScreener CDN. They are not bundled and belong to their creators, and the market caps and 24h moves are from 2026-11-18. The usage example above uses CC0 Nouns art, which is safe to ship.
+
+The root has no background of its own, so it blends into your page.

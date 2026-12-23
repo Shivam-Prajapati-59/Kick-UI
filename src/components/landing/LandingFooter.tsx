@@ -8,99 +8,94 @@ const footerLinks = [
   {
     title: "Resources",
     links: [
-      { label: "Home", href: "/" },
       { label: "Components", href: "/components" },
-      { label: "Playground", href: "/playground" },
+      { label: "Templates", href: "/templates" },
+      { label: "Installation", href: "/docs/cli" },
+      { label: "AI agents", href: "/docs/ai" },
+      { label: "Changelog", href: "/changelog" },
     ],
   },
   {
-    title: "Socials",
+    title: "Community",
     links: [
       { label: "GitHub", href: SITE_CONFIG.github },
+      {
+        label: "Contribute",
+        href: `${SITE_CONFIG.github}/blob/main/CONTRIBUTING.md`,
+      },
       { label: "X / Twitter", href: SITE_CONFIG.twitter },
       { label: "LinkedIn", href: SITE_CONFIG.linkedin },
-      { label: "Contribute", href: SITE_CONFIG.github },
     ],
   },
 ];
 
+const linkClass =
+  "hover:text-foreground focus-visible:outline-ring rounded-sm transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2";
+
 const LandingFooter = () => {
   return (
-    <footer className="border-border/60 bg-background border-t">
-      <div className="mx-auto max-w-7xl px-6 pt-16 sm:px-8">
-        <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
-          {/* Brand Section */}
-          <div className="max-w-sm">
-            <Link
-              href="/"
-              aria-label="Kick UI home"
-              className="group/logo flex w-fit items-baseline text-2xl font-bold tracking-tight"
-            >
-              <KickMark className="mr-px h-[1.15em] w-auto translate-y-[0.1em] self-baseline" />
-              {/* Keeps the footer's heading order: column titles are h3. */}
-              {/* The mark is the visible "K"; the heading still reads in full. */}
-              <h2 aria-label="Kick UI">ick UI</h2>
-            </Link>
-
-            <p className="text-muted-foreground mt-4 max-w-sm text-sm leading-6">
-              Animated React components for Web3 apps. MIT licensed and
-              installed as source through the shadcn CLI.
-            </p>
-          </div>
-
-          {/* Footer Links */}
-          <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-20">
-            {footerLinks.map((section) => (
-              <div key={section.title}>
-                <h3 className="text-foreground/80 text-md mb-4 font-bold tracking-[0.18em]">
-                  {section.title}
-                </h3>
-
-                <ul className="space-y-3">
-                  {section.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        target={
-                          link.href.startsWith("http") ? "_blank" : undefined
-                        }
-                        rel={
-                          link.href.startsWith("http")
-                            ? "noreferrer"
-                            : undefined
-                        }
-                        className="text-muted-foreground hover:text-foreground text-sm transition"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom Section */}
-        <div className="border-border/60 text-muted-foreground mt-12 flex flex-col items-center justify-between gap-4 border-t pt-6 text-center text-sm md:flex-row md:text-left">
-          <div className="flex items-center gap-1">
-            <span>Created with</span>
-            <Heart size={16} className="fill-red-500 text-red-500" />
-            <span>by Shivam Prajapati</span>
-          </div>
-          <p>
-            © {new Date().getFullYear()} {SITE_CONFIG.name}. All rights
-            reserved.
+    <footer className="border-border/60 border-t pt-16 pb-6">
+      <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
+        <div className="max-w-sm">
+          <Link
+            href="/"
+            aria-label="Kick UI home"
+            className={`${linkClass} group/logo flex w-fit items-baseline text-2xl font-bold tracking-tight`}
+          >
+            <KickMark className="mr-px h-[1.15em] w-auto translate-y-[0.1em] self-baseline" />
+            <span className="font-heading">ick UI</span>
+          </Link>
+          <p className="text-muted-foreground mt-4 text-[15px] leading-6 text-balance">
+            Animated React components for Web3 apps. MIT licensed and installed
+            as source through the shadcn CLI.
           </p>
         </div>
+
+        <div className="grid grid-cols-2 gap-8 sm:gap-20">
+          {footerLinks.map(({ title, links }) => (
+            <div key={title}>
+              <h2 className="mb-2.5 font-semibold tracking-tight">{title}</h2>
+              <ul>
+                {links.map(({ label, href }) => (
+                  <li key={label}>
+                    <Link
+                      href={href}
+                      {...(href.startsWith("http") && {
+                        target: "_blank",
+                        rel: "noreferrer",
+                      })}
+                      className={`${linkClass} text-muted-foreground inline-block py-1.5 text-[15px] leading-5 pointer-coarse:py-3`}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
-      {/* Giant wordmark — full viewport bleed, outside the container */}
-      <div
-        aria-hidden="true"
-        className="mt-8 overflow-hidden select-none lg:px-15"
-      >
-        <FooterWordmark className="text-foreground h-auto w-full" />
+
+      <div className="border-border/60 text-muted-foreground mt-12 mb-10 flex flex-col items-center justify-between gap-2 border-t pt-6 text-sm md:flex-row">
+        <p className="flex items-center gap-1">
+          Created with
+          <Heart size={16} className="fill-red-500 text-red-500" />
+          <span className="sr-only">love</span>
+          by Shivam Prajapati
+        </p>
+        <p>
+          © {new Date().getFullYear()} {SITE_CONFIG.name}.{" "}
+          <a
+            href={`${SITE_CONFIG.github}/blob/main/LICENSE`}
+            target="_blank"
+            rel="noreferrer"
+            className={`${linkClass} underline underline-offset-4 pointer-coarse:inline-block pointer-coarse:py-3`}
+          >
+            MIT License
+          </a>
+        </p>
       </div>
+      <FooterWordmark />
     </footer>
   );
 };
