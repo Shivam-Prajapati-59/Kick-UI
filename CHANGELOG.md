@@ -35,6 +35,9 @@ scan.
 
 ### Changed
 
+- **Stacked Carousel:** cards change every 1.4 seconds instead of 1.8, and a tap
+  on a phone no longer stops them. It is now a pure showcase: dragging, the arrow
+  keys and the pause button are gone, along with the `showPauseControl` prop.
 - **Code colors:** usage examples and source code now share one theme.
 - **Footer:** links to templates, installation, AI agents and the contributing
   guide, lines up with the page, and is easier to tap on phones.
@@ -44,6 +47,15 @@ scan.
 - **Feature Showcase:** the sample "Learn more" links no longer lead to missing
   pages.
 - **Deposit Modal preview:** the state switch no longer touches the modal.
+- **Code tab:** opening the source of a large component no longer freezes the
+  page for a moment.
+- **Trading Terminal:** dragging the chart divider no longer selects text in
+  Safari.
+
+### Internal
+
+- `size:check` fails when a component or key page grows past its JavaScript
+  limit, and `registry:check` now catches code that breaks in Safari.
 
 ## 2026-12-22: Bridge Hero and docs for AI agents
 

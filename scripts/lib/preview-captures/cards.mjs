@@ -117,9 +117,9 @@ const captures = {
     ],
   },
   "stacked-carousel": {
-    // Autoplay interval defaults to 1800ms (stacked-carousel.tsx): two steps
-    // = 3600ms. No hover: hovering pauses autoplay.
-    durationMs: 3600,
+    // Autoplay interval defaults to 1400ms (stacked-carousel.tsx): three cards
+    // = 4200ms, so it loops. No hover: hovering pauses autoplay.
+    durationMs: 4200,
     posterAtMs: 1000,
   },
   "vault-carousel": {

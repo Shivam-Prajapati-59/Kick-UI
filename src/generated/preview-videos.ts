@@ -224,14 +224,14 @@ export const previewVideos: Record<string, PreviewVideo> = {
     "width": 800,
     "height": 600,
     "light": {
-      "poster": "light.f90f81f2.webp",
-      "webm": "light.7ca4d71b.webm",
-      "mp4": "light.4cd9ff09.mp4"
+      "poster": "light.a96d2a2d.webp",
+      "webm": "light.4b70e04c.webm",
+      "mp4": "light.aded0f20.mp4"
     },
     "dark": {
-      "poster": "dark.11f5fa35.webp",
-      "webm": "dark.74a74cb4.webm",
-      "mp4": "dark.a8c2b7c7.mp4"
+      "poster": "dark.d9836f87.webp",
+      "webm": "dark.604e1d5c.webm",
+      "mp4": "dark.037cad42.mp4"
     }
   },
   "vault-carousel": {

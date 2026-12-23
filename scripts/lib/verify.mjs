@@ -227,6 +227,49 @@ export function checkSnippets({ snippets, registryNames }) {
   return errors;
 }
 
+// Things Safari lacks or needs a prefix for, that break something when used
+// alone. Support data: github.com/mdn/browser-compat-data (2026-12).
+const SAFARI_RULES = [
+  {
+    use: /\buserSelect\s*[:=]/,
+    safe: /webkitUserSelect/i,
+    fix: "Safari before 27.3 needs webkitUserSelect",
+  },
+  {
+    use: /\bbackdropFilter\s*[:=]/,
+    safe: /webkitBackdropFilter/i,
+    fix: "Safari before 18 needs WebkitBackdropFilter (Tailwind classes add it)",
+  },
+  {
+    use: /\brequestIdleCallback\(/,
+    safe: /["']requestIdleCallback["'] in |typeof [\w.]*requestIdleCallback/,
+    fix: "Safari has no requestIdleCallback; check for it and fall back to setTimeout",
+  },
+  {
+    use: /\bnavigator\.vibrate\(/,
+    safe: /["']vibrate["'] in |typeof navigator\.vibrate/,
+    fix: "Safari has no vibration; use navigator.vibrate?.()",
+  },
+  {
+    use: /\bscheduler\.yield\(/,
+    safe: /scheduler\?\.yield|["']scheduler["'] in /,
+    fix: "Safari has no scheduler.yield; check for it first",
+  },
+  {
+    use: /\b\w*(?:ctx|context)\w*\.filter\s*=[^=]/i,
+    fix: "Safari ignores canvas filter; draw the effect another way",
+  },
+];
+
+/** @param {{ files: { path: string, source: string }[] }} args */
+export function checkSafari({ files }) {
+  return files.flatMap(({ path, source }) =>
+    SAFARI_RULES.filter(
+      ({ use, safe }) => use.test(source) && !safe?.test(source),
+    ).map(({ fix }) => `Safari: ${path}: ${fix}.`),
+  );
+}
+
 export function checkDemoDefaultExports({ files }) {
   return files
     .filter((file) => !file.hasDefaultExport)

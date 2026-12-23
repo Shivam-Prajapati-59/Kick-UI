@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stacked-carousel-demo",
   "title": "Stacked Carousel example",
-  "description": "Example showing a card stack that advances on a timer or drag, with three items and a custom card renderer.",
+  "description": "Example showing a card stack that advances on its own, with three items and a custom card renderer.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/stacked-carousel.json"
