@@ -8,9 +8,19 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Curved Gallery component: a slowly turning 3D wall of images in mixed sizes
+  that fit together with no gaps. Pass any number of images; hovering stops the
+  wall and shows the name.
+- Homepage component wall: 35 components on a slowly turning 3D wall, on every
+  screen size. The ones in the middle play their recordings, hovering stops the
+  wall and names the component, and a click opens its page. It stays
+  still under reduced motion. It replaces the featured grid, which only showed
+  from 1440px up. The wall is sized to fit in one screen, and the hero no longer
+  leaves a large gap below it on 4K screens.
 - Component and template pages now show the usage example and the written docs
   on the page itself, below the preview. Before, only the Copy prompt button and
-  the markdown versions had them.
+  the markdown versions had them. The Code tab now holds only the install
+  command and the source, so usage no longer shows twice.
 - Fuller docs for 16 components that had only a line or two, covering options,
   accessibility, reduced motion and limits.
 - The sitemap gives a last-changed date for components and templates that have one.
@@ -21,7 +31,7 @@ adheres to [Semantic Versioning](https://semver.org/).
   `/.well-known/agent-skills/index.json`.
 - Bridge Hero: new `reveal` prop to plug in a custom phone build-in.
 - Bridge Hero section (3D coin ring around the headline and a phone that builds itself in).
-- Video catalog previews for 26 cards (animated-list, bridge-hero, card-stack, cursor-web-fluid,
+- Video catalog previews for 27 cards (animated-list, bridge-hero, card-stack, curved-gallery, cursor-web-fluid,
   deposit-modal, embedded-wallet, feature-showcase, folder-card, glyph-card,
   holder-testimonials, mag-dock, nft-carousel, order-book, perspective-grid, pill-card, pixel-image,
   route-tracker, scroll-card, snap-swap, stacked-carousel, swap-panel,
@@ -207,6 +217,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Feature Showcase: the sample "Learn more" links no longer lead to missing pages.
 - Props tables on phones: descriptions get a readable width, so rows are no
   longer very tall.
 - Cursor Web Fluid docs listed the wrong defaults for five props.

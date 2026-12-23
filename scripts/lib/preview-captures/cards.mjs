@@ -1,6 +1,6 @@
 /**
  * Cards and carousels catalog preview captures. Entry shape: see ./trial.mjs.
- * Slugs: holder-testimonials, folder-card, glyph-card, pill-card, wallet-card, stacked-carousel, vault-carousel, wave-carousel.
+ * Slugs: holder-testimonials, folder-card, glyph-card, pill-card, wallet-card, stacked-carousel, vault-carousel, wave-carousel, curved-gallery.
  */
 
 /** @type {Record<string, import("./trial.mjs").PreviewCapture>} */
@@ -128,6 +128,26 @@ const captures = {
     durationMs: 4400,
     posterAtMs: 2000,
     actions: [{ atMs: 500, fx: 0.5, fy: 0.55 }],
+  },
+  "curved-gallery": {
+    // The ring turns 4deg/s with no short cycle. Turn, stop on a hover (dims
+    // the others and shows the name), then turn again.
+    durationMs: 9000,
+    posterAtMs: 1500,
+    measureSelector: '[class*="group/gallery"]',
+    clipPadding: 0.02,
+    actions: [
+      {
+        atMs: 2600,
+        path: [
+          [0.75, 1],
+          [0.62, 0.8],
+          [0.42, 0.42],
+        ],
+        durationMs: 900,
+      },
+      { atMs: 6400, leave: true },
+    ],
   },
   "wave-carousel": {
     // Continuous rAF drift at 28px/s (DEFAULT_SPEED); no hover, which slows

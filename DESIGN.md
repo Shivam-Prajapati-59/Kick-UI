@@ -94,6 +94,19 @@ light edge and deeper inset shadow.
   The title block starts 16px below the well. Hover (fine pointers only) lifts
   the card to `bg-muted/50` over 200ms; press scales it to 0.99 over 120ms. No
   zoom: the video playing is the hover feedback, and videos have no fade or blur.
+- **Homepage component wall** (`ComponentWall`, `ComponentWallStage`): `BOXES`
+  tiles a 32-column, 6-row ring with no gaps, so moving a box means moving its
+  neighbours. The ring's radius follows the screen height, so
+  title, wall and button fit in one view. It turns once in 96s and opens on Folder
+  Card. Only boxes near
+  the middle play (fewer on phones), and hover, keyboard focus and leaving
+  the screen all stop it; reduced motion keeps it still. No pause button (owner's
+  call). Hover
+  dims the other boxes, scales the box to 1.03 and shows its name bottom-centre
+  (200ms in, 150ms out, instant on keyboard focus),
+  with an up-right arrow that slides in 75ms after it. Components whose catalog card
+  is a live demo, or whose 4:3 recording a box would cut off, have wall-only recordings in `public/previews/wall/`, listed in
+  `wall-videos.ts`.
 - **Toolbar buttons** (reload, fullscreen): `KickButton` soft, `bezel`,
   `size="icon"`, 36px.
 - **Guide action links** (e.g. "Add to Cursor"): an `action` block in
@@ -114,7 +127,9 @@ light edge and deeper inset shadow.
   tokens (npx pink, `shadcn@latest` foreground, `add` purple, URL lavender), copy
   button with icon crossfade. Content-width on wide screens, full row on phones.
 - **Component and template page order**: preview, Usage, Props, written docs,
-  then related components. Usage and the written docs come from the `.mdx` file
+  then related components. Usage, Props and the written docs belong to the
+  Preview tab; the Code tab holds only the install command and the source, so
+  nothing shows twice. Usage and the written docs come from the `.mdx` file
   (`ComponentDocs.tsx`), prose is `max-w-3xl leading-7`, and code over 25 lines
   collapses to 38rem behind an Expand button. This code is highlighted on the
   server (`DocsCodeFrame`); do not use `CodeHighlighter` here, it ships a heavy

@@ -1,0 +1,71 @@
+---
+title: Curved Gallery
+seoTitle: 3D Curved Image Gallery Component for React
+description: A slowly turning 3D wall of images in mixed sizes that fit together with no gaps, for any number of images, with no animation library.
+category: carousels
+added: 2026-12-23
+usage: |
+  import CurvedGallery, { type CurvedGalleryItem } from "@/components/ui/curved-gallery";
+
+  const items: CurvedGalleryItem[] = [
+    // Nouns artwork is CC0. Swap in your own images.
+    { title: "Noun #7", image: "https://noun.pics/7.svg", href: "#", size: "large" },
+    { title: "Noun #12", image: "https://noun.pics/12.svg", href: "#" },
+    { title: "Noun #23", image: "https://noun.pics/23.svg", href: "#" },
+    { title: "Noun #41", image: "https://noun.pics/41.svg", href: "#", size: "wide" },
+  ];
+
+  export function CurvedGalleryDemo() {
+    return <CurvedGallery items={items} />;
+  }
+usageDescription: Example showing a turning curved wall of four Nouns images that repeat to fill the ring.
+props:
+  - name: items
+    type: CurvedGalleryItem[]
+    description: One to 48 items. Each item is `{ title, image?, content?, href?, size?, fit?, background? }`.
+  - name: duration
+    type: number
+    default: "90"
+    description: Seconds for one full turn.
+  - name: radius
+    type: number
+    default: "640"
+    description: Largest ring radius in pixels. The gallery is about 0.9 times as tall and shrinks with its container.
+  - name: paused
+    type: boolean
+    default: "false"
+    description: Stops the turning, for a pause button of your own.
+  - name: className
+    type: string
+    description: Additional classes for the root element.
+---
+
+The `CurvedGalleryItem` shape:
+
+- `title`: the name on the badge, and the link's label or the image's alt text.
+- `image`: the image URL. Use `content` instead for anything else, such as a muted video.
+- `href`: makes the box a link and adds the arrow to its badge.
+- `size`: `"small"`, `"wide"`, `"tall"` or `"large"`. It is a preference: a box takes the closest shape that leaves no gap. Leave it out and the gallery mixes sizes for you.
+- `fit`: `"cover"` (default) or `"contain"` for logos and cut-out art.
+- `background`: a CSS color behind the image. Defaults to the `bg-card` token.
+
+## Layout
+
+The ring always has the same number of cells, and the gallery tiles them with no gaps whatever you pass. With fewer than about 28 items it repeats them until the ring is full. With more it uses smaller boxes, up to 48; items after that are not shown.
+
+The gallery has no background of its own and fades out at both sides, so it blends into the page. It fills its container's width and sets its own height.
+
+## Motion
+
+The ring turns with one browser-run animation, so it stays smooth on slow phones, and it only turns while it is on screen. Hovering a box eases the ring to a stop, dims the other boxes and shows the name. Under `prefers-reduced-motion` the ring stays still and the hover effects only fade.
+
+## Accessibility
+
+- Linked boxes can be reached with Tab. Focusing one brings it to the front and stops the ring. Repeated copies are hidden from screen readers and skipped by Tab.
+- Touch visitors cannot hover to stop the ring. If the page needs a way to stop it, add a button that sets `paused`.
+
+## Performance
+
+Images load lazily. Size them to about twice their largest box, and avoid placing many live widgets in `content`: every box on the ring is mounted at once.
+
+Demo artwork: Nouns, CC0.

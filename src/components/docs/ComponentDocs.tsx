@@ -124,7 +124,7 @@ export function ComponentNotes({ body }: { body: string }) {
   const blocks = parseBlocks(body);
   if (blocks.length === 0) return null;
   return (
-    <section className="space-y-4 py-6">
+    <section className="space-y-4">
       {blocks[0].kind !== "heading" && <DocsHeading>How it works</DocsHeading>}
       {blocks.map((block, index) => (
         <DocsBlock key={index} block={block} />

@@ -31,6 +31,7 @@ const previewHeights: Record<
   "holder-testimonials": { desktop: 600, tablet: 600, mobile: 720 },
   "scroll-card": { desktop: 544, tablet: 544, mobile: 544 },
   "wave-carousel": { desktop: 880, tablet: 880, mobile: 720 },
+  "curved-gallery": { desktop: 700, tablet: 600, mobile: 480 },
   "nft-carousel": { desktop: 760, tablet: 760, mobile: 640 },
 };
 

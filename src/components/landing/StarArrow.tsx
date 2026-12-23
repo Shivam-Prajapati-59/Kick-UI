@@ -19,9 +19,9 @@ export function StarArrow({ show }: { show: boolean }) {
       }`}
     >
       <motion.span
-        initial={reduced ? false : { opacity: 0, y: 4 }}
+        initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: reduced ? 0 : 0.75 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.4, delay: 0.75 }}
         className="mb-1 text-sm whitespace-nowrap"
       >
         Star the repo
@@ -37,15 +37,17 @@ export function StarArrow({ show }: { show: boolean }) {
       >
         <motion.path
           d="M4 88 C30 94 66 88 70 64 C74 38 38 34 36 58 C34 82 70 88 94 70 C112 55 126 36 128 10"
-          initial={reduced ? false : { pathLength: 0 }}
+          initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={draw}
+          transition={reduced ? { duration: 0 } : draw}
         />
         <motion.path
           d="M120 20 L128 10 L134 21"
-          initial={reduced ? false : { pathLength: 0, opacity: 0 }}
+          initial={{ pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 0.2, delay: reduced ? 0 : 0.85 }}
+          transition={
+            reduced ? { duration: 0 } : { duration: 0.2, delay: 0.85 }
+          }
         />
       </svg>
     </div>
