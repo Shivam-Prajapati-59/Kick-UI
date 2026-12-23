@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useCallback, useRef } from "react";
-import { ArrowUpRight, Check, ChevronDown, Copy } from "lucide-react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
 import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -19,11 +19,10 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { KickButton } from "@/components/custom/KickButton";
 import { PkgManagerTabs } from "./CommandTabs";
-import { getAiLinks } from "@/components/docs/ai-links";
+import { AiLinkItems, getAiLinks } from "@/components/docs/ai-links";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -165,42 +164,7 @@ export default function CliInstallation({
             align="end"
             className="motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100 motion-reduce:data-[side=bottom]:slide-in-from-top-0 motion-reduce:data-[side=left]:slide-in-from-right-0 motion-reduce:data-[side=right]:slide-in-from-left-0 motion-reduce:data-[side=top]:slide-in-from-bottom-0 w-56 rounded-(--kick-radius) duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[state=closed]:duration-150"
           >
-            {getAiLinks(slug, title, previewPath).map(
-              ({ label, href, icon: Icon, iconClassName, hint }) => (
-                <DropdownMenuItem
-                  key={label}
-                  asChild
-                  className={cn(
-                    "cursor-pointer rounded-[calc(var(--kick-radius)-5px)] py-2",
-                    hint && "items-start",
-                  )}
-                >
-                  <a href={href} target="_blank" rel="noopener noreferrer">
-                    <Icon
-                      aria-hidden="true"
-                      className={cn(iconClassName, hint && "mt-0.5")}
-                    />
-                    {hint ? (
-                      <span className="flex flex-col">
-                        <span className="text-sm">{label}</span>
-                        <span className="text-muted-foreground text-xs">
-                          {hint}
-                        </span>
-                      </span>
-                    ) : (
-                      label
-                    )}
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className={cn(
-                        "text-muted-foreground ml-auto size-3.5",
-                        hint && "mt-0.5",
-                      )}
-                    />
-                  </a>
-                </DropdownMenuItem>
-              ),
-            )}
+            <AiLinkItems links={getAiLinks(slug, title, previewPath)} />
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

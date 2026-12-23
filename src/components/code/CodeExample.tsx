@@ -30,8 +30,6 @@ interface CodeExampleProps {
   slug: string;
   /** Component title used in AI prompts. */
   title?: string;
-  /** Usage example code string */
-  usage?: string;
   /** Source code variants */
   variants?: CodeVariants;
   /** Load every file of the registry item on demand instead of using variants */
@@ -57,18 +55,14 @@ interface CodeExampleProps {
 /**
  * Orchestrator component that renders a full code documentation section:
  * 1. CLI / Manual install commands
- * 2. Usage example
- * 3. Source code with filename label
- * 4. CSS file (if present)
- * 5. Dependencies list
+ * 2. Source code with filename label
+ * 3. CSS file (if present)
+ * 4. Dependencies list
  *
  * Usage in MDX:
  * ```mdx
  * <CodeExample
  *   slug="pill-button"
- *   usage={`import { PillButton } from "@/components/pill-button";
- *
- * <PillButton>Click me</PillButton>`}
  *   variants={{
  *     tsTailwind: `"use client"; ... full source code ...`,
  *   }}
@@ -79,7 +73,6 @@ interface CodeExampleProps {
 export default function CodeExample({
   slug,
   title,
-  usage,
   variants,
   fetchSource = false,
   dependencies,
@@ -116,20 +109,7 @@ export default function CodeExample({
         previewPath={previewPath}
       />
 
-      {/* 2. Usage example */}
-      {usage && (
-        <div>
-          <h3 className="mb-3 text-base font-semibold tracking-tight">Usage</h3>
-          <CodeHighlighter
-            language="tsx"
-            codeString={usage}
-            showLineNumbers={false}
-            snippetId={`${slug}-usage`}
-          />
-        </div>
-      )}
-
-      {/* 3. Source code with filename label */}
+      {/* 2. Source code with filename label */}
       {fetchSource ? (
         <RegistrySource slug={slug} registryUrl={registryUrl} />
       ) : (
@@ -162,12 +142,12 @@ export default function CodeExample({
         )
       )}
 
-      {/* 4. Dependencies */}
+      {/* 3. Dependencies */}
       {dependencies && dependencies.length > 0 && (
         <CodeDependencies dependencies={dependencies} />
       )}
 
-      {/* 5. Extra children (e.g. props table injected from MDX) */}
+      {/* 4. Extra children (e.g. props table injected from MDX) */}
       {children}
     </div>
   );

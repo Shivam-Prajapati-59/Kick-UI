@@ -1,5 +1,6 @@
 import { Link } from "next-view-transitions";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 const INLINE_PATTERN = /(`[^`]+`)|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)]+)\)/g;
 
@@ -17,7 +18,18 @@ export function parseGuideInline(text: string): ReactNode[] {
     const index = match.index ?? 0;
     if (index > lastIndex) parts.push(text.slice(lastIndex, index));
     if (code !== undefined) {
-      parts.push(<code key={key}>{code.slice(1, -1)}</code>);
+      parts.push(
+        <code
+          key={key}
+          className={cn(
+            "bg-muted text-foreground rounded-md box-decoration-clone px-1.5 py-0.5 font-mono text-[0.875em]",
+            // Short names stay whole; long ones may still wrap on phones.
+            code.length < 28 && "whitespace-nowrap",
+          )}
+        >
+          {code.slice(1, -1)}
+        </code>,
+      );
     } else if (bold !== undefined) {
       parts.push(
         <strong key={key} className="text-foreground font-medium">

@@ -12,8 +12,8 @@
  * Pure data, zero imports: pipeline scripts and e2e suites import this
  * file directly. Paragraphs support `code` spans and [label](href) links;
  * snippets are raw strings (no backticks or ${} inside, so they stay
- * valid inside template literals). Action blocks carry a label and href
- * for a link rendered as a button.
+ * valid inside template literals). Action blocks carry links
+ * rendered as a row of buttons.
  */
 
 export type GuideSnippetMode =
@@ -31,9 +31,10 @@ export interface GuideCommand {
   snippetId: string;
 }
 
-/** A UI action block: a link rendered as a button (e.g. "Add to Cursor"). */
+/** A link rendered as a button (e.g. "Add to Cursor"). */
 export interface GuideAction {
   label: string;
+  icon: "cursor" | "vscode";
   href: string;
 }
 
@@ -41,7 +42,7 @@ export type GuideBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "snippet"; snippet: GuideSnippet }
   | { kind: "command"; command: GuideCommand }
-  | { kind: "action"; action: GuideAction };
+  | { kind: "actions"; actions: GuideAction[] };
 
 export interface GuideContentSection {
   heading: string;
@@ -532,7 +533,7 @@ export function Example({ active }: { active: boolean }) {
               },
               {
                 kind: "paragraph",
-                text: "The `registries` entry in `components.json` is optional for the CLI, because the `@kick-ui` namespace resolves through the shadcn directory (`npx shadcn@latest init -d` creates the file in a new app). The MCP server reads registries from `components.json`, though, so add Kick UI there to let agents browse and install it by namespace, then add the MCP server for your coding agent:",
+                text: "The `registries` entry in `components.json` is optional for the CLI, because the `@kick-ui` namespace resolves through the shadcn directory (`npx shadcn@latest init -d` creates the file in a new app). The MCP server reads registries from `components.json`, though, so add Kick UI there to let agents browse and install it by namespace:",
               },
               {
                 kind: "snippet",
@@ -547,6 +548,10 @@ export function Example({ active }: { active: boolean }) {
                 },
               },
               {
+                kind: "paragraph",
+                text: "Then add the MCP server. The command asks which agent you use. To skip the question, add `--client` with `claude`, `cursor`, `vscode`, `codex` or `opencode`:",
+              },
+              {
                 kind: "command",
                 command: {
                   command: "shadcn@latest mcp init",
@@ -554,11 +559,25 @@ export function Example({ active }: { active: boolean }) {
                 },
               },
               {
-                kind: "action",
-                action: {
-                  label: "Add to Cursor",
-                  href: "cursor://anysphere.cursor-deeplink/mcp/install?name=shadcn&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJzaGFkY25AbGF0ZXN0IiwibWNwIl19",
-                },
+                kind: "actions",
+                actions: [
+                  {
+                    label: "Add to Cursor",
+                    icon: "cursor",
+                    href: "cursor://anysphere.cursor-deeplink/mcp/install?name=shadcn&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJzaGFkY25AbGF0ZXN0IiwibWNwIl19",
+                  },
+                  {
+                    label: "Add to VS Code",
+                    icon: "vscode",
+                    href: `vscode:mcp/install?${encodeURIComponent(
+                      JSON.stringify({
+                        name: "shadcn",
+                        command: "npx",
+                        args: ["shadcn@latest", "mcp"],
+                      }),
+                    )}`,
+                  },
+                ],
               },
               {
                 kind: "paragraph",

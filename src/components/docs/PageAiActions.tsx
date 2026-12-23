@@ -1,13 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  Copy,
-  FileCode2,
-} from "lucide-react";
+import { Check, ChevronDown, Copy, FileCode2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +10,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { buildAiPrompt, getAiLinks } from "./ai-links";
+import {
+  AiLinkItems,
+  buildAiPrompt,
+  buildGuidePrompt,
+  getAiLinks,
+  getPromptLinks,
+} from "./ai-links";
 import {
   playErrorCue,
   playOpenCue,
@@ -43,10 +43,13 @@ export function PageAiActions({
   slug,
   title,
   previewPath,
+  guide = false,
 }: {
   slug: string;
   title: string;
   previewPath?: string;
+  /** A `/docs/<slug>` guide instead of a component or template. */
+  guide?: boolean;
 }) {
   const [status, setStatus] = useState<CopyStatus>("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -55,8 +58,14 @@ export function PageAiActions({
 
   const template =
     componentIndex.find((item) => item.slug === slug)?.category === "templates";
-  const markdownPath = `/${template ? "templates" : "components"}/${slug}.md`;
-  const prompt = buildAiPrompt(slug, title);
+  const section = guide ? "docs" : template ? "templates" : "components";
+  const markdownPath = `/${section}/${slug}.md`;
+  const prompt = guide
+    ? buildGuidePrompt(slug, title)
+    : buildAiPrompt(slug, title);
+  const links = guide
+    ? getPromptLinks(prompt)
+    : getAiLinks(slug, title, previewPath);
 
   useEffect(() => {
     return () => {
@@ -121,8 +130,6 @@ export function PageAiActions({
   }, [copyChime, prompt, showStatus]);
 
   const label = LABELS[status];
-
-  const externalItems = getAiLinks(slug, title, previewPath);
 
   return (
     <KickButtonGroup bezel>
@@ -217,42 +224,7 @@ export function PageAiActions({
           <DropdownMenuLabel className="text-muted-foreground px-2 py-1.5 text-xs font-medium">
             Open in
           </DropdownMenuLabel>
-          {externalItems.map(
-            ({ label: itemLabel, href, icon: Icon, iconClassName, hint }) => (
-              <DropdownMenuItem
-                key={itemLabel}
-                asChild
-                className={cn(
-                  "cursor-pointer rounded-[calc(var(--kick-radius)-5px)] py-2",
-                  hint && "items-start",
-                )}
-              >
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  <Icon
-                    aria-hidden="true"
-                    className={cn(iconClassName, hint && "mt-0.5")}
-                  />
-                  {hint ? (
-                    <span className="flex flex-col">
-                      <span className="text-sm">{itemLabel}</span>
-                      <span className="text-muted-foreground text-xs">
-                        {hint}
-                      </span>
-                    </span>
-                  ) : (
-                    itemLabel
-                  )}
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className={cn(
-                      "text-muted-foreground ml-auto size-3.5",
-                      hint && "mt-0.5",
-                    )}
-                  />
-                </a>
-              </DropdownMenuItem>
-            ),
-          )}
+          <AiLinkItems links={links} />
         </DropdownMenuContent>
       </DropdownMenu>
     </KickButtonGroup>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
 import type { PreviewVideo } from "@/generated/preview-videos";
 import { cn } from "@/lib/utils";
 
@@ -11,21 +12,28 @@ type Theme = (typeof THEMES)[number];
  * A poster at rest, and a muted looping capture of the real component on
  * hover (fine pointer) or while in view (touch). The video mounts only after
  * first intent, so cards whose preview is never touched download nothing more.
+ * A parent that passes `playing` decides instead, and hover still plays it.
  */
 export function VideoPreview({
   slug,
   title,
   video,
+  playing,
 }: {
   slug: string;
   title: string;
   video: PreviewVideo;
+  playing?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Partial<Record<Theme, HTMLVideoElement | null>>>({});
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
-  const [playing, setPlaying] = useState<Partial<Record<Theme, boolean>>>({});
+  const [started, setStarted] = useState<Partial<Record<Theme, boolean>>>({});
+  const { resolvedTheme } = useTheme();
+  const controlled = playing !== undefined;
+  const play = active || Boolean(playing);
+  if (play && !mounted) setMounted(true);
 
   // Pointer / visibility intent. Reduced motion never mounts a video.
   useEffect(() => {
@@ -40,10 +48,7 @@ export function VideoPreview({
     // dozens of cards does not download their videos.
     let dwell = 0;
 
-    const enter = () => {
-      setMounted(true);
-      setActive(true);
-    };
+    const enter = () => setActive(true);
     const leave = () => setActive(false);
     const intersect = (entries: IntersectionObserverEntry[]) => {
       const entry = entries[entries.length - 1];
@@ -66,7 +71,7 @@ export function VideoPreview({
       if (finePointer.matches) {
         card.addEventListener("pointerenter", enter);
         card.addEventListener("pointerleave", leave);
-      } else if (typeof IntersectionObserver !== "undefined") {
+      } else if (!controlled && typeof IntersectionObserver !== "undefined") {
         observer = new IntersectionObserver(intersect, { threshold: [0.6] });
         observer.observe(root);
       }
@@ -80,21 +85,21 @@ export function VideoPreview({
       card.removeEventListener("pointerleave", leave);
       observer?.disconnect();
     };
-  }, []);
+  }, [controlled]);
 
-  // Play only the theme whose wrapper is actually displayed; keep paused frames.
+  // Play only the theme on screen; keep paused frames.
   useEffect(() => {
     if (!mounted) return;
     for (const theme of THEMES) {
       const element = videoRefs.current[theme];
       if (!element) continue;
-      if (active && element.offsetParent !== null) {
+      if (play && theme === (resolvedTheme === "dark" ? "dark" : "light")) {
         element.play().catch(() => {});
-      } else if (!active) {
+      } else {
         element.pause();
       }
     }
-  }, [mounted, active]);
+  }, [mounted, play, resolvedTheme]);
 
   return (
     <div ref={rootRef} className="absolute inset-0">
@@ -127,11 +132,11 @@ export function VideoPreview({
               preload="none"
               aria-hidden="true"
               onPlaying={() =>
-                setPlaying((current) => ({ ...current, [theme]: true }))
+                setStarted((current) => ({ ...current, [theme]: true }))
               }
               className={cn(
                 "absolute inset-0 size-full object-cover transition-opacity duration-150",
-                playing[theme] ? "opacity-100" : "opacity-0",
+                started[theme] ? "opacity-100" : "opacity-0",
               )}
             >
               <source

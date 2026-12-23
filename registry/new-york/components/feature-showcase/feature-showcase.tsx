@@ -69,7 +69,7 @@ export const defaultFeatureItems: FeatureShowcaseItem[] = [
     description:
       "Onboard users faster with familiar login and authentication methods, like OAuth, passkeys (biometrics, PINs, etc), email, and more.",
     icon: <ShieldCheck strokeWidth={1.5} size={24} />,
-    href: "/authentication",
+    href: "#",
     cta: "Learn more",
     image: defaultImages[1],
     overlayImage: "/assets/images/feature-showcase/smile.webp",
@@ -80,7 +80,7 @@ export const defaultFeatureItems: FeatureShowcaseItem[] = [
     description:
       "Manage crypto wallets, transactions, signatures, and wallet connections.",
     icon: <Wallet strokeWidth={1.5} size={24} />,
-    href: "/wallets",
+    href: "#",
     cta: "Learn more",
     image: defaultImages[2],
   },
@@ -90,7 +90,7 @@ export const defaultFeatureItems: FeatureShowcaseItem[] = [
     description:
       "Create and manage security policies, permissions, and access controls.",
     icon: <FileText strokeWidth={1.5} size={24} />,
-    href: "/policy-engine",
+    href: "#",
     cta: "Learn more",
     image: defaultImages[3],
   },
@@ -99,7 +99,7 @@ export const defaultFeatureItems: FeatureShowcaseItem[] = [
     title: "Sessions",
     description: "Monitor user sessions, devices, and authentication activity.",
     icon: <MousePointer strokeWidth={1.5} size={24} />,
-    href: "/sessions",
+    href: "#",
     cta: "Learn more",
     image: defaultImages[4],
   },

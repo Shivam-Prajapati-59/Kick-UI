@@ -106,6 +106,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "cards"
   },
   {
+    "slug": "curved-gallery",
+    "title": "Curved Gallery",
+    "description": "A slowly turning 3D wall of images in mixed sizes that fit together with no gaps, for any number of images, with no animation library.",
+    "category": "carousels",
+    "added": "2026-12-23"
+  },
+  {
     "slug": "nft-carousel",
     "title": "NFT Carousel",
     "description": "A coverflow carousel for NFT and meme-coin launches, with side cards, autoplay, drag and swipe, bonding-curve progress and keyboard navigation.",

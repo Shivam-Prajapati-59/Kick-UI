@@ -93,24 +93,33 @@ props:
     description: Additional classes for the card.
 ---
 
+A token swap panel with market and limit modes. You pass in the tokens and a swap handler, and the panel handles token selection, the quote, slippage and the button states.
+
 ## States
 
-Set `status="loading"` until quotes and balances arrive: placeholders take the
-same space as the real values, so nothing shifts when they land. Set
-`status="failed"` when they cannot be read; a Retry button shows only if you
-pass `onRetry`. Set `status="disconnected"` when no wallet is connected: tokens
-and amounts stay usable, balances show "—" and the button calls `onConnect`.
-An amount above the pay token's `balance` is not a status: the panel works it
-out and disables the button with "Insufficient {symbol} balance".
+- `status="loading"`: use it until quotes and balances arrive. Placeholders take the same space as the real values, so nothing shifts.
+- `status="failed"`: use it when they cannot be read. A Retry button shows only if you pass `onRetry`.
+- `status="disconnected"`: use it when no wallet is connected. Tokens and amounts stay usable, balances show "—" and the button calls `onConnect`.
 
-## Usage notes
+An amount above the pay token's `balance` is not a status. The panel works it out and disables the button with "Insufficient {symbol} balance".
 
-The card reads `--card`, `--card-foreground`, `--muted`, `--muted-foreground`, `--border` and `--background`, so it follows your theme in light and dark mode. Panels sit on `bg-muted/50`; the only colour comes from the `accent` gradient, which defaults to a soft mix of `--primary`.
+## Rates
 
-Market mode converts with `pay.price / receive.price`. Limit mode replaces that rate with the editable target price, which starts at the market rate and can be reset with the "Market" chip. Output is `amountIn × rate × (1 − feeBps / 10_000)`, and minimum received applies the selected slippage tolerance on top.
+- **Market mode:** converts with `pay.price / receive.price`.
+- **Limit mode:** uses an editable target price instead. It starts at the market rate, and the "Market" chip resets it.
+- **Output:** `amountIn × rate × (1 − feeBps / 10_000)`. Minimum received then applies the selected slippage.
 
-Tokens with a `balance` get Half and Max chips and block the action with "Insufficient {symbol} balance" when the amount exceeds it. Logos are plain `<img>` elements, so any host works without `images.remotePatterns`; a missing or broken logo falls back to the symbol's first letter.
+## Tokens and logos
 
-The receive value, rate and action status sit behind polite live regions. The tab row, picker, settings popover and details toggle expose their state through ARIA roles, the picker takes focus and traps Tab while open, Escape closes it and returns focus to the token button, and the amount fields are labelled decimal inputs. Toasts are not used.
+Tokens with a `balance` get Half and Max chips. Logos are plain `<img>` elements, so any host works without `images.remotePatterns`. A missing or broken logo falls back to the symbol's first letter.
 
-The whole panel is wrapped in `MotionConfig reducedMotion="user"`. With reduced motion enabled, the sliding pills, panel reordering, picker slide, limit row and details height changes all switch instantly, and the swap spinner stops.
+## Styling
+
+The card reads `--card`, `--card-foreground`, `--muted`, `--muted-foreground`, `--border` and `--background`, so it follows your theme in light and dark mode. Panels sit on `bg-muted/50`. The only color comes from the `accent` gradient, which defaults to a soft mix of `--primary`.
+
+## Accessibility
+
+- **Announcements:** the receive value, rate and action status use polite live regions. Toasts are not used.
+- **Token picker:** takes focus and traps Tab while open. Escape closes it and returns focus to the token button.
+- **Controls:** the tab row, picker, settings popover and details toggle expose their state through ARIA roles, and the amount fields are labelled decimal inputs.
+- **Reduced motion:** the sliding pills, panel reordering, picker slide and height changes switch instantly, and the swap spinner stops.

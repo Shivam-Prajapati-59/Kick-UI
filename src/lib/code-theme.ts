@@ -110,3 +110,27 @@ export const coldarkDarkLike: Record<string, CSSProperties> = {
   italic: { fontStyle: "italic" },
   entity: { cursor: "help" },
 };
+
+/**
+ * Both themes in one, for code highlighted on the server, where the visitor's
+ * theme is unknown. next-themes sets `color-scheme`, which picks the side.
+ */
+export const codeTheme = Object.fromEntries(
+  [
+    ...new Set([
+      ...Object.keys(coldarkLightLike),
+      ...Object.keys(coldarkDarkLike),
+    ]),
+  ].map((token) => {
+    const light = coldarkLightLike[token] ?? {};
+    const dark = coldarkDarkLike[token] ?? {};
+    const style: CSSProperties = { ...light, ...dark };
+    if (style.color) {
+      style.color = `light-dark(${light.color ?? "currentColor"}, ${dark.color ?? "currentColor"})`;
+    }
+    if (light.fontWeight && !dark.fontWeight) {
+      style.fontWeight = "var(--code-light-weight)"; // Set by DocsCodeFrame.
+    }
+    return [token, style];
+  }),
+);

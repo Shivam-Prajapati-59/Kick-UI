@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  ComponentNotes,
-  ComponentUsage,
-} from "@/components/docs/ComponentDocs";
+import { ComponentUsage } from "@/components/docs/ComponentDocs";
+import { ComponentNotes } from "@/components/docs/ComponentNotes";
 import { ComponentPreviewClient } from "@/components/docs/ComponentPreviewClient";
+import PropsTable from "@/components/docs/PropsTable";
 import { JsonLd } from "@/components/common/JsonLd";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
 import {
@@ -159,25 +158,22 @@ export default async function TemplateDocPage({
               dependencies: component.dependencies,
             }).shadcn.npm
           }
-          usage={component.usage}
-          propsData={component.props}
         >
           <ComponentUsage usage={component.usage} />
+          <PropsTable propsData={component.props} />
+          <div className="flex justify-end">
+            <Link
+              href={`/preview/${component.slug}`}
+              target="_blank"
+              rel="noopener"
+              className="text-muted-foreground hover:text-foreground text-sm underline"
+            >
+              Open full page
+            </Link>
+          </div>
+          <ComponentNotes title="Setup guide" body={component.body} />
         </ComponentPreviewClient>
       </CodeOptionsProvider>
-
-      <div className="flex justify-end">
-        <Link
-          href={`/preview/${component.slug}`}
-          target="_blank"
-          rel="noopener"
-          className="text-muted-foreground hover:text-foreground text-sm underline"
-        >
-          Open full page
-        </Link>
-      </div>
-
-      <ComponentNotes body={component.body} />
 
       {componentIndex.filter(
         (item) =>

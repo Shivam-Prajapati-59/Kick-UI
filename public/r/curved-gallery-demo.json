@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "curved-gallery-demo",
+  "title": "Curved Gallery example",
+  "description": "Example showing a turning curved wall of four Nouns images that repeat to fill the ring.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/curved-gallery.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/curved-gallery-demo.tsx",
+      "type": "registry:example",
+      "content": "import CurvedGallery, { type CurvedGalleryItem } from \"@/components/ui/curved-gallery\";\n\nconst items: CurvedGalleryItem[] = [\n  // Nouns artwork is CC0. Swap in your own images.\n  { title: \"Noun #7\", image: \"https://noun.pics/7.svg\", href: \"#\", size: \"large\" },\n  { title: \"Noun #12\", image: \"https://noun.pics/12.svg\", href: \"#\" },\n  { title: \"Noun #23\", image: \"https://noun.pics/23.svg\", href: \"#\" },\n  { title: \"Noun #41\", image: \"https://noun.pics/41.svg\", href: \"#\", size: \"wide\" },\n];\n\nexport function CurvedGalleryDemo() {\n  return <CurvedGallery items={items} />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

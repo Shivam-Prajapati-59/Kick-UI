@@ -3,7 +3,7 @@ import Container from "@/components/common/Container";
 import { JsonLd } from "@/components/common/JsonLd";
 import Hero from "@/components/landing/Hero";
 import LandingFooter from "@/components/landing/LandingFooter";
-import FeaturedComps from "@/components/landing/FeaturedComps";
+import ComponentWall from "@/components/landing/ComponentWall";
 import { componentIndex } from "@/generated/component-index";
 import { SITE_CONFIG } from "@/lib/site-config";
 
@@ -47,8 +47,8 @@ export default function Home() {
     <>
       <HomeJsonLd />
       <Hero />
+      <ComponentWall />
       <Container>
-        <FeaturedComps />
         <LandingFooter />
       </Container>
     </>

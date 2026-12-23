@@ -2,7 +2,8 @@ import { FileLabel } from "../code/CodeOptions";
 import CodeHighlighter from "../code/CodeHighlighter";
 import CommandTabs from "../code/CommandTabs";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
-import { CursorLogo } from "./ai-links";
+import { CursorLogo, VSCodeLogo } from "./ai-links";
+import { PageAiActions } from "./PageAiActions";
 import { parseGuideInline } from "./inline-markup";
 import { KickButton } from "@/components/custom/KickButton";
 import {
@@ -47,17 +48,24 @@ function GuideBlockView({ block }: { block: GuideBlock }) {
           snippetId={block.command.snippetId}
         />
       );
-    case "action": {
-      const { label, href } = block.action;
+    case "actions":
       return (
-        <KickButton variant="soft" bezel size="sm" asChild>
-          <a href={href}>
-            <CursorLogo className="text-foreground size-4" />
-            {label}
-          </a>
-        </KickButton>
+        // These open desktop apps, so they do nothing on a phone.
+        <div className="flex flex-wrap gap-3 pointer-coarse:hidden">
+          {block.actions.map(({ label, href, icon }) => (
+            <KickButton key={label} variant="soft" bezel size="sm" asChild>
+              <a href={href}>
+                {icon === "cursor" ? (
+                  <CursorLogo className="text-foreground size-4" />
+                ) : (
+                  <VSCodeLogo className="size-4 text-[#007ACC]" />
+                )}
+                {label}
+              </a>
+            </KickButton>
+          ))}
+        </div>
       );
-    }
   }
 }
 
@@ -88,8 +96,11 @@ export default function GuidePage({ slug }: { slug: string }) {
   return (
     <CodeOptionsProvider>
       <article className="w-full space-y-8 py-4">
-        <header className="space-y-2">
-          <h1 className="text-4xl font-bold tracking-tight">{page.title}</h1>
+        <header className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-4xl font-bold tracking-tight">{page.title}</h1>
+            <PageAiActions slug={page.slug} title={page.title} guide />
+          </div>
           {page.tagline && (
             <p className="text-muted-foreground text-lg">{page.tagline}</p>
           )}

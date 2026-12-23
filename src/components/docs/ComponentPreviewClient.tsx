@@ -22,9 +22,7 @@ import {
 import { CopyInstallCommand } from "./CopyInstallCommand";
 import { KickButton } from "@/components/custom/KickButton";
 import { useTheme } from "next-themes";
-import PropsTable from "./PropsTable";
 import { getPreviewHeight, type PreviewViewport } from "./preview-sizes";
-import type { PropItem } from "@/lib/types";
 
 const tabTriggerClass =
   "text-muted-foreground hover:text-foreground data-[state=active]:text-foreground h-7 rounded-[calc(var(--kick-radius)-4px)] px-3 py-0 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 ease-out data-[state=active]:kick-key!";
@@ -45,11 +43,9 @@ interface ComponentPreviewClientProps {
   dependencies?: string[];
   registryUrl?: string;
   previewPath?: string;
-  usage?: string;
-  propsData?: PropItem[];
   fullPreview?: boolean;
   className?: string;
-  /** Server-rendered usage section, shown above the props. */
+  /** Usage, props and written docs, shown below the demo on the Preview tab only. */
   children?: ReactNode;
 }
 
@@ -76,8 +72,6 @@ export function ComponentPreviewClient({
   dependencies,
   registryUrl,
   previewPath,
-  usage = "",
-  propsData = [],
   fullPreview = false,
   className,
   children,
@@ -378,10 +372,7 @@ export function ComponentPreviewClient({
         </TabsContent>
 
         {activeTab === "preview" && (
-          <div className="mt-12 space-y-12">
-            {children}
-            <PropsTable propsData={propsData} />
-          </div>
+          <div className="mt-12 space-y-12 pb-6">{children}</div>
         )}
 
         {activeTab === "code" && (
@@ -389,7 +380,6 @@ export function ComponentPreviewClient({
             <CodeExample
               slug={slug}
               title={title}
-              usage={usage}
               fetchSource
               dependencies={dependencies}
               registryUrl={registryUrl}

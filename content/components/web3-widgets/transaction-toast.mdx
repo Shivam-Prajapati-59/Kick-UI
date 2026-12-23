@@ -90,13 +90,41 @@ props:
     description: Closes the toast. The close button and Sonner's swipe do the same.
   - name: lifiToast(input)
     type: "(input: { txHash, fromChain?, toChain?, title?, intervalMs?, source? }) => TxToastHandle"
-    description: From `lifi-status`. Creates a three-step toast (source transaction, bridge, receive funds) and polls the public LI.FI status API every 5 seconds, backing off to 30 seconds on errors, until the transfer is done, failed or refunded, or until LI.FI still has not indexed the hash after 10 minutes, when it stops and leaves the step open with a note so a reload checks again. The ETA is 90 seconds. `source` swaps the fetcher for your own, e.g. recorded responses; such replays are dismissed, not resumed, after a reload. Pair it with `resumeLifi` inside `onResume` to keep polling after a reload. Passing `fromChain`/`toChain` among 1, 10, 56, 137, 8453, 42161 or LI.FI's Solana id adds named chain chips with logos.
+    description: From `lifi-status`. Creates a three-step toast (source transaction, bridge, receive funds) and follows the transfer through the public LI.FI status API. See Following a LI.FI transfer below.
 ---
 
-`TxToaster` bridges a small toast store to shadcn's Sonner, so the cards stack, swipe and position with every other Sonner toast in your app. It renders only a hidden live region: mount shadcn's `<Toaster />` once, and `TxToaster` anywhere on the page. The transaction toasts render in Sonner's default (unnamed) `<Toaster />`, so a Toaster with an `id` prop will not show them. At most three transaction toasts show at once; more wait in a queue and appear as earlier ones close.
+`TxToaster` connects a small toast store to shadcn's Sonner, so these cards stack, swipe and position like every other Sonner toast in your app.
 
-Collapsed, a toast shows the title, a progress bar, the current step and the remaining time. Clicking it expands the card into a timeline of every step with durations and explorer links. The title, bar and percent glide between the two layouts, the chain logos grow into named chips, and the height follows on a spring with no overshoot. Only one toast is expanded at a time, and a click outside it or Escape collapses it. With reduced motion, the transitions turn into short fades.
+## Setup
 
-Screen readers hear each step as it becomes active, a failure as "Failed at {step}" and a retry as "Retrying {step}", through a visually hidden live region that `TxToaster` renders. Colours come from your theme tokens (`card`, `border`, `foreground`, `muted-foreground`, `ring`), with green, amber, red and blue reserved for status. The card inherits your app's sans font rather than the system font Sonner sets on its toaster.
+- Mount shadcn's `<Toaster />` once, and `TxToaster` anywhere on the page. `TxToaster` itself renders only a hidden live region.
+- Use the default, unnamed `<Toaster />`. One with an `id` prop will not show transaction toasts.
+- At most three transaction toasts show at once. More wait in a queue and appear as earlier ones close.
 
-Logos are plain `<img>` elements, so any host works without `images.remotePatterns`; the LI.FI chain logos load from assets.coingecko.com.
+## Collapsed and expanded
+
+- **Collapsed:** the title, a progress bar, the current step and the remaining time.
+- **Expanded:** click the toast for a timeline of every step, with durations and explorer links.
+- **Limit:** only one toast is expanded at a time. A click outside it, or Escape, collapses it.
+
+The title, bar and percent glide between the two layouts, the chain logos grow into named chips, and the height follows on a spring with no overshoot. With reduced motion, these turn into short fades.
+
+## Following a LI.FI transfer
+
+`lifiToast` keeps polling until the transfer is done, failed or refunded.
+
+- **Polling:** every 5 seconds, slowing to 30 seconds on errors. The ETA is 90 seconds.
+- **Not found:** if LI.FI has not indexed the hash after 10 minutes, polling stops and the step stays open with a note. A reload checks again.
+- **After a reload:** call `resumeLifi` inside `onResume` to keep polling.
+- **Your own data:** `source` replaces the fetcher, for example with recorded responses. These replays are dismissed after a reload, not resumed.
+- **Chain chips:** `fromChain` and `toChain` add named chips with logos for 1, 10, 56, 137, 8453, 42161 and LI.FI's Solana id.
+
+## Accessibility
+
+Screen readers hear each step as it becomes active, a failure as "Failed at {step}" and a retry as "Retrying {step}".
+
+## Styling
+
+- **Colors:** come from your theme tokens: `card`, `border`, `foreground`, `muted-foreground` and `ring`. Green, amber, red and blue are reserved for status.
+- **Font:** the card uses your app's sans font, not the system font Sonner sets on its toaster.
+- **Logos:** plain `<img>` elements, so any host works without `images.remotePatterns`. The LI.FI chain logos load from assets.coingecko.com.

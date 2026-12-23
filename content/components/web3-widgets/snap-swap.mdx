@@ -34,7 +34,7 @@ usageDescription: Example showing a puzzle-block token swap card with SOL, USDC 
 props:
   - name: tokens
     type: SnapSwapToken[]
-    description: The tokens the picker offers, each `{ symbol, name, logo?, price, balance?, decimals? }`. `price` is USD per token and drives the local estimate. A missing logo shows the symbol's first letter. `decimals` is the display precision for amounts and the Half rounding step; it should not exceed the token's on-chain decimals, and adapters such as `fetchJupiterQuote` use their own on-chain table. A `defaultPay`/`defaultReceive` symbol missing from the list falls back to the first available token (receive always differs from pay). Selections survive `tokens` updates, and are re-resolved if a selected token disappears. The "Unknown token" placeholder, which keeps the action disabled, appears only when no token is available for a side.
+    description: The tokens the picker offers, each `{ symbol, name, logo?, price, balance?, decimals? }`. See Tokens and balances below.
   - name: defaultPay
     type: string
     default: The first token's symbol
@@ -48,7 +48,7 @@ props:
     description: Block colours (`order`, `slippage`, `pay`, `receive`, `details`, `action`), each any CSS colour. Defaults are the pastel palette shown in the preview.
   - name: getQuote
     type: "(req: SnapSwapQuoteRequest) => Promise<SnapSwapQuote>"
-    description: Live market-order quote source, called with `{ pay, receive, amount, amountText, slippage, signal }` (`amountText` is the amount exactly as typed, for exact base-unit maths). It is debounced 400ms, refreshed every 15s while the tab is visible without cancelling a request still in flight, and given a 10s deadline. Return `{ amountOut, minReceived, priceImpact, hops }`. Reject with an `Error` named `NoRouteError` or `PrecisionError` to show "No route found" or "Too many decimals"; any other rejection, or omitting it, falls back to the labelled local estimate. A failure only applies to the request it answered. An inline callback is fine, since re-renders never restart the request or drop the quote and the latest function is always the one called. To switch providers, change `quoteSource`, which discards the previous source's quote and errors. While the first answer for a typed amount is pending, the action reads "Fetching quote…" and stays disabled, and a request past the 10s deadline is ignored and falls back to the estimate.
+    description: Live quote source for market orders. Called with `{ pay, receive, amount, amountText, slippage, signal }`; return `{ amountOut, minReceived, priceImpact, hops }`. See Live quotes below.
   - name: quoteSource
     type: string
     description: Name shown in the live badge when the numbers on screen come from a live quote for the current pair, amount and slippage, e.g. "Jupiter". The badge reads "Live · {source}", or just "Live" when it is omitted. Otherwise the badge reads "Estimate" (or "Updating…" while a quote loads).
@@ -58,7 +58,7 @@ props:
     description: Snap the blocks into place one after another the first time the card scrolls into view (about half a second, no overshoot; a fade only with reduced motion). Set `false` to render it assembled.
   - name: onSwap
     type: "(order: SnapSwapOrder) => Promise<void> | void"
-    description: Required for the swap button to work; without it the button stays disabled. Called when the action is pressed. While its promise is pending the button shows "Swapping…" (or "Placing order…" in limit mode); a rejection shows "Try again"; success shows "Swapped" (or "Order placed"), then clears the amount after 1.6s. The order is `{ mode, pay, receive, amountIn, amountText, amountOut, minReceived, priceImpact, hops, slippage, limitPrice?, expiry? }`. `amountIn` is the parsed number and `amountText` is the exact string the user typed, so use `amountText` when precision matters. `limitPrice` and `expiry` ("1h" | "1d" | "7d") are set only for limit orders.
+    description: Called when the action is pressed; without it the button stays disabled. See Handling the swap below for the order it receives.
   - name: status
     type: '"ready" | "loading" | "failed" | "disconnected"'
     default: '"ready"'
@@ -74,20 +74,87 @@ props:
     description: Additional classes for the card.
 ---
 
-The card is a stack of six rounded blocks — order, slippage, pay, receive, details and action — separated by a 2px frame that reads `--background`, so drop it on your page background. Each block is filled with a pastel default from `colors`, and its tab or notch is drawn as an SVG so the blocks read as one interlocking puzzle. Copy is `neutral-950`; dark mode dims the blocks with a brightness filter rather than repainting them.
+A token swap card built from six blocks that fit together like a puzzle. You pass in the tokens and what happens on swap, and the card handles picking, quoting, slippage and every button state.
 
-Local market maths is `pay.price / receive.price` with a 0.3% fee, price impact estimated as `usdIn / (usdIn + 2_000_000) * 100`, and minimum received as the output less the selected slippage. A `getQuote` source replaces those numbers with its own `amountOut`, `minReceived`, `priceImpact` and `hops`; the static fallback route is deterministic per pair and routes through USDC when neither side is SOL or USDC. The card ships no sample data — `tokens`, prices, logos and balances all come from you.
+- **Looks:** each block uses a pastel from `colors`. A 2px frame in your `--background` color separates them, so place the card straight on your page background.
+- **Data:** tokens, prices, logos and balances all come from you. The card ships no sample data.
+- **Swapping:** the button stays disabled until you pass `onSwap`. The promise it returns drives the pending, success and error states.
 
-The route row shows the live route only alongside live numbers. While a `getQuote` source is answering for the current pair, the badge reads "Updating…" and the route is a plain line with no venue, so no made-up venue appears before the real one. While a request for a new amount is pending the route shows a plain line, and the live route returns when that quote lands. If the source fails, or there is none, the route falls back to the deterministic estimate. Parallel legs render as one row per leg (up to three, then "+N more legs"), and count as "Split"; a single pair split across venues also counts as "Split". Price impact, hops and minimum received appear once an amount is entered. The action stays disabled until `onSwap` is passed, and its promise drives the pending, success and error button states.
+## Quotes
+
+Without a `getQuote` source, the card estimates the quote itself:
+
+- **Rate:** `pay.price / receive.price`, with a 0.3% fee.
+- **Price impact:** `usdIn / (usdIn + 2_000_000) * 100`.
+- **Minimum received:** the output less the selected slippage.
+- **Route:** always the same for a given pair, through USDC when neither side is SOL or USDC.
+
+Price impact, hops and minimum received appear once an amount is entered.
+
+## Live quotes
+
+A `getQuote` source replaces those numbers with its own `amountOut`, `minReceived`, `priceImpact` and `hops`.
+
+- **Timing:** it is called 400ms after typing stops, then every 15s while the tab is visible. A refresh does not cancel a request still in flight.
+- **Deadline:** a request that takes longer than 10s is ignored, and the card falls back to the estimate.
+- **While waiting:** until the first answer to a typed amount, the action reads "Fetching quote…" and stays disabled.
+- **Exact amounts:** `amountText` is the amount exactly as typed. Use it for base-unit math.
+- **Errors:** reject with an `Error` named `NoRouteError` or `PrecisionError` to show "No route found" or "Too many decimals". Any other rejection falls back to the estimate. A failure only applies to the request it answered.
+- **Inline callbacks:** these are fine. Re-renders never restart the request or drop the quote.
+- **Switching providers:** change `quoteSource`, which discards the previous source's quote and errors.
+
+## Route row
+
+The live route only shows next to live numbers, so no made-up venue appears before the real one.
+
+- **Waiting for a quote on the current pair:** the badge reads "Updating…" and the route is a plain line with no venue.
+- **Waiting for a new amount:** the route is a plain line until that quote lands.
+- **No source, or it fails:** the route falls back to the estimate.
+- **Parallel legs:** one row per leg, up to three, then "+N more legs". These count as "Split", and so does a single pair split across venues.
+
+## Handling the swap
+
+`onSwap` receives `{ mode, pay, receive, amountIn, amountText, amountOut, minReceived, priceImpact, hops, slippage, limitPrice?, expiry? }`.
+
+- `amountIn`: the parsed number.
+- `amountText`: the exact string the user typed. Use it when precision matters.
+- `limitPrice`: set only for limit orders.
+- `expiry`: `"1h"`, `"1d"` or `"7d"`, set only for limit orders.
+
+The button follows the promise you return:
+
+- **Pending:** "Swapping…", or "Placing order…" in limit mode.
+- **Rejected:** "Try again".
+- **Resolved:** "Swapped" or "Order placed", then the amount clears after 1.6s.
 
 ## States
 
-Set `status="loading"` until quotes and balances arrive: pulsing placeholders take the same space as the real values, the inputs are disabled and nothing shifts when they land. Set `status="failed"` when they cannot be read; a Retry button shows only if you pass `onRetry`. Set `status="disconnected"` when no wallet is connected: tokens and amounts stay usable, balances show "—", Half and Max are disabled and the button calls `onConnect`. Without `onSwap` the action button stays disabled, and the insufficient-balance check only applies in the ready state.
+- `status="loading"`: use it until quotes and balances arrive. Placeholders take the same space as the real values, so nothing shifts, and the inputs are disabled.
+- `status="failed"`: use it when they cannot be read. A Retry button shows only if you pass `onRetry`.
+- `status="disconnected"`: use it when no wallet is connected. Tokens and amounts stay usable, balances show "—", Half and Max are disabled and the button calls `onConnect`.
 
-Limit mode swaps the rate for the editable "At price" field, which starts at the market rate and shows the signed distance from it, plus 1h / 1d / 7d expiry chips; the action then reads "Place limit order · {expiry}". Slippage starts on Auto (0.5%) with 0.5 and 1 presets and a custom field clamped to 0.01–50%. Custom slippage is rounded to whole basis points (0.01%).
+## Limit orders and slippage
 
-Tokens with a `balance` get Half and Max chips, and an amount above it blocks the action with "Insufficient {symbol}". Logos are plain `<img>` elements, so any host works without `images.remotePatterns`; a broken logo falls back to the symbol's first letter.
+- **Limit mode:** swaps the rate for an editable "At price" field. It starts at the market rate and shows how far you have moved from it.
+- **Expiry:** chips offer 1h, 1d and 7d, and the action then reads "Place limit order · {expiry}".
+- **Slippage:** starts on Auto (0.5%), with 0.5 and 1 presets and a custom field. Custom values are kept between 0.01% and 50% and rounded to 0.01%.
 
-Only the action status is announced, through a polite live region. The receive amount and route carry screen-reader text, and the rate is plain text, so they are read on navigation. The picker is a dialog that takes focus, traps Tab, closes on Escape and returns focus to its token button; the Market/Limit choice is a radio group with arrow-key movement, slippage and expiry chips are toggle buttons, and the picker results are plain buttons reached with Tab, and both amount fields are labelled decimal inputs.
+## Tokens and balances
 
-The whole card is wrapped in `MotionConfig reducedMotion="user"`, so with reduced motion enabled the pill slides, the limit row height change, the rolling digits, the flip rotation and the picker sheet all switch instantly, and the intro becomes a plain fade.
+- `price`: USD per token. It drives the local estimate.
+- `decimals`: sets how amounts are shown and how Half is rounded. It should not exceed the token's on-chain decimals. Adapters such as `fetchJupiterQuote` use their own on-chain table.
+- `balance`: adds Half and Max chips. In the ready state, an amount above the balance blocks the action with "Insufficient {symbol}".
+- `logo`: a plain `<img>` source, so any host works without `images.remotePatterns`. A missing or broken logo shows the symbol's first letter.
+
+When the token list changes:
+
+- A `defaultPay` or `defaultReceive` symbol that is not in the list falls back to the first available token. Receive always differs from pay.
+- Selections survive `tokens` updates, and are picked again if a selected token disappears.
+- "Unknown token" appears, with the action disabled, only when no token is available for a side.
+
+## Accessibility
+
+- **Announcements:** only the action status is announced, through a polite live region. The receive amount, route and rate are read as you move through the card.
+- **Token picker:** a dialog that takes focus, traps Tab, closes on Escape and returns focus to its token button. Results are buttons reached with Tab.
+- **Controls:** Market and Limit form a radio group with arrow keys. Slippage and expiry chips are toggle buttons, and both amount fields are labelled decimal inputs.
+- **Reduced motion:** the pills, limit row, rolling digits, flip and picker sheet switch instantly, and the intro becomes a plain fade.

@@ -31,7 +31,7 @@ const Hero = () => {
         />
       </div>
 
-      <Container className="relative z-10 flex min-h-[calc(112svh-var(--navbar-height))] flex-col justify-center pt-[calc(var(--navbar-height)+5rem)] pb-20 text-center lg:text-left">
+      <Container className="relative z-10 flex min-h-[min(calc(112svh-var(--navbar-height)),56rem)] flex-col justify-center pt-[calc(var(--navbar-height)+5rem)] pb-20 text-center lg:text-left">
         <div className="grid w-full items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="flex flex-col items-center gap-8 lg:items-start">
             {/* Intro Badge — centered on mobile, left on lg */}

@@ -87,10 +87,10 @@ props:
     description: Additional classes for the card.
 ---
 
-The card surface, step list and text read `--card`, `--foreground`, `--muted-foreground` and `--border`, so they follow your theme in light and dark mode. The route tile keeps its own `accent` colour in both themes.
+A card that follows a cross-chain transfer step by step, with a small route map and a list of steps.
 
-The route map is decorative and hidden from screen readers. The step list carries the same information as text, marks the current step with `aria-current="step"`, and announces status changes through a polite live region.
-
-Looping animations (the travelling dot, flowing line and pulse) pause while the card is off-screen. With reduced motion enabled, connectors and checkmarks switch state without animating and the loops stay off.
+- **Theme:** the card and text read `--card`, `--foreground`, `--muted-foreground` and `--border`. The route tile keeps its own `accent` color in both themes.
+- **Accessibility:** the map is decorative and hidden from screen readers. The step list says the same in text, marks the current step and announces changes politely.
+- **Motion:** looping animations pause while the card is off-screen. With reduced motion, steps switch without animating and the loops stay off.
 
 Logos use `next/image`. Local paths work as they are, and a remote URL needs its host added to `images.remotePatterns` in `next.config.ts`. The card was designed with [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) and inherits your app font.

@@ -598,6 +598,18 @@
       ]
     },
     {
+      "name": "curved-gallery",
+      "type": "registry:ui",
+      "categories": ["carousel"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/new-york/components/curved-gallery/curved-gallery.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "nft-carousel",
       "type": "registry:ui",
       "categories": ["carousel", "web3"],

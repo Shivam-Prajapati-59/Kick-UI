@@ -1,10 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
-import {
-  ComponentNotes,
-  ComponentUsage,
-} from "@/components/docs/ComponentDocs";
+import { ComponentUsage } from "@/components/docs/ComponentDocs";
+import { ComponentNotes } from "@/components/docs/ComponentNotes";
 import { ComponentPreviewClient } from "@/components/docs/ComponentPreviewClient";
+import PropsTable from "@/components/docs/PropsTable";
 import { PageAiActions } from "@/components/docs/PageAiActions";
 import { JsonLd } from "@/components/common/JsonLd";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
@@ -188,14 +187,12 @@ export default async function ComponentDocPage({
           fullPreview={component.fullPreview}
           dependencies={component.dependencies}
           registryUrl={component.registryUrl}
-          usage={component.usage}
-          propsData={component.props}
         >
           <ComponentUsage usage={component.usage} />
+          <PropsTable propsData={component.props} />
+          <ComponentNotes body={component.body} />
         </ComponentPreviewClient>
       </CodeOptionsProvider>
-
-      <ComponentNotes body={component.body} />
 
       {relatedComponents.length > 0 ? (
         <section className="space-y-4">

@@ -373,5 +373,19 @@ export const previewVideos: Record<string, PreviewVideo> = {
       "webm": "dark.39dc82bc.webm",
       "mp4": "dark.4e93a362.mp4"
     }
+  },
+  "curved-gallery": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.ad1cb842.webp",
+      "webm": "light.8c8391ac.webm",
+      "mp4": "light.25e197cd.mp4"
+    },
+    "dark": {
+      "poster": "dark.5866a8d6.webp",
+      "webm": "dark.5d76c668.webm",
+      "mp4": "dark.baacf20a.mp4"
+    }
   }
 };

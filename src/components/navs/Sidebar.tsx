@@ -109,7 +109,10 @@ function CategorySection({
           isCategoryActive ? "text-primary" : "text-muted-foreground",
         )}
       >
-        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <Icon
+          className="size-4 shrink-0 [--icon-accent:var(--primary)]"
+          aria-hidden="true"
+        />
         {category.title}
       </div>
 
@@ -153,7 +156,12 @@ function StaticSection({
           isSectionActive ? "text-primary" : "text-muted-foreground",
         )}
       >
-        {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+        {Icon && (
+          <Icon
+            className="size-4 shrink-0 [--icon-accent:var(--primary)]"
+            aria-hidden="true"
+          />
+        )}
         {section.title}
       </div>
 

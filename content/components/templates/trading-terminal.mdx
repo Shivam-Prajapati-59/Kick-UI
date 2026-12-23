@@ -38,6 +38,8 @@ screenshots:
     alt: "Holders table with positions, PnL and theses"
 ---
 
+A full-screen token trading terminal with live prices and charts. It runs on a saved demo account until you connect your own backend.
+
 ## Install
 
 ```bash
@@ -48,133 +50,111 @@ Or use the full URL, e.g. for older shadcn CLI versions or if the directory
 is unreachable:
 `npx shadcn@latest add https://www.kickui.xyz/r/trading-terminal.json`
 
-The command writes `app/trade/page.tsx` plus every section under
-`components/trading-terminal/`. Visit `/trade` to see the page; move the route
-folder if you want a different URL. The command also installs the
-`trading-chart` and `deposit-modal` components alongside it. The deposit modal
-renders its token icons with `next/image`, so add `assets.coingecko.com` to
-`images.remotePatterns` in `next.config.ts` for them to load.
+The command writes `app/trade/page.tsx` plus every file under `components/trading-terminal/`. Move the route folder if you want a different URL.
+
+- **See it:** visit `/trade`.
+- **Also installed:** the `trading-chart` and `deposit-modal` components.
+- **Token icons:** the deposit modal uses `next/image`, so add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts`.
 
 ## What's included
 
-A full-viewport terminal in three columns on desktop and a stacked scroll on
-smaller screens: a nav with token search and cash balance, a collapsible,
-resizable token sidebar with All, Trending, New and Top filters and a
-watchlist, a token header with market stats,
-a candlestick chart with timeframes and drawing tools, holders,
-swaps and thesis activity, an about panel with buy/sell pressure, links and
-contract details, a buy/sell order ticket, positions and a market ticker
-status bar. Prices, market caps, logos and candles come from free public APIs.
+A full-viewport terminal, in three columns on desktop and a stacked scroll on smaller screens:
+
+- **Nav:** token search and cash balance.
+- **Token sidebar:** All, Trending, New and Top filters and a watchlist. It can be resized and collapsed.
+- **Token header:** market stats for the selected token.
+- **Chart:** candlesticks with timeframes and drawing tools.
+- **Activity:** holders, swaps and theses.
+- **About panel:** buy/sell pressure, links and contract details.
+- **Order ticket and positions:** buy and sell, with open and closed positions.
+- **Status bar:** a scrolling market ticker.
+
+Prices, market caps, logos and candles come from free public APIs.
 
 ## What is live and what is sample data
 
-Live: prices and chart candles (Hyperliquid **perpetual** markets, used as a
-proxy for spot, so they can differ slightly from spot prices), market cap, 24h
-change, volume, supply and logos (CoinGecko). Sample: holders, swaps, theses,
-liquidity, holder counts, top-10 holding and the buy/sell activity tiles. These
-are generated in `data.ts`, and each place they appear carries a **Sample** tag
-whose tooltip says so; replace them with your own API. In demo mode the nav
-says **Demo cash**, orders fill after a short simulated delay, and cash,
-positions, closed trades and the watchlist are saved in `localStorage`
-(`trading-terminal:account`) so they survive a reload. **Reset demo** in the
-positions header goes back to the starting cash. With `onOrder`, the account
-lives in your integration and no demo snapshot is restored or written; pass
-`onAccount` to read its cash and positions, and give the terminal a new `key`
-to switch between demo and backend mode, which is fixed at mount.
+- **Live from Hyperliquid:** prices and chart candles. These are **perpetual** markets used as a stand-in for spot, so they can differ slightly from spot prices.
+- **Live from CoinGecko:** market cap, 24h change, volume, supply and logos.
+- **Sample data:** holders, swaps, theses, liquidity, holder counts, top-10 holding and the buy/sell activity tiles. These are generated in `data.ts`, and each place they appear carries a **Sample** tag. Replace them with your own API.
 
-On desktop a blue handle between the chart and the activity panel resizes the
-two: drag it, use the arrow keys while it is focused, or double-click to reset.
-The activity panel keeps a fixed height, so switching its tabs or filters never
-resizes the chart.
+## Demo mode and backend mode
+
+- **Demo mode:** the default. The nav says **Demo cash**, and orders fill after a short simulated delay.
+- **Saved locally:** cash, positions, closed trades and the watchlist are kept in `localStorage` under `trading-terminal:account`. **Reset demo** in the positions header goes back to the starting cash.
+- **Backend mode:** starts when you pass `onOrder`. The account then lives in your integration and no demo data is restored or saved. Pass `onAccount` to read its cash and positions.
+- **Switching:** the mode is fixed when the terminal mounts, so give it a new `key` to change it.
+
+## Resizing
+
+On desktop, a blue handle between the chart and the activity panel resizes the two. Drag it, use the arrow keys while it is focused, or double-click to reset. Switching tabs or filters in the activity panel never resizes the chart.
 
 ## Editing content
 
-Market seeding and demo content both live in
-`components/trading-terminal/data.ts`. Each token declares its `coingeckoId`
-and Hyperliquid `hyperliquidCoin` (plus `hyperliquidScale` where needed) next to
-a seeded `price`, `change24h`, `marketCap`,
-`volume24h` and `image`; those seeds render on the server and stay in place if
-a request fails. The detail tables (timeframe stats, holders, swaps, theses)
-are generated deterministically per token by `getTokenDetail` from seeded
-random values, so each token always shows the same rows. `startingCash`,
-`presets` and `feeRate` are there too. The brand name is `brand.name`, rendered
-by the nav. Each token's avatar colour comes from its `hue` field and is used
-when a logo is missing.
+Market seeds and demo content both live in `components/trading-terminal/data.ts`:
 
-Holders, swaps, thesis posts, liquidity, holder counts, the `lists` tabs and
-`topTenPct` are demo data: replace them with your own API. The demo amounts
-and entry prices derive from the seeded price, so they stay sane when the live
-price moves.
+- **Market ids:** each token has a `coingeckoId` and a `hyperliquidCoin`, plus `hyperliquidScale` where needed.
+- **Seed values:** `price`, `change24h`, `marketCap`, `volume24h` and `image`. They render on the server and stay in place if a request fails.
+- **Detail tables:** `getTokenDetail` generates timeframe stats, holders, swaps and theses, so each token always shows the same rows.
+- **Trading:** `startingCash`, `presets` and `feeRate`.
+- **Brand:** `brand.name` is shown in the nav. A token's `hue` colours its avatar when a logo is missing.
 
-Each token also carries real reference data: `supply` (circulating supply),
-`network`, `launched` (launch year), `website`, `twitter` (the handle without
-the `@`), and `contract` for the tokens that are not native coins (Chainlink,
-Pepe and Shiba Inu on Ethereum; dogwifhat and Bonk on Solana). Update these in
-`data.ts` when a project changes its site or contract.
+Holders, swaps, thesis posts, liquidity, holder counts, the `lists` tabs and `topTenPct` are demo data to replace with your own API. Demo amounts and entry prices follow the seeded price, so they stay sensible when the live price moves.
+
+Each token also carries real reference data. Update it when a project changes its site or contract:
+
+- `supply`: circulating supply.
+- `network` and `launched`: the chain and the launch year.
+- `website` and `twitter`: the site, and the handle without the `@`.
+- `contract`: only for tokens that are not native coins (Chainlink, Pepe and Shiba Inu on Ethereum; dogwifhat and Bonk on Solana).
 
 ## About panel
 
-The about panel is built from that reference data. The one-line description
-expands in place, the timeframe tiles switch the buy/sell pressure rows, and
-the three pills link to the project's website, its X profile and an X search
-for the ticker. A details list shows supply, network, age since launch and,
-for tokens, the shortened contract address with a copy button; supply is
-refreshed with the live CoinGecko markets call, the remaining rows are static.
+The about panel is built from that reference data:
+
+- The one-line description expands in place.
+- The timeframe tiles switch the buy/sell pressure rows.
+- Three pills link to the project's website, its X profile and an X search for the ticker.
+- A details list shows supply, network, age since launch and, for tokens, the shortened contract address with a copy button. Supply is refreshed from CoinGecko; the other rows are static.
 
 ## Market list
 
-The token sidebar has All, Trending, New and Top filters, and the star in its
-header switches to your watchlist. On desktop it can be resized by dragging
-the handle on its right edge (280–480px, capped so the chart keeps room;
-arrow keys work when the handle is focused and a double-click resets it), and
-the chevron button collapses it to a column of token icons. On smaller screens
-it stacks under the rest of the terminal at full width.
+The token sidebar has All, Trending, New and Top filters, and the star in its header switches to your watchlist.
 
-On desktop pointer devices, hovering a row (or an icon when collapsed) opens a
-card with market cap, price, 24h change, volume, holders, top-10 holding and
-the contract address. The card also has a `+ $100` quick buy and a star that
-adds or removes the coin from the watchlist. From the keyboard, the Right arrow
-on a focused row moves into its card, and Escape or the Left arrow goes back to
-the row. On touch layouts, tap the row's **Details** info button to open the
-same card and use its quick buy and contract copy controls.
+- **Resize:** on desktop, drag the handle on its right edge (280–480px, capped so the chart keeps room). Arrow keys work while it is focused, and a double-click resets it.
+- **Collapse:** the chevron button shrinks it to a column of token icons.
+- **Smaller screens:** it stacks under the rest of the terminal at full width.
+
+Each row also opens a card with market cap, price, 24h change, volume, holders, top-10 holding and the contract address. The card has a `+ $100` quick buy and a star for the watchlist.
+
+- **Mouse:** hover a row, or an icon when the sidebar is collapsed.
+- **Keyboard:** the Right arrow on a focused row moves into its card. Escape or the Left arrow goes back.
+- **Touch:** tap the row's **Details** button.
 
 ## Data sources
 
 `components/trading-terminal/market.ts` defines a `MarketDataSource` with three
 parts, and the default one is keyless, CORS-enabled and not region-locked:
 
-- `subscribePrices`: Hyperliquid's `allMids` WebSocket
-  (`wss://api.hyperliquid.xyz/ws`) for every token's perpetual market
-  (`hyperliquidCoin`), flushed to React about once a second and paused while the
-  tab is hidden.
-- `fetchCandles`: Hyperliquid `candleSnapshot` for the same perpetual market,
-  refreshed every minute and as each bar opens, with the last bar following the
-  live price. `hyperliquidScale` converts markets quoted per
-  1,000 units (`kPEPE`, `kBONK`, `kSHIB`) for both prices and candles.
-- `fetchMarkets`: CoinGecko `/coins/markets` for market cap, 24h change,
-  volume, supply and logo, every 60 seconds.
+- `subscribePrices`: Hyperliquid's `allMids` WebSocket (`wss://api.hyperliquid.xyz/ws`) for every token's perpetual market. Updates reach React about once a second and pause while the tab is hidden.
+- `fetchCandles`: Hyperliquid's `candleSnapshot` for the same market, refreshed every minute and as each bar opens. The last bar follows the live price. `hyperliquidScale` converts markets quoted per 1,000 units (`kPEPE`, `kBONK`, `kSHIB`).
+- `fetchMarkets`: CoinGecko's `/coins/markets` for market cap, 24h change, volume, supply and logo, every 60 seconds.
 
-The default feed uses Hyperliquid for prices and candles and CoinGecko's public
-(keyless) API for market stats. That CoinGecko endpoint is rate-limited and
-meant for demos, and CoinGecko's terms require attribution. A production app
-should pass its own `dataSource`. A CoinGecko Demo key and attribution do not
-grant commercial rights; commercial deployments need a plan that grants those
-rights, or another provider.
+Before you go to production:
 
-Pyth's Hermes price stream and its candle history now need an API key, and its
-free Benchmarks endpoints were retired in August 2026, so the default is
-keyless Hyperliquid. To use Pyth or a DEX feed, pass your own `dataSource`; the
-example below shows the shape. People avatars (holders, swap traders, thesis
-authors) come from DiceBear's `notionists` SVG endpoint, seeded by name so they
-are stable.
+- CoinGecko's public endpoint is rate-limited and meant for demos, and its terms require attribution.
+- A CoinGecko Demo key and attribution do not grant commercial rights. Use a plan that does, or another provider.
+- Pass your own `dataSource` instead of relying on the default one.
 
-Everything degrades: while a request is in flight the seeded values render, a
-failed or timed-out (10 s) call retries with backoff and keeps the seeds, a
-dead price feed drops its last prices, and the chart falls back
-to the seeded generator in `components/trading-terminal/sections/chart-panel.tsx`
-with the feed dot showing "simulated".
+Pyth's price stream and candle history now need an API key, and its free Benchmarks endpoints were retired in August 2026, so the default is keyless Hyperliquid. People's avatars (holders, swap traders, thesis authors) come from DiceBear's `notionists` SVG endpoint, seeded by name so they stay the same.
 
-To use a DEX feed or your own backend, pass your own source:
+If a request is slow or fails:
+
+- **Waiting:** the seeded values render while a request is in flight.
+- **Failed, or no answer in 10 seconds:** the call retries with growing delays and keeps the seeded values.
+- **Price feed down:** the last live prices are dropped.
+- **No candles:** the chart falls back to the seeded generator in `components/trading-terminal/sections/chart-panel.tsx`, and the feed dot shows "simulated".
+
+To use Pyth, a DEX feed or your own backend, pass your own source:
 
 ```tsx
 "use client";
@@ -201,55 +181,45 @@ export default function Page() {
 
 ## Rebranding
 
-The terminal's colours live in two blocks at the top of
-`components/trading-terminal/trading-terminal.tsx`: `themeVars` sets
-`--terminal-accent`, `--terminal-long`, `--terminal-short` and `--terminal-subtle`
-(the dimmest text, used for inactive tabs and captions) for light mode,
-and `darkThemeVars` remaps those plus the shadcn tokens the sections and the
-chart read, so every surface follows the same palette in dark mode. Edit both
-to rebrand. The chart reads `--terminal-long` and `--terminal-short` from the
-terminal, so its candles and volume bars follow both blocks and the theme.
+The terminal's colours live in two blocks at the top of `components/trading-terminal/trading-terminal.tsx`. Edit both to rebrand:
+
+- `themeVars`: sets the light mode values of `--terminal-accent`, `--terminal-long`, `--terminal-short` and `--terminal-subtle` (the dimmest text, used for inactive tabs and captions).
+- `darkThemeVars`: changes those for dark mode, plus the shadcn tokens the sections and the chart read.
+
+The chart's candles and volume bars use `--terminal-long` and `--terminal-short`, so they follow both blocks.
 
 ## Order panel
 
-The ticket has Buy and Sell sides and market orders only. Limit and TP/SL
-orders live in the Perps Terminal template. It validates the amount and the
-cash balance, and disables the button with the reason shown on it. A fill is
-simulated after 900 ms: cash and the open positions table update, a
-confirmation line appears for three seconds, and the positions panel prices
-each row against the live feed. A pending order holds its cash until it
-settles, so a quick buy placed meanwhile can't spend the same cash twice; a
-rejected quick buy shows its reason in a short notice. Buy and sell both post USD margin as collateral, which is the order
-amount minus the 0.05% fee. Each open position has a Close action that
-returns the posted collateral plus realised PnL to cash and moves the row to
-the Closed tab with entry, exit and realised PnL. The nav's Deposit button
-opens the deposit modal with a demo USDC address on Solana; its refresh
-button simulates the deposit arriving and credits $1,000 to cash. The
-selected token is kept in the URL (`?token=`), so a copied link reopens the
-same token.
+The ticket has Buy and Sell sides and market orders only. Limit and TP/SL orders live in the Perps Terminal template.
+
+- **Checks:** it validates the amount and the cash balance. When it can't place the order, the button is disabled and shows the reason.
+- **Fill:** simulated after 900 ms. Cash and positions update, and a confirmation line shows for three seconds. Positions are priced from the live feed.
+- **Pending orders:** hold their cash until they settle, so a quick buy can't spend it twice. A rejected quick buy shows its reason in a short notice.
+- **Collateral:** Buy and Sell both post USD margin, which is the order amount minus the 0.05% fee.
+- **Close:** returns the collateral plus realised PnL to cash, and moves the row to the Closed tab.
+- **Deposit:** the nav's button opens the deposit modal with a demo USDC address on Solana. Its refresh button simulates a deposit and adds $1,000 to cash.
+- **Links:** the selected token is kept in the URL (`?token=`), so a copied link reopens it.
 
 ## Motion
 
-The market ticker scrolls continuously; hovering it or pressing its pause
-button stops it. With `prefers-reduced-motion` on, the ticker renders as a
-static scrollable row instead of scrolling, its pause control is not rendered,
-the price flash in the token header is suppressed, the order button drops its
-spinner, and Motion animations switch to their reduced variants. Live data
-keeps updating either way; only the motion stops.
+The market ticker scrolls continuously. Hovering it or pressing its pause button stops it.
+
+With `prefers-reduced-motion` on, live data keeps updating and only the motion stops:
+
+- The ticker becomes a static, scrollable row without a pause button.
+- The price in the token header no longer flashes.
+- The order button drops its spinner.
+- Other animations switch to their reduced versions.
 
 ## Connect your backend
 
-Orders go through one place, `placeOrder` in
-`components/trading-terminal/trading-terminal.tsx`. Pass `onOrder` to send them
-to your backend: the ticket shows "Placing order…" until it resolves, books the
-position when it does, and shows the error message if it throws. Pass
-`onClosePosition` with it: Close then waits for your backend, and without it the
-position stays open and a notice says why. Pass `onAccount` to read cash and
-positions from your backend in place of the demo account; it loads on mount and
-refreshes after fills, closes and deposits, and without it a backend account
-starts empty. With `onAccount`, that snapshot is the only record: the values your
-other handlers return are not booked. Demo and backend mode are fixed at mount,
-so change the terminal's `key` to switch.
+Orders go through one place, `placeOrder` in `components/trading-terminal/trading-terminal.tsx`. Pass these handlers to connect it:
+
+- `onOrder`: sends the order to your backend. The ticket shows "Placing order…" until it resolves, then books the position. If it throws, the ticket shows the error message.
+- `onClosePosition`: Close waits for your backend. Without it, the position stays open and a notice says why.
+- `onAccount`: reads cash and positions from your backend. It loads on mount and refreshes after fills, closes and deposits. Without it, a backend account starts empty.
+
+With `onAccount`, that snapshot is the only record: the values your other handlers return are not booked.
 
 Functions can't be passed from a server page, so put the handlers in a client
 component and render it from `app/trade/page.tsx`:
@@ -299,9 +269,8 @@ are left out.
 
 ## Fonts
 
-`app/trade/page.tsx` loads the free Google font Figtree and exposes it as
-`--font-terminal`, which the terminal uses for all of its text; the base size
-is 14px at weight 500. Delete the `Figtree` import, the `terminalFont`
-declaration in `app/trade/page.tsx`, and its variable class to inherit your
-site's font instead. The terminal fills the viewport height, so
-render it inside a full-height route.
+`app/trade/page.tsx` loads the free Google font Figtree and exposes it as `--font-terminal`, which the terminal uses for all of its text. The base size is 14px at weight 500.
+
+To use your site's font instead, delete the `Figtree` import, the `terminalFont` declaration and its variable class.
+
+The terminal fills the viewport height, so render it inside a full-height route.

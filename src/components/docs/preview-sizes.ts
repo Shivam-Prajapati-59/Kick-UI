@@ -18,7 +18,7 @@ const previewHeights: Record<
   "perspective-grid": { desktop: 780, tablet: 780, mobile: 760 },
   "trading-chart": { desktop: 600, tablet: 650, mobile: 680 },
   "order-book": { desktop: 580, tablet: 580, mobile: 580 },
-  "deposit-modal": { desktop: 448, tablet: 448, mobile: 520 },
+  "deposit-modal": { desktop: 500, tablet: 500, mobile: 520 },
   "embedded-wallet": { desktop: 720, tablet: 720, mobile: 760 },
   "wallet-card": { desktop: 600, tablet: 600, mobile: 580 },
   "glyph-card": { desktop: 420, tablet: 420, mobile: 420 },
@@ -31,6 +31,7 @@ const previewHeights: Record<
   "holder-testimonials": { desktop: 600, tablet: 600, mobile: 720 },
   "scroll-card": { desktop: 544, tablet: 544, mobile: 544 },
   "wave-carousel": { desktop: 880, tablet: 880, mobile: 720 },
+  "curved-gallery": { desktop: 700, tablet: 600, mobile: 480 },
   "nft-carousel": { desktop: 760, tablet: 760, mobile: 640 },
 };
 

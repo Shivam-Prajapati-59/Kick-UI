@@ -27,17 +27,19 @@ const PropsTable: React.FC<PropsTableProps> = ({ propsData }) => {
             {propsData.map((prop, index) => (
               <tr
                 key={index}
-                className="hover:bg-muted/40 border-b font-sans transition-colors last:border-none"
+                className="hover:bg-muted/40 border-b align-top font-sans transition-colors last:border-none"
               >
-                <td className="px-4 py-3 font-mono">{prop.name}</td>
+                <td className="px-4 py-3 font-mono leading-6">{prop.name}</td>
 
-                <td className="text-muted-foreground px-4 py-3 font-mono">
+                <td className="text-muted-foreground px-4 py-3 font-mono leading-6">
                   {prop.type}
                 </td>
 
-                <td className="px-4 py-3 font-mono">{prop.default}</td>
+                <td className="px-4 py-3 font-mono leading-6">
+                  {prop.default}
+                </td>
 
-                <td className="text-muted-foreground px-4 py-3">
+                <td className="text-muted-foreground px-4 py-3 leading-6">
                   {parseGuideInline(prop.description ?? "")}
                 </td>
               </tr>

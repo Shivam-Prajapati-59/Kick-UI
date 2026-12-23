@@ -1434,6 +1434,41 @@
       ]
     },
     {
+      "name": "curved-gallery",
+      "type": "registry:ui",
+      "title": "Curved Gallery",
+      "description": "A slowly turning 3D wall of images in mixed sizes that fit together with no gaps, for any number of images, with no animation library.",
+      "category": "carousels",
+      "categories": [
+        "carousel"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/curved-gallery/curved-gallery.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "curved-gallery-demo",
+      "type": "registry:example",
+      "title": "Curved Gallery example",
+      "description": "Example showing a turning curved wall of four Nouns images that repeat to fill the ring.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/curved-gallery.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/curved-gallery-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "nft-carousel",
       "type": "registry:ui",
       "title": "NFT Carousel",
