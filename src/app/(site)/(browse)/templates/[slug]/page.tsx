@@ -139,6 +139,7 @@ export default async function TemplateDocPage({
             slug={component.slug}
             title={component.title}
             previewPath={component.previewPath}
+            usage={component.usage}
           />
         </div>
         <p className="text-muted-foreground text-lg">{component.description}</p>

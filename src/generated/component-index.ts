@@ -199,6 +199,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "text-animations"
   },
   {
+    "slug": "connect-wallet",
+    "title": "Connect Wallet",
+    "description": "A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.",
+    "category": "web3-widgets",
+    "added": "2026-12-25"
+  },
+  {
     "slug": "deposit-modal",
     "title": "Deposit Modal",
     "description": "A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.",

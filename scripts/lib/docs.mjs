@@ -30,6 +30,11 @@ export function registryNames(config = readRegistry()) {
   return config.items.map((item) => item.name);
 }
 
+/** Add-ons ship connector files beside a component and have no doc or demo. */
+export function isAddon(item) {
+  return item.type === "registry:hook";
+}
+
 /** All MDX doc files, sorted. Replaces the three copied recursive walks. */
 export function getDocFiles(directory = CONTENT_DIR) {
   return fs

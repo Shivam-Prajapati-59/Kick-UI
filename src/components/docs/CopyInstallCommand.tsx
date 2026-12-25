@@ -1,15 +1,32 @@
 "use client";
 
-import { Check, Copy, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { CopyIcon } from "@/components/custom/CopyIcon";
 import { unlockSound, useCopyChime } from "@/lib/sound";
-import { cn } from "@/lib/utils";
 
 const INSTALL_TOKEN_CLASSES = [
   "text-[#be185d] dark:text-[#f5a3cf]",
   "text-[#1f2937] dark:text-[#e3eaf2]",
   "text-[#7c3aed] dark:text-[#c4a1ff]",
 ];
+
+/** A command in the install colors, word by word. */
+export function CommandText({ command }: { command: string }) {
+  return command.split(" ").map((token, index) => (
+    <Fragment key={index}>
+      {index > 0 && " "}
+      <span
+        className={
+          INSTALL_TOKEN_CLASSES[index] ??
+          "text-[#5b21b6]/85 dark:text-[#d4c6ff]"
+        }
+      >
+        {token}
+      </span>
+    </Fragment>
+  ));
+}
 
 export function CopyInstallCommand({ command }: { command: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
@@ -47,19 +64,7 @@ export function CopyInstallCommand({ command }: { command: string }) {
         title={command}
         className="min-w-0 flex-1 truncate font-mono text-[13px] whitespace-nowrap"
       >
-        {command.split(" ").map((token, index) => (
-          <Fragment key={index}>
-            {index > 0 && " "}
-            <span
-              className={
-                INSTALL_TOKEN_CLASSES[index] ??
-                "text-[#5b21b6]/85 dark:text-[#d4c6ff]"
-              }
-            >
-              {token}
-            </span>
-          </Fragment>
-        ))}
+        <CommandText command={command} />
       </code>
       <button
         type="button"
@@ -73,26 +78,7 @@ export function CopyInstallCommand({ command }: { command: string }) {
         }
         className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-7 shrink-0 items-center justify-center rounded-[calc(var(--kick-radius)-4px)] transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 active:scale-[0.97] motion-reduce:active:scale-100"
       >
-        <span className="relative block size-4">
-          <Copy
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 size-4 transition-[opacity,transform,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity",
-              copied
-                ? "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none"
-                : "blur-0 scale-100 opacity-100",
-            )}
-          />
-          <Check
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 size-4 transition-[opacity,transform,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity",
-              copied
-                ? "blur-0 scale-100 opacity-100"
-                : "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none",
-            )}
-          />
-        </span>
+        <CopyIcon copied={copied} />
       </button>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : status === "error" ? "Couldn't copy" : ""}

@@ -350,14 +350,14 @@ export const previewVideos: Record<string, PreviewVideo> = {
     "width": 800,
     "height": 600,
     "light": {
-      "poster": "light.228ff323.webp",
-      "webm": "light.fb3dbf1f.webm",
-      "mp4": "light.c9095c4f.mp4"
+      "poster": "light.f4f4eb1f.webp",
+      "webm": "light.9bd4bee0.webm",
+      "mp4": "light.7ad03e5f.mp4"
     },
     "dark": {
-      "poster": "dark.2d4bf810.webp",
-      "webm": "dark.5a19dac3.webm",
-      "mp4": "dark.d70185e8.mp4"
+      "poster": "dark.cfd5168b.webp",
+      "webm": "dark.cc9a14df.webm",
+      "mp4": "dark.ddb95970.mp4"
     }
   },
   "bridge-hero": {
@@ -378,14 +378,28 @@ export const previewVideos: Record<string, PreviewVideo> = {
     "width": 800,
     "height": 600,
     "light": {
-      "poster": "light.ad1cb842.webp",
-      "webm": "light.8c8391ac.webm",
-      "mp4": "light.25e197cd.mp4"
+      "poster": "light.f016d952.webp",
+      "webm": "light.0e5347ce.webm",
+      "mp4": "light.96a7cb33.mp4"
     },
     "dark": {
-      "poster": "dark.5866a8d6.webp",
-      "webm": "dark.5d76c668.webm",
-      "mp4": "dark.baacf20a.mp4"
+      "poster": "dark.f80f19be.webp",
+      "webm": "dark.4c5d6823.webm",
+      "mp4": "dark.a57cf56d.mp4"
+    }
+  },
+  "connect-wallet": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.12b02464.webp",
+      "webm": "light.35deb2ca.webm",
+      "mp4": "light.e44b7cd6.mp4"
+    },
+    "dark": {
+      "poster": "dark.19cb8d7d.webp",
+      "webm": "dark.283c6163.webm",
+      "mp4": "dark.921e8deb.mp4"
     }
   }
 };

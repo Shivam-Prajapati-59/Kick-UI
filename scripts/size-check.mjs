@@ -13,7 +13,7 @@
 import fs from "fs";
 import path from "path";
 import { gzipSync } from "zlib";
-import { readRegistry, root } from "./lib/docs.mjs";
+import { isAddon, readRegistry, root } from "./lib/docs.mjs";
 
 const LIMITS_PATH = path.join(root, "scripts", "size-limits.json");
 const PAGES = ["/", "/components", "/components/snap-swap", "/changelog"];
@@ -34,7 +34,12 @@ async function itemSize(item) {
     splitting: true,
     target: "browser",
     define: { "process.env.NODE_ENV": '"production"' },
-    external: ["react", "react/*", "react-dom", "react-dom/*", "next/*"],
+    // Add-ons are measured on their own code; provider packages are external.
+    ...(isAddon(item)
+      ? { packages: "external" }
+      : {
+          external: ["react", "react/*", "react-dom", "react-dom/*", "next/*"],
+        }),
   });
   let total = 0;
   for (const output of result.outputs) {

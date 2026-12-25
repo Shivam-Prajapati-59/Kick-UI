@@ -1,14 +1,12 @@
 "use client";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useCodeOptions, type PackageManager } from "@/hooks/useCodeOptions";
-import { CLI_PREFIXES, PKG_MANAGERS } from "@/lib/cli-commands";
-import { cn } from "@/lib/utils";
+import type { PackageManager } from "@/hooks/useCodeOptions";
+import { PKG_MANAGERS } from "@/lib/cli-commands";
 import NpmIcon from "@/components/svgs/tools/npm";
 import PnpmIcon from "@/components/svgs/tools/pnpm";
 import YarnIcon from "@/components/svgs/tools/yarn";
 import BunIcon from "@/components/svgs/tools/Bun";
-import CodeHighlighter from "./CodeHighlighter";
 
 const PKG_ICONS: Record<
   PackageManager,
@@ -60,42 +58,5 @@ export function PkgManagerTabs({
         })}
       </TabsList>
     </Tabs>
-  );
-}
-
-interface CommandTabsProps {
-  /** Command without the manager prefix, e.g. "shadcn@latest add @kick-ui/pill-button". */
-  command: string;
-  /** Unique id scoping copy/expand state for this block. */
-  snippetId: string;
-  className?: string;
-}
-
-/**
- * Package-manager tabbed command block. Shares the persisted manager
- * preference with every other command block on the site, so picking Bun
- * once rewrites all commands. Must render inside a <CodeOptionsProvider>.
- */
-export default function CommandTabs({
-  command,
-  snippetId,
-  className,
-}: CommandTabsProps) {
-  const { packageManager, setPackageManager } = useCodeOptions();
-
-  return (
-    <div className={cn("space-y-2", className)}>
-      <PkgManagerTabs
-        value={packageManager}
-        onValueChange={setPackageManager}
-        showIcons
-      />
-      <CodeHighlighter
-        language="bash"
-        codeString={`${CLI_PREFIXES[packageManager]} ${command}`}
-        showLineNumbers={false}
-        snippetId={snippetId}
-      />
-    </div>
   );
 }

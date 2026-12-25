@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "connect-wallet-demo",
+  "title": "Connect Wallet example",
+  "description": "Example showing a Connect Wallet button wired to an existing wagmi config with useWagmiWallet.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/connect-wallet-wagmi.json",
+    "https://www.kickui.xyz/r/connect-wallet.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/connect-wallet-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { ConnectWallet } from \"@/components/ui/connect-wallet\";\n// npx shadcn@latest add @kick-ui/connect-wallet-wagmi\nimport { useWagmiWallet } from \"@/components/ui/connect-wallet-wagmi\";\n\nexport function WalletButton() {\n  return <ConnectWallet wallet={useWagmiWallet()} />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

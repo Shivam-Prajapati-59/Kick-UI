@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState, useCallback, useRef } from "react";
-import { Check, ChevronDown, Copy } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CopyIcon } from "@/components/custom/CopyIcon";
 import { useTheme } from "next-themes";
 import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
@@ -209,11 +210,7 @@ export default function CliInstallation({
             )}
             aria-label={copied ? "Copied!" : "Copy install command"}
           >
-            {copied ? (
-              <Check className="h-3.5 w-3.5" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
+            <CopyIcon copied={copied} className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>

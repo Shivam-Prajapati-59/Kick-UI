@@ -77,6 +77,9 @@ because they have no usage example.
 - [ ] Add the item with `name`, `type` (`registry:ui`), `files` paths and
       `categories`, so the shadcn CLI can install it and the docs site can
       file it under the right category.
+- [ ] Add-ons use `type: "registry:hook"` with `title`, `description` and
+      `meta.requires` in `registry.json`, need no doc, demo or example, and
+      list only hand-declared `dependencies`.
 - [ ] When setup is needed, add the install-time `docs` note on the item,
       for example the `images.remotePatterns` host for `next/image` logos
       (template: required), so agents tell users what to configure after

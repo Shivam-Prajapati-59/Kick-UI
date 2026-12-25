@@ -1,19 +1,18 @@
 /**
- * Single source of truth for installation guide pages.
+ * Single source of truth for guide pages.
  *
  * Everything below derives from this module — never redeclare a guide's
  * slug, title, description, sections, or snippets anywhere else:
- * - src/config/Sidebar.tsx builds the Installation sidebar section,
+ * - src/config/Sidebar.tsx builds the Get Started sidebar section,
  * - each guide page reads its own entry for metadata and renders it
  *   through <GuidePage>,
- * - src/app/sitemap.ts lists the guide routes,
- * - tests/e2e/final-audit.mjs crawls them.
+ * - src/app/sitemap.ts lists the guide routes.
  *
  * Pure data, zero imports: pipeline scripts and e2e suites import this
  * file directly. Paragraphs support `code` spans and [label](href) links;
  * snippets are raw strings (no backticks or ${} inside, so they stay
- * valid inside template literals). Action blocks carry links
- * rendered as a row of buttons.
+ * valid inside template literals). Commands that follow each other share
+ * one card. Mode "text" is output to read, so it has no copy button.
  */
 
 export type GuideSnippetMode =
@@ -22,27 +21,40 @@ export type GuideSnippetMode =
 export interface GuideSnippet {
   mode: GuideSnippetMode;
   code: string;
-  /** Rendered above the block (outside the copyable code). */
+  /** Shown above the code, next to its copy button. */
   filename?: string;
 }
 
 export interface GuideCommand {
   command: string;
-  snippetId: string;
+  /** What this one does, shown in front of it. */
+  label?: string;
 }
 
-/** A link rendered as a button (e.g. "Add to Cursor"). */
-export interface GuideAction {
-  label: string;
-  icon: "cursor" | "vscode";
+/** One line to copy: a command or a prompt. */
+export interface GuideRow {
+  icon: "terminal" | "prompt" | "claude" | "cursor" | "vscode" | "codex";
+  label?: string;
+  text: string;
+  /** Link that adds it to a desktop app in one click. */
+  addHref?: string;
+}
+
+/** A page to go to next. */
+export interface GuideLink {
   href: string;
+  label: string;
+  text: string;
 }
 
 export type GuideBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "snippet"; snippet: GuideSnippet }
   | { kind: "command"; command: GuideCommand }
-  | { kind: "actions"; actions: GuideAction[] };
+  /** The Kick UI skill: its install command and the SKILL.md file. */
+  | { kind: "skill"; command: string }
+  | { kind: "rows"; rows: GuideRow[] }
+  | { kind: "links"; links: GuideLink[] };
 
 export interface GuideContentSection {
   heading: string;
@@ -62,10 +74,384 @@ export interface GuideSection {
   pages: GuidePage[];
 }
 
-/** Installation guides, in sidebar order. Route: `/docs/<slug>`. */
+/** Guides by group, in sidebar order (Setup guides stay out of the sidebar). Route: `/docs/<slug>`. */
 export const guideSections: GuideSection[] = [
   {
-    title: "Installation",
+    title: "Get Started",
+    pages: [
+      {
+        slug: "introduction",
+        title: "Introduction",
+        description:
+          "Kick UI is a free, open source set of animated React components for Web3 apps. Install the source with the shadcn CLI and edit it in your project.",
+        tagline:
+          "Animated React components for Web3 apps, installed as source you own.",
+        sections: [
+          {
+            heading: "What Kick UI is",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Kick UI is a free, open source collection of animated components for wallets, swaps, token cards, carousels, text and backgrounds. There is no package to depend on: the shadcn CLI copies a component's source into your project, and from then on the code is yours to change.",
+              },
+            ],
+          },
+          {
+            heading: "What it is built with",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "React, TypeScript, Tailwind CSS and Motion. Components read your theme's colors and fonts, work in light and dark mode, and calm down when someone has reduced motion turned on.",
+              },
+            ],
+          },
+          {
+            heading: "What you bring",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "The Web3 components are the interface only. Prices, balances and transactions come from your own app, and the examples use made-up data. Connect Wallet works with the wagmi or Solana provider you already have; try it in the [Wallet Kit](/wallet-kit).",
+              },
+            ],
+          },
+          {
+            heading: "Where to go next",
+            blocks: [
+              {
+                kind: "links",
+                links: [
+                  {
+                    href: "/docs/cli",
+                    label: "Install a component",
+                    text: "One command, and the code is in your project.",
+                  },
+                  {
+                    href: "/components",
+                    label: "Browse components",
+                    text: "Try every component live before you add it.",
+                  },
+                  {
+                    href: "/docs/mcp",
+                    label: "Connect your agent",
+                    text: "Let Claude Code, Cursor or Codex add components for you.",
+                  },
+                  {
+                    href: "/templates",
+                    label: "Start from a template",
+                    text: "Whole pages, ready to edit.",
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        slug: "cli",
+        title: "Installation",
+        description:
+          "Install Kick UI React components with the shadcn CLI using the @kick-ui namespace, then edit the source in your project.",
+        tagline: "Add a component to your project with one command.",
+        sections: [
+          {
+            heading: "Before you start",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Kick UI needs a React project with Tailwind CSS and the `cn` helper. Starting from nothing? Follow [Install Next.js](/docs/nextjs). Already have an app? Check [Install Tailwind CSS](/docs/tailwind-css) and [Add Utilities](/docs/utilities), or let the command below set both up.",
+              },
+            ],
+          },
+          {
+            heading: "Set up shadcn",
+            blocks: [
+              {
+                kind: "command",
+                command: {
+                  command: "shadcn@latest init -d",
+                },
+              },
+              {
+                kind: "paragraph",
+                text: "`-d` accepts the defaults: the `base-nova` style with Base UI. Leave it out to answer the questions yourself. Any style works, because Kick UI components use your theme and only need the `cn` helper at `@/lib/utils`.",
+              },
+            ],
+          },
+          {
+            heading: "Add a component",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Kick UI is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/registry/registry-index), so `@kick-ui` works in any shadcn project without extra setup. Swap in any name from the [component catalog](/components):",
+              },
+              {
+                kind: "command",
+                command: {
+                  command: "shadcn@latest add @kick-ui/pill-button",
+                },
+              },
+              {
+                kind: "paragraph",
+                text: "On an older shadcn CLI, use the full URL instead. This adds the same component:",
+              },
+              {
+                kind: "command",
+                command: {
+                  command:
+                    "shadcn@latest add https://www.kickui.xyz/r/pill-button.json",
+                },
+              },
+              {
+                kind: "paragraph",
+                text: "You can also set the address of `@kick-ui` yourself. This is optional:",
+              },
+              {
+                kind: "snippet",
+                snippet: {
+                  mode: "json",
+                  filename: "components.json",
+                  code: `{
+  "registries": {
+    "@kick-ui": "https://www.kickui.xyz/r/{name}.json"
+  }
+}`,
+                },
+              },
+            ],
+          },
+          {
+            heading: "Useful flags",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Add these to the end of the command when you need them:",
+              },
+              {
+                kind: "command",
+                command: {
+                  label: "Skip questions",
+                  command: "shadcn@latest add @kick-ui/pill-button -y",
+                },
+              },
+              {
+                kind: "command",
+                command: {
+                  label: "Overwrite files",
+                  command: "shadcn@latest add @kick-ui/pill-button -o",
+                },
+              },
+              {
+                kind: "command",
+                command: {
+                  label: "Pick a folder",
+                  command:
+                    "shadcn@latest add @kick-ui/pill-button -c ./apps/web",
+                },
+              },
+            ],
+          },
+          {
+            heading: "Search and discovery",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Browse the registry without installing anything:",
+              },
+              {
+                kind: "command",
+                command: {
+                  label: "Overview",
+                  command: "shadcn@latest view @kick-ui",
+                },
+              },
+              {
+                kind: "command",
+                command: {
+                  label: "Search",
+                  command: 'shadcn@latest search @kick-ui -q "card"',
+                },
+              },
+              {
+                kind: "command",
+                command: {
+                  label: "List all",
+                  command: "shadcn@latest list @kick-ui",
+                },
+              },
+            ],
+          },
+          {
+            heading: "AI agents and MCP",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Coding agents can search and install Kick UI components for you through the [shadcn MCP server](/docs/mcp) and the [Kick UI agent skill](/docs/skills). For the full command reference, see the [shadcn CLI docs](https://ui.shadcn.com/docs/cli).",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        slug: "mcp",
+        title: "MCP Server",
+        description:
+          "Connect Claude Code, Cursor, VS Code or Codex to the Kick UI registry with the shadcn MCP server, then ask for components in plain words.",
+        tagline: "Let your coding agent browse and install Kick UI components.",
+        sections: [
+          {
+            heading: "What it does",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "The shadcn MCP server lets AI assistants interact with registry items directly. You can browse available components, search for specific ones, and install them into your project using natural language.",
+              },
+            ],
+          },
+          {
+            heading: "Add the registry",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "The MCP server reads its registries from `components.json`, so add Kick UI there. New app without that file? Run `npx shadcn@latest init -d` first.",
+              },
+              {
+                kind: "snippet",
+                snippet: {
+                  mode: "json",
+                  filename: "components.json",
+                  code: `{
+  "registries": {
+    "@kick-ui": "https://www.kickui.xyz/r/{name}.json"
+  }
+}`,
+                },
+              },
+            ],
+          },
+          {
+            heading: "Add the server",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Run the command for the agent you use, in your project folder.",
+              },
+              {
+                kind: "rows",
+                rows: [
+                  {
+                    icon: "claude",
+                    label: "Claude Code",
+                    text: "npx shadcn@latest mcp init --client claude",
+                  },
+                  {
+                    icon: "cursor",
+                    label: "Cursor",
+                    text: "npx shadcn@latest mcp init --client cursor",
+                    addHref:
+                      "cursor://anysphere.cursor-deeplink/mcp/install?name=shadcn&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJzaGFkY25AbGF0ZXN0IiwibWNwIl19",
+                  },
+                  {
+                    icon: "vscode",
+                    label: "VS Code",
+                    text: "npx shadcn@latest mcp init --client vscode",
+                    addHref: `vscode:mcp/install?${encodeURIComponent(
+                      JSON.stringify({
+                        name: "shadcn",
+                        command: "npx",
+                        args: ["shadcn@latest", "mcp"],
+                      }),
+                    )}`,
+                  },
+                  {
+                    icon: "codex",
+                    label: "Codex",
+                    text: "npx shadcn@latest mcp init --client codex",
+                  },
+                  {
+                    icon: "terminal",
+                    label: "OpenCode",
+                    text: "npx shadcn@latest mcp init --client opencode",
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            heading: "Try it",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Restart your agent, then ask in plain words:",
+              },
+              {
+                kind: "rows",
+                rows: [
+                  {
+                    icon: "prompt",
+                    text: "Find me a carousel from the Kick UI registry",
+                  },
+                  {
+                    icon: "prompt",
+                    text: "Add @kick-ui/pill-button to my project",
+                  },
+                ],
+              },
+              {
+                kind: "paragraph",
+                text: "Agents can also install `https://www.kickui.xyz/r/pill-button.json` directly. See the [shadcn MCP docs](https://ui.shadcn.com/docs/mcp) for client-specific setup.",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        slug: "skills",
+        title: "Agent Skills",
+        description:
+          "Teach Claude Code, Cursor and Codex how to find, install and combine Kick UI components with one agent skill, plus docs written for AI tools.",
+        tagline:
+          "One command that teaches your coding agent how to use Kick UI.",
+        sections: [
+          {
+            heading: "Kick UI skill",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "The Kick UI skill teaches coding agents such as Claude Code, Cursor and Codex where the live component list lives, how to install components and templates, and which components to combine for common screens like a swap or a deposit flow. Install it into your project:",
+              },
+              {
+                kind: "skill",
+                command: "npx skills add Shivam-Prajapati-59/Kick-UI",
+              },
+              {
+                kind: "paragraph",
+                text: "To add it by hand, download `SKILL.md` into your agent's skills folder. For Claude Code that is `.claude/skills/kick-ui/`.",
+              },
+              {
+                kind: "paragraph",
+                text: "The skill's component list is generated from these docs on every release, so it stays in step with the catalog.",
+              },
+            ],
+          },
+          {
+            heading: "LLM-readable docs",
+            blocks: [
+              {
+                kind: "paragraph",
+                text: "Agents that browse the web can read the docs directly: [llms.txt](https://www.kickui.xyz/llms.txt) is a compact index, [llms-full.txt](https://www.kickui.xyz/llms-full.txt) has every component in one file, and [registry.json](https://www.kickui.xyz/r/registry.json) is the machine-readable registry.",
+              },
+              {
+                kind: "paragraph",
+                text: "Every component page also has a markdown version at `/components/<slug>.md` with its install command, dependencies, props and usage. Agents that send an `Accept: text/markdown` header get the same version at the normal page URL, for components, templates and docs pages.",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Setup guides",
     pages: [
       {
         slug: "nextjs",
@@ -97,7 +483,7 @@ export const guideSections: GuideSection[] = [
               {
                 kind: "snippet",
                 snippet: {
-                  mode: "terminal",
+                  mode: "text",
                   code: `What is your project named? my-app
 Would you like to use the recommended Next.js defaults?
   Yes, use recommended defaults - TypeScript, ESLint, Tailwind CSS, App Router, AGENTS.md
@@ -117,7 +503,7 @@ Would you like to use the recommended Next.js defaults?
               {
                 kind: "snippet",
                 snippet: {
-                  mode: "terminal",
+                  mode: "text",
                   code: `Would you like to use TypeScript? Yes
 Which linter would you like to use? ESLint
 Would you like to use React Compiler? No
@@ -145,12 +531,11 @@ Would you like to include AGENTS.md to guide coding agents? Yes`,
                 kind: "command",
                 command: {
                   command: "shadcn@latest init -d",
-                  snippetId: "nextjs-shadcn-init",
                 },
               },
               {
                 kind: "paragraph",
-                text: "See [Install Components with shadcn CLI](/docs/cli) for what `init` creates and how to add a component.",
+                text: "See [Installation](/docs/cli) for what `init` creates and how to add a component.",
               },
             ],
           },
@@ -193,14 +578,14 @@ Would you like to include AGENTS.md to guide coding agents? Yes`,
             blocks: [
               {
                 kind: "paragraph",
-                text: "In v4 the PostCSS plugin lives in its own package — pointing the config at bare `tailwindcss` is the old v3 setup and fails with “trying to use tailwindcss directly as a PostCSS plugin”.",
+                text: "In v4 the PostCSS plugin lives in its own package. Pointing the config at bare `tailwindcss` is the old v3 setup and fails with “trying to use tailwindcss directly as a PostCSS plugin”.",
               },
               {
                 kind: "snippet",
                 snippet: {
                   mode: "javascript",
-                  code: `// postcss.config.mjs
-const config = {
+                  filename: "postcss.config.mjs",
+                  code: `const config = {
   plugins: {
     "@tailwindcss/postcss": {},
   },
@@ -220,7 +605,11 @@ export default config;`,
               },
               {
                 kind: "snippet",
-                snippet: { mode: "css", code: `@import "tailwindcss";` },
+                snippet: {
+                  mode: "css",
+                  filename: "app/globals.css",
+                  code: `@import "tailwindcss";`,
+                },
               },
             ],
           },
@@ -229,14 +618,14 @@ export default config;`,
             blocks: [
               {
                 kind: "paragraph",
-                text: "v4 is CSS-first: variants and theme tokens live in the stylesheet itself. This mirrors the top of Kick UI's own `globals.css` — import, dark variant, then tokens:",
+                text: "v4 is CSS-first: variants and theme tokens live in the stylesheet itself. This mirrors the top of Kick UI's own `globals.css`: import, dark variant, then tokens:",
               },
               {
                 kind: "snippet",
                 snippet: {
                   mode: "css",
-                  code: `/* app/globals.css */
-@import "tailwindcss";
+                  filename: "app/globals.css",
+                  code: `@import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -269,6 +658,7 @@ export default config;`,
                 kind: "snippet",
                 snippet: {
                   mode: "tsx",
+                  filename: "app/page.tsx",
                   code: `export default function Home() {
   return <h1 className="text-3xl font-bold underline">Hello world!</h1>;
 }`,
@@ -281,7 +671,7 @@ export default config;`,
             blocks: [
               {
                 kind: "paragraph",
-                text: "Drop `autoprefixer` and `postcss-import` if you are migrating — v4 handles vendor prefixing and imports internally. Theme tokens move into CSS with `@theme`, which is exactly how Kick UI defines its palette.",
+                text: "Drop `autoprefixer` and `postcss-import` if you are migrating, because v4 handles vendor prefixing and imports internally. Theme tokens move into CSS with `@theme`, which is exactly how Kick UI defines its palette.",
               },
             ],
           },
@@ -312,12 +702,13 @@ export default config;`,
             blocks: [
               {
                 kind: "paragraph",
-                text: "Save this as `lib/utils.ts` — it is the exact helper Kick UI examples import:",
+                text: "This is the exact helper Kick UI examples import:",
               },
               {
                 kind: "snippet",
                 snippet: {
                   mode: "tsx",
+                  filename: "lib/utils.ts",
                   code: `import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -339,6 +730,7 @@ export function cn(...inputs: ClassValue[]) {
                 kind: "snippet",
                 snippet: {
                   mode: "tsx",
+                  filename: "example.tsx",
                   code: `import { cn } from "@/lib/utils";
 
 export function Example({ active }: { active: boolean }) {
@@ -362,259 +754,7 @@ export function Example({ active }: { active: boolean }) {
             blocks: [
               {
                 kind: "paragraph",
-                text: "Kick UI uses stable `motion` (v12), which supports React 19 out of the box — no alpha builds and no `overrides` block needed. That workaround belonged to the Next 15 / React 19 release-candidate era; do not copy it into a current project. Components that need anything beyond these three packages show their exact install command on their own component page.",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        slug: "cli",
-        title: "Install Components with shadcn CLI",
-        description:
-          "Install Kick UI React components with the shadcn CLI using the @kick-ui namespace, then edit the source in your project.",
-        tagline: "Install a Kick UI component with the @kick-ui namespace.",
-        sections: [
-          {
-            heading: "Initialization",
-            blocks: [
-              {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest init -d",
-                  snippetId: "cli-init",
-                },
-              },
-              {
-                kind: "paragraph",
-                text: "`-d` accepts the defaults, creating a project with the `base-nova` style and Base UI primitives. Prefer the prompts? Run `npx shadcn@latest init` without `-d` and accept the defaults. Any style works — Kick UI components use theme tokens and only need the `cn` helper at `@/lib/utils`.",
-              },
-            ],
-          },
-          {
-            heading: "Installing Kick UI with the shadcn CLI",
-            blocks: [
-              {
-                kind: "paragraph",
-                text: "Kick UI is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/registry/registry-index), so the `@kick-ui` namespace works in any shadcn project — no registry setup. Swap in any slug from the catalog:",
-              },
-              {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest add @kick-ui/pill-button",
-                  snippetId: "cli-add-ns",
-                },
-              },
-              {
-                kind: "paragraph",
-                text: "Or use the full URL, e.g. for older shadcn CLI versions or if the directory is unreachable. The pattern is `.../r/[component].json` — for example, `mag-dock.json` installs as `@kick-ui/mag-dock`:",
-              },
-              {
-                kind: "command",
-                command: {
-                  command:
-                    "shadcn@latest add https://www.kickui.xyz/r/pill-button.json",
-                  snippetId: "cli-add-url",
-                },
-              },
-              {
-                kind: "paragraph",
-                text: "Optional: pin the namespace in `components.json` yourself.",
-              },
-              {
-                kind: "snippet",
-                snippet: {
-                  mode: "json",
-                  filename: "components.json",
-                  code: `{
-  "registries": {
-    "@kick-ui": "https://www.kickui.xyz/r/{name}.json"
-  }
-}`,
-                },
-              },
-              {
-                kind: "paragraph",
-                text: "Browse every slug in the [component catalog](/components).",
-              },
-            ],
-          },
-          {
-            heading: "Useful flags",
-            blocks: [
-              {
-                kind: "paragraph",
-                text: "`-y` skips confirmation, `-o` overwrites existing files, and `-c` targets a workspace — handy in monorepos.",
-              },
-              {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest add @kick-ui/pill-button -y",
-                  snippetId: "cli-flag-yes",
-                },
-              },
-              {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest add @kick-ui/pill-button -o",
-                  snippetId: "cli-flag-overwrite",
-                },
-              },
-              {
-                kind: "command",
-                command: {
-                  command:
-                    "shadcn@latest add @kick-ui/pill-button -c ./apps/web",
-                  snippetId: "cli-flag-cwd",
-                },
-              },
-            ],
-          },
-          {
-            heading: "Search and discovery",
-            blocks: [
-              {
-                kind: "paragraph",
-                text: "Browse the registry without installing anything:",
-              },
-              {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest view @kick-ui",
-                  snippetId: "cli-view",
-                },
-              },
-              {
-                kind: "command",
-                command: {
-                  command: 'shadcn@latest search @kick-ui -q "card"',
-                  snippetId: "cli-search",
-                },
-              },
-              {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest list @kick-ui",
-                  snippetId: "cli-list",
-                },
-              },
-            ],
-          },
-          {
-            heading: "AI agents and MCP",
-            blocks: [
-              {
-                kind: "paragraph",
-                text: "Coding agents can search and install Kick UI components for you through the shadcn MCP server and the Kick UI agent skill. See [Use with AI Agents](/docs/ai) for the setup. For the full command reference, see the [shadcn CLI docs](https://ui.shadcn.com/docs/cli).",
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    title: "AI & Agents",
-    pages: [
-      {
-        slug: "ai",
-        title: "Use with AI Agents",
-        description:
-          "Set up coding agents to find and install Kick UI components with the shadcn MCP server, Kick UI agent skill, and LLM-readable docs.",
-        tagline:
-          "Connect coding agents to the Kick UI registry, setup skill, and component documentation.",
-        sections: [
-          {
-            heading: "MCP server",
-            blocks: [
-              {
-                kind: "paragraph",
-                text: "The shadcn MCP server lets AI assistants interact with registry items directly. You can browse available components, search for specific ones, and install them into your project using natural language.",
-              },
-              {
-                kind: "paragraph",
-                text: "The `registries` entry in `components.json` is optional for the CLI, because the `@kick-ui` namespace resolves through the shadcn directory (`npx shadcn@latest init -d` creates the file in a new app). The MCP server reads registries from `components.json`, though, so add Kick UI there to let agents browse and install it by namespace:",
-              },
-              {
-                kind: "snippet",
-                snippet: {
-                  mode: "json",
-                  filename: "components.json",
-                  code: `{
-  "registries": {
-    "@kick-ui": "https://www.kickui.xyz/r/{name}.json"
-  }
-}`,
-                },
-              },
-              {
-                kind: "paragraph",
-                text: "Then add the MCP server. The command asks which agent you use. To skip the question, add `--client` with `claude`, `cursor`, `vscode`, `codex` or `opencode`:",
-              },
-              {
-                kind: "command",
-                command: {
-                  command: "shadcn@latest mcp init",
-                  snippetId: "ai-mcp",
-                },
-              },
-              {
-                kind: "actions",
-                actions: [
-                  {
-                    label: "Add to Cursor",
-                    icon: "cursor",
-                    href: "cursor://anysphere.cursor-deeplink/mcp/install?name=shadcn&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJzaGFkY25AbGF0ZXN0IiwibWNwIl19",
-                  },
-                  {
-                    label: "Add to VS Code",
-                    icon: "vscode",
-                    href: `vscode:mcp/install?${encodeURIComponent(
-                      JSON.stringify({
-                        name: "shadcn",
-                        command: "npx",
-                        args: ["shadcn@latest", "mcp"],
-                      }),
-                    )}`,
-                  },
-                ],
-              },
-              {
-                kind: "paragraph",
-                text: "Then ask, for example: “Find me a carousel from the Kick UI registry” or “Add @kick-ui/pill-button to my project.” Agents can also install `https://www.kickui.xyz/r/pill-button.json` directly. See the [shadcn MCP docs](https://ui.shadcn.com/docs/mcp) for client-specific setup.",
-              },
-            ],
-          },
-          {
-            heading: "Agent skill",
-            blocks: [
-              {
-                kind: "paragraph",
-                text: "The Kick UI skill teaches coding agents such as Claude Code, Cursor and Codex where the live component list lives, how to install components and templates, and which components to combine for common screens like a swap or a deposit flow. Install it into your project:",
-              },
-              {
-                kind: "snippet",
-                snippet: {
-                  mode: "terminal",
-                  code: "npx skills add Shivam-Prajapati-59/Kick-UI",
-                },
-              },
-              {
-                kind: "paragraph",
-                text: "The skill's component list is generated from these docs on every release, so it stays in step with the catalog.",
-              },
-            ],
-          },
-          {
-            heading: "LLM-readable docs",
-            blocks: [
-              {
-                kind: "paragraph",
-                text: "Agents that browse the web can read the docs directly: [llms.txt](https://www.kickui.xyz/llms.txt) is a compact index, [llms-full.txt](https://www.kickui.xyz/llms-full.txt) has every component in one file, and [registry.json](https://www.kickui.xyz/r/registry.json) is the machine-readable registry.",
-              },
-              {
-                kind: "paragraph",
-                text: "Every component page also has a markdown version at `/components/<slug>.md` with its install command, dependencies, props and usage. Agents that send an `Accept: text/markdown` header get the same version at the normal page URL, for components, templates and docs pages.",
+                text: "Kick UI uses stable `motion` (v12), which supports React 19 out of the box, with no alpha builds and no `overrides` block. That workaround belonged to the Next 15 / React 19 release-candidate era; do not copy it into a current project. Components that need anything beyond these three packages show their exact install command on their own component page.",
               },
             ],
           },
@@ -629,7 +769,7 @@ export function guideHref(slug: string): string {
 }
 
 /** Landing target for the retired `/docs` index route. */
-export const DEFAULT_GUIDE_SLUG = "cli";
+export const DEFAULT_GUIDE_SLUG = "introduction";
 
 export function getGuidePage(slug: string): GuidePage {
   const page = guideSections

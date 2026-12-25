@@ -9,8 +9,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { usePathname } from "next/navigation";
-import { Check, Copy, ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CopyIcon } from "@/components/custom/CopyIcon";
 import { useTheme } from "next-themes";
 import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
 import { coldarkDarkLike, coldarkLightLike } from "@/lib/code-theme";
@@ -194,11 +195,7 @@ export default function CodeHighlighter({
         )}
         aria-label={copied ? "Copied!" : "Copy code"}
       >
-        {copied ? (
-          <Check className="h-3.5 w-3.5" />
-        ) : (
-          <Copy className="h-3.5 w-3.5" />
-        )}
+        <CopyIcon copied={copied} className="h-3.5 w-3.5" />
       </button>
     </div>
   );

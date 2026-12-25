@@ -13,6 +13,8 @@ export const SITE_CONFIG = {
   twitter: "https://x.com/Shivamp69_",
   twitterHandle: "@Shivamp69_",
   linkedin: "https://www.linkedin.com/in/shivam-prajapati12/",
+  // Where "Become a sponsor" goes; switch to GitHub Sponsors once it is set up.
+  sponsor: "https://x.com/Shivamp69_",
 } as const;
 
 /**

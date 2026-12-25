@@ -141,7 +141,7 @@ export function ComponentNotes({
   if (intro.length === 0 && topics.length === 0) return null;
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-5" data-toc>
       <DocsHeading>{title}</DocsHeading>
       {intro.map((block, index) => {
         if (index === 0 && block.kind === "paragraph") {

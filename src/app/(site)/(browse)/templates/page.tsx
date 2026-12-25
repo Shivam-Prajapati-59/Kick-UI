@@ -41,7 +41,7 @@ export default function TemplatesPage() {
   const docs = getTemplateDocs();
 
   return (
-    <div className="space-y-8 pb-4">
+    <div className="space-y-8 py-4">
       <header className="max-w-3xl space-y-3">
         <h1 className="text-4xl font-bold tracking-tight">
           Web3 Page Templates for React Apps

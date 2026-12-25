@@ -1,11 +1,16 @@
-import { FileLabel } from "../code/CodeOptions";
-import CodeHighlighter from "../code/CodeHighlighter";
-import CommandTabs from "../code/CommandTabs";
 import { CodeOptionsProvider } from "@/hooks/useCodeOptions";
-import { CursorLogo, VSCodeLogo } from "./ai-links";
 import { PageAiActions } from "./PageAiActions";
+import {
+  CommandCard,
+  CopyCard,
+  CopyRows,
+  FileCard,
+  LinkCard,
+  SkillCard,
+  type CommandLine,
+} from "./CopyCard";
+import { headingId, HighlightedCode } from "./ComponentDocs";
 import { parseGuideInline } from "./inline-markup";
-import { KickButton } from "@/components/custom/KickButton";
 import {
   getGuidePage,
   type GuideBlock,
@@ -18,95 +23,123 @@ function GuideBlockView({ block }: { block: GuideBlock }) {
   switch (block.kind) {
     case "paragraph":
       return (
-        <p className="text-muted-foreground">{parseGuideInline(block.text)}</p>
+        <p className="text-muted-foreground leading-7 text-pretty wrap-anywhere">
+          {parseGuideInline(block.text)}
+        </p>
       );
     case "snippet": {
-      const { mode, code: source } = block.snippet;
-      const code = (
-        <CodeHighlighter
-          codeString={source}
-          language={mode === "terminal" ? "bash" : mode}
-          showLineNumbers={false}
-          className="my-0"
-        />
-      );
-      // Label and code stay paired in one tight unit so section rhythm
-      // never wedges them apart.
+      const { mode, code, filename } = block.snippet;
       return (
-        <div className="space-y-2">
-          {block.snippet.filename && (
-            <FileLabel filename={block.snippet.filename} />
-          )}
-          {code}
-        </div>
+        <FileCard filename={filename} code={code}>
+          <HighlightedCode
+            code={code}
+            // The tsx grammar also covers plain JavaScript and JSON.
+            language={mode === "css" || mode === "text" ? mode : "tsx"}
+          />
+        </FileCard>
       );
     }
+    case "skill":
+      return <SkillCard command={block.command} />;
+    case "rows":
+      return (
+        <CopyCard>
+          <CopyRows rows={block.rows} />
+        </CopyCard>
+      );
+    case "links":
+      return <LinkCard links={block.links} />;
     case "command":
-      return (
-        <CommandTabs
-          command={block.command.command}
-          snippetId={block.command.snippetId}
-        />
-      );
-    case "actions":
-      return (
-        // These open desktop apps, so they do nothing on a phone.
-        <div className="flex flex-wrap gap-3 pointer-coarse:hidden">
-          {block.actions.map(({ label, href, icon }) => (
-            <KickButton key={label} variant="soft" bezel size="sm" asChild>
-              <a href={href}>
-                {icon === "cursor" ? (
-                  <CursorLogo className="text-foreground size-4" />
-                ) : (
-                  <VSCodeLogo className="size-4 text-[#007ACC]" />
-                )}
-                {label}
-              </a>
-            </KickButton>
-          ))}
-        </div>
-      );
+      return null; // Grouped into a CommandCard below.
   }
+}
+
+/** The command in a block, if it is one. */
+function commandLine(block: GuideBlock): CommandLine | undefined {
+  if (block.kind === "command") return { ...block.command, managed: true };
+  if (block.kind === "snippet" && block.snippet.mode === "terminal")
+    return { command: block.snippet.code, managed: false };
+}
+
+/** Commands that follow each other share one card. */
+function groupBlocks(blocks: GuideBlock[]) {
+  const groups: (GuideBlock | CommandLine[])[] = [];
+  for (const block of blocks) {
+    const line = commandLine(block);
+    const last = groups.at(-1);
+    if (!line) groups.push(block);
+    else if (Array.isArray(last)) last.push(line);
+    else groups.push([line]);
+  }
+  return groups;
 }
 
 function GuideContentSectionView({
   section,
+  picker,
 }: {
   section: GuideContentSection;
+  /** Shows the package manager choice above the first card that uses it. */
+  picker: boolean;
 }) {
+  const groups = groupBlocks(section.blocks);
+  const first = groups.findIndex(
+    (group) => Array.isArray(group) && group.some(({ managed }) => managed),
+  );
   return (
-    <section className="space-y-6">
-      <h2 className="text-2xl font-semibold tracking-tight">
+    <section className="space-y-4">
+      <h2
+        id={headingId(section.heading)}
+        className="scroll-mt-24 text-2xl font-semibold tracking-tight"
+      >
         {section.heading}
       </h2>
-      {section.blocks.map((block, index) => (
-        <GuideBlockView key={index} block={block} />
-      ))}
+      {groups.map((group, index) =>
+        Array.isArray(group) ? (
+          <CommandCard
+            key={index}
+            lines={group}
+            picker={picker && index === first}
+          />
+        ) : (
+          <GuideBlockView key={index} block={group} />
+        ),
+      )}
     </section>
   );
 }
 
 /**
- * Full guide page: component-page shell (full column width for prose,
- * snippets and commands alike), header from config, sections rendered
- * uniformly. Every guide page file is metadata plus this component.
+ * Full guide page: one column, so the title, text and code share both edges.
+ * Every guide page file is metadata plus this component.
  */
 export default function GuidePage({ slug }: { slug: string }) {
   const page = getGuidePage(slug);
+  const picker = page.sections.findIndex(({ blocks }) =>
+    blocks.some(({ kind }) => kind === "command"),
+  );
   return (
     <CodeOptionsProvider>
-      <article className="w-full space-y-8 py-4">
+      <article className="mx-auto max-w-3xl space-y-12 py-4">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-4xl font-bold tracking-tight">{page.title}</h1>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              {page.title}
+            </h1>
             <PageAiActions slug={page.slug} title={page.title} guide />
           </div>
           {page.tagline && (
-            <p className="text-muted-foreground text-lg">{page.tagline}</p>
+            <p className="text-muted-foreground text-lg text-pretty">
+              {page.tagline}
+            </p>
           )}
         </header>
         {page.sections.map((section, index) => (
-          <GuideContentSectionView key={index} section={section} />
+          <GuideContentSectionView
+            key={index}
+            section={section}
+            picker={index === picker}
+          />
         ))}
       </article>
     </CodeOptionsProvider>

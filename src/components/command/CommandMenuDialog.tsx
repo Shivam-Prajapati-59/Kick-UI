@@ -15,15 +15,19 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpenText,
   Boxes,
+  History,
   House,
   LayoutGrid,
+  LayoutTemplate,
   Search,
   SunMoon,
+  Wallet,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { componentIndex } from "@/generated/component-index";
 import { guideHref, guideSections } from "@/config/docs";
+import { getCategoryMetadata } from "@/lib/component-categories";
 
 /* ------------------------------------------------------------------ */
 /*  Entries (pure data)                                                 */
@@ -34,6 +38,7 @@ export interface CommandEntry {
   label: string;
   hint: string;
   description?: string;
+  group?: string;
   href?: string;
   action?: "toggle-theme";
 }
@@ -48,6 +53,14 @@ export function buildCommandEntries(): CommandEntry[] {
       hint: "Page",
       href: "/components",
     },
+    {
+      id: "wallet-kit",
+      label: "Wallet Kit",
+      hint: "Page",
+      href: "/wallet-kit",
+    },
+    { id: "templates", label: "Templates", hint: "Page", href: "/templates" },
+    { id: "changelog", label: "Changelog", hint: "Page", href: "/changelog" },
     ...guides.map((page) => ({
       id: `guide:${page.slug}`,
       label: page.title,
@@ -60,7 +73,11 @@ export function buildCommandEntries(): CommandEntry[] {
       label: component.title,
       hint: "Component",
       description: component.description,
-      href: `/components/${component.slug}`,
+      group: getCategoryMetadata(component.category).label,
+      href:
+        component.category === "templates"
+          ? `/templates/${component.slug}`
+          : `/components/${component.slug}`,
     })),
     {
       id: "action:toggle-theme",
@@ -71,31 +88,45 @@ export function buildCommandEntries(): CommandEntry[] {
   ];
 }
 
+const commandSections = [
+  { hint: "Page", title: "Pages" },
+  { hint: "Guide", title: "Guides" },
+  { hint: "Component", title: "Components" },
+  { hint: "Action", title: "Actions" },
+] as const;
+
 export function filterCommandEntries(
   entries: CommandEntry[],
   query: string,
 ): CommandEntry[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return entries;
-  return entries.filter(
+  const matches = entries.filter(
     (entry) =>
       entry.label.toLowerCase().includes(needle) ||
       entry.description?.toLowerCase().includes(needle) ||
+      entry.group?.toLowerCase().includes(needle) ||
       entry.hint.toLowerCase().includes(needle) ||
       entry.id.toLowerCase().includes(needle),
   );
+  // Name matches lead each section, so the arrow-key order follows the sections.
+  return commandSections.flatMap(({ hint }) => {
+    const section = matches.filter((entry) => entry.hint === hint);
+    const byName = (entry: CommandEntry) =>
+      entry.label.toLowerCase().includes(needle);
+    return [
+      ...section.filter(byName),
+      ...section.filter((entry) => !byName(entry)),
+    ];
+  });
 }
-
-const commandSections = [
-  { hint: "Page", title: "Pages" },
-  { hint: "Guide", title: "Installation" },
-  { hint: "Component", title: "Components" },
-  { hint: "Action", title: "Actions" },
-] as const;
 
 function getCommandIcon(entry: CommandEntry) {
   if (entry.id === "home") return House;
   if (entry.id === "components") return LayoutGrid;
+  if (entry.id === "wallet-kit") return Wallet;
+  if (entry.id === "templates") return LayoutTemplate;
+  if (entry.id === "changelog") return History;
   if (entry.hint === "Guide") return BookOpenText;
   if (entry.hint === "Action") return SunMoon;
   return Boxes;
@@ -292,6 +323,11 @@ export function CommandMenuDialog({
                             className="text-primary size-4 shrink-0"
                           />
                           <span className="truncate">{entry.label}</span>
+                          {entry.group && (
+                            <span className="text-muted-foreground ml-auto shrink-0 pl-3 text-xs">
+                              {entry.group}
+                            </span>
+                          )}
                         </button>
                       );
                     })}

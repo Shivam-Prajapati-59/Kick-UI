@@ -6,7 +6,10 @@
 const BASE = process.argv[2] || "http://localhost:3000";
 import registryConfig from "../../registry.json";
 
-const EXPECTED_COMPONENT_URLS = registryConfig.items.length;
+const componentItems = registryConfig.items.filter(
+  (item) => item.type !== "registry:hook",
+);
+const EXPECTED_COMPONENT_URLS = componentItems.length;
 let passed = 0;
 let failed = 0;
 
@@ -115,7 +118,7 @@ async function html(path) {
       /<loc>([^<]*\/(?:components|templates)\/[^<]*)<\/loc>/g,
     ),
   ].map((match) => match[1]);
-  const expectedComponentUrls = registryConfig.items.map(
+  const expectedComponentUrls = componentItems.map(
     (item) =>
       `${registryConfig.homepage}/${item.categories?.includes("template") ? "templates" : "components"}/${item.name}`,
   );

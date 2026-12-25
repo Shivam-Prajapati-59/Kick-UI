@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from "@/lib/site-config";
 import {
   getGuidePage,
   guideSections,
@@ -53,9 +54,15 @@ function renderBlock(block: GuideBlock): string {
         `${CLI_PREFIXES.npm} ${block.command.command}`,
         "```",
       ].join("\n");
-    case "actions":
-      return block.actions
-        .map(({ label, href }) => `- [${label}](${href})`)
+    case "skill":
+      return `\`\`\`bash\n${block.command}\n\`\`\`\n\nThe file itself: ${SITE_CONFIG.url}/.well-known/agent-skills/kick-ui/SKILL.md`;
+    case "rows":
+      return block.rows
+        .map(({ label, text }) => `- ${label ? `${label}: ` : ""}\`${text}\``)
+        .join("\n");
+    case "links":
+      return block.links
+        .map(({ href, label, text }) => `- [${label}](${href}): ${text}`)
         .join("\n");
   }
 }

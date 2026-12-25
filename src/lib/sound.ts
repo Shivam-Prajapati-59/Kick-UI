@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createUISFX, type CueName, type UISFXPlayer } from "uisfx";
+import { COPIED_EVENT } from "./copied-event";
 
 /**
  * Centralized UI sound module (uisfx, `minimal` pack).
@@ -219,6 +220,15 @@ export function createCopyChime(play: () => void = playCopyCue): {
 export function useCopyChime(): ReturnType<typeof createCopyChime> {
   // Lazy initializer (never a ref read during render); the factory has no
   // side effects, so a StrictMode double-invoke safely discards one copy.
-  const [chime] = useState(() => createCopyChime());
+  const [chime] = useState(() => {
+    const copyChime = createCopyChime();
+    return {
+      chime() {
+        window.dispatchEvent(new Event(COPIED_EVENT));
+        return copyChime.chime();
+      },
+      reset: copyChime.reset,
+    };
+  });
   return chime;
 }

@@ -151,36 +151,50 @@ const captures = {
     ],
   },
   "animated-list": {
-    // Hover a few rows, scroll the list down in small wheel steps (rows
-    // animate in), then back up so the loop ends where it starts.
+    // Hover a few rows, scroll the list down in one wheel step per frame (rows
+    // animate in), then back up so the loop ends where it starts. The wheel
+    // deltas follow a trapezoid: gentle start over 16 frames, even speed, and
+    // a gentle stop; 800px each way over 168 frames (2.8s).
     durationMs: 9000,
     measureSelector: ".component-preview .scrollbar-hide",
     clipPadding: 0.1,
     posterAtMs: 200,
-    actions: [
-      {
-        atMs: 300,
-        durationMs: 1200,
-        path: [
-          [0.5, 0.85],
-          [0.5, 0.3],
-          [0.5, 0.55],
-        ],
-      },
-      ...Array.from({ length: 80 }, (_, i) => ({
-        atMs: 1800 + i * 35,
-        fx: 0.5,
-        fy: 0.55,
-        wheel: { deltaY: 10 },
-      })),
-      ...Array.from({ length: 80 }, (_, i) => ({
-        atMs: 5200 + i * 35,
-        fx: 0.5,
-        fy: 0.55,
-        wheel: { deltaY: -10 },
-      })),
-      { atMs: 8400, leave: true },
-    ],
+    actions: (() => {
+      const frames = 168;
+      const ramp = 16;
+      const distance = 800;
+      const speed = distance / (frames - ramp);
+      const position = (frame) => {
+        if (frame <= ramp) return (speed * frame * frame) / (2 * ramp);
+        if (frame <= frames - ramp) return speed * (frame - ramp / 2);
+        const left = frames - frame;
+        return speed * (frames - ramp) - (speed * left * left) / (2 * ramp);
+      };
+      const deltas = Array.from(
+        { length: frames },
+        (_, frame) => position(frame + 1) - position(frame),
+      );
+      return [
+        {
+          atMs: 300,
+          durationMs: 1200,
+          path: [
+            [0.5, 0.85],
+            [0.5, 0.3],
+            [0.5, 0.55],
+          ],
+        },
+        ...[108, 312].flatMap((startFrame, leg) =>
+          deltas.map((delta, frame) => ({
+            atMs: (startFrame + frame) * (1000 / 60),
+            fx: 0.5,
+            fy: 0.55,
+            wheel: { deltaY: leg === 0 ? delta : -delta },
+          })),
+        ),
+        { atMs: 8400, leave: true },
+      ];
+    })(),
   },
   "bridge-hero": {
     // One coin pulse: the phone builds itself in and an amount is typed.

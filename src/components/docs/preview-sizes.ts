@@ -20,6 +20,7 @@ const previewHeights: Record<
   "order-book": { desktop: 580, tablet: 580, mobile: 580 },
   "deposit-modal": { desktop: 500, tablet: 500, mobile: 520 },
   "embedded-wallet": { desktop: 720, tablet: 720, mobile: 760 },
+  "connect-wallet": { desktop: 640, tablet: 640, mobile: 600 },
   "wallet-card": { desktop: 600, tablet: 600, mobile: 580 },
   "glyph-card": { desktop: 420, tablet: 420, mobile: 420 },
   "folder-card": { desktop: 960, tablet: 960, mobile: 1360 },
@@ -27,12 +28,12 @@ const previewHeights: Record<
   "swap-panel": { desktop: 764, tablet: 764, mobile: 804 },
   "snap-swap": { desktop: 760, tablet: 760, mobile: 820 },
   "transaction-toast": { desktop: 640, tablet: 640, mobile: 900 },
-  "vault-carousel": { desktop: 880, tablet: 880, mobile: 900 },
+  "vault-carousel": { desktop: 752, tablet: 752, mobile: 816 },
   "holder-testimonials": { desktop: 600, tablet: 600, mobile: 720 },
   "scroll-card": { desktop: 544, tablet: 544, mobile: 544 },
-  "wave-carousel": { desktop: 880, tablet: 880, mobile: 720 },
-  "curved-gallery": { desktop: 700, tablet: 600, mobile: 480 },
-  "nft-carousel": { desktop: 760, tablet: 760, mobile: 640 },
+  "wave-carousel": { desktop: 640, tablet: 640, mobile: 600 },
+  "curved-gallery": { desktop: 640, tablet: 600, mobile: 480 },
+  "nft-carousel": { desktop: 640, tablet: 560, mobile: 520 },
 };
 
 import { componentIndex } from "@/generated/component-index";

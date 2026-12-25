@@ -5,6 +5,59 @@ This file is also the [changelog page](https://www.kickui.xyz/changelog). Each
 release starts with `## YYYY-MM-DD: Title`, and each entry with a bold label.
 The page skips "Internal" sections.
 
+## 2026-12-25: Connect Wallet
+
+A Connect Wallet button and pop-up for apps that already have a wallet provider.
+
+### New components
+
+- **Connect Wallet:** a wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, network switching, signing, email and social logins, and transaction progress.
+
+### Added
+
+- **Wallet Kit:** a page where you pick your provider, change nearly 30 settings, see every screen of the pop-up, and copy the finished code or a prompt for your coding agent.
+- **Your own look:** light, dark or matching your site, glow, grain, corners, width, list or grid, title weight, motion and page blur, all in one `theme` prop. A name and picture can show instead of the address.
+- **Transaction progress:** the button and pop-up follow a transaction from approval to confirmed, and can ask to allow a token first.
+- **Copy menu:** copy a page's Markdown, an AI prompt, the usage example, the source or the install command from the Copy page button.
+- **Full AI prompts:** "Copy prompt" now copies the whole job for your coding agent, with steps, props, the usage example and what to check. The Wallet Kit has one too, with your exact settings.
+- **Get Started:** a new Introduction page, and separate MCP Server and Agent Skills pages, grouped with Installation and the changelog at the top of the sidebar.
+- **Agent skill file:** open, copy or download `SKILL.md` right next to its install command.
+- **Foldable sidebar:** click a component group's heading to fold it, and your choices are remembered.
+- **Search:** Ctrl+K now finds the Wallet Kit, templates and changelog, and whole groups such as "carousels", with name matches first.
+- **Sponsors:** a place for sponsors on the right of the docs, and a way to become one.
+- **On this page:** wide screens list the page's sections on the right, so you can jump to Usage, Props or any topic.
+
+### Changed
+
+- **Wider pages:** the site uses more of large screens, with a sponsor space on the right.
+- **Clearer Get Started pages:** text and code line up in one column, related commands sit together, and you pick npm, pnpm, yarn or bun once per page.
+- **MCP Server page:** one command per coding agent (Claude Code, Cursor, VS Code, Codex and OpenCode), plus example prompts to copy.
+- **Carousel previews:** Curved Gallery, NFT, Wave and Vault Carousel fit their preview boxes, so you see more of each one without scrolling.
+- **Copy buttons:** every copy icon now softens into a check that draws itself.
+- **Phone menu:** it now matches the desktop sidebar, with tighter spacing, icons and the page you are on highlighted.
+- **Props on phones:** each prop stacks its type, default and description, so nothing is cut off.
+
+### Fixed
+
+- **Bridge Hero:** installing it now also adds `lucide-react`, which its phone screen uses.
+
+### Internal
+
+- **Cleanup:** removed the launch-video recorder modes, an unused audit script, unused Code tab parts and stray log files.
+- Added `connect-wallet-wagmi` and `connect-wallet-solana` as `registry:hook` add-ons that depend on `connect-wallet`, carry install notes in `docs`, and list their provider packages in `meta.requires` instead of installing them.
+
+## 2026-12-24: Smoother previews
+
+Preview recordings on the components page now play smoothly.
+
+### Fixed
+
+- **Animated List and Curved Gallery:** the preview videos on the components page no longer stutter.
+
+### Internal
+
+- The preview recorder's virtual clock now respects animations the page pauses, plays or seeks.
+
 ## 2026-12-23: Curved Gallery and a homepage wall
 
 A new 3D gallery, a homepage that shows the real components, and docs you can

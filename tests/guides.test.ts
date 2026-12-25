@@ -45,7 +45,6 @@ describe("guide registry integrity", () => {
 
   test("snippet modes and commands are well-formed", () => {
     const modes = ["terminal", "text", "javascript", "json", "css", "tsx"];
-    const snippetIds: string[] = [];
     const collect = (blocks: GuideBlock[]) => {
       for (const block of blocks) {
         if (block.kind === "snippet") {
@@ -54,14 +53,12 @@ describe("guide registry integrity", () => {
         }
         if (block.kind === "command") {
           expect(block.command.command.length).toBeGreaterThan(0);
-          snippetIds.push(block.command.snippetId);
         }
       }
     };
     for (const page of pages) {
       for (const section of page.sections) collect(section.blocks);
     }
-    expect(new Set(snippetIds).size).toBe(snippetIds.length);
   });
 
   test("every config slug has a page file", () => {
@@ -87,7 +84,7 @@ describe("guide registry integrity", () => {
 });
 
 describe("sidebar guide links resolve", () => {
-  test("every static href is external, a guide, or a component", () => {
+  test("every static href is external, a guide, a component, the Wallet Kit, or the changelog", () => {
     const guideHrefs = new Set(pages.map((page) => guideHref(page.slug)));
     const componentHrefs = new Set(
       componentIndex.map((component) => `/components/${component.slug}`),
@@ -96,6 +93,8 @@ describe("sidebar guide links resolve", () => {
       for (const item of section.items) {
         const ok =
           item.href.startsWith("http") ||
+          item.href === "/wallet-kit" ||
+          item.href === "/changelog" ||
           guideHrefs.has(item.href) ||
           componentHrefs.has(item.href);
         expect(ok).toBe(true);

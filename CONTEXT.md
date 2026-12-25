@@ -36,6 +36,10 @@ review exposes fuzziness.
 - **Example item** — `public/r/<name>-demo.json`, a `registry:example`
   built from a component doc's `usage` snippet for agents to read; one per
   `registry:ui` item, never installed.
+- **Add-on** — a `registry:hook` item whose files install beside a component
+  (for example wallet connectors) with no doc, demo, catalog card, or example.
+  Its `title` and `description` come from `registry.json`; `meta.requires`
+  lists host-provided packages that are never installed again.
 - **Pipeline** — `scripts/build-registry.mjs` (artifacts, hardened:
   auto-deps, shadcn-schema validation, pruning),
   `scripts/build-docs.mjs` (generated index and demo map), and

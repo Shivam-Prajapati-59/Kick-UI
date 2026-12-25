@@ -8,6 +8,7 @@ import { componentCategories } from "../src/lib/component-categories.ts";
 import {
   getDemoNames,
   getDocFiles as getDocFilesLib,
+  isAddon,
   readRegistry,
   GENERATED_DIR,
   root,
@@ -27,6 +28,7 @@ const docs = getDocFilesLib().map((filePath) => {
 });
 
 for (const item of registry.items) {
+  if (isAddon(item)) continue;
   if (!docs.some((doc) => doc.slug === item.name)) {
     throw new Error(
       `Missing MDX documentation for registry component "${item.name}".`,
@@ -36,7 +38,9 @@ for (const item of registry.items) {
 
 // Inverse direction: every MDX doc must belong to a registered component,
 // otherwise it appears in the sidebar but cannot be installed.
-const registered = new Set(registry.items.map((item) => item.name));
+const registered = new Set(
+  registry.items.filter((item) => !isAddon(item)).map((item) => item.name),
+);
 for (const doc of docs) {
   if (!registered.has(doc.slug)) {
     throw new Error(

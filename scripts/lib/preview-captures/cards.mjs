@@ -132,7 +132,7 @@ const captures = {
   "curved-gallery": {
     // The ring turns 4deg/s with no short cycle. Turn, stop on a hover (dims
     // the others and shows the name), then turn again.
-    durationMs: 9000,
+    durationMs: 7500,
     posterAtMs: 1500,
     measureSelector: '[class*="group/gallery"]',
     clipPadding: 0.02,
@@ -146,7 +146,7 @@ const captures = {
         ],
         durationMs: 900,
       },
-      { atMs: 6400, leave: true },
+      { atMs: 4700, leave: true },
     ],
   },
   "wave-carousel": {

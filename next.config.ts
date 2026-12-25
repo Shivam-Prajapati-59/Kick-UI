@@ -97,6 +97,16 @@ const nextConfig: NextConfig = {
         destination: guideHref(DEFAULT_GUIDE_SLUG),
         permanent: true,
       },
+      {
+        source: "/docs/ai",
+        destination: guideHref("mcp"),
+        permanent: true,
+      },
+      {
+        source: "/docs/ai\\.md",
+        destination: `${guideHref("mcp")}.md`,
+        permanent: true,
+      },
       ...legacyHosts.map((host) => ({
         source: "/:path*",
         has: [{ type: "host" as const, value: host }],

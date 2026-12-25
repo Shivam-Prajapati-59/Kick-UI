@@ -51,6 +51,34 @@ export const ConnectIcon = icon(
   </>,
 );
 
+/** An open book. */
+export const BookIcon = icon(
+  <>
+    <path d="M12 21a3 3 0 0 0-3-3H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4" />
+    <path
+      d="M12 7a4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3z"
+      {...accent}
+    />
+  </>,
+);
+
+/** A clock running back. */
+export const HistoryIcon = icon(
+  <>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" />
+    <path d="M12 7v5l4 2" {...accentLine} />
+  </>,
+);
+
+/** A rocket with a tinted window and flame. */
+export const RocketIcon = icon(
+  <g strokeWidth="1.5">
+    <path d="M16.061 10.404 14 17h-4l-2.061-6.596a6 6 0 0 1 .998-5.484l2.59-3.315a.6.6 0 0 1 .946 0l2.59 3.315a6 6 0 0 1 .998 5.484M8.5 12.5C5 15 7 19 7 19l3-2M15.931 12.5c3.5 2.5 1.5 6.5 1.5 6.5l-3-2" />
+    <path d="M10 20c0 2 2 3 2 3s2-1 2-3" {...accentLine} />
+    <circle cx="12" cy="9" r="2" {...accent} />
+  </g>,
+);
+
 /** A box with a tinted lid. */
 export const PackageIcon = icon(
   <>
@@ -201,12 +229,12 @@ export const CardsIcon = icon(
   </>,
 );
 
-/** A button under a pointer. */
+/** A pointer mid-click. */
 export const ButtonIcon = icon(
   <>
-    <path d="M8 16H7A6 6 0 0 1 7 4h10a6 6 0 0 1 5.6 4" />
+    <path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1" />
     <path
-      d="M12.034 12.681a.498.498 0 0 1 .647-.647l9 3.5a.5.5 0 0 1-.033.943l-3.444 1.068a1 1 0 0 0-.66.66l-1.067 3.443a.5.5 0 0 1-.943.033z"
+      d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
       {...accent}
     />
   </>,

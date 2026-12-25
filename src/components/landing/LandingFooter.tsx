@@ -9,9 +9,11 @@ const footerLinks = [
     title: "Resources",
     links: [
       { label: "Components", href: "/components" },
+      { label: "Wallet Kit", href: "/wallet-kit" },
       { label: "Templates", href: "/templates" },
+      { label: "Introduction", href: "/docs/introduction" },
       { label: "Installation", href: "/docs/cli" },
-      { label: "AI agents", href: "/docs/ai" },
+      { label: "AI agents", href: "/docs/mcp" },
       { label: "Changelog", href: "/changelog" },
     ],
   },

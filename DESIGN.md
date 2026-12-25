@@ -23,9 +23,29 @@ rule below changes or a new pattern is added.
   `src/app/globals.css`.
 - DM Sans reads small: sidebar, card and subtitle text is 15px, group headings
   13px.
+- Container: pages sit in a centred column, max 1720px, with a 24px gutter
+  (16px on phones). The navbar, docs, and landing share it (`Container` and
+  the homepage wall). The `wide` prop keeps its 1800px limit.
 - The docs sidebar column is 270px wide
   (`src/app/(site)/(browse)/layout.tsx`), so the longest item name with a
-  New/Updated badge stays on one line.
+  New/Updated badge stays on one line. From 1400px (written
+  `min-[87.5rem]`, because Tailwind can't sort px next to rem) a 228px right
+  column holds the 200px sponsor card; its 28px left padding makes the space
+  on both sides of the page look equal (60px), because the sidebar has no
+  border and the card does.
+- Sidebar order: Follow for Updates, then Get Started (Introduction,
+  Installation, MCP Server, Agent Skills, Changelog), then Wallet Kit (one
+  row: a section with an `href` links from its heading), then the component
+  categories. Setup guides (Next.js, Tailwind, utilities) stay out of
+  the sidebar and are linked from Installation. The Get Started links carry a
+  KickIcon each (`staticItemIcons`, MCP Server uses the MCP mark) in the row's
+  text color; component rows have none. Component groups fold (`NavGroup`,
+  grid rows): open by default, the choice is stored, and the group you
+  are in opens on arrival. The chevron points right when folded and down when
+  open.
+- The phone menu (`MobileNav`) renders the sidebar's own `StaticSection` and
+  `CategorySection`, so the two never drift. Rows and group headings are 44px
+  tall on touch (`pointer-coarse:min-h-11`).
 - New/Updated badges (`NavBadge`) are flat 18px chips with 5px
   corners, since raised means pressable: brand tint for New, neutral with a
   dashed border for Updated. The fill is opaque so it reads over preview videos. They come from the `added` and
@@ -82,12 +102,25 @@ light edge and deeper inset shadow.
   files): `kick-well` track, `rounded-(--kick-radius)`, `p-[3px]`; active item is
   a `kick-key` keycap with `text-foreground`; inactive items are
   `text-muted-foreground`. Colour and shadow transition at 150ms ease-out.
+- **Wallet Kit settings:** one table (`KIT_OPTIONS` in `src/lib/wallet-kit.ts`)
+  drives the controls, the address, the prompt and the code, so a new setting is
+  one entry. Every setting is one line: sliders carry their label and value
+  inside the track, choices (segmented control) and text fields sit beside their
+  label, and parts use switch rows (36px, 44px on touch). From `xl` the preview
+  and panel are sized to the window (`100dvh`), so both end above its bottom
+  edge and every tab fits without scrolling from about 790px tall; rows tighten
+  under 900px, and only shorter windows scroll inside. Keep the page intro to one
+  line there. Below `xl` the preview shrinks and sticks
+  under the navbar, so every change is seen while it is made. Install commands
+  and the generated code sit below both.
 - **Preview frame height**: each component's frame height comes from
   `src/components/docs/preview-sizes.ts` (desktop, tablet, mobile). On screens
   under `sm` the default (desktop) view uses the mobile height via CSS
   (`max-sm:`), so phones never get a desktop-height frame. Set heights from
   measured content so nothing scrolls inside the frame; one-screen sections
-  (Bridge Hero) fill whatever height they get.
+  (Bridge Hero) fill whatever height they get. Aim for 640px or less on desktop,
+  so the whole preview shows without scrolling the page on a 1080p screen.
+  Full-width sections set `fullPreview: true` so they reach the frame's edges.
 - **Catalog cards** (`ComponentCatalogCard`): the preview sits in an inset media
   well, 8px from the 28px card's top and sides, `rounded-[20px]`, `p-3`, no ring,
   `bg-background` (the same fill as `/preview/*`, so captured videos blend in).
@@ -113,9 +146,6 @@ light edge and deeper inset shadow.
   on touch screens. Never link `/playground`, which is an empty workspace.
 - **Toolbar buttons** (reload, fullscreen): `KickButton` soft, `bezel`,
   `size="icon"`, 36px.
-- **Guide action links** (e.g. "Add to Cursor"): an `action` block in
-  `src/config/docs.ts`, rendered as `KickButton` soft, `bezel`, `size="sm"`
-  with a 16px brand logo.
 - **Demo state switcher** (`src/demos/shared/demo-state-switcher.tsx`): a small
   radio row 12px under a widget demo that flips it between data states
   (Ready, Loading, Failed). Demos also run in plain shadcn apps, so it uses only
@@ -141,6 +171,9 @@ light edge and deeper inset shadow.
   fences, `` `code` ``, `**bold**` and links. Keep it easy to scan: paragraphs of
   one to three sentences, then a list. Inline code is a small `bg-muted` chip
   (`inline-markup.tsx`).
+- Props tables stack below `md`: name and type on one line, then the default,
+  then the description. The table roles are set by hand because `display` changes
+  drop them.
 - **Written docs layout** (`ComponentNotes.tsx`): an overview first, details on
   click. One h2 ("How it works", or "Setup guide" on templates), then:
   1. An opening line at `text-lg` that says what the component is.
@@ -180,11 +213,39 @@ light edge and deeper inset shadow.
   `<optgroup>` per folder (16px text so iOS doesn't zoom).
 - **Template pages** get the same header as components: title row with the
   Copy page split button, install line in the toolbar, `/templates/<slug>.md`.
-- **Copy page split button**: sizes to its longest label. Labels are stacked
-  in one grid cell so the width never jumps between "Copy page", "Copied" and
-  "Failed".
+- **Copy page split button**: sizes to its longest label; labels are stacked
+  in one grid cell and blend with the icon. The menu's copy rows (Markdown,
+  prompt, usage example, component source, install command) keep the menu
+  open and turn their own icon into the check, so the feedback is where you
+  clicked. Guides show only Markdown and prompt; templates skip source.
+  "Copy prompt" copies the full prompt from `src/lib/ai-prompt.ts` (steps plus the page's Markdown); the "Open in" links keep the short one because it travels in the address.
+- **Copy icon**: every copy button uses `CopyIcon`
+  (`src/components/custom/CopyIcon.tsx`), the same motion as the Connect Wallet
+  pop-up: the icon fades, scales to 0.8 and blurs 2px over 250ms while a check
+  draws itself in 350ms. Don't hand-build a Copy/Check swap.
 - **Guide pages** (`/docs/<slug>`) carry the same Copy page split button in the
   title row. Their menu has no v0 row, because a guide has nothing to install.
+- **Sponsor card** (`SponsorCard`): one right rail on every browse page
+  (components, guides, templates), from 1400px (written
+  `min-[87.5rem]`, because Tailwind can't sort px next to rem). Its top edge lines
+  up with the page title row, and it sticks under the navbar. Below 1400px it
+  sits after the page in the content column. Pages with `data-wide` (Wallet Kit)
+  opt out and hide it.
+- **On this page** (`OnThisPage`): under the sponsor card from 1400px. It
+  reads the page's own `h2[id]` headings, plus topic rows inside `[data-toc]`,
+  so new sections appear by themselves. The line and mark match the sidebar's:
+  both start at the same left edge, so the mark covers the line.
+- **Guide layout** (`GuidePage`): one `max-w-3xl` column, centred between the
+  sidebar and the right rail at every width, so the title, text and
+  cards share both edges. 48px between sections, 16px inside one.
+- **Copy cards** (`CopyCard.tsx`, guide pages): anything to copy is a row in a
+  well, with an icon, an optional label and a raised copy button. Commands that
+  follow each other share one card, and the package manager choice shows once
+  per page, above the first command that uses it. Files get a name row above the
+  code, and output that is only there to read has no copy button. On phones,
+  commands wrap between words, never inside one.
+- **Star card** (`StarPrompt`): bottom right, at most once per visitor and only
+  after they copied something. Never on page load, never takes focus.
 - **Open in menu** (v0, ChatGPT, Claude, Cursor, VS Code): real brand logos
   (Simple Icons, CC0, paths byte-identical to the source), trailing
   `ArrowUpRight`, `collisionPadding={12}`, aligned to the trigger. Rows come from
@@ -203,8 +264,10 @@ Built on Emil Kowalski's rules (`.claude/skills/emil-design-eng`).
 - Drawers and sheets (mobile nav, components menu): open 300ms, close 200ms on
   the iOS drawer curve `cubic-bezier(0.32, 0.72, 0, 1)`, set by className on
   `SheetContent`; reduced motion shows them instantly.
+- Sidebar groups open in 240ms and close in 200ms on `ease`, chevron in step, and only when clicked: arriving on a page opens its group at once. The active mark is the hover mark kept on, so it never slides across the list.
 - Every pressable thing: `active:scale-[0.97]`.
-- Icon swaps crossfade: opacity, scale 0.5 → 1, blur 2px → 0.
+- Icon swaps crossfade: opacity, scale 0.5 → 1, blur 2px → 0. Copy icons are
+  the exception: they use `CopyIcon` (scale 0.8).
 - Name the transitioned properties; never `transition-all`.
 - Chevrons rotate 180° when their menu is open.
 - `tw-animate-css` is imported site-wide; shadcn's animate-in/out classes

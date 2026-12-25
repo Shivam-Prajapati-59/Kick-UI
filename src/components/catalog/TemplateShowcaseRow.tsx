@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Copy, ScanEye } from "lucide-react";
+import { ScanEye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { CopyIcon } from "@/components/custom/CopyIcon";
+import { cn } from "@/lib/utils";
 import { KickButton } from "@/components/custom/KickButton";
 import {
   TemplateThumbnails,
@@ -11,12 +13,6 @@ import {
 } from "@/components/catalog/TemplateThumbnails";
 import { templateShots } from "@/generated/template-shots";
 import { generateInstallCommands } from "@/lib/cli-commands";
-import { cn } from "@/lib/utils";
-
-const icon =
-  "[grid-area:1/1] transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:transition-opacity";
-const hidden =
-  "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none";
 
 type Screenshot = {
   section: string;
@@ -65,10 +61,10 @@ function CopyInstallButton({ command }: { command: string }) {
         <span className="min-w-0 flex-1 truncate text-left sm:max-w-[34ch]">
           {command}
         </span>
-        <span aria-hidden className="grid place-items-center">
-          <Copy className={cn(icon, copied && hidden)} />
-          <Check className={cn(icon, "text-primary", !copied && hidden)} />
-        </span>
+        <CopyIcon
+          copied={copied}
+          className={cn("size-4", copied && "text-primary")}
+        />
       </KickButton>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
@@ -103,8 +99,8 @@ export function TemplateShowcaseRow({
     : [];
 
   return (
-    <article className="border-border/60 bg-card space-y-5 rounded-[28px] border p-4 sm:p-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <article className="border-border/60 bg-card @container space-y-5 rounded-[28px] border p-4 sm:p-6">
+      <header className="flex flex-col gap-4 @4xl:flex-row @4xl:items-start @4xl:justify-between">
         <div className="max-w-xl space-y-1.5">
           <h2 className="font-heading text-2xl font-semibold tracking-tight">
             {title}
