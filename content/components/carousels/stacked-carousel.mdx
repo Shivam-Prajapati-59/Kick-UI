@@ -1,7 +1,7 @@
 ---
 title: Stacked Carousel
 seoTitle: Animated Stacked Card Carousel for React
-description: A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.
+description: A React card stack for landing pages that plays on its own. The front card flies up, drops to the back and reveals the next one, so visitors see each step of a flow.
 category: carousels
 updated: 2026-12-22
 usage: |
@@ -24,7 +24,7 @@ usage: |
       />
     );
   }
-usageDescription: Example showing a card stack that advances on a timer or drag, with three items and a custom card renderer.
+usageDescription: Example showing a card stack that advances on its own, with three items and a custom card renderer.
 props:
   - name: items
     type: T[]
@@ -34,8 +34,8 @@ props:
     description: Callback that renders the content of a single card.
   - name: interval
     type: number
-    default: "1800"
-    description: Milliseconds between automatic advances.
+    default: "1400"
+    description: Milliseconds each card stays in front.
   - name: advanceDelay
     type: number
     default: "400"
@@ -46,23 +46,19 @@ props:
     description: Height in pixels of the stack container.
   - name: onAdvance
     type: "(index: number) => void"
-    description: Called with the index of the card that just became active.
+    description: Called with the new index whenever the front card changes.
   - name: className
     type: string
     description: Additional classes for the root wrapper.
   - name: cardClassName
     type: string
     description: Additional classes applied to every card.
-  - name: showPauseControl
-    type: boolean
-    default: "true"
-    description: Show the pause/play toggle while autoplay is active.
 ---
+
+Use it to show a flow at a glance, such as a payment being sent and then swapped. It plays on its own and needs no clicks.
 
 Each item becomes one card, and `renderItem` draws its content. If items are objects with an `id`, it is used as the React key.
 
-- **Drag or swipe:** move sideways to throw the top card.
-- **Pause button:** stops autoplay.
-- **Keyboard:** focus the carousel and use the left and right arrow keys.
-
-With fewer than two items, or with reduced motion enabled, autoplay stays off. Dragging and keyboard control still work.
+- **Speed:** raise `interval` if your cards have more text to read.
+- **Pause:** it stops while a mouse is over it and while it is off screen.
+- **Reduced motion:** the stack stays still on the first card.

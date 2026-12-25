@@ -553,7 +553,7 @@
       "name": "stacked-carousel",
       "type": "registry:ui",
       "title": "Stacked Carousel",
-      "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.",
+      "description": "A React card stack for landing pages that plays on its own. The front card flies up, drops to the back and reveals the next one, so visitors see each step of a flow.",
       "category": "carousels",
       "categories": [
         "carousel"
@@ -572,7 +572,7 @@
       "name": "stacked-carousel-demo",
       "type": "registry:example",
       "title": "Stacked Carousel example",
-      "description": "Example showing a card stack that advances on a timer or drag, with three items and a custom card renderer.",
+      "description": "Example showing a card stack that advances on its own, with three items and a custom card renderer.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/stacked-carousel.json"
@@ -769,6 +769,204 @@
         {
           "path": "registry/new-york/examples/embedded-wallet-demo.tsx",
           "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "connect-wallet",
+      "type": "registry:ui",
+      "title": "Connect Wallet",
+      "description": "A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.",
+      "category": "web3-widgets",
+      "categories": [
+        "wallet",
+        "web3"
+      ],
+      "docs": "Also add `connect-wallet-wagmi` or `connect-wallet-solana` for your provider, or pass your own `wallet` object.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "qrcode",
+        "radix-ui"
+      ],
+      "devDependencies": [
+        "@types/qrcode"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-account.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-email.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-networks.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-stage.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-transaction.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-views.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-theme.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-recent.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-use-transaction.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-apps.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "connect-wallet-demo",
+      "type": "registry:example",
+      "title": "Connect Wallet example",
+      "description": "Example showing a Connect Wallet button wired to an existing wagmi config with useWagmiWallet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/connect-wallet-wagmi.json",
+        "https://www.kickui.xyz/r/connect-wallet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/connect-wallet-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "connect-wallet-demo-2",
+      "type": "registry:example",
+      "title": "Connect Wallet example",
+      "description": "Connect Wallet with an existing Solana wallet adapter provider.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/connect-wallet-solana.json",
+        "https://www.kickui.xyz/r/connect-wallet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/connect-wallet-demo-2.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "connect-wallet-demo-3",
+      "type": "registry:example",
+      "title": "Connect Wallet example",
+      "description": "Sending an ETH transaction with wagmi and following its receipt.",
+      "dependencies": [
+        "wagmi",
+        "viem"
+      ],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/connect-wallet-wagmi.json",
+        "https://www.kickui.xyz/r/connect-wallet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/connect-wallet-demo-3.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "connect-wallet-demo-4",
+      "type": "registry:example",
+      "title": "Connect Wallet example",
+      "description": "Custom glow colors, primary button color, accent color and corner radius.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/connect-wallet-wagmi.json",
+        "https://www.kickui.xyz/r/connect-wallet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/connect-wallet-demo-4.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "connect-wallet-wagmi",
+      "type": "registry:hook",
+      "title": "Connect Wallet for wagmi",
+      "description": "A ConnectWallet hook for your existing wagmi config. Lists installed wallets, connects, signs in, switches networks and shows the balance.",
+      "categories": [
+        "wallet",
+        "web3"
+      ],
+      "docs": "Reads the wagmi config your app already has (RainbowKit, ConnectKit, Reown AppKit or plain wagmi 2 or 3), with its provider and query client mounted. It does not install wagmi, viem or @tanstack/react-query. Use it in one line: `<ConnectWallet wallet={useWagmiWallet()} />`.",
+      "meta": {
+        "requires": [
+          "wagmi",
+          "viem",
+          "@tanstack/react-query"
+        ]
+      },
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/connect-wallet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-wagmi.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "connect-wallet-solana",
+      "type": "registry:hook",
+      "title": "Connect Wallet for Solana",
+      "description": "A ConnectWallet hook for your existing Solana wallet adapter providers. Lists wallets, connects, signs in and shows the SOL balance.",
+      "categories": [
+        "wallet",
+        "web3"
+      ],
+      "docs": "Reads the Solana wallet adapter providers already in your app (`ConnectionProvider` and `WalletProvider` from @solana/wallet-adapter-react). It does not install @solana/wallet-adapter-base, @solana/wallet-adapter-react or @solana/web3.js. Use it in one line: `<ConnectWallet wallet={useSolanaWallet()} />`.",
+      "meta": {
+        "requires": [
+          "@solana/wallet-adapter-base",
+          "@solana/wallet-adapter-react",
+          "@solana/web3.js"
+        ]
+      },
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/connect-wallet.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/connect-wallet/connect-wallet-solana.ts",
+          "type": "registry:ui"
         }
       ]
     },

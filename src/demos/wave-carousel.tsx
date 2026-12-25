@@ -169,7 +169,7 @@ const DROPS: WaveCarouselItem[] = [
 
 export default function WaveCarouselDemo() {
   return (
-    <div className="h-[640px] w-full sm:h-[800px]">
+    <div className="h-[600px] w-full sm:h-[640px]">
       <WaveCarousel
         items={DROPS}
         heading="Collect the next drop"

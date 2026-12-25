@@ -24,6 +24,9 @@ export function GET() {
   lines.push(
     `- [Component catalog](${SITE_CONFIG.url}/components): Browse components and live previews.`,
   );
+  lines.push(
+    `- [Wallet Kit](${SITE_CONFIG.url}/wallet-kit): Pick a wallet provider, restyle the Connect Wallet pop-up and copy the code.`,
+  );
   for (const section of guideSections) {
     for (const page of section.pages) {
       lines.push(
@@ -82,7 +85,10 @@ export function GET() {
     `- [Full documentation](${SITE_CONFIG.url}/llms-full.txt): Every component with description, install command, dependencies and usage.`,
   );
   lines.push(
-    `- [Use with AI agents](${SITE_CONFIG.url}/docs/ai): shadcn MCP setup (\`npx shadcn@latest mcp init\`) and the Kick UI agent skill (\`npx skills add Shivam-Prajapati-59/Kick-UI\`).`,
+    `- [MCP server](${SITE_CONFIG.url}/docs/mcp): shadcn MCP setup (\`npx shadcn@latest mcp init\`).`,
+  );
+  lines.push(
+    `- [Agent skill](${SITE_CONFIG.url}/docs/skills): the Kick UI agent skill (\`npx skills add Shivam-Prajapati-59/Kick-UI\`).`,
   );
   lines.push(
     "- Markdown pages: every component, template and docs page also answers at its URL plus `.md`, or at the same URL with an `Accept: text/markdown` header.",

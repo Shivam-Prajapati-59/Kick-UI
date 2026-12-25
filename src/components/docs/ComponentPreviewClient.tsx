@@ -380,7 +380,6 @@ export function ComponentPreviewClient({
             <CodeExample
               slug={slug}
               title={title}
-              fetchSource
               dependencies={dependencies}
               registryUrl={registryUrl}
               previewPath={previewPath}

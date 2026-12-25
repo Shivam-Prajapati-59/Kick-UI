@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 // The index file also loads the browser-only highlighters, so import directly.
 import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
+import css from "react-syntax-highlighter/dist/esm/languages/prism/css";
 import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism-light";
 import { codeTheme } from "@/lib/code-theme";
@@ -11,9 +12,10 @@ import { parseGuideInline } from "./inline-markup";
 const MAX_LINES = 25;
 
 SyntaxHighlighter.registerLanguage("bash", bash);
+SyntaxHighlighter.registerLanguage("css", css);
 SyntaxHighlighter.registerLanguage("tsx", tsx);
 
-/** DocsCodeFrame already renders the <pre>. */
+/** The frame around the code already renders the <pre>. */
 const Bare = ({ children }: { children?: ReactNode }) => children;
 
 export type Block =
@@ -64,12 +66,24 @@ export function parseBlocks(markdown: string): Block[] {
 }
 
 /** Highlighted on the server, so the code is in the HTML and costs no JS. */
+export function HighlightedCode({
+  code,
+  language,
+}: {
+  code: string;
+  language: string;
+}) {
+  return (
+    <SyntaxHighlighter language={language} style={codeTheme} PreTag={Bare}>
+      {code}
+    </SyntaxHighlighter>
+  );
+}
+
 function DocsCode({ code, language }: { code: string; language: string }) {
   return (
     <DocsCodeFrame collapsible={code.split("\n").length > MAX_LINES}>
-      <SyntaxHighlighter language={language} style={codeTheme} PreTag={Bare}>
-        {code}
-      </SyntaxHighlighter>
+      <HighlightedCode code={code} language={language} />
     </DocsCodeFrame>
   );
 }

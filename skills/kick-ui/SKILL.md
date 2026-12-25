@@ -80,6 +80,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 ### Web3 Widgets
 
+- `connect-wallet` — A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.
 - `deposit-modal` — A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.
 - `embedded-wallet` — A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.
 - `order-book` — A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.
@@ -95,7 +96,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 - `curved-gallery` — A slowly turning 3D wall of images in mixed sizes that fit together with no gaps, for any number of images, with no animation library.
 - `nft-carousel` — A coverflow carousel for NFT and meme-coin launches, with side cards, autoplay, drag and swipe, bonding-curve progress and keyboard navigation.
-- `stacked-carousel` — A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.
+- `stacked-carousel` — A React card stack for landing pages that plays on its own. The front card flies up, drops to the back and reveals the next one, so visitors see each step of a flow.
 - `vault-carousel` — An animated, draggable carousel of isometric illustrated feature cards with filter chips, expandable detail panels, light and dark themes and reduced-motion support.
 - `wave-carousel` — A hero section with two rows of square image tiles drifting in opposite directions, each tile riding a traveling sine wave, under a centered heading and description.
 

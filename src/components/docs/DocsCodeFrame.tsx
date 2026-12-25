@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronsUpDown, Copy } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import { toast } from "@/components/feedback/Toaster";
+import { CopyIcon } from "@/components/custom/CopyIcon";
 import { unlockSound, useCopyChime } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
@@ -71,13 +72,14 @@ export function DocsCodeFrame({
         type="button"
         onClick={handleCopy}
         aria-label={copied ? "Copied!" : "Copy code"}
-        className="border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground absolute top-3 right-3 flex size-7 items-center justify-center rounded-md border opacity-0 transition-[opacity,color,background-color] duration-200 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
-      >
-        {copied ? (
-          <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
-        ) : (
-          <Copy className="size-3.5" aria-hidden="true" />
+        className={cn(
+          "border-border bg-background hover:bg-muted absolute top-3 right-3 flex size-7 items-center justify-center rounded-md border opacity-0 transition-[opacity,color,background-color] duration-200 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100",
+          copied
+            ? "text-emerald-500"
+            : "text-muted-foreground hover:text-foreground",
         )}
+      >
+        <CopyIcon copied={copied} className="size-3.5" />
       </button>
     </div>
   );

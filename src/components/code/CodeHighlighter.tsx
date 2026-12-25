@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  startTransition,
   useState,
   useEffect,
   useCallback,
@@ -8,8 +9,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { usePathname } from "next/navigation";
-import { Check, Copy, ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CopyIcon } from "@/components/custom/CopyIcon";
 import { useTheme } from "next-themes";
 import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
 import { coldarkDarkLike, coldarkLightLike } from "@/lib/code-theme";
@@ -93,8 +95,14 @@ export default function CodeHighlighter({
   }, [expanded, pathname, key]);
 
   /* ---- derived ---- */
-  const codeLines = codeString?.split("\n").length ?? 0;
-  const shouldCollapse = codeLines > maxLines;
+  const lines = codeString?.split("\n") ?? [];
+  const shouldCollapse = lines.length > maxLines;
+  // Highlighting a long file blocks the page, so collapsed code only renders
+  // what shows (the extra line peeks out under the fade).
+  const visibleCode =
+    shouldCollapse && !expanded
+      ? lines.slice(0, maxLines + 1).join("\n")
+      : codeString;
 
   /* ---- handlers ---- */
   const handleCopy = useCallback(async () => {
@@ -140,6 +148,8 @@ export default function CodeHighlighter({
           language={language}
           style={syntaxTheme}
           showLineNumbers={showLineNumbers}
+          // Sized for the whole file, so expanding doesn't move the code.
+          lineNumberStyle={{ minWidth: `${String(lines.length).length}.25em` }}
           className="code-highlighter scrollbar-hide"
           customStyle={{
             margin: 0,
@@ -148,7 +158,7 @@ export default function CodeHighlighter({
             lineHeight: "1.5rem",
           }}
         >
-          {codeString}
+          {visibleCode}
         </SyntaxHighlighter>
 
         {/* Gradient fade when collapsed */}
@@ -159,7 +169,7 @@ export default function CodeHighlighter({
         {/* Expand/Collapse button */}
         {shouldCollapse && (
           <button
-            onClick={() => setExpanded((prev) => !prev)}
+            onClick={() => startTransition(() => setExpanded((prev) => !prev))}
             className={cn(
               "absolute right-3 bottom-3 z-10 flex items-center gap-1.5 rounded-md",
               "border-border bg-background text-muted-foreground border px-3 py-1.5 text-xs font-medium",
@@ -185,11 +195,7 @@ export default function CodeHighlighter({
         )}
         aria-label={copied ? "Copied!" : "Copy code"}
       >
-        {copied ? (
-          <Check className="h-3.5 w-3.5" />
-        ) : (
-          <Copy className="h-3.5 w-3.5" />
-        )}
+        <CopyIcon copied={copied} className="h-3.5 w-3.5" />
       </button>
     </div>
   );

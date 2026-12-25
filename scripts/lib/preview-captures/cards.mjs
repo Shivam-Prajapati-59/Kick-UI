@@ -117,9 +117,9 @@ const captures = {
     ],
   },
   "stacked-carousel": {
-    // Autoplay interval defaults to 1800ms (stacked-carousel.tsx): two steps
-    // = 3600ms. No hover: hovering pauses autoplay.
-    durationMs: 3600,
+    // Autoplay interval defaults to 1400ms (stacked-carousel.tsx): three cards
+    // = 4200ms, so it loops. No hover: hovering pauses autoplay.
+    durationMs: 4200,
     posterAtMs: 1000,
   },
   "vault-carousel": {
@@ -132,7 +132,7 @@ const captures = {
   "curved-gallery": {
     // The ring turns 4deg/s with no short cycle. Turn, stop on a hover (dims
     // the others and shows the name), then turn again.
-    durationMs: 9000,
+    durationMs: 7500,
     posterAtMs: 1500,
     measureSelector: '[class*="group/gallery"]',
     clipPadding: 0.02,
@@ -146,7 +146,7 @@ const captures = {
         ],
         durationMs: 900,
       },
-      { atMs: 6400, leave: true },
+      { atMs: 4700, leave: true },
     ],
   },
   "wave-carousel": {

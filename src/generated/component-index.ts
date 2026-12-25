@@ -121,7 +121,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "stacked-carousel",
     "title": "Stacked Carousel",
-    "description": "A React card stack that advances on a timer or drag. Swipe or flick to throw cards, with a pause toggle. The front card flies up and drops to the back; pauses on hover, focus, and reduced motion.",
+    "description": "A React card stack for landing pages that plays on its own. The front card flies up, drops to the back and reveals the next one, so visitors see each step of a flow.",
     "category": "carousels",
     "updated": "2026-12-22"
   },
@@ -197,6 +197,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "title": "Text Focus",
     "description": "A React text effect that frames the hovered word, blurs the other words, and moves the focus corners as the sentence layout changes.",
     "category": "text-animations"
+  },
+  {
+    "slug": "connect-wallet",
+    "title": "Connect Wallet",
+    "description": "A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.",
+    "category": "web3-widgets",
+    "added": "2026-12-25"
   },
   {
     "slug": "deposit-modal",

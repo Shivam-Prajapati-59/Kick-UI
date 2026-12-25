@@ -44,7 +44,7 @@ export default function ComponentsPage() {
   const badges = getNavBadges();
 
   return (
-    <div className="space-y-12 pb-4">
+    <div className="space-y-12 py-4">
       <header className="max-w-3xl space-y-4">
         <h1 className="text-4xl font-bold tracking-tight">
           Animated React & Web3 Components
@@ -67,7 +67,10 @@ export default function ComponentsPage() {
               className="space-y-5"
             >
               <div>
-                <h2 id={category.id} className="text-2xl font-semibold">
+                <h2
+                  id={category.id}
+                  className="scroll-mt-24 text-2xl font-semibold"
+                >
                   {category.label}
                 </h2>
                 <p className="text-muted-foreground text-[15px]">

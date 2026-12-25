@@ -43,6 +43,10 @@ export default async function ComponentPreviewPage({
       )}
     >
       <PreviewThemeSync />
+      {/* The empty scrollbar gutter would show as a strip beside the demo. */}
+      {component.fullPreview && !template ? (
+        <style>{"html { scrollbar-gutter: auto; }"}</style>
+      ) : null}
       {template ? <PreviewThemeToggle /> : null}
       <DemoRenderer name={slug} />
     </div>

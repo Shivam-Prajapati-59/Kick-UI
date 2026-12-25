@@ -12,11 +12,12 @@ let savedUserSelect = "";
 function claimCursor() {
   if (cursorOwners === 0) {
     savedCursor = document.documentElement.style.cursor;
-    savedUserSelect = document.body.style.userSelect;
+    savedUserSelect = document.body.style.webkitUserSelect;
   }
   cursorOwners += 1;
   document.documentElement.style.cursor = "row-resize";
-  document.body.style.userSelect = "none";
+  // The prefixed name works everywhere; older Safari ignores the plain one.
+  document.body.style.webkitUserSelect = "none";
 }
 
 function releaseCursor() {
@@ -24,7 +25,7 @@ function releaseCursor() {
   cursorOwners -= 1;
   if (cursorOwners === 0) {
     document.documentElement.style.cursor = savedCursor;
-    document.body.style.userSelect = savedUserSelect;
+    document.body.style.webkitUserSelect = savedUserSelect;
   }
 }
 

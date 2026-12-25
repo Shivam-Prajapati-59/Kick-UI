@@ -1,17 +1,22 @@
 import {
   AgentIcon,
+  BookIcon,
   ButtonIcon,
   CardsIcon,
   CarouselIcon,
   EffectsIcon,
+  HistoryIcon,
   InstallIcon,
   LayoutIcon,
   MenuIcon,
+  PaintIcon,
+  RocketIcon,
   SectionIcon,
   TypeIcon,
   WalletIcon,
   type KickIcon,
 } from "@/components/svgs/icons/KickIcons";
+import McpIcon from "@/components/svgs/brand/McpIcon";
 import XIcon from "@/components/svgs/brand/XIcon";
 import type { ComponentCategory } from "@/lib/component-categories";
 
@@ -52,6 +57,15 @@ export const categoryIcons: Record<ComponentCategory, KickIcon> = {
  */
 export const staticSectionIcons: Partial<Record<string, KickIcon>> = {
   "Follow for Updates": XIcon,
-  Installation: InstallIcon,
-  "AI & Agents": AgentIcon,
+  "Get Started": RocketIcon,
+  "Wallet Kit": PaintIcon,
+};
+
+/** Per-link icon for the Get Started links, keyed by href. */
+export const staticItemIcons: Partial<Record<string, KickIcon>> = {
+  "/docs/introduction": BookIcon,
+  "/docs/cli": InstallIcon,
+  "/docs/mcp": McpIcon,
+  "/docs/skills": AgentIcon,
+  "/changelog": HistoryIcon,
 };

@@ -15,7 +15,7 @@ export default function ComponentWall() {
         Featured components
       </h2>
       {/* As wide as the footer below it. */}
-      <div className="lg:container lg:mx-auto lg:px-4">
+      <div className="lg:mx-auto lg:w-full lg:max-w-[1720px] lg:px-6">
         <ComponentWallStage titles={TITLES} />
       </div>
       <div className="flex justify-center px-5">

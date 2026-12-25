@@ -6,8 +6,8 @@
  *
  * Covers identity in every direction (registry items <-> docs <-> demos),
  * per-demo default exports, built artifacts (no orphans, none missing),
- * description lengths, usage-snippet rules, homepage sync, and warns on
- * exported *Props members missing JSDoc. Run with bun (`bun scripts/registry-check.mjs`).
+ * description lengths, usage-snippet rules, homepage sync, Safari support,
+ * and warns on exported *Props members missing JSDoc. Run with bun (`bun scripts/registry-check.mjs`).
  */
 import fs from "fs";
 import path from "path";
@@ -19,6 +19,7 @@ import {
   getDemoNames,
   getDocFiles,
   getPublicNames,
+  isAddon,
   readComponentsJsonUrl,
   readRegistry,
   registryNames,
@@ -31,11 +32,15 @@ import {
   checkDuplicates,
   checkHomepage,
   checkIdentity,
+  checkSafari,
   checkSnippets,
 } from "./lib/verify.mjs";
 
 const registry = readRegistry();
 const names = registryNames(registry);
+const addonNames = new Set(
+  registry.items.filter(isAddon).map((item) => item.name),
+);
 
 const docFiles = getDocFiles(CONTENT_DIR);
 const docSlugs = docFiles.map((filePath) => path.basename(filePath, ".mdx"));
@@ -71,12 +76,13 @@ for (const item of registry.items) {
   });
 }
 
-const descriptionItems = registry.items
-  .filter((item) => docFrontmatter.has(item.name))
-  .map((item) => ({
-    name: item.name,
-    description: docFrontmatter.get(item.name).description ?? "",
-  }));
+const descriptionItems = registry.items.flatMap((item) => {
+  if (addonNames.has(item.name)) {
+    return [{ name: item.name, description: item.description ?? "" }];
+  }
+  const doc = docFrontmatter.get(item.name);
+  return doc ? [{ name: item.name, description: doc.description ?? "" }] : [];
+});
 
 const demoNames = getDemoNames(DEMOS_DIR);
 const demoFiles = demoNames.map((name) => {
@@ -94,6 +100,19 @@ const siteConfigSource = fs.readFileSync(
   "utf8",
 );
 const siteHomepage = siteConfigSource.match(/^\s*url:\s*"([^"]+)"/m)?.[1];
+
+const sourceFiles = ["registry", "src"].flatMap((directory) =>
+  fs
+    .readdirSync(path.join(root, directory), { recursive: true })
+    .filter((file) => /\.tsx?$/.test(file))
+    .map((file) => {
+      const filePath = path.join(directory, file);
+      return {
+        path: filePath.replaceAll("\\", "/"),
+        source: fs.readFileSync(path.join(root, filePath), "utf8"),
+      };
+    }),
+);
 
 function hasJSDocComment(node) {
   const sourceFile = node.getSourceFile();
@@ -179,7 +198,11 @@ const warnings = checkPropsJSDoc();
 
 const errors = [
   ...checkDuplicates({ registryNames: names, docSlugs, demoNames }),
-  ...checkIdentity({ registryNames: names, docSlugs, demoNames }),
+  ...checkIdentity({
+    registryNames: names.filter((name) => !addonNames.has(name)),
+    docSlugs,
+    demoNames,
+  }),
   ...checkDemoDefaultExports({ files: demoFiles }),
   ...checkArtifacts({ registryNames: names, publicNames: getPublicNames() }),
   ...checkHomepage({
@@ -189,6 +212,7 @@ const errors = [
   }),
   ...checkDescriptions({ items: descriptionItems }),
   ...checkSnippets({ snippets, registryNames: names }),
+  ...checkSafari({ files: sourceFiles }),
 ];
 
 for (const warning of warnings) console.warn(`⚠ ${warning}`);

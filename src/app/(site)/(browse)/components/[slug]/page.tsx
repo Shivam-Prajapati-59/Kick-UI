@@ -174,7 +174,11 @@ export default async function ComponentDocPage({
           <h1 className="text-4xl font-bold tracking-tight">
             {component.title}
           </h1>
-          <PageAiActions slug={component.slug} title={component.title} />
+          <PageAiActions
+            slug={component.slug}
+            title={component.title}
+            usage={component.usage}
+          />
         </div>
         <p className="text-muted-foreground text-lg">{component.description}</p>
       </header>

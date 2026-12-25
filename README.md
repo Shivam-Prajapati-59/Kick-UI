@@ -112,7 +112,8 @@ Useful checks:
 ```bash
 bun lint         # ESLint
 bun typecheck    # tsc --noEmit (strict)
-bun run registry:check  # pipeline consistency, no writes
+bun run registry:check  # pipeline consistency and Safari support, no writes
+bun run size:check      # JavaScript size limits
 bun run test:unit       # pipeline unit tests (bun test)
 bun registry:build && bun docs:build
 ```

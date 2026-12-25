@@ -1,0 +1,228 @@
+---
+title: Connect Wallet
+seoTitle: React Connect Wallet Button and Modal for Wagmi and Solana
+description: A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.
+category: web3-widgets
+added: 2026-12-25
+usage: |
+  "use client";
+
+  import { ConnectWallet } from "@/components/ui/connect-wallet";
+  // npx shadcn@latest add @kick-ui/connect-wallet-wagmi
+  import { useWagmiWallet } from "@/components/ui/connect-wallet-wagmi";
+
+  export function WalletButton() {
+    return <ConnectWallet wallet={useWagmiWallet()} />;
+  }
+usageDescription: Example showing a Connect Wallet button wired to an existing wagmi config with useWagmiWallet.
+moreExamples:
+  - description: Connect Wallet with an existing Solana wallet adapter provider.
+    code: |
+      "use client";
+
+      import { ConnectWallet } from "@/components/ui/connect-wallet";
+      // npx shadcn@latest add @kick-ui/connect-wallet-solana
+      import { useSolanaWallet } from "@/components/ui/connect-wallet-solana";
+
+      export function WalletButton() {
+        return <ConnectWallet wallet={useSolanaWallet()} />;
+      }
+  - description: Sending an ETH transaction with wagmi and following its receipt.
+    code: |
+      "use client";
+
+      import { mainnet } from "wagmi/chains";
+      import { parseEther } from "viem";
+      import { useAccount, useConfig } from "wagmi";
+      import { getPublicClient, sendTransaction } from "wagmi/actions";
+      import { ConnectWallet, openConnectWallet, useWalletTransactions } from "@/components/ui/connect-wallet";
+      import { useWagmiWallet } from "@/components/ui/connect-wallet-wagmi";
+
+      export function SendEthButton({ to, amount }: { to: `0x${string}`; amount: string }) {
+        const config = useConfig();
+        const { address } = useAccount();
+        const wallet = useWagmiWallet();
+        const { transaction, activity, start } = useWalletTransactions<{
+          hash: `0x${string}`;
+          explorerUrl: string;
+        }>({
+          account: address,
+          watch: async ({ hash }, replace) => {
+            let swapped = false;
+            const client = getPublicClient(config, { chainId: mainnet.id });
+            if (!client) throw new Error("No mainnet RPC client.");
+            const receipt = await client.waitForTransactionReceipt({
+              hash,
+              timeout: 0,
+              onReplaced: ({ reason, transaction: next }) => {
+                // Speeding up keeps the payment the same. Anything else is not this one.
+                swapped = reason !== "repriced";
+                replace({ hash: next.hash, explorerUrl: `${mainnet.blockExplorers.default.url}/tx/${next.hash}` });
+              },
+            });
+            if (swapped) return "It was cancelled or replaced in your wallet.";
+            if (receipt.status !== "success") return "The transaction reverted.";
+          },
+        });
+
+        function send() {
+          if (wallet.status !== "connected") return;
+          start({
+            title: `Send ${amount} ETH`,
+            detail: `to ${to}`,
+            send: async () => {
+              const hash = await sendTransaction(config, {
+                to,
+                value: parseEther(amount),
+                chainId: mainnet.id,
+              });
+              return { hash, explorerUrl: `${mainnet.blockExplorers.default.url}/tx/${hash}` };
+            },
+          });
+        }
+
+        return (
+          <>
+            <ConnectWallet wallet={wallet} transaction={transaction} activity={activity} />
+            <button type="button" onClick={wallet.status === "connected" ? send : openConnectWallet}>
+              {wallet.status === "connected" ? `Send ${amount} ETH` : "Connect to send"}
+            </button>
+          </>
+        );
+      }
+  - description: Custom glow colors, primary button color, accent color and corner radius.
+    code: |
+      "use client";
+
+      import { ConnectWallet } from "@/components/ui/connect-wallet";
+      import { useWagmiWallet } from "@/components/ui/connect-wallet-wagmi";
+
+      export function ThemedWalletButton() {
+        return (
+          <ConnectWallet
+            wallet={useWagmiWallet()}
+            theme={{
+              glow: ["#f472b6", "#fb923c", "#a3e635"],
+              primary: "#7c3aed",
+              accent: "#bef264",
+              radius: 24,
+            }}
+          />
+        );
+      }
+props:
+  - name: wallet
+    type: WalletConnection
+    description: "State and actions from a provider connector. `useWagmiWallet` and `useSolanaWallet` return it. Required fields are `status`, `wallets`, `connect`, `disconnect` and `reset`. Optional fields are `wallet`, `address`, `displayName`, `avatar`, `balance`, `network`, `networkName`, `explorerUrl`, `error`, `sign`, `networks`, `networkId`, `switchNetwork`, `canSwitchWallet`, `qr`, `newWalletUrl`, `email` and `logins`."
+  - name: transaction
+    type: WalletTransaction
+    description: 'The transaction your app is sending. The pop-up opens when it reaches `"confirm"` on a connected wallet. Required fields are `status`, `title` and `dismiss`. Optional fields are `detail`, `explorerUrl`, `error`, `sentAt`, `retry` and `allow`. The UI only shows it; your app sends it.'
+  - name: activity
+    type: WalletActivity[]
+    default: "[]"
+    description: "Recent transactions for the wallet details, newest first. Each is `{ id, title, detail?, status, explorerUrl?, sentAt }`. The details view shows the first three."
+  - name: label
+    type: string
+    default: '"Connect Wallet"'
+    description: Button text while disconnected.
+  - name: title
+    type: string
+    default: '"Connect a wallet"'
+    description: Large title above the wallets.
+  - name: maxWallets
+    type: number
+    default: "5"
+    description: Wallets shown before the "More wallets" row.
+  - name: terms
+    type: React.ReactNode
+    description: Small print below the wallets, like a link to your terms.
+  - name: className
+    type: string
+    description: Additional classes for the button.
+  - name: theme
+    type: ConnectWalletTheme
+    description: "The look of the button and pop-up. Fields: `mode`, `glow`, `glowStrength`, `grain`, `primary`, `accent`, `border`, `radius`, `width`, `shadow`, `titleWeight`, `layout`, `overlay`, `blur`, `animation` and `speed`. Every field is optional, and the Your own look section lists their values."
+---
+
+Connect Wallet adds a button and pop-up to a wallet provider your app already uses. It does not hold keys or send transactions.
+
+## What gets installed
+
+Installing a provider hook also installs Connect Wallet. Provider packages stay in your app.
+
+```bash
+# wagmi
+npx shadcn@latest add @kick-ui/connect-wallet-wagmi
+
+# Solana
+npx shadcn@latest add @kick-ui/connect-wallet-solana
+```
+
+## Works with
+
+- RainbowKit, ConnectKit, Reown AppKit or wagmi 2 or 3: use `connect-wallet-wagmi`.
+- Solana wallet adapter: use `connect-wallet-solana`.
+- Other providers: install `connect-wallet` and pass a `wallet` object.
+
+```tsx
+const wallet = {
+  status: "disconnected" as const,
+  wallets: [],
+  connect: (id: string) => {},
+  disconnect: () => {},
+  reset: () => {},
+};
+```
+
+## Signing in
+
+Pass `signIn` to ask the wallet for a signature. Keep `signedIn` false until your server checks that signature; then set it true.
+
+```tsx
+useWagmiWallet({ signIn: () => signMessageAsync({ message }), signedIn });
+```
+
+## Transactions
+
+- `start` opens the transaction flow for a connected wallet.
+- `send` returns the sent transaction details as plain values, such as its hash and link. Throw only when nothing was sent.
+- `watch` returns a failure message or nothing when confirmed. Throw when the answer is not known yet.
+- A slow network stays pending and is never shown as failed.
+- `allow` asks for a token permission first, then sends the transaction.
+
+## Names and pictures
+
+Set `displayName` and `avatar` on `wallet` to show a name and picture. Without a picture, the wallet logo appears. The wagmi hook fills in the ENS name and picture when Ethereum mainnet is in your wagmi config.
+
+## Your own look
+
+Every field of `theme` is optional. The [Wallet Kit](/wallet-kit) sets them all with a live preview.
+
+- `mode`: `"light"`, `"dark"`, or `"auto"` to follow a `dark` class on `<html>`. Default: `"light"`.
+- `glow`: Three background colors: top right, left, bottom. Default: pink, orange, lime.
+- `glowStrength`: Strength of the glow, 0 to 1. Default: `1`.
+- `grain`: Film grain over the glow, 0 to 1. Default: `0`.
+- `primary`: Main buttons. Default: near black, or near white when dark.
+- `accent`: The check that shows when something worked. Default: lime.
+- `border`: Color of a thin line around the pop-up. Default: none.
+- `radius`: Corners of the pop-up, and everything inside follows. Default: `32`.
+- `width`: Pop-up width in pixels on larger screens. Default: `380`.
+- `shadow`: `"none"`, `"soft"` or `"deep"`. Default: `"deep"`.
+- `titleWeight`: Weight of the large titles. Default: `300`.
+- `layout`: Wallets as a `"list"` or a `"grid"`. Default: `"list"`.
+- `overlay`: How dark the page behind gets, 0 to 1. Default: `0.4`, or `0.6` under a `.dark` class.
+- `blur`: Blur of the page behind, in pixels. Default: `0`.
+- `animation`: `"pop"`, `"slide"`, `"fade"` or `"none"`. Default: `"pop"`.
+- `speed`: Opening, closing and resizing. `2` is twice as fast. Default: `1`.
+
+Text stays readable by itself: the glow colors are lightened or darkened to fit the mode, and the text on `primary` turns black or white. Without `primary`, the page button uses your site's foreground and background colors.
+
+For the button itself, use `className`, like `className="h-[52px] rounded-full px-5 text-base"`.
+
+## Opening it from your own button
+
+Call `openConnectWallet()` from a page button while `ConnectWallet` is mounted. It opens the wallet view or asks the provider to switch to the required network.
+
+## Keyboard and accessibility
+
+Escape closes the pop-up, and focus returns to the button that opened it. Reduced motion turns off sliding and scaling effects.

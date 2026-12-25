@@ -84,9 +84,5 @@ const DROPS: NftCarouselItem[] = [
 ];
 
 export default function NftCarouselDemo() {
-  return (
-    <div className="flex h-[560px] w-full items-center justify-center sm:h-[680px]">
-      <NftCarousel items={DROPS} initialIndex={2} />
-    </div>
-  );
+  return <NftCarousel items={DROPS} initialIndex={2} />;
 }

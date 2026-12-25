@@ -5,20 +5,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-import { motion } from "motion/react";
 import {
   getActiveCategories,
   sidebarStaticSections,
   type SidebarCategory,
   type SidebarStaticSection,
 } from "@/config/Sidebar";
-import { categoryIcons, staticSectionIcons } from "@/config/sidebar-icons";
+import {
+  categoryIcons,
+  staticItemIcons,
+  staticSectionIcons,
+} from "@/config/sidebar-icons";
+import type { KickIcon } from "@/components/svgs/icons/KickIcons";
+import { NavGroup, NavGroupScript } from "./NavGroup";
 import type { NavBadges } from "@/lib/nav-badges";
 import { NavBadge } from "./NavBadge";
 
-// ─── Animation Presets ───────────────────────────────────────────────────────
-
-const spring = { type: "spring" as const, duration: 0.35, bounce: 0.15 };
+/** Height of the bottom fade (h-24); a revealed link must clear it. */
+const FADE = 96;
 
 // ─── Nav Item ────────────────────────────────────────────────────────────────
 
@@ -26,11 +30,13 @@ function NavItem({
   path,
   label,
   badge,
+  icon: Icon,
   isActive,
 }: {
   path: string;
   label: string;
   badge?: NavBadges[string];
+  icon?: KickIcon;
   isActive: boolean;
 }) {
   // External profile links leave the app in a new tab; internal links
@@ -42,31 +48,24 @@ function NavItem({
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noreferrer" : undefined}
       data-sidebar-active={isActive ? "true" : undefined}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group relative flex cursor-pointer items-center rounded-md px-3 py-1.5 text-[15px] transition-colors duration-150",
+        "group relative flex cursor-pointer items-center rounded-md px-3 py-1.5 text-[15px] transition-colors duration-150 pointer-coarse:min-h-11",
         isActive
           ? "text-primary bg-primary/6 font-medium"
           : "text-muted-foreground hover:text-foreground hover:bg-muted/40",
       )}
     >
-      {/* Active indicator line */}
-      {isActive && (
-        <motion.div
-          layoutId="sidebar-active-indicator"
-          className="bg-primary absolute z-10 h-2.5 w-0.5 rounded-full"
-          style={{ left: "-16px", top: "calc(50% - 5px)" }}
-          transition={spring}
-        />
-      )}
-
-      {/* Hover indicator line */}
-      {!isActive && (
-        <div
-          aria-hidden="true"
-          className="bg-primary absolute h-2.5 w-0.5 scale-y-50 rounded-full opacity-0 transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-y-100 group-hover:opacity-100 motion-reduce:scale-y-100 motion-reduce:transition-[opacity]"
-          style={{ left: "-16px", top: "calc(50% - 5px)" }}
-        />
-      )}
+      {/* Indicator line: shows on hover and stays once active */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "bg-primary absolute h-2.5 w-0.5 rounded-full transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-[opacity]",
+          !isActive &&
+            "scale-y-50 opacity-0 group-hover:scale-y-100 group-hover:opacity-100 motion-reduce:scale-y-100",
+        )}
+        style={{ left: "-16px", top: "calc(50% - 5px)" }}
+      />
 
       {/* Label nudge */}
       <div
@@ -75,6 +74,7 @@ function NavItem({
           !isActive && "group-hover:translate-x-[5px]",
         )}
       >
+        {Icon && <Icon aria-hidden="true" className="mr-2.5 size-4 shrink-0" />}
         <span className="min-w-0">{label}</span>
         {badge && <NavBadge badge={badge} className="shrink-0" />}
       </div>
@@ -84,7 +84,7 @@ function NavItem({
 
 // ─── Category Section ────────────────────────────────────────────────────────
 
-function CategorySection({
+export function CategorySection({
   category,
   badges,
   pathname,
@@ -101,23 +101,30 @@ function CategorySection({
   const Icon = categoryIcons[category.category];
 
   return (
-    <div>
-      {/* Section header — sits ABOVE the vertical line */}
-      <div
-        className={cn(
-          "mb-2 flex items-center gap-2 text-[13px] font-semibold tracking-wider select-none",
-          isCategoryActive ? "text-primary" : "text-muted-foreground",
-        )}
-      >
-        <Icon
-          className="size-4 shrink-0 [--icon-accent:var(--primary)]"
-          aria-hidden="true"
-        />
-        {category.title}
-      </div>
-
+    <NavGroup
+      id={category.category}
+      active={isCategoryActive}
+      className={cn(
+        "pr-2",
+        isCategoryActive ? "text-primary" : "text-muted-foreground",
+      )}
+      heading={
+        <span
+          className={cn(
+            "flex items-center gap-2 py-1 text-[13px] font-semibold tracking-wider transition-colors duration-150 select-none pointer-coarse:min-h-11",
+            !isCategoryActive && "group-hover/summary:text-foreground",
+          )}
+        >
+          <Icon
+            className="size-4 shrink-0 [--icon-accent:var(--primary)]"
+            aria-hidden="true"
+          />
+          {category.title}
+        </span>
+      }
+    >
       {/* Items list with vertical guide line starting from the top */}
-      <div className="before:bg-border/70 relative space-y-0.5 pr-2 pl-4 before:absolute before:top-3 before:bottom-[12px] before:left-0 before:w-[1.7px]">
+      <div className="before:bg-border/70 relative space-y-0.5 pt-1 pl-4 before:absolute before:top-4 before:bottom-[12px] before:left-0 before:w-[1.7px]">
         {category.items.map((item) => {
           const path = `${category.basePath}/${item.slug}`;
           return (
@@ -132,21 +139,48 @@ function CategorySection({
           );
         })}
       </div>
-    </div>
+    </NavGroup>
   );
 }
 
 // ─── Static Section (hand-written pages: resources, guides) ────────────────
 
-function StaticSection({
+export function StaticSection({
   section,
   pathname,
 }: {
   section: SidebarStaticSection;
   pathname: string;
 }) {
-  const isSectionActive = section.items.some((item) => pathname === item.href);
+  const isSectionActive =
+    pathname === section.href ||
+    section.items.some((item) => pathname === item.href);
   const Icon = staticSectionIcons[section.title];
+  const icon = Icon && (
+    <Icon
+      className="size-4 shrink-0 [--icon-accent:var(--primary)]"
+      aria-hidden="true"
+    />
+  );
+
+  if (section.href) {
+    return (
+      <Link
+        href={section.href}
+        aria-current={isSectionActive ? "page" : undefined}
+        data-sidebar-active={isSectionActive ? "true" : undefined}
+        className={cn(
+          "focus-visible:ring-ring mr-2 flex items-center gap-2 rounded-md py-1 text-[13px] font-semibold tracking-wider transition-colors duration-150 outline-none select-none focus-visible:ring-2",
+          isSectionActive
+            ? "text-primary"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        {icon}
+        {section.title}
+      </Link>
+    );
+  }
 
   return (
     <div>
@@ -156,12 +190,7 @@ function StaticSection({
           isSectionActive ? "text-primary" : "text-muted-foreground",
         )}
       >
-        {Icon && (
-          <Icon
-            className="size-4 shrink-0 [--icon-accent:var(--primary)]"
-            aria-hidden="true"
-          />
-        )}
+        {icon}
         {section.title}
       </div>
 
@@ -171,6 +200,7 @@ function StaticSection({
             <NavItem
               path={item.href}
               label={item.label}
+              icon={staticItemIcons[item.href]}
               isActive={pathname === item.href}
             />
           </div>
@@ -213,8 +243,8 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
     // visible item leaves the list exactly where the reader left it.
     if (activeBox.top < containerBox.top) {
       container.scrollTop -= containerBox.top - activeBox.top;
-    } else if (activeBox.bottom > containerBox.bottom) {
-      container.scrollTop += activeBox.bottom - containerBox.bottom;
+    } else if (activeBox.bottom > containerBox.bottom - FADE) {
+      container.scrollTop += activeBox.bottom - (containerBox.bottom - FADE);
     }
   }, [pathname]);
 
@@ -238,6 +268,7 @@ export default function Sidebar({ badges }: { badges: NavBadges }) {
             pathname={pathname}
           />
         ))}
+        <NavGroupScript />
       </div>
     </div>
   );

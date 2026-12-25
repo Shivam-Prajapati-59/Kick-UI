@@ -415,3 +415,29 @@
     transition-duration: 200ms;
   }
 }
+
+/* Sidebar groups: grid rows ease to the list's own height in every browser. */
+.nav-group-body {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.nav-group-body > div {
+  min-height: 0;
+  overflow: clip;
+}
+[data-nav-group][data-open="false"] > .nav-group-body {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nav-group][data-toggled] > .nav-group-body {
+    transition:
+      grid-template-rows 240ms ease,
+      opacity 240ms ease,
+      visibility 240ms;
+  }
+  [data-nav-group][data-toggled][data-open="false"] > .nav-group-body {
+    transition-duration: 200ms, 140ms, 200ms;
+  }
+}

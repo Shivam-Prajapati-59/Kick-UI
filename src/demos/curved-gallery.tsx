@@ -46,5 +46,5 @@ const ITEMS: CurvedGalleryItem[] = [
 ];
 
 export default function CurvedGalleryDemo() {
-  return <CurvedGallery items={ITEMS} />;
+  return <CurvedGallery items={ITEMS} radius={560} />;
 }

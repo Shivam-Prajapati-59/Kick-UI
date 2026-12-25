@@ -1,7 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Copy, FileCode2 } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
+import {
+  ChevronDown,
+  CodeXml,
+  FileCode2,
+  Sparkles,
+  Terminal,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,11 +24,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   AiLinkItems,
-  buildAiPrompt,
+  MarkdownIcon,
   buildGuidePrompt,
   getAiLinks,
   getPromptLinks,
 } from "./ai-links";
+import { buildFullPrompt } from "@/lib/ai-prompt";
+import { copyText, fetchText } from "@/lib/copy-text";
+import { SITE_CONFIG } from "@/lib/site-config";
 import {
   playErrorCue,
   playOpenCue,
@@ -30,28 +45,62 @@ import {
   KickButtonGroupItem,
   KickButtonSeparator,
 } from "@/components/custom/KickButton";
+import {
+  COPY_SWAP,
+  COPY_SWAPPED_OUT,
+  CopyIcon,
+} from "@/components/custom/CopyIcon";
 
-type CopyStatus = "idle" | "copied" | "error";
+type Action = "page" | "markdown" | "prompt" | "usage" | "source" | "install";
+type Status = "idle" | "copied" | "error";
 
 const LABELS = {
   idle: "Copy page",
   copied: "Copied",
   error: "Failed",
-} as const satisfies Record<CopyStatus, string>;
+} as const satisfies Record<Status, string>;
+
+interface MenuRow {
+  action: Exclude<Action, "page">;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  text: () => string | Promise<string>;
+}
+
+/** Every file of a registry item, one after another. */
+async function fetchSource(slug: string): Promise<string> {
+  const response = await fetch(`/r/${slug}.json`);
+  if (!response.ok) throw new Error("Source not available");
+  const { files } = (await response.json()) as {
+    files: { path: string; content: string }[];
+  };
+  return files
+    .map((file) =>
+      files.length > 1
+        ? `// ${file.path.split("/").pop()}\n${file.content}`
+        : file.content,
+    )
+    .join("\n\n");
+}
 
 export function PageAiActions({
   slug,
   title,
   previewPath,
+  usage,
   guide = false,
 }: {
   slug: string;
   title: string;
   previewPath?: string;
+  usage?: string;
   /** A `/docs/<slug>` guide instead of a component or template. */
   guide?: boolean;
 }) {
-  const [status, setStatus] = useState<CopyStatus>("idle");
+  const [state, setState] = useState<{ action: Action; status: Status }>({
+    action: "page",
+    status: "idle",
+  });
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const copyingRef = useRef<boolean>(false);
   const copyChime = useCopyChime();
@@ -60,11 +109,8 @@ export function PageAiActions({
     componentIndex.find((item) => item.slug === slug)?.category === "templates";
   const section = guide ? "docs" : template ? "templates" : "components";
   const markdownPath = `/${section}/${slug}.md`;
-  const prompt = guide
-    ? buildGuidePrompt(slug, title)
-    : buildAiPrompt(slug, title);
   const links = guide
-    ? getPromptLinks(prompt)
+    ? getPromptLinks(buildGuidePrompt(slug, title))
     : getAiLinks(slug, title, previewPath);
 
   useEffect(() => {
@@ -74,99 +120,122 @@ export function PageAiActions({
   }, []);
 
   const showStatus = useCallback(
-    (next: CopyStatus) => {
-      setStatus(next);
-      if (timerRef.current) clearTimeout(timerRef.current);
+    (action: Action, next: Status) => {
+      setState({ action, status: next });
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        copyChime.reset();
+      }
       timerRef.current = setTimeout(() => {
-        setStatus("idle");
+        setState((prev) => ({ ...prev, status: "idle" }));
         copyChime.reset();
       }, 2000);
     },
     [copyChime],
   );
 
-  const handleCopyPage = useCallback(async () => {
-    if (copyingRef.current) return;
-    copyingRef.current = true;
-    void unlockSound();
-    const markdown = fetch(markdownPath).then(async (response) => {
-      if (!response.ok) throw new Error("Markdown not available");
-      return new Blob([await response.text()], { type: "text/plain" });
-    });
-    try {
-      // Safari drops the click's clipboard permission after an await, so the
-      // pending fetch goes straight into the clipboard write.
-      if (typeof ClipboardItem !== "undefined") {
-        await navigator.clipboard.write([
-          new ClipboardItem({ "text/plain": markdown }),
-        ]);
-      } else {
-        await navigator.clipboard.writeText(await (await markdown).text());
+  const copy = useCallback(
+    async (action: Action, text: string | Promise<string>) => {
+      if (copyingRef.current) {
+        if (typeof text !== "string") text.catch(() => {});
+        return;
       }
-      showStatus("copied");
-      copyChime.chime();
-    } catch {
-      playErrorCue();
-      showStatus("error");
-    } finally {
-      copyingRef.current = false;
-    }
-  }, [copyChime, markdownPath, showStatus]);
+      copyingRef.current = true;
+      void unlockSound();
+      try {
+        await copyText(text);
+        showStatus(action, "copied");
+        copyChime.chime();
+      } catch {
+        playErrorCue();
+        showStatus(action, "error");
+      } finally {
+        copyingRef.current = false;
+      }
+    },
+    [copyChime, showStatus],
+  );
 
-  const handleCopyPrompt = useCallback(async () => {
-    if (copyingRef.current) return;
-    copyingRef.current = true;
-    void unlockSound();
-    try {
-      await navigator.clipboard.writeText(prompt);
-      showStatus("copied");
-      copyChime.chime();
-    } catch {
-      playErrorCue();
-      showStatus("error");
-    } finally {
-      copyingRef.current = false;
-    }
-  }, [copyChime, prompt, showStatus]);
+  const pageStatus = state.action === "page" ? state.status : "idle";
+  const menuNotice =
+    state.action === "page" || state.status === "idle"
+      ? ""
+      : state.status === "copied"
+        ? "Copied"
+        : "Couldn't copy";
 
-  const label = LABELS[status];
+  const rows: MenuRow[] = [
+    {
+      action: "markdown",
+      label: "Copy Markdown",
+      icon: MarkdownIcon,
+      text: () => fetchText(markdownPath),
+    },
+    {
+      action: "prompt",
+      label: "Copy prompt",
+      icon: Sparkles,
+      text: () =>
+        fetchText(markdownPath).then((markdown) =>
+          buildFullPrompt({
+            kind: guide ? "guide" : template ? "template" : "component",
+            title,
+            url: `${SITE_CONFIG.url}${markdownPath}`,
+            markdown,
+          }),
+        ),
+    },
+    ...(usage?.trim()
+      ? [
+          {
+            action: "usage" as const,
+            label: "Copy usage example",
+            icon: FileCode2,
+            text: () => usage.trim(),
+          },
+        ]
+      : []),
+    ...(guide || template
+      ? []
+      : [
+          {
+            action: "source" as const,
+            label: "Copy component source",
+            icon: CodeXml,
+            text: () => fetchSource(slug),
+          },
+        ]),
+    ...(guide
+      ? []
+      : [
+          {
+            action: "install" as const,
+            label: "Copy install command",
+            icon: Terminal,
+            text: () => `npx shadcn@latest add @kick-ui/${slug}`,
+          },
+        ]),
+  ];
 
   return (
     <KickButtonGroup bezel>
-      <KickButtonGroupItem type="button" onClick={handleCopyPage}>
-        <span className="relative block size-4">
-          <Copy
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 size-4 transition-[opacity,transform,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity",
-              status === "copied"
-                ? "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none"
-                : "blur-0 scale-100 opacity-100",
-            )}
-          />
-          <Check
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 size-4 transition-[opacity,transform,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity",
-              status === "copied"
-                ? "blur-0 scale-100 opacity-100"
-                : "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none",
-            )}
-          />
-        </span>
-        <span className="grid">
-          {Object.values(LABELS).map((text) => (
+      <KickButtonGroupItem
+        type="button"
+        onClick={() => void copy("page", fetchText(markdownPath))}
+      >
+        <CopyIcon copied={pageStatus === "copied"} />
+        <span aria-hidden="true" className="grid *:[grid-area:1/1]">
+          {(Object.keys(LABELS) as Status[]).map((key) => (
             <span
-              key={text}
-              aria-hidden={text !== label}
-              className={cn(
-                "col-start-1 row-start-1",
-                text !== label && "invisible",
-              )}
+              key={key}
+              className={cn(COPY_SWAP, key !== pageStatus && COPY_SWAPPED_OUT)}
             >
-              {text}
+              {LABELS[key]}
             </span>
           ))}
+        </span>
+        <span aria-live="polite" className="sr-only">
+          {LABELS[pageStatus]}
         </span>
       </KickButtonGroupItem>
       <KickButtonSeparator />
@@ -194,32 +263,34 @@ export function PageAiActions({
           align="end"
           className="motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100 motion-reduce:data-[side=bottom]:slide-in-from-top-0 motion-reduce:data-[side=left]:slide-in-from-right-0 motion-reduce:data-[side=right]:slide-in-from-left-0 motion-reduce:data-[side=top]:slide-in-from-bottom-0 w-64 rounded-(--kick-radius) duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[state=closed]:duration-150"
         >
-          <DropdownMenuItem
-            className="cursor-pointer items-start rounded-[calc(var(--kick-radius)-5px)] py-2"
-            onSelect={() => void handleCopyPrompt()}
-          >
-            <Copy aria-hidden="true" className="mt-0.5" />
-            <span className="flex flex-col">
-              <span className="text-sm">Copy prompt</span>
-              <span className="text-muted-foreground text-xs">
-                Paste into Cursor or Claude Code
-              </span>
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            asChild
-            className="cursor-pointer items-start rounded-[calc(var(--kick-radius)-5px)] py-2"
-          >
-            <a href={markdownPath} target="_blank" rel="noopener noreferrer">
-              <FileCode2 aria-hidden="true" className="mt-0.5" />
-              <span className="flex flex-col">
-                <span className="text-sm">View as Markdown</span>
-                <span className="text-muted-foreground text-xs">
-                  Raw docs for LLMs
+          <span aria-live="polite" className="sr-only">
+            {menuNotice}
+          </span>
+          {rows.map(({ action, label, icon, text }) => {
+            const own = state.action === action;
+            return (
+              <DropdownMenuItem
+                key={action}
+                className="cursor-pointer gap-2.5 rounded-[calc(var(--kick-radius)-5px)] py-2 pointer-coarse:py-3"
+                onSelect={(event) => {
+                  event.preventDefault();
+                  void copy(action, text());
+                }}
+              >
+                <CopyIcon
+                  copied={own && state.status === "copied"}
+                  icon={icon}
+                  className={cn(
+                    "size-4",
+                    own && state.status === "copied" && "text-foreground",
+                  )}
+                />
+                <span className="text-sm">
+                  {own && state.status === "error" ? "Couldn't copy" : label}
                 </span>
-              </span>
-            </a>
-          </DropdownMenuItem>
+              </DropdownMenuItem>
+            );
+          })}
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-muted-foreground px-2 py-1.5 text-xs font-medium">
             Open in

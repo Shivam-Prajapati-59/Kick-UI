@@ -21,6 +21,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { isAddon } from "./lib/docs.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.join(root, "public", "r");
@@ -35,6 +36,8 @@ const registry = JSON.parse(
 const homepage = config.homepage.replace(/\/+$/, "");
 // Examples are read-only usage code, not installable components.
 const items = registry.items.filter((item) => item.type !== "registry:example");
+// Add-ons install files but have no demo page to render.
+const demoItems = items.filter((item) => !isAddon(item));
 
 let base = "";
 let server;
@@ -151,30 +154,41 @@ async function waitForUrl(url, label, timeout = 120000) {
  * (demos build some paths at runtime, so copy the folder) and the image
  * hosts.
  */
+function rewriteRegistryImports(source) {
+  return source
+    .replaceAll(
+      /@registry\/new-york\/components\/[a-z0-9-]+\/([a-z0-9-]+)/g,
+      "@/components/ui/$1",
+    )
+    .replaceAll(
+      /@registry\/new-york\/templates\/([a-z0-9-]+)\/([a-z0-9/-]+)/g,
+      "@/components/$1/$2",
+    );
+}
+
 function prepareDemos(appDir) {
   const demosDir = path.join(appDir, "src", "demos");
   const pagesDir = path.join(appDir, "src", "app", "e2e");
   fs.mkdirSync(demosDir, { recursive: true });
-  fs.cpSync(
-    path.join(root, "src", "demos", "shared"),
-    path.join(demosDir, "shared"),
-    { recursive: true },
-  );
+  const sharedDir = path.join(demosDir, "shared");
+  fs.cpSync(path.join(root, "src", "demos", "shared"), sharedDir, {
+    recursive: true,
+  });
+  for (const file of fs.readdirSync(sharedDir, { recursive: true })) {
+    if (!/\.tsx?$/.test(file)) continue;
+    const target = path.join(sharedDir, file);
+    fs.writeFileSync(
+      target,
+      rewriteRegistryImports(fs.readFileSync(target, "utf8")),
+    );
+  }
 
-  for (const item of items) {
+  for (const item of demoItems) {
     const source = fs.readFileSync(
       path.join(root, "src", "demos", `${item.name}.tsx`),
       "utf8",
     );
-    const demo = source
-      .replaceAll(
-        /@registry\/new-york\/components\/[a-z0-9-]+\/([a-z0-9-]+)/g,
-        "@/components/ui/$1",
-      )
-      .replaceAll(
-        /@registry\/new-york\/templates\/([a-z0-9-]+)\/([a-z0-9/-]+)/g,
-        "@/components/$1/$2",
-      );
+    const demo = rewriteRegistryImports(source);
     fs.writeFileSync(path.join(demosDir, `${item.name}.tsx`), demo);
 
     const page = `"use client";
@@ -232,7 +246,7 @@ export default function Page() {
     ),
   );
 
-  console.log(`✓ Wrote ${items.length} demo pages`);
+  console.log(`✓ Wrote ${demoItems.length} demo pages`);
 }
 
 /** Start `next start` on a free port and wait until the app answers. */
@@ -700,6 +714,20 @@ try {
     );
   }
 
+  const requiredPackages = [
+    ...new Set(
+      items.filter(isAddon).flatMap((item) => item.meta?.requires ?? []),
+    ),
+  ];
+  if (requiredPackages.length > 0) {
+    await step(
+      "install add-on requires",
+      "npm",
+      ["install", ...requiredPackages],
+      appDir,
+    );
+  }
+
   const missing = [];
   for (const item of items) {
     for (const file of item.files) {
@@ -720,9 +748,7 @@ try {
     missing.forEach((entry) => console.error(`✗ ${entry}`));
     throw new Error(`${missing.length} installed file(s) missing.`);
   }
-  console.log(
-    `✓ All ${items.length} components installed at their expected paths`,
-  );
+  console.log(`✓ All ${items.length} items installed at their expected paths`);
 
   prepareDemos(appDir);
 
@@ -743,7 +769,7 @@ try {
   fs.mkdirSync(screenshotDir, { recursive: true });
 
   const failures = [];
-  for (const item of items) {
+  for (const item of demoItems) {
     const failure = await renderItem(
       browserPort,
       appUrl,
@@ -755,14 +781,14 @@ try {
 
   if (failures.length > 0) {
     throw new Error(
-      `${failures.length} of ${items.length} components failed to render: ${failures
+      `${failures.length} of ${demoItems.length} components failed to render: ${failures
         .map((failure) => failure.name)
         .join(", ")}.`,
     );
   }
 
   console.log(
-    `✓ Install check passed (${items.length} components + build + browser render)`,
+    `✓ Install check passed (${demoItems.length} components + build + browser render)`,
   );
 } catch (error) {
   if (!error.reported)

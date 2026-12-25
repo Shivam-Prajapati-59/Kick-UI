@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "connect-wallet-demo-2",
+  "title": "Connect Wallet example",
+  "description": "Connect Wallet with an existing Solana wallet adapter provider.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/connect-wallet-solana.json",
+    "https://www.kickui.xyz/r/connect-wallet.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/connect-wallet-demo-2.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { ConnectWallet } from \"@/components/ui/connect-wallet\";\n// npx shadcn@latest add @kick-ui/connect-wallet-solana\nimport { useSolanaWallet } from \"@/components/ui/connect-wallet-solana\";\n\nexport function WalletButton() {\n  return <ConnectWallet wallet={useSolanaWallet()} />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

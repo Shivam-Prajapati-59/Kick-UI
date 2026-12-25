@@ -39,14 +39,29 @@ export interface SidebarStaticItem {
 }
 
 export interface SidebarStaticSection {
+  /** Set when the section is a single page: the heading itself is the link. */
+  href?: string;
   title: string;
   items: SidebarStaticItem[];
 }
 
+const getStarted = guideSections
+  .filter((section) => section.title === "Get Started")
+  .map((section) => ({
+    title: section.title,
+    items: [
+      ...section.pages.map((page) => ({
+        label: page.title,
+        href: guideHref(page.slug),
+      })),
+      { label: "Changelog", href: "/changelog" },
+    ],
+  }));
+
 /**
- * Hand-written sections for non-component pages (personal links, setup
- * guides). Guide entries derive from src/config/docs.ts — the Resources
- * entry is a plain external link with no page behind it. Rendered above
+ * Hand-written sections for non-component pages (personal links, guides).
+ * Guide entries derive from src/config/docs.ts; the Setup guides group is
+ * not listed here and is reached from the Installation page. Rendered above
  * the generated component categories wherever the sidebar appears.
  */
 export const sidebarStaticSections: SidebarStaticSection[] = [
@@ -59,11 +74,6 @@ export const sidebarStaticSections: SidebarStaticSection[] = [
       },
     ],
   },
-  ...guideSections.map((section) => ({
-    title: section.title,
-    items: section.pages.map((page) => ({
-      label: page.title,
-      href: guideHref(page.slug),
-    })),
-  })),
+  ...getStarted,
+  { title: "Wallet Kit", href: "/wallet-kit", items: [] },
 ];

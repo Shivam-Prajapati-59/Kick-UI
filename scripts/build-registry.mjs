@@ -20,7 +20,7 @@ import { fileURLToPath } from "url";
 import matter from "gray-matter";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
 import { componentDocSchema } from "../src/lib/component-doc-schema.ts";
-import { findDocPath } from "./lib/docs.mjs";
+import { findDocPath, isAddon } from "./lib/docs.mjs";
 import { checkSnippets } from "./lib/verify.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -85,18 +85,41 @@ const generatedExamples = new Set();
 
 for (const item of registryConfig.items) {
   try {
-    const docPath = findDocPath(item.name);
-    if (!docPath) {
-      throw new Error(
-        `Missing MDX documentation file "${item.name}.mdx" under content/components/.`,
-      );
-    }
-    const { data } = matter(fs.readFileSync(docPath, "utf-8"));
-    const doc = componentDocSchema.parse(data);
-    if (item.type === "registry:ui" && !doc.usage?.trim()) {
-      throw new Error(
-        `registry:ui item "${item.name}" has an empty usage snippet in "${path.relative(root, docPath)}". Add a usage example to its doc frontmatter.`,
-      );
+    const addon = isAddon(item);
+    let doc = null;
+    let title;
+    let description;
+    let category;
+    if (addon) {
+      if (typeof item.title !== "string" || !item.title.trim()) {
+        throw new Error(
+          `Add-on "${item.name}" needs a non-empty "title" in registry.json (add-ons have no MDX doc).`,
+        );
+      }
+      if (typeof item.description !== "string" || !item.description.trim()) {
+        throw new Error(
+          `Add-on "${item.name}" needs a non-empty "description" in registry.json (add-ons have no MDX doc).`,
+        );
+      }
+      title = item.title;
+      description = item.description;
+    } else {
+      const docPath = findDocPath(item.name);
+      if (!docPath) {
+        throw new Error(
+          `Missing MDX documentation file "${item.name}.mdx" under content/components/.`,
+        );
+      }
+      const { data } = matter(fs.readFileSync(docPath, "utf-8"));
+      doc = componentDocSchema.parse(data);
+      if (item.type === "registry:ui" && !doc.usage?.trim()) {
+        throw new Error(
+          `registry:ui item "${item.name}" has an empty usage snippet in "${path.relative(root, docPath)}". Add a usage example to its doc frontmatter.`,
+        );
+      }
+      title = doc.title;
+      description = doc.description;
+      category = doc.category;
     }
 
     const sources = [];
@@ -119,10 +142,27 @@ for (const item of registryConfig.items) {
       );
     }
 
-    // Merge hand-declared + auto-detected dependencies.
-    const dependencies = [
-      ...new Set([...(item.dependencies ?? []), ...detectedDeps]),
-    ].sort();
+    const declaredDeps = item.dependencies ?? [];
+    if (addon) {
+      const allowedDeps = new Set([
+        ...declaredDeps,
+        ...(item.meta?.requires ?? []),
+      ]);
+      for (const dep of detectedDeps) {
+        if (!allowedDeps.has(dep)) {
+          throw new Error(
+            `Add-on "${item.name}" imports package "${dep}" that is in neither "dependencies" nor "meta.requires" in registry.json.`,
+          );
+        }
+      }
+    }
+    // Merge hand-declared + auto-detected dependencies. Add-ons stay
+    // hand-declared only so provider packages are never reinstalled.
+    const dependencies = (
+      addon
+        ? [...new Set(declaredDeps)]
+        : [...new Set([...declaredDeps, ...detectedDeps])]
+    ).sort();
     // Type packages (e.g. @types/three) are declared by hand; imports can't
     // reveal them.
     const devDependencies = [...new Set(item.devDependencies ?? [])].sort();
@@ -142,10 +182,11 @@ for (const item of registryConfig.items) {
     const output = {
       $schema: "https://ui.shadcn.com/schema/registry-item.json",
       name: item.name,
-      title: doc.title,
-      description: doc.description,
+      title,
+      description,
       ...(item.categories?.length > 0 ? { categories: item.categories } : {}),
       ...(item.docs ? { docs: item.docs } : {}),
+      ...(item.meta ? { meta: item.meta } : {}),
       dependencies,
       ...(devDependencies.length > 0 ? { devDependencies } : {}),
       ...(registryDependencies.length > 0 ? { registryDependencies } : {}),
@@ -172,11 +213,12 @@ for (const item of registryConfig.items) {
     registryItems.push({
       name: item.name,
       type: item.type,
-      title: doc.title,
-      description: doc.description,
-      category: doc.category,
+      title,
+      description,
+      ...(category ? { category } : {}),
       ...(item.categories?.length > 0 ? { categories: item.categories } : {}),
       ...(item.docs ? { docs: item.docs } : {}),
+      ...(item.meta ? { meta: item.meta } : {}),
       dependencies,
       ...(devDependencies.length > 0 ? { devDependencies } : {}),
       ...(registryDependencies.length > 0 ? { registryDependencies } : {}),

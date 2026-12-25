@@ -53,7 +53,7 @@ copied into `src/components/ui`.
    files path, and any extra `dependencies`
    (npm deps are otherwise auto-detected from imports by the build).
 
-5. **Verify**: `bun run registry:check && bun docs:build &&
+5. **Verify**: `bun run registry:check && bun run size:check && bun docs:build &&
 bun registry:build && bun lint && bun typecheck && bun run test:unit`.
    Generated outputs under `public/r/` and `src/generated/` must be
    committed.
@@ -77,6 +77,9 @@ because they have no usage example.
 - [ ] Add the item with `name`, `type` (`registry:ui`), `files` paths and
       `categories`, so the shadcn CLI can install it and the docs site can
       file it under the right category.
+- [ ] Add-ons use `type: "registry:hook"` with `title`, `description` and
+      `meta.requires` in `registry.json`, need no doc, demo or example, and
+      list only hand-declared `dependencies`.
 - [ ] When setup is needed, add the install-time `docs` note on the item,
       for example the `images.remotePatterns` host for `next/image` logos
       (template: required), so agents tell users what to configure after
@@ -150,7 +153,7 @@ because they have no usage example.
       `test:registry`.
 - [ ] `bun run test` passes. It is the PR gate (there is no GitHub CI)
       and runs `test:registry` (lint, typecheck, docs:check, registry:check,
-      registry:agent-check) then `test:unit`.
+      size:check, registry:agent-check) then `test:unit`.
 
 ## Using AI coding agents
 
@@ -176,6 +179,13 @@ because they have no usage example.
   without a JSDoc comment (resolved with the TypeScript compiler API, so
   members from built-in types like `ButtonHTMLAttributes` are not
   reported).
+- Safari support (part of `registry:check`): fails on code that breaks in
+  Safari, such as `userSelect` without `webkitUserSelect`. It reads the source,
+  so it cannot see rendering bugs; look at new components on an iPhone or Mac.
+- JavaScript size (`bun run size:check`): fails when an item grows past its
+  limit in `scripts/size-limits.json`. New items need a limit: run it with
+  `--update`, then commit only the lines you meant to change. After a deploy,
+  `bun run size:check https://www.kickui.xyz` checks the key pages.
 - Agent installability (`bun registry:agent-check`, part of
   `bun run test:registry`): serves `public/r` locally and uses the real
   shadcn CLI (`node_modules/.bin/shadcn`) the way the shadcn MCP does:
@@ -186,8 +196,8 @@ because they have no usage example.
 - Registry output consistency (`bun registry:build` + git diff)
 - Pipeline unit tests (`bun run test:unit`)
 - `bun run test` is the PR gate: `test:registry` (lint, typecheck,
-  docs:check, registry:check, registry:agent-check) then `test:unit`.
-  There is no GitHub CI.
+  docs:check, registry:check, size:check, registry:agent-check) then
+  `test:unit`. There is no GitHub CI.
 - SEO regression suite against a running dev server (`bun run test:seo`
   with `bun dev` up on localhost:3000)
 

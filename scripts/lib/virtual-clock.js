@@ -17,6 +17,13 @@
   const realClearTimeout = window.clearTimeout.bind(window);
   const realSetInterval = window.setInterval.bind(window);
   const realClearInterval = window.clearInterval.bind(window);
+  const realPlay = Animation.prototype.play;
+  const realPause = Animation.prototype.pause;
+  const realFinish = Animation.prototype.finish;
+  const realCurrentTime = Object.getOwnPropertyDescriptor(
+    Animation.prototype,
+    "currentTime",
+  );
 
   let frozen = false;
   let now = 0;
@@ -85,6 +92,80 @@
   window.clearTimeout = clearAny;
   window.clearInterval = clearAny;
 
+  const virtualTime = (animation, entry) =>
+    entry.paused
+      ? entry.start
+      : entry.start + (now - entry.at) * (animation.playbackRate || 1);
+
+  const ensureTracked = (animation) => {
+    let entry = tracked.get(animation);
+    if (entry) return entry;
+    // Ones created while frozen start at 0: their currentTime is measured
+    // against the real timeline, so it would jump straight to the end.
+    entry = {
+      start: seeded ? 0 : Number(realCurrentTime.get.call(animation)) || 0,
+      at: now,
+      paused: animation.playState === "paused",
+    };
+    tracked.set(animation, entry);
+    try {
+      realPause.call(animation);
+    } catch {}
+    return entry;
+  };
+
+  // Keep the browser's animation paused and move it on virtual time instead;
+  // page play/pause/seeks update the virtual anchor without starting Chrome's
+  // real timeline.
+  Animation.prototype.pause = function () {
+    if (!frozen || this.timeline !== document.timeline) {
+      return realPause.call(this);
+    }
+    if (this.playState === "finished" || this.playState === "idle") {
+      return realPause.call(this);
+    }
+    const entry = ensureTracked(this);
+    const time = virtualTime(this, entry);
+    entry.start = time;
+    entry.at = now;
+    entry.paused = true;
+    realPause.call(this);
+    realCurrentTime.set.call(this, time);
+  };
+
+  Animation.prototype.play = function () {
+    if (!frozen || this.timeline !== document.timeline) {
+      return realPlay.call(this);
+    }
+    const restart = this.playState === "finished" || this.playState === "idle";
+    const entry = ensureTracked(this);
+    const time = restart ? 0 : virtualTime(this, entry);
+    entry.start = time;
+    entry.at = now;
+    entry.paused = false;
+    realPause.call(this);
+    realCurrentTime.set.call(this, time);
+  };
+
+  Object.defineProperty(Animation.prototype, "currentTime", {
+    configurable: true,
+    enumerable: realCurrentTime.enumerable,
+    get() {
+      return realCurrentTime.get.call(this);
+    },
+    set(value) {
+      if (!frozen || this.timeline !== document.timeline) {
+        realCurrentTime.set.call(this, value);
+        return;
+      }
+      const entry = ensureTracked(this);
+      const time = Number(value) || 0;
+      entry.start = time;
+      entry.at = now;
+      realCurrentTime.set.call(this, time);
+    },
+  });
+
   // Pause every animation the first time it is seen, then seek it to the
   // virtual time elapsed since; finite ones are finished so `finished`
   // promises (which Motion awaits) still resolve.
@@ -92,34 +173,22 @@
     for (const animation of document.getAnimations()) {
       // Scroll and view timelines take percentages, not ms; leave them alone.
       if (animation.timeline !== document.timeline) continue;
-      let entry = tracked.get(animation);
-      if (!entry) {
-        // Ones created while frozen start at 0: their currentTime is measured
-        // against the real timeline, so it would jump straight to the end.
-        entry = {
-          start: seeded ? 0 : Number(animation.currentTime) || 0,
-          at: now,
-        };
-        tracked.set(animation, entry);
-        try {
-          animation.pause();
-        } catch {}
-      }
+      const entry = ensureTracked(animation);
       if (
         animation.playState === "finished" ||
         animation.playState === "idle"
       ) {
         continue;
       }
-      const target =
-        entry.start + (now - entry.at) * (animation.playbackRate || 1);
+      if (entry.paused) continue;
+      const target = virtualTime(animation, entry);
       const end = animation.effect?.getComputedTiming?.().endTime;
       if (Number.isFinite(end) && target >= end) {
         try {
-          animation.finish();
+          realFinish.call(animation);
         } catch {}
       } else {
-        animation.currentTime = target;
+        realCurrentTime.set.call(animation, target);
       }
     }
   };

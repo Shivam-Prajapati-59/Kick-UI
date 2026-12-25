@@ -1,7 +1,7 @@
 /**
  * Web3 widgets catalog preview captures. Entry shape: see ./trial.mjs.
  * Slugs: route-tracker, snap-swap, swap-panel, timeframe-tabs, trading-chart,
- * deposit-modal, embedded-wallet.
+ * deposit-modal, embedded-wallet, connect-wallet.
  * Removed: transaction-toast, venue-selector (portal/overlay forces a
  * full-viewport clip, widget too small; they keep stills).
  *
@@ -338,6 +338,54 @@ const captures = {
       },
       { atMs: 7650, fx: 0.32, fy: 0.115, type: "click" }, // Back
       { atMs: 8150, leave: true },
+    ],
+  },
+  "connect-wallet": {
+    // Feature tour: open the pop-up, pick MetaMask (connects after 1600ms,
+    // then the pop-up closes), send 0.05 ETH and wait for Confirmed. The
+    // 880px viewport makes the 380px pop-up fill the card; clipPadding 10
+    // records all of it, so fx/fy are viewport fractions.
+    durationMs: 12200,
+    posterAtMs: 1900,
+    viewport: { width: 880, height: 660 },
+    clipPadding: 10,
+    css: 'html{scrollbar-gutter:auto!important}[class~="bg-black/40"]{background:transparent!important}',
+    actions: [
+      {
+        atMs: 200,
+        durationMs: 600,
+        path: [
+          [0.62, 0.8],
+          [0.407, 0.5],
+        ],
+      },
+      { atMs: 900, fx: 0.407, fy: 0.5, type: "click" }, // Connect Wallet
+      {
+        atMs: 1400,
+        durationMs: 500,
+        path: [
+          [0.407, 0.5],
+          [0.5, 0.325],
+        ],
+      },
+      { atMs: 2000, fx: 0.5, fy: 0.325, type: "click" }, // MetaMask
+      {
+        atMs: 4300,
+        durationMs: 500,
+        path: [
+          [0.5, 0.325],
+          [0.578, 0.5],
+        ],
+      },
+      { atMs: 5000, fx: 0.578, fy: 0.5, type: "click" }, // Send 0.05 ETH
+      {
+        atMs: 5400,
+        durationMs: 600,
+        path: [
+          [0.578, 0.5],
+          [0.88, 0.8],
+        ],
+      },
     ],
   },
 };

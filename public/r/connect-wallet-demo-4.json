@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "connect-wallet-demo-4",
+  "title": "Connect Wallet example",
+  "description": "Custom glow colors, primary button color, accent color and corner radius.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/connect-wallet-wagmi.json",
+    "https://www.kickui.xyz/r/connect-wallet.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/connect-wallet-demo-4.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { ConnectWallet } from \"@/components/ui/connect-wallet\";\nimport { useWagmiWallet } from \"@/components/ui/connect-wallet-wagmi\";\n\nexport function ThemedWalletButton() {\n  return (\n    <ConnectWallet\n      wallet={useWagmiWallet()}\n      theme={{\n        glow: [\"#f472b6\", \"#fb923c\", \"#a3e635\"],\n        primary: \"#7c3aed\",\n        accent: \"#bef264\",\n        radius: 24,\n      }}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

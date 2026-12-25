@@ -5,6 +5,7 @@ export const demos = {
   "animated-list": lazy(() => import("@/demos/animated-list")),
   "bridge-hero": lazy(() => import("@/demos/bridge-hero")),
   "card-stack": lazy(() => import("@/demos/card-stack")),
+  "connect-wallet": lazy(() => import("@/demos/connect-wallet")),
   "cursor-web-fluid": lazy(() => import("@/demos/cursor-web-fluid")),
   "curved-gallery": lazy(() => import("@/demos/curved-gallery")),
   "deposit-modal": lazy(() => import("@/demos/deposit-modal")),

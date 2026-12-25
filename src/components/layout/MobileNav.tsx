@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 
 import { KickButton } from "@/components/custom/KickButton";
@@ -12,9 +11,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { sidebarCategories, sidebarStaticSections } from "@/config/Sidebar";
-import { categoryIcons, staticSectionIcons } from "@/config/sidebar-icons";
-import { NavBadge } from "@/components/navs/NavBadge";
 import type { NavBadges } from "@/lib/nav-badges";
+import { CategorySection, StaticSection } from "@/components/navs/Sidebar";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -33,7 +31,6 @@ export function MobileNav({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const closeMobileNav = () => setOpen(false);
 
   // The menu button is hidden at lg, so a rotated tablet would keep the panel open with no way to close it.
   useEffect(() => {
@@ -45,6 +42,16 @@ export function MobileNav({
     desktop.addEventListener("change", onChange);
     return () => desktop.removeEventListener("change", onChange);
   }, [open]);
+
+  const browseItems = items.map((item) => ({
+    label: item.title,
+    href: item.href,
+  }));
+
+  // Single-page sections (Wallet Kit) are already listed under Browse.
+  const staticSections = sidebarStaticSections.filter(
+    (section) => !section.href,
+  );
 
   return (
     <Sheet open={open} onOpenChange={setOpen} modal={false}>
@@ -69,109 +76,31 @@ export function MobileNav({
       >
         <SheetTitle className="sr-only">Site navigation</SheetTitle>
         <div className="flex-1 [scrollbar-gutter:stable] overflow-y-auto px-5 py-6">
-          <nav className="w-full max-w-sm space-y-8">
-            <section className="space-y-4">
-              <h3 className="text-muted-foreground/60 text-xs font-bold tracking-wider uppercase">
-                Get Started
-              </h3>
-              {items.map((link) => {
-                const isActive = pathname === link.href;
-
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={closeMobileNav}
-                    className={cn(
-                      "block py-1 font-mono text-sm font-medium tracking-[0.16em] transition-colors",
-                      isActive
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {link.title}
-                  </Link>
-                );
-              })}
-            </section>
-
-            {sidebarStaticSections.map((section) => {
-              const Icon = staticSectionIcons[section.title];
-              return (
-                <section key={section.title} className="space-y-4">
-                  <h3 className="text-muted-foreground/60 flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
-                    {Icon && (
-                      <Icon
-                        className="size-4 shrink-0 [--icon-accent:var(--primary)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {section.title}
-                  </h3>
-                  <div className="space-y-4">
-                    {section.items.map((item) => {
-                      const isActive = pathname === item.href;
-
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={closeMobileNav}
-                          className={cn(
-                            "block py-1 text-sm font-medium tracking-[0.16em] transition-colors",
-                            isActive
-                              ? "text-foreground"
-                              : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          {item.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-
-            {sidebarCategories.map((category) => {
-              const Icon = categoryIcons[category.category];
-              return (
-                <section key={category.title} className="space-y-4">
-                  <h3 className="text-muted-foreground/60 flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
-                    <Icon
-                      className="size-4 shrink-0 [--icon-accent:var(--primary)]"
-                      aria-hidden="true"
-                    />
-                    {category.title}
-                  </h3>
-                  <div className="space-y-4">
-                    {category.items.map((item) => {
-                      const href = `${category.basePath}/${item.slug}`;
-                      const isActive = pathname === href;
-
-                      return (
-                        <Link
-                          key={href}
-                          href={href}
-                          onClick={closeMobileNav}
-                          className={cn(
-                            "block py-1 text-sm font-medium tracking-[0.16em] transition-colors",
-                            isActive
-                              ? "text-foreground"
-                              : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          {item.label}
-                          {badges[item.slug] && (
-                            <NavBadge badge={badges[item.slug]} />
-                          )}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
+          <nav
+            className="w-full max-w-sm space-y-6"
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest("a")) setOpen(false);
+            }}
+          >
+            <StaticSection
+              section={{ title: "Browse", items: browseItems }}
+              pathname={pathname}
+            />
+            {staticSections.map((section) => (
+              <StaticSection
+                key={section.title}
+                section={section}
+                pathname={pathname}
+              />
+            ))}
+            {sidebarCategories.map((category) => (
+              <CategorySection
+                key={category.title}
+                category={category}
+                badges={badges}
+                pathname={pathname}
+              />
+            ))}
           </nav>
         </div>
       </SheetContent>
