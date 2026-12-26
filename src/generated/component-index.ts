@@ -201,7 +201,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "connect-wallet",
     "title": "Connect Wallet",
-    "description": "A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.",
+    "description": "A React connect wallet button and pop-up for your existing wagmi, Solana or Privy provider, with wallet lists, optional email or social logins, networks, and transactions.",
     "category": "web3-widgets",
     "added": "2026-12-25"
   },

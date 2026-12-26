@@ -15,12 +15,17 @@ import {
   RotateCcw,
   Shuffle,
   Smartphone,
+  Terminal,
+  Undo2,
   type LucideIcon,
 } from "lucide-react";
 import CodeHighlighter from "@/components/code/CodeHighlighter";
+import { getPromptLinks } from "@/components/docs/ai-links";
+import { CommandCard } from "@/components/docs/CopyCard";
+import { AiActions } from "@/components/docs/PageAiActions";
 import { KickButton } from "@/components/custom/KickButton";
 import { toast } from "@/components/feedback/Toaster";
-import { unlockSound, useCopyChime } from "@/lib/sound";
+import { playErrorCue, unlockSound, useCopyChime } from "@/lib/sound";
 import {
   KIT_DEFAULTS,
   KIT_KEYS,
@@ -36,20 +41,30 @@ import {
 } from "@/lib/wallet-kit";
 import { kitCode } from "@/lib/wallet-kit-code";
 import { kitThemeName } from "@/lib/wallet-kit-colors";
-import { kitPrompt } from "@/lib/wallet-kit-prompt";
+import { kitLinkPrompt, kitPrompt } from "@/lib/wallet-kit-prompt";
+import { copyText, fetchText } from "@/lib/copy-text";
+import { CLI_PREFIXES } from "@/lib/cli-commands";
+import { useCodeOptions } from "@/hooks/useCodeOptions";
 import {
   KIT_SCREENS,
+  screenForPart,
   screenForTab,
   type KitScreen,
 } from "@/lib/wallet-kit-screens";
 import { cn } from "@/lib/utils";
 import { isDefault, KitColorControls, KitControl, Segments } from "./controls";
+import { LookCard } from "./LookCard";
+import {
+  KIT_LOOKS,
+  applyLook,
+  kitLookName,
+  type KitLookName,
+} from "@/lib/wallet-kit-looks";
 
 const subscribe = (callback: () => void) => {
   window.addEventListener("popstate", callback);
   return () => window.removeEventListener("popstate", callback);
 };
-const serverSearch = () => "";
 const clientSearch = () => location.search;
 
 const pathWith = (settings: KitSettings) => {
@@ -89,34 +104,71 @@ function IconAction({
   );
 }
 
-export default function WalletKit() {
-  const search = useSyncExternalStore(subscribe, clientSearch, serverSearch);
+export default function WalletKit({
+  initialSearch = "",
+}: {
+  initialSearch?: string;
+}) {
+  const search = useSyncExternalStore(
+    subscribe,
+    clientSearch,
+    () => initialSearch,
+  );
   const parsed = useMemo(() => parseKitQuery(search), [search]);
   const [changed, setChanged] = useState<KitSettings>();
   const settings = changed ?? parsed;
-  const [tab, setTab] = useState<KitTab>("theme");
+  const [undoHistory, setUndoHistory] = useState<KitSettings[]>([]);
+  const settled = useRef(settings);
+  const [tab, setTab] = useState<KitTab>("looks");
   const [screen, setScreen] = useState<KitScreen>("wallets");
   const [phone, setPhone] = useState(false);
   const [copied, setCopied] = useState<"code" | "prompt">();
   const [file, setFile] = useState<"button" | "providers">("button");
+  const [lookMotion, setLookMotion] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
+  const screenRow = useRef<HTMLDivElement>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { resolvedTheme } = useTheme();
   const chime = useCopyChime();
+  const { packageManager } = useCodeOptions();
   // The code below can lag behind a slider; the preview must not.
   const calm = useDeferredValue(settings);
+  const query = kitQuery(settings);
   const code = useMemo(() => kitCode(calm), [calm]);
   const provider = KIT_PROVIDERS[settings.provider];
+  const activeLook = kitLookName(settings);
+  const selectLook = (name: KitLookName) => {
+    setChanged(applyLook(settings, name));
+    setLookMotion((value) => value + 1);
+  };
   const update = (next: Partial<KitSettings>) =>
     setChanged((now) => ({ ...(now ?? parsed), ...next }));
 
   useEffect(() => {
-    const timer = setTimeout(
-      () => history.replaceState(null, "", pathWith(settings)),
-      300,
-    );
+    const timer = setTimeout(() => {
+      history.replaceState(null, "", pathWith(settings));
+      // One slider drag is one step to undo.
+      const before = settled.current;
+      if (JSON.stringify(before) !== JSON.stringify(settings)) {
+        setUndoHistory((past) => [...past, before]);
+        settled.current = settings;
+      }
+    }, 300);
     return () => clearTimeout(timer);
   }, [settings]);
+
+  useEffect(() => {
+    const row = screenRow.current;
+    const selected = row?.querySelector("input:checked")?.parentElement;
+    if (!row || !selected) return;
+    // Only this row moves. scrollIntoView would move the page too.
+    row.scrollTo({
+      left: selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  }, [screen]);
 
   useEffect(() => {
     const send = () => {
@@ -127,7 +179,7 @@ export default function WalletKit() {
         location.origin,
       );
       target.postMessage(
-        { type: "kickui:wallet-kit", settings, screen },
+        { type: "kickui:wallet-kit", settings, screen, lookMotion },
         location.origin,
       );
     };
@@ -142,7 +194,7 @@ export default function WalletKit() {
     window.addEventListener("message", ready);
     send();
     return () => window.removeEventListener("message", ready);
-  }, [settings, screen, resolvedTheme]);
+  }, [settings, screen, resolvedTheme, lookMotion]);
 
   useEffect(() => {
     frame.current?.contentWindow?.postMessage(
@@ -154,8 +206,10 @@ export default function WalletKit() {
   const write = async (text: string, message: string) => {
     void unlockSound();
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
     } catch {
+      chime.reset();
+      playErrorCue();
       toast("Couldn’t copy. Try again.");
       return false;
     }
@@ -172,8 +226,18 @@ export default function WalletKit() {
 
   const copy = async (what: "code" | "prompt") => {
     const text =
-      what === "code" ? kitCode(settings).button : kitPrompt(settings);
-    if (await write(text, "Copied to clipboard")) setCopied(what);
+      what === "code"
+        ? `${CLI_PREFIXES[packageManager]} ${kitCode(settings).install}`
+        : kitPrompt(settings);
+    if (
+      await write(
+        text,
+        what === "code"
+          ? "Paste it in your app’s terminal"
+          : "Paste it into your coding agent",
+      )
+    )
+      setCopied(what);
   };
 
   const openTab = (next: KitTab) => {
@@ -183,19 +247,48 @@ export default function WalletKit() {
 
   return (
     <>
+      <header className="flex items-start justify-between gap-3 max-sm:flex-col">
+        <div className="space-y-1.5">
+          <h1 className="text-3xl font-bold tracking-tight">Wallet Kit</h1>
+          <p className="text-muted-foreground">
+            Pick your wallet provider, match your app’s look, then install it
+            with one command or hand it to your coding agent.
+          </p>
+        </div>
+        <AiActions
+          pageText={() => fetchText(`/wallet-kit.md${query && `?${query}`}`)}
+          rows={[
+            {
+              action: "install",
+              label: "Copy command with setup",
+              icon: Terminal,
+              text: () =>
+                `${CLI_PREFIXES[packageManager]} ${kitCode(settings).installWithSetup}`,
+            },
+          ]}
+          links={getPromptLinks(kitLinkPrompt(settings))}
+        />
+      </header>
       {/* From xl both columns end above the bottom edge of the window. */}
       <div className="grid gap-5 xl:h-[clamp(30rem,calc(100dvh-11.5rem),52rem)] xl:grid-cols-[minmax(0,1fr)_352px] xl:grid-rows-1">
         {/* Below xl the preview shrinks and stays in view above the settings. */}
         <div className="border-border bg-background flex flex-col overflow-hidden rounded-xl border max-xl:sticky max-xl:top-16 max-xl:z-10 max-xl:self-start max-xl:shadow-lg">
-          <div className="border-border flex h-14 shrink-0 [scrollbar-width:none] items-center justify-between gap-2 overflow-x-auto border-b px-2.5 [&::-webkit-scrollbar]:hidden">
-            <fieldset className="shrink-0">
+          <div className="border-border flex h-14 shrink-0 items-center justify-between gap-2 border-b px-2.5">
+            <fieldset className="min-w-0 mask-[linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
               <legend className="sr-only">Screen</legend>
-              <Segments
-                name="screen"
-                options={KIT_SCREENS}
-                value={screen}
-                onChange={setScreen}
-              />
+              <div
+                ref={screenRow}
+                className="relative [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden"
+              >
+                <div className="w-max pr-6">
+                  <Segments
+                    name="screen"
+                    options={KIT_SCREENS}
+                    value={screen}
+                    onChange={setScreen}
+                  />
+                </div>
+              </div>
             </fieldset>
             <div className="flex max-sm:hidden">
               <IconAction
@@ -228,6 +321,21 @@ export default function WalletKit() {
         <aside className="border-border bg-card flex flex-col rounded-xl border">
           <header className="flex shrink-0 items-center gap-0.5 px-4 pt-3">
             <h2 className="mr-auto font-medium">Customize</h2>
+            <IconAction
+              icon={Undo2}
+              label="Undo"
+              className={!undoHistory.length ? "opacity-40" : undefined}
+              onClick={() => {
+                // A change from a moment ago is not in the history yet.
+                const fresh =
+                  JSON.stringify(settled.current) !== JSON.stringify(settings);
+                const previous = fresh ? settled.current : undoHistory.at(-1);
+                if (!previous) return;
+                if (!fresh) setUndoHistory((past) => past.slice(0, -1));
+                settled.current = previous;
+                setChanged(previous);
+              }}
+            />
             {/* Stays in place when there is nothing to reset, so focus does too. */}
             <IconAction
               icon={RotateCcw}
@@ -260,12 +368,13 @@ export default function WalletKit() {
                 options={KIT_PROVIDERS}
                 value={settings.provider}
                 onChange={(next) => update({ provider: next })}
+                spread
               />
             </fieldset>
             <div
               role="tablist"
               aria-label="Settings"
-              className="kick-well grid grid-cols-5 rounded-(--kick-radius) p-[3px]"
+              className="border-border flex h-11 items-stretch justify-between border-b"
               onKeyDown={(event) => {
                 const step =
                   event.key === "ArrowRight"
@@ -292,9 +401,9 @@ export default function WalletKit() {
                   tabIndex={tab === name ? 0 : -1}
                   onClick={() => openTab(name)}
                   className={cn(
-                    "focus-visible:ring-ring h-8 rounded-[calc(var(--kick-radius)-4px)] text-xs outline-none focus-visible:ring-2 pointer-coarse:h-10",
+                    "focus-visible:ring-ring relative text-[13px] outline-none focus-visible:ring-2 max-[400px]:text-xs",
                     tab === name
-                      ? "kick-key text-foreground"
+                      ? "text-foreground after:bg-primary after:absolute after:right-0 after:bottom-[-1px] after:left-0 after:h-0.5"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -316,6 +425,30 @@ export default function WalletKit() {
                 : "xl:[@media(max-height:900px)]:space-y-2",
             )}
           >
+            {tab === "looks" ? (
+              <fieldset>
+                <legend className="sr-only">Looks</legend>
+                <p
+                  aria-hidden="true"
+                  className="mb-2 flex justify-between text-[13px] font-medium"
+                >
+                  Start from a look
+                  <span className="text-muted-foreground font-normal">
+                    {activeLook ? KIT_LOOKS[activeLook].label : "Custom"}
+                  </span>
+                </p>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:max-xl:grid-cols-4 xl:[@media(max-height:900px)]:gap-y-1">
+                  {(Object.keys(KIT_LOOKS) as KitLookName[]).map((name) => (
+                    <LookCard
+                      key={name}
+                      name={name}
+                      selected={activeLook === name}
+                      onSelect={() => selectLook(name)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
             {tab === "theme" ? (
               <KitColorControls
                 colors={settings.colors}
@@ -326,15 +459,28 @@ export default function WalletKit() {
             {KIT_KEYS.filter(
               (key) => KIT_OPTIONS[key].tab === tab && kitUses(settings, key),
             ).map((key) => (
-              <KitControl
+              <div
                 key={key}
-                name={key}
-                settings={settings}
-                update={update}
-              />
+                // Outline and Glass share a line, so this long tab still fits.
+                className={
+                  tab === "theme" && KIT_OPTIONS[key].type === "switch"
+                    ? "inline-block w-1/2 odd:pl-4 even:pr-4"
+                    : undefined
+                }
+              >
+                <KitControl
+                  name={key}
+                  settings={settings}
+                  update={(next) => {
+                    update(next);
+                    const target = screenForPart(key, next[key]);
+                    if (target) setScreen(target);
+                  }}
+                />
+              </div>
             ))}
           </div>
-          <div className="border-border grid shrink-0 grid-cols-2 gap-2 border-t p-3">
+          <div className="border-border bg-card sticky bottom-0 z-10 grid shrink-0 grid-cols-2 gap-2 rounded-b-xl border-t p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-xl:shadow-[0_-12px_18px_var(--color-card)]">
             <KickButton
               variant="soft"
               className="h-10 px-2"
@@ -343,37 +489,66 @@ export default function WalletKit() {
               {copied === "prompt" ? "Copied" : "Copy prompt"}
             </KickButton>
             <KickButton className="h-10 px-2" onClick={() => void copy("code")}>
-              {copied === "code" ? "Copied" : "Copy code"}
+              {copied === "code" ? "Copied" : "Copy command"}
             </KickButton>
           </div>
         </aside>
       </div>
       <section className="mt-10 space-y-5">
-        <h2 className="font-heading text-2xl font-semibold">Your code</h2>
-        <div>
-          <p className="mb-2 text-sm">Already have {provider} set up?</p>
-          <CodeHighlighter
-            language="bash"
-            showLineNumbers={false}
-            codeString={code.install}
-            snippetId="wallet-kit-install"
-          />
-        </div>
-        <div>
-          <p className="mb-2 text-sm">
-            Starting from zero? Install {provider} first
-          </p>
-          <CodeHighlighter
-            language="bash"
-            showLineNumbers={false}
-            codeString={code.setup}
-            snippetId="wallet-kit-setup"
-          />
-        </div>
+        <h2 className="font-heading text-2xl font-semibold">
+          Add it to your app
+        </h2>
+        {KIT_KEYS.some(
+          (key) => KIT_OPTIONS[key].tab === "setup" && kitUses(settings, key),
+        ) ? (
+          <div className="border-border rounded-xl border p-4">
+            <p className="mb-3 text-[13px] font-medium">Your app</p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {KIT_KEYS.filter(
+                (key) =>
+                  KIT_OPTIONS[key].tab === "setup" && kitUses(settings, key),
+              ).map((key) => (
+                <KitControl
+                  key={key}
+                  name={key}
+                  settings={settings}
+                  update={update}
+                />
+              ))}
+            </div>
+            <p className="text-muted-foreground mt-2 text-sm">
+              {settings.provider === "privy"
+                ? "These go into your button and the setup file."
+                : "These go into the setup file."}
+            </p>
+          </div>
+        ) : null}
+        <CommandCard
+          picker
+          lines={[
+            { label: "Already set up", command: code.install, managed: true },
+            {
+              label: "Start fresh",
+              command: code.installWithSetup,
+              managed: true,
+            },
+          ]}
+        />
+        <p className="text-muted-foreground text-sm">
+          Use the first if your app already has {provider}: it adds the pop-up
+          with your look. The second also adds {provider}’s packages and its
+          setup file.
+        </p>
         {settings.provider === "connectkit" && (
           <p className="text-muted-foreground text-sm">
-            ConnectKit&apos;s latest version lists React 18. On React 19, add
-            --legacy-peer-deps.
+            ConnectKit lists React 18. On React 19 with npm, add
+            legacy-peer-deps=true to .npmrc first.
+          </p>
+        )}
+        {settings.provider === "privy" && (
+          <p className="text-muted-foreground text-sm">
+            Turn on external Ethereum wallets and the logins you picked under
+            Login Methods in the Privy dashboard.
           </p>
         )}
         <div className="kick-well inline-flex rounded-(--kick-radius) p-[3px]">
@@ -385,7 +560,7 @@ export default function WalletKit() {
               onClick={() => setFile(name)}
               className={`h-9 rounded-[calc(var(--kick-radius)-4px)] px-3 text-sm ${file === name ? "kick-key text-foreground" : "text-muted-foreground"}`}
             >
-              {name === "button" ? "wallet-button.tsx" : "providers.tsx"}
+              {name === "button" ? "wallet-button.tsx" : "wallet-providers.tsx"}
             </button>
           ))}
         </div>

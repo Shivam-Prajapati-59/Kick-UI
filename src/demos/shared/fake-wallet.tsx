@@ -105,10 +105,13 @@ export function useTimers() {
 export function useFakeWallet({
   chain = "evm",
   signature = false,
+  socialConnect = false,
   start = "disconnected",
 }: {
   chain?: "evm" | "solana";
   signature?: boolean;
+  /** Social login finishes without a wallet signature. */
+  socialConnect?: boolean;
   /** The state it begins in, to show one screen on its own. */
   start?: WalletConnection["status"];
 } = {}): WalletConnection {
@@ -119,9 +122,13 @@ export function useFakeWallet({
   const [after, cancel] = useTimers();
   const [status, setStatus] = useState(start);
   const first = start === "disconnected" ? undefined : list[0];
-  const linkedFirst = start === linked ? first : undefined;
+  const linkedFirst =
+    start === linked || start === "connected" ? first : undefined;
   const [wallet, setWallet] = useState(first);
   const [home, setHome] = useState(linkedFirst);
+  const [homeStatus, setHomeStatus] = useState<WalletConnection["status"]>(
+    start === "connected" ? "connected" : linked,
+  );
   const [networkId, setNetworkId] = useState(
     linkedFirst && !solana ? NETWORKS[0].id : undefined,
   );
@@ -131,16 +138,17 @@ export function useFakeWallet({
   const [mailError, setMailError] = useState<string>();
   const emailName = useRef("you@example.com");
 
-  const connected = (next: WalletOption) => {
+  const connected = (next: WalletOption, needsSignature = signature) => {
     setWallet(next);
     setHome(next);
+    setHomeStatus(needsSignature ? "needs-signature" : "connected");
     if (!solana) setNetworkId((now) => now ?? NETWORKS[0].id);
-    setStatus(linked);
+    setStatus(needsSignature ? "needs-signature" : "connected");
   };
 
   const reset = () => {
     cancel();
-    setStatus(home ? linked : "disconnected");
+    setStatus(home ? homeStatus : "disconnected");
     setWallet(home);
     setUri(undefined);
     setStep("idle");
@@ -188,6 +196,7 @@ export function useFakeWallet({
       setStatus("disconnected");
       setWallet(undefined);
       setHome(undefined);
+      setHomeStatus("disconnected");
       setNetworkId(undefined);
       setUri(undefined);
       setStep("idle");
@@ -244,7 +253,10 @@ export function useFakeWallet({
             return;
           }
           setStep("idle");
-          connected({ id: "email", name: emailName.current });
+          connected(
+            { id: "email", name: emailName.current },
+            signature && !socialConnect,
+          );
         });
       },
     },
@@ -257,7 +269,7 @@ export function useFakeWallet({
           const next = { id: "google", name: "Google", icon: GOOGLE_ICON };
           setWallet(next);
           setStatus("connecting");
-          after(1600, () => connected(next));
+          after(1600, () => connected(next, signature && !socialConnect));
         },
       },
     ],

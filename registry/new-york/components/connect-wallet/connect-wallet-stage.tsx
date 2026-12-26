@@ -19,7 +19,15 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
 )}")`;
 
 /** Warm light. `calm` lets it fade out below the title, behind text. */
-export function Mesh({ calm, grain }: { calm: boolean; grain?: number }) {
+export function Mesh({
+  calm,
+  grain,
+  glass,
+}: {
+  calm: boolean;
+  grain?: number;
+  glass?: boolean;
+}) {
   const layer =
     "absolute transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none";
   return (
@@ -36,13 +44,17 @@ export function Mesh({ calm, grain }: { calm: boolean; grain?: number }) {
         )}
         style={{
           backgroundImage: DAWN,
-          opacity: "var(--cw-glow-strength)",
+          opacity: glass
+            ? "calc(var(--cw-glow-strength) * 0.7)"
+            : "var(--cw-glow-strength)",
         }}
       />
       <span
         className={cn(
           layer,
-          "inset-x-0 top-0 h-[760px] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--cw-surface)_35%,transparent),var(--cw-surface)_230px)]",
+          glass
+            ? "inset-x-0 top-0 h-[760px] bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--cw-surface)_25%,transparent)_230px)]"
+            : "inset-x-0 top-0 h-[760px] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--cw-surface)_35%,transparent),var(--cw-surface)_230px)]",
           !calm && "opacity-0",
         )}
       />
@@ -114,7 +126,7 @@ export function Stage({
           key={ring}
           style={{ animationDelay: `${ring * 0.8 - 0.4}s` }}
           className={cn(
-            "absolute size-[84px] translate-y-2.5 rounded-[28%] border border-(--cw-paper) bg-(--cw-paper)/25 opacity-0",
+            "absolute size-[84px] translate-y-2.5 rounded-[var(--cw-logo-radius,28%)] border border-(--cw-paper) bg-(--cw-paper)/25 opacity-0",
             state === "waiting" &&
               !away &&
               "[animation:connect-wallet-ripple_2.4s_cubic-bezier(0.2,0.6,0.35,1)_infinite_both] motion-reduce:scale-[1.3] motion-reduce:animate-none motion-reduce:opacity-40",
@@ -214,7 +226,7 @@ export function Stage({
         <span
           ref={ref}
           className={cn(
-            "block size-full rounded-[28%] transition-[filter,box-shadow] duration-300",
+            "block size-full rounded-[var(--cw-logo-radius,28%)] transition-[filter,box-shadow] duration-300",
             !card &&
               "shadow-[0_18px_36px_-16px_color-mix(in_oklab,var(--cw-shadow)_55%,transparent)]",
             away && "invisible",

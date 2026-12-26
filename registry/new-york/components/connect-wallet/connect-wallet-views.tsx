@@ -64,7 +64,6 @@ export function LeaveIcon() {
   );
 }
 
-const ROW_HEIGHT = 60;
 /** How long a wallet can stay quiet before we say where to look. */
 const HINT_MS = 8000;
 
@@ -106,20 +105,29 @@ export function ListTitle({
   ref,
   changing,
   children,
+  size = 34,
+  align = "left",
 }: {
   ref: Ref<HTMLParagraphElement>;
   /** Someone looks for another wallet. */
   changing: boolean;
   children?: string;
+  size?: number;
+  align?: "left" | "center";
 }) {
   return (
     <p
       ref={ref}
       aria-hidden="true"
       // Your own title can be one line or two.
-      style={{ height: children && !changing ? undefined : LIST_TOP }}
+      style={{
+        height:
+          children && !changing ? undefined : LIST_TOP + (size - 34) * 2.08,
+        fontSize: size,
+        textAlign: align,
+      }}
       className={cn(
-        "shrink-0 px-5 text-[34px] leading-[1.04] [font-weight:var(--cw-title)] tracking-[-0.045em]",
+        "shrink-0 px-5 leading-[1.04] [font-weight:var(--cw-title)] tracking-[-0.045em]",
         // One line, below the back arrow.
         changing ? "pt-[60px]" : "pt-5 pb-[21px]",
       )}
@@ -127,7 +135,14 @@ export function ListTitle({
       {changing ? (
         "Switch wallet"
       ) : children ? (
-        <span className="line-clamp-2 pr-12 pb-1 text-balance">{children}</span>
+        <span
+          className={cn(
+            "line-clamp-2 pb-1 text-balance",
+            align === "center" ? "px-12" : "pr-12",
+          )}
+        >
+          {children}
+        </span>
       ) : (
         <>
           Connect
@@ -238,6 +253,7 @@ export function WalletRows({
   layout = "list",
   max = 5,
   onPick,
+  rowHeight = 60,
 }: {
   wallets: WalletOption[];
   /** The connected wallet, while someone looks for another one. */
@@ -249,7 +265,9 @@ export function WalletRows({
   /** A longer list shows this many wallets first. */
   max?: number;
   onPick: (wallet: WalletOption, logo: Element) => void;
+  rowHeight?: number;
 }) {
+  const effectiveRowHeight = Math.max(44, rowHeight);
   // One highlight glides between rows. It fades in where the pointer enters.
   const [spot, setSpot] = useState({ index: 0, on: false, glide: false });
   const [all, setAll] = useState(false);
@@ -282,9 +300,12 @@ export function WalletRows({
         {grid ? null : (
           <span
             aria-hidden="true"
-            style={{ transform: `translateY(${spot.index * ROW_HEIGHT}px)` }}
+            style={{
+              transform: `translateY(${spot.index * effectiveRowHeight}px)`,
+              height: effectiveRowHeight,
+            }}
             className={cn(
-              "absolute inset-x-0 top-0 h-[60px] rounded-[calc(var(--cw-radius)*0.5625)] bg-(--cw-tint) duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+              "absolute inset-x-0 top-0 rounded-[calc(var(--cw-radius)*0.5625)] bg-(--cw-tint) duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
               spot.glide
                 ? "transition-[transform,opacity] motion-reduce:transition-opacity"
                 : "transition-opacity",
@@ -367,14 +388,22 @@ export function WalletRows({
                       ? `Open this page in ${wallet.name}`
                       : `Get ${wallet.name}`
                   }
-                  className={grid ? tile : row}
+                  className={
+                    grid
+                      ? tile
+                      : cn(row, "h-[max(44px,var(--cw-row-height,60px))]")
+                  }
                 >
                   {content}
                 </a>
               ) : (
                 <button
                   type="button"
-                  className={grid ? tile : row}
+                  className={
+                    grid
+                      ? tile
+                      : cn(row, "h-[max(44px,var(--cw-row-height,60px))]")
+                  }
                   onClick={(event) => {
                     const logo =
                       event.currentTarget.querySelector("[data-logo]");
@@ -396,7 +425,9 @@ export function WalletRows({
           >
             <button
               type="button"
-              className={grid ? tile : row}
+              className={
+                grid ? tile : cn(row, "h-[max(44px,var(--cw-row-height,60px))]")
+              }
               onClick={(event) => {
                 const list = event.currentTarget.closest("ul");
                 flushSync(() => setAll(true));
@@ -408,7 +439,7 @@ export function WalletRows({
             >
               <span
                 className={cn(
-                  "grid shrink-0 grid-cols-2 place-items-center rounded-[28%] bg-(--cw-paper)/80 p-1 inset-ring inset-ring-(--cw-ink)/10",
+                  "grid shrink-0 grid-cols-2 place-items-center rounded-[var(--cw-logo-radius,28%)] bg-(--cw-paper)/80 p-1 inset-ring inset-ring-(--cw-ink)/10",
                   grid ? "size-12" : "size-10",
                 )}
               >
@@ -488,8 +519,19 @@ export function OtherWays({
               className={option}
             >
               {login.icon ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={login.icon} alt="" className="size-[18px]" />
+                login.mono ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-[18px] shrink-0 bg-current"
+                    style={{
+                      mask: `url("${login.icon}") center / contain no-repeat`,
+                      WebkitMask: `url("${login.icon}") center / contain no-repeat`,
+                    }}
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={login.icon} alt="" className="size-[18px]" />
+                )
               ) : null}
               <span className="truncate">{login.label}</span>
             </button>
@@ -559,7 +601,10 @@ export function StatusText({
         ? ["Request cancelled", `You closed the request in ${name}.`]
         : ["Couldn’t connect", error?.message ?? "Something went wrong."]
       : status === "needs-signature"
-        ? ["Sign to continue", "This proves the wallet is yours. It’s free."]
+        ? [
+            "Sign to continue",
+            `${address ? shortAddress(address) : name} is connected. Sign to prove it’s yours. It’s free.`,
+          ]
         : status === "signing"
           ? ["Check your wallet", `Sign the message in ${name}.`]
           : byEmail

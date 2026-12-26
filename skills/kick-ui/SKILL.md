@@ -68,6 +68,19 @@ Use the real component's props from its `/components/<slug>.md` page rather than
 
 Every component has a usage example at `https://www.kickui.xyz/r/<name>-demo.json`, also reachable through the shadcn MCP.
 
+## Wallet Kit
+
+Use the Wallet Kit for any "connect wallet" request, or when the user shares a `kickui.xyz/wallet-kit` link. Read that address with `.md` after `wallet-kit` and the same query (`https://www.kickui.xyz/wallet-kit.md?theme=ocean`): it lists the user's choices, every setting, the steps, the files and the install command.
+
+```bash
+npx shadcn@latest add "https://www.kickui.xyz/r/wallet-kit.json?provider=solana&theme=ocean"
+```
+
+- Add `setup=1` only when the project has no wallet provider yet. It also installs the provider's packages and `components/wallet-providers.tsx`.
+- Start from a `look`, then change single settings, and read the "Ignored" line after a change.
+- Not using the kit's settings? Install `connect-wallet-wagmi` (RainbowKit, ConnectKit, Reown, wagmi), `connect-wallet-solana` or `connect-wallet-privy` (Privy, with email and Google login). Each one brings `connect-wallet` along.
+- Never fill in a recipient address yourself, and never ask for a private key or recovery phrase.
+
 ## Templates
 
 Templates install a full page the same way as a component, for example `npx shadcn@latest add @kick-ui/perps-landing` (or the full URL `https://www.kickui.xyz/r/perps-landing.json` for older shadcn CLI versions or if the directory is unreachable). Templates write a route plus their sections; the page's copy lives in its `data.ts`. The template's doc page lists exactly what it writes.
@@ -80,7 +93,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 ### Web3 Widgets
 
-- `connect-wallet` — A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.
+- `connect-wallet` — A React connect wallet button and pop-up for your existing wagmi, Solana or Privy provider, with wallet lists, optional email or social logins, networks, and transactions.
 - `deposit-modal` — A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.
 - `embedded-wallet` — A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.
 - `order-book` — A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.

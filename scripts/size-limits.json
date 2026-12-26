@@ -23,6 +23,7 @@
     "connect-wallet": 104,
     "connect-wallet-wagmi": 8,
     "connect-wallet-solana": 4,
+    "connect-wallet-privy": 9,
     "swap-panel": 68,
     "snap-swap": 70,
     "transaction-toast": 75,

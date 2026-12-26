@@ -5,6 +5,32 @@ This file is also the [changelog page](https://www.kickui.xyz/changelog). Each
 release starts with `## YYYY-MM-DD: Title`, and each entry with a bold label.
 The page skips "Internal" sections.
 
+## 2026-12-26: Wallet Kit in one command
+
+Your Wallet Kit design is now one link that people, coding agents and the shadcn CLI can all use.
+
+### Added
+
+- **Eight looks:** start from Sunrise, Midnight, Glass, Minimal, Terminal, Candy, Vault or Grove in the Wallet Kit, then change anything you like.
+- **Privy:** the Wallet Kit and Connect Wallet now work with Privy, including email and Google logins.
+- **More to customize:** glass surface, title size and alignment, row height, logo shape, the button's icon, its balance and its width.
+- **Your networks and app name:** pick the networks your app supports, and the generated setup file uses them.
+- **One install command:** the Wallet Kit gives you a single command that installs the pop-up with your exact look. A second one also adds the provider's packages and setup file.
+- **Made for coding agents:** add `.md` to a Wallet Kit link (`/wallet-kit.md`) and an agent can read the design, every look and setting, and the steps as plain text. It also lists anything in the link it had to ignore. The agent skill and `llms.txt` explain it too.
+- **Copy page:** the Wallet Kit has the Copy page button too. Copy your design as text, copy the command with setup, or open it in ChatGPT, Claude, Cursor or VS Code.
+- **Undo:** step back through your changes in the Wallet Kit, including Shuffle and Reset.
+- **Link back to your design:** the generated code and the prompt include the link, so you can open the same look again later.
+
+### Changed
+
+- **Choose a wallet every time:** connecting through Privy asks the wallet which account to use, even if it remembers your site.
+- **Dark mode logos:** Apple, X and GitHub logos now follow the text color, so they stay visible.
+- **Switches show what they change:** turning a part on or off moves the preview to the screen it belongs to.
+- **Wallet Kit on phones:** the copy buttons stay in reach at the bottom, and the row of screens fades where there is more to see.
+- **Clearer sign-in step:** Connect Wallet now says which wallet is connected before it asks for a signature.
+- **Your package manager:** Wallet Kit commands follow your choice of npm, pnpm, yarn or bun.
+- **Setup file name:** the generated provider file is now `wallet-providers.tsx`, so it never replaces a `providers.tsx` you already have.
+
 ## 2026-12-25: Connect Wallet
 
 A Connect Wallet button and pop-up for apps that already have a wallet provider.
