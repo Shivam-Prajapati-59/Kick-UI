@@ -25,6 +25,18 @@ export type ConnectWalletTheme = {
   shadow?: "none" | "soft" | "deep";
   /** Weight of the large titles. @default 300 */
   titleWeight?: number;
+  /** Wallet list title alignment. @default "left" */
+  titleAlign?: "left" | "center";
+  /** Wallet list title size in pixels. @default 34 */
+  titleSize?: number;
+  /** Wallet row height in pixels. @default 60 */
+  rowHeight?: number;
+  /** Corner roundness of wallet logos, as a percent. @default 28 */
+  logoRadius?: number;
+  /** The wallet icon on the button while nobody is connected. @default true */
+  buttonIcon?: boolean;
+  /** Let the page behind the pop-up show through. @default false */
+  glass?: boolean;
   /** Wallets as rows or as tiles. @default "list" */
   layout?: "list" | "grid";
   /** How dark the page behind gets, 0 to 1. */
@@ -58,6 +70,9 @@ const DEFAULTS = {
   "--cw-glow-strength": "1",
   "--cw-width": "380px",
   "--cw-title": "300",
+  "--cw-title-size": "34px",
+  "--cw-row-height": "60px",
+  "--cw-logo-radius": "28%",
   "--cw-lift": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
 };
 
@@ -124,8 +139,12 @@ export function themeStyle(
     }
   }
   if (theme?.primary) {
-    style["--cw-primary"] = theme.primary;
-    style["--cw-on-primary"] = on(theme.primary);
+    // A near-black button would vanish on the dark pop-up.
+    const primary = dark
+      ? `oklch(from ${theme.primary} max(l, 0.45) c h)`
+      : theme.primary;
+    style["--cw-primary"] = primary;
+    style["--cw-on-primary"] = on(primary);
   }
   if (theme?.accent) {
     style["--cw-accent"] = theme.accent;
@@ -137,6 +156,14 @@ export function themeStyle(
   if (theme?.shadow !== undefined) style["--cw-lift"] = LIFT[theme.shadow];
   if (theme?.titleWeight !== undefined)
     style["--cw-title"] = `${theme.titleWeight}`;
+  if (theme?.titleSize !== undefined)
+    style["--cw-title-size"] = `${theme.titleSize}px`;
+  if (theme?.rowHeight !== undefined)
+    style["--cw-row-height"] = `${theme.rowHeight}px`;
+  if (theme?.logoRadius !== undefined)
+    style["--cw-logo-radius"] = `${theme.logoRadius}%`;
+  // The pop-up itself carries the color, so the page can shine through.
+  if (theme?.glass) style["--cw-base"] = "none";
   if (theme?.glowStrength !== undefined)
     style["--cw-glow-strength"] = `${theme.glowStrength}`;
   return style as CSSProperties;

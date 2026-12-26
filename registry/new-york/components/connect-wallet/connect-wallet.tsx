@@ -4,26 +4,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Dialog } from "radix-ui";
-import {
-  ArrowLeft,
-  Check,
-  CircleAlert,
-  RotateCw,
-  Signature,
-  Wallet,
-  X,
-} from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   ScrollFade,
   QrCode,
   shortAddress,
-  Spinner,
   useHeight,
   useLate,
   useMedia,
   useWidthTransition,
-  WalletLogo,
   type WalletActivity,
   type WalletConnection,
   type WalletOption,
@@ -60,6 +50,7 @@ import {
   useDark,
   type ConnectWalletTheme,
 } from "./connect-wallet-theme";
+import { Trigger } from "./connect-wallet-trigger";
 
 export type { ConnectWalletTheme } from "./connect-wallet-theme";
 
@@ -92,6 +83,8 @@ export type ConnectWalletProps = {
   className?: string;
   /** Colors, shape and motion. Every field is optional. */
   theme?: ConnectWalletTheme;
+  /** Show the known wallet balance on the connected button. @default false */
+  showBalance?: boolean;
 };
 
 type View =
@@ -144,6 +137,7 @@ export function ConnectWallet({
   terms,
   className,
   theme,
+  showBalance = false,
 }: ConnectWalletProps) {
   const { status, displayName, address } = connection;
   const dark = useDark(theme?.mode);
@@ -431,68 +425,29 @@ export function ConnectWallet({
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        data-connect-wallet=""
+      <Trigger
+        buttonRef={buttonRef}
+        logoRef={buttonLogoRef}
+        status={buttonStatus}
+        text={buttonText}
+        connectedName={displayName ?? address}
+        balance={connection.balance}
+        showBalance={showBalance}
+        buttonIcon={theme?.buttonIcon !== false}
+        sending={sending}
+        busy={busy}
+        sendingNow={sendingNow}
+        hasLogo={hasLogo}
+        switching={switching}
+        flightLanding={Boolean(flight?.landing)}
+        wallet={current}
+        returning={returning}
+        primary={Boolean(theme?.primary)}
+        className={className}
         disabled={status === "checking" || switching}
-        aria-busy={busy || sendingNow || status === "checking"}
-        aria-haspopup={status === "wrong-network" ? undefined : "dialog"}
-        aria-label={
-          buttonStatus === "connected" && !sending
-            ? `Wallet ${displayName ?? address ?? buttonText}, open details`
-            : undefined
-        }
         onClick={pressButton}
         style={themed}
-        className={cn(
-          "focus-visible:ring-ring focus-visible:ring-offset-background inline-flex h-11 items-center justify-center overflow-hidden rounded-[calc(var(--cw-radius)*0.46875)] px-4 text-[15px] font-medium tracking-[-0.01em] whitespace-nowrap tabular-nums transition-[scale,background-color,color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97] [&_svg]:shrink-0",
-          hasLogo || buttonStatus === "error"
-            ? "bg-card text-card-foreground inset-ring-border [@media(hover:hover)]:hover:bg-muted inset-ring"
-            : theme?.primary
-              ? "bg-(--cw-primary) pl-3.5 text-(--cw-on-primary)"
-              : "bg-foreground text-background pl-3.5",
-          // The same gap above, below and beside the logo.
-          hasLogo ? "gap-2.5 pl-2" : "gap-2",
-          status === "checking" && "opacity-50",
-          className,
-        )}
-      >
-        {hasLogo && !(switching && status !== "wrong-network") ? (
-          <span className="relative">
-            <span
-              ref={buttonLogoRef}
-              // The logo flies in from the pop-up and lands here.
-              className={cn("block size-7", flight?.landing && "invisible")}
-            >
-              <WalletLogo
-                wallet={returning ? { id: "", ...returning } : current}
-                className="size-full text-sm"
-              />
-            </span>
-            {buttonStatus === "wrong-network" ? (
-              <span className="border-card absolute -top-1 -right-1 size-3 rounded-full border-2 bg-amber-500" />
-            ) : null}
-          </span>
-        ) : null}
-        {busy ? (
-          <Spinner />
-        ) : hasLogo ? null : buttonStatus === "error" ? (
-          <RotateCw className="text-destructive size-[18px]" />
-        ) : buttonStatus === "needs-signature" ? (
-          <Signature className="size-5" />
-        ) : (
-          <Wallet className="size-[18px]" />
-        )}
-        <span className="max-w-44 truncate">{buttonText}</span>
-        {sendingNow ? (
-          <Spinner />
-        ) : sending === "success" ? (
-          <Check className="size-4 text-green-600 dark:text-green-500" />
-        ) : sending ? (
-          <CircleAlert className="text-destructive size-4" />
-        ) : null}
-      </button>
+      />
       {/* The pop-up speaks for itself while it is open. */}
       <span role="status" className="sr-only">
         {!open && sending && !sendingNow
@@ -560,10 +515,16 @@ export function ConnectWallet({
                   if (from === document.body || document.activeElement !== from)
                     buttonRef.current?.focus({ preventScroll: true });
                 }}
-                className="fixed inset-x-0 bottom-0 z-50 box-content max-h-[calc(100dvh-2rem)] overflow-hidden rounded-t-(--cw-radius) bg-(--cw-surface) pb-[env(safe-area-inset-bottom)] text-(--cw-ink) shadow-[var(--cw-lift)] transition-[height] duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-[state=closed]:pointer-events-none motion-reduce:transition-none sm:inset-x-auto sm:top-[max(1rem,calc(50%-268px))] sm:bottom-auto sm:left-1/2 sm:max-h-[min(calc(100dvh-2rem),calc(50dvh+252px))] sm:w-(--cw-width) sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:rounded-(--cw-radius)"
+                className={cn(
+                  "fixed inset-x-0 bottom-0 z-50 box-content max-h-[calc(100dvh-2rem)] overflow-hidden rounded-t-(--cw-radius) pb-[env(safe-area-inset-bottom)] text-(--cw-ink) shadow-[var(--cw-lift)] transition-[height] duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-[state=closed]:pointer-events-none motion-reduce:transition-none sm:inset-x-auto sm:top-[max(1rem,calc(50%-268px))] sm:bottom-auto sm:left-1/2 sm:max-h-[min(calc(100dvh-2rem),calc(50dvh+252px))] sm:w-(--cw-width) sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:rounded-(--cw-radius) [@media(prefers-reduced-transparency:reduce)]:!bg-(--cw-surface)",
+                  theme?.glass
+                    ? "bg-(--cw-surface)/70 backdrop-blur-[24px] backdrop-saturate-[1.6] [@media(prefers-reduced-transparency:reduce)]:bg-(--cw-surface) [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+                    : "bg-(--cw-surface)",
+                )}
               >
                 <Mesh
                   grain={theme?.grain}
+                  glass={theme?.glass}
                   calm={
                     shown === "list" ||
                     shown === "account" ||
@@ -587,7 +548,12 @@ export function ConnectWallet({
                     active={shown === "list"}
                     className="flex flex-col overflow-hidden"
                   >
-                    <ListTitle ref={titleRef} changing={changing}>
+                    <ListTitle
+                      ref={titleRef}
+                      changing={changing}
+                      size={theme?.titleSize}
+                      align={theme?.titleAlign}
+                    >
                       {title}
                     </ListTitle>
                     <div className="relative mx-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[calc(var(--cw-radius)*0.75)] bg-(--cw-paper)/75 shadow-[0_1px_2px_color-mix(in_oklab,var(--cw-shadow)_6%,transparent)]">
@@ -600,6 +566,7 @@ export function ConnectWallet({
                             }
                             recent={recent}
                             layout={theme?.layout}
+                            rowHeight={theme?.rowHeight}
                             max={maxWallets}
                             travelingId={
                               flight && !flight.landing

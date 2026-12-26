@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
   type ComponentType,
 } from "react";
 import {
@@ -83,19 +84,15 @@ async function fetchSource(slug: string): Promise<string> {
     .join("\n\n");
 }
 
-export function PageAiActions({
-  slug,
-  title,
-  previewPath,
-  usage,
-  guide = false,
+/** The Copy page split button and its menu, for any page. */
+export function AiActions({
+  pageText,
+  rows,
+  links,
 }: {
-  slug: string;
-  title: string;
-  previewPath?: string;
-  usage?: string;
-  /** A `/docs/<slug>` guide instead of a component or template. */
-  guide?: boolean;
+  pageText: () => Promise<string>;
+  rows: MenuRow[];
+  links: ComponentProps<typeof AiLinkItems>["links"];
 }) {
   const [state, setState] = useState<{ action: Action; status: Status }>({
     action: "page",
@@ -104,14 +101,6 @@ export function PageAiActions({
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const copyingRef = useRef<boolean>(false);
   const copyChime = useCopyChime();
-
-  const template =
-    componentIndex.find((item) => item.slug === slug)?.category === "templates";
-  const section = guide ? "docs" : template ? "templates" : "components";
-  const markdownPath = `/${section}/${slug}.md`;
-  const links = guide
-    ? getPromptLinks(buildGuidePrompt(slug, title))
-    : getAiLinks(slug, title, previewPath);
 
   useEffect(() => {
     return () => {
@@ -164,64 +153,11 @@ export function PageAiActions({
         ? "Copied"
         : "Couldn't copy";
 
-  const rows: MenuRow[] = [
-    {
-      action: "markdown",
-      label: "Copy Markdown",
-      icon: MarkdownIcon,
-      text: () => fetchText(markdownPath),
-    },
-    {
-      action: "prompt",
-      label: "Copy prompt",
-      icon: Sparkles,
-      text: () =>
-        fetchText(markdownPath).then((markdown) =>
-          buildFullPrompt({
-            kind: guide ? "guide" : template ? "template" : "component",
-            title,
-            url: `${SITE_CONFIG.url}${markdownPath}`,
-            markdown,
-          }),
-        ),
-    },
-    ...(usage?.trim()
-      ? [
-          {
-            action: "usage" as const,
-            label: "Copy usage example",
-            icon: FileCode2,
-            text: () => usage.trim(),
-          },
-        ]
-      : []),
-    ...(guide || template
-      ? []
-      : [
-          {
-            action: "source" as const,
-            label: "Copy component source",
-            icon: CodeXml,
-            text: () => fetchSource(slug),
-          },
-        ]),
-    ...(guide
-      ? []
-      : [
-          {
-            action: "install" as const,
-            label: "Copy install command",
-            icon: Terminal,
-            text: () => `npx shadcn@latest add @kick-ui/${slug}`,
-          },
-        ]),
-  ];
-
   return (
     <KickButtonGroup bezel>
       <KickButtonGroupItem
         type="button"
-        onClick={() => void copy("page", fetchText(markdownPath))}
+        onClick={() => void copy("page", pageText())}
       >
         <CopyIcon copied={pageStatus === "copied"} />
         <span aria-hidden="true" className="grid *:[grid-area:1/1]">
@@ -299,5 +235,89 @@ export function PageAiActions({
         </DropdownMenuContent>
       </DropdownMenu>
     </KickButtonGroup>
+  );
+}
+
+export function PageAiActions({
+  slug,
+  title,
+  previewPath,
+  usage,
+  guide = false,
+}: {
+  slug: string;
+  title: string;
+  previewPath?: string;
+  usage?: string;
+  /** A `/docs/<slug>` guide instead of a component or template. */
+  guide?: boolean;
+}) {
+  const template =
+    componentIndex.find((item) => item.slug === slug)?.category === "templates";
+  const section = guide ? "docs" : template ? "templates" : "components";
+  const markdownPath = `/${section}/${slug}.md`;
+  const links = guide
+    ? getPromptLinks(buildGuidePrompt(slug, title))
+    : getAiLinks(slug, title, previewPath);
+
+  const rows: MenuRow[] = [
+    {
+      action: "markdown",
+      label: "Copy Markdown",
+      icon: MarkdownIcon,
+      text: () => fetchText(markdownPath),
+    },
+    {
+      action: "prompt",
+      label: "Copy prompt",
+      icon: Sparkles,
+      text: () =>
+        fetchText(markdownPath).then((markdown) =>
+          buildFullPrompt({
+            kind: guide ? "guide" : template ? "template" : "component",
+            title,
+            url: `${SITE_CONFIG.url}${markdownPath}`,
+            markdown,
+          }),
+        ),
+    },
+    ...(usage?.trim()
+      ? [
+          {
+            action: "usage" as const,
+            label: "Copy usage example",
+            icon: FileCode2,
+            text: () => usage.trim(),
+          },
+        ]
+      : []),
+    ...(guide || template
+      ? []
+      : [
+          {
+            action: "source" as const,
+            label: "Copy component source",
+            icon: CodeXml,
+            text: () => fetchSource(slug),
+          },
+        ]),
+    ...(guide
+      ? []
+      : [
+          {
+            action: "install" as const,
+            label: "Copy install command",
+            icon: Terminal,
+            text: () => `npx shadcn@latest add @kick-ui/${slug}`,
+          },
+        ]),
+  ];
+
+  return (
+    <AiActions
+      pageText={() => fetchText(markdownPath)}
+      rows={rows}
+      links={links}
+    />
   );
 }
