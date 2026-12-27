@@ -285,16 +285,47 @@ function collectJobs() {
       const wheel =
         action.wheel != null && Number.isFinite(action.wheel.deltaY);
       const type = action.type ?? "move";
+      const validHold =
+        action.holdMs == null ||
+        (type === "click" &&
+          typeof action.holdMs === "number" &&
+          Number.isFinite(action.holdMs) &&
+          action.holdMs > 0 &&
+          Number.isFinite(action.atMs) &&
+          action.atMs + action.holdMs < capture.durationMs);
       const valid =
         Number.isFinite(action.atMs) &&
         action.atMs >= 0 &&
         ["move", "click"].includes(type) &&
         (action.leave === true || wheel || relative) &&
-        !(action.leave === true && (wheel || action.type));
+        !(action.leave === true && (wheel || action.type)) &&
+        validHold;
       if (!valid) {
         throw new Error(
           `Invalid action for "${slug}": ${JSON.stringify(action)}`,
         );
+      }
+    }
+    const actions = capture.actions ?? [];
+    for (let i = 0; i < actions.length; i++) {
+      const hold = actions[i];
+      if (hold.holdMs == null) continue;
+      const start = hold.atMs;
+      const end = start + hold.holdMs;
+      for (let j = 0; j < actions.length; j++) {
+        if (i === j) continue;
+        const other = actions[j];
+        const otherEnd =
+          other.path != null
+            ? other.atMs + other.durationMs
+            : other.text != null
+              ? other.atMs + (other.text.length - 1) * TYPE_STEP_MS
+              : other.atMs + (other.holdMs ?? 0);
+        if (other.atMs < end && otherEnd > start) {
+          throw new Error(
+            `Action ${j + 1} overlaps hold on action ${i + 1} for "${slug}" (${start}ms..${end}ms)`,
+          );
+        }
       }
     }
     return { slug, capture };
@@ -667,6 +698,8 @@ function clipFor(bbox, padding, viewport) {
 /**
  * Resolve pointer actions to viewport CSS px: fx/fy are fractions of the clip,
  * `leave` goes to (5, 5) and a wheel without a position uses the clip centre.
+ * A click with `holdMs` becomes a press at `atMs` and a release `holdMs` later
+ * on the capture timeline, with no intervening pointer events.
  */
 function resolveActions(actions, clip) {
   return (actions ?? []).flatMap((action) => {
@@ -699,6 +732,23 @@ function resolveActions(actions, clip) {
     } else {
       x = clip.x + clip.width / 2;
       y = clip.y + clip.height / 2;
+    }
+    if (action.holdMs != null) {
+      return [
+        {
+          atMs: action.atMs,
+          x,
+          y,
+          type: "press",
+          holdMs: action.holdMs,
+        },
+        {
+          atMs: action.atMs + action.holdMs,
+          x,
+          y,
+          type: "release",
+        },
+      ];
     }
     return {
       atMs: action.atMs,
@@ -780,6 +830,16 @@ async function dispatchAction(cdp, action) {
     return;
   }
   const { x, y } = action;
+  if (action.type === "release") {
+    await cdp.send("Input.dispatchMouseEvent", {
+      type: "mouseReleased",
+      x,
+      y,
+      button: "left",
+      clickCount: 1,
+    });
+    return;
+  }
   if (action.wheel) {
     await cdp.send("Input.dispatchMouseEvent", {
       type: "mouseWheel",
@@ -791,16 +851,18 @@ async function dispatchAction(cdp, action) {
     return;
   }
   await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
-  if (action.type === "click") {
+  if (action.type === "click" || action.type === "press") {
     const press = { x, y, button: "left", clickCount: 1 };
     await cdp.send("Input.dispatchMouseEvent", {
       ...press,
       type: "mousePressed",
     });
-    await cdp.send("Input.dispatchMouseEvent", {
-      ...press,
-      type: "mouseReleased",
-    });
+    if (action.type === "click") {
+      await cdp.send("Input.dispatchMouseEvent", {
+        ...press,
+        type: "mouseReleased",
+      });
+    }
   }
 }
 
@@ -1277,7 +1339,9 @@ async function debugShot(cdp, slug, area, actions) {
       ? `wheel ${action.wheel.deltaY}`
       : action.leave
         ? "leave"
-        : action.type;
+        : action.holdMs != null
+          ? `press ${action.holdMs}ms`
+          : action.type;
     parts.push(
       `<circle cx="${x}" cy="${y}" r="9" fill="#00e5ff" stroke="#000" stroke-width="2"/>`,
       `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="#000" font-size="11" font-weight="700" font-family="monospace">${index + 1}</text>`,

@@ -281,6 +281,26 @@
       ]
     },
     {
+      "name": "secret-phrase-card",
+      "type": "registry:ui",
+      "categories": ["wallet", "web3"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/new-york/components/secret-phrase-card/secret-phrase-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/secret-phrase-card/secret-phrase-card-frames.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/secret-phrase-card/secret-phrase-card-still.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "connect-wallet",
       "type": "registry:ui",
       "categories": ["wallet", "web3"],

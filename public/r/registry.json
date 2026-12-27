@@ -773,6 +773,50 @@
       ]
     },
     {
+      "name": "secret-phrase-card",
+      "type": "registry:ui",
+      "title": "Secret Phrase Card",
+      "description": "A React card that keeps a wallet's secret recovery or seed phrase behind a press-and-hold check, then shows the words with auto-hide and copy.",
+      "category": "web3-widgets",
+      "categories": [
+        "wallet",
+        "web3"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/secret-phrase-card/secret-phrase-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/secret-phrase-card/secret-phrase-card-frames.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/secret-phrase-card/secret-phrase-card-still.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "secret-phrase-card-demo",
+      "type": "registry:example",
+      "title": "Secret Phrase Card example",
+      "description": "Example showing a secret phrase card whose fake password check reveals 12 example words after a hold.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/secret-phrase-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/secret-phrase-card-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "connect-wallet",
       "type": "registry:ui",
       "title": "Connect Wallet",

@@ -22,6 +22,7 @@ const previewHeights: Record<
   "embedded-wallet": { desktop: 720, tablet: 720, mobile: 760 },
   "connect-wallet": { desktop: 640, tablet: 640, mobile: 600 },
   "wallet-card": { desktop: 600, tablet: 600, mobile: 580 },
+  "secret-phrase-card": { desktop: 560, tablet: 560, mobile: 680 },
   "glyph-card": { desktop: 420, tablet: 420, mobile: 420 },
   "folder-card": { desktop: 960, tablet: 960, mobile: 1360 },
   "route-tracker": { desktop: 520, tablet: 520, mobile: 620 },

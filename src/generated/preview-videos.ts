@@ -401,5 +401,19 @@ export const previewVideos: Record<string, PreviewVideo> = {
       "webm": "dark.283c6163.webm",
       "mp4": "dark.921e8deb.mp4"
     }
+  },
+  "secret-phrase-card": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.ab633634.webp",
+      "webm": "light.f0ad7911.webm",
+      "mp4": "light.ffdadeda.mp4"
+    },
+    "dark": {
+      "poster": "dark.16ecf46b.webp",
+      "webm": "dark.c2513cc2.webm",
+      "mp4": "dark.af67c48f.mp4"
+    }
   }
 };
