@@ -232,6 +232,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "web3-widgets"
   },
   {
+    "slug": "secret-phrase-card",
+    "title": "Secret Phrase Card",
+    "description": "A React card that keeps a wallet's secret recovery or seed phrase behind a press-and-hold check, then shows the words with auto-hide and copy.",
+    "category": "web3-widgets",
+    "added": "2026-12-27"
+  },
+  {
     "slug": "snap-swap",
     "title": "Snap Swap",
     "description": "A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.",

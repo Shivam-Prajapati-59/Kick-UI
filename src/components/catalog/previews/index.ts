@@ -6,6 +6,7 @@ export const compactPreviewComponents: Partial<
   Record<DemoName, ComponentType>
 > = {
   "gel-button": dynamic(() => import("./GelButtonPreview")),
+  "secret-phrase-card": dynamic(() => import("./SecretPhraseCardPreview")),
   "glass-crack-button": dynamic(() => import("./GlassCrackButtonPreview")),
   "stardust-button": dynamic(() => import("./StardustButtonPreview")),
   "pill-button": dynamic(() => import("./PillButtonPreview")),

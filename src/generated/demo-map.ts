@@ -29,6 +29,7 @@ export const demos = {
   "route-tracker": lazy(() => import("@/demos/route-tracker")),
   "scramble-text": lazy(() => import("@/demos/scramble-text")),
   "scroll-card": lazy(() => import("@/demos/scroll-card")),
+  "secret-phrase-card": lazy(() => import("@/demos/secret-phrase-card")),
   "slide-text-button": lazy(() => import("@/demos/slide-text-button")),
   "snap-swap": lazy(() => import("@/demos/snap-swap")),
   "stacked-carousel": lazy(() => import("@/demos/stacked-carousel")),

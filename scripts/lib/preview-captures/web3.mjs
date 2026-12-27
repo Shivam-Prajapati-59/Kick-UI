@@ -1,7 +1,7 @@
 /**
  * Web3 widgets catalog preview captures. Entry shape: see ./trial.mjs.
  * Slugs: route-tracker, snap-swap, swap-panel, timeframe-tabs, trading-chart,
- * deposit-modal, embedded-wallet, connect-wallet.
+ * deposit-modal, embedded-wallet, connect-wallet, secret-phrase-card.
  * Removed: transaction-toast, venue-selector (portal/overlay forces a
  * full-viewport clip, widget too small; they keep stills).
  *
@@ -386,6 +386,47 @@ const captures = {
           [0.88, 0.8],
         ],
       },
+    ],
+  },
+  "secret-phrase-card": {
+    // Feature tour: hold for 900ms (past the 700ms threshold), wait for the
+    // 600ms check and ~1.4s reveal, pause so the words can be read, press
+    // Hide, wait, then release early after 400ms so the hold cancels. The
+    // poster shows the open lock with green dots.
+    // Positions are from a 420x422 card in a 4:3 clip: full-width hold button
+    // at fy 0.84, right-half Hide button at fx 0.65.
+    durationMs: 10600,
+    posterAtMs: 2800,
+    css: 'div:has(> [aria-label="Lock colour"]){display:none!important}',
+    actions: [
+      {
+        atMs: 300,
+        durationMs: 500,
+        path: [
+          [0.5, 0.95],
+          [0.5, 0.84],
+        ],
+      },
+      { atMs: 1000, fx: 0.5, fy: 0.84, type: "click", holdMs: 900 }, // hold to reveal
+      {
+        atMs: 5500,
+        durationMs: 500,
+        path: [
+          [0.5, 0.84],
+          [0.65, 0.84],
+        ],
+      },
+      { atMs: 6200, fx: 0.65, fy: 0.84, type: "click" }, // Hide
+      {
+        atMs: 7600,
+        durationMs: 600,
+        path: [
+          [0.65, 0.84],
+          [0.5, 0.84],
+        ],
+      },
+      { atMs: 8400, fx: 0.5, fy: 0.84, type: "click", holdMs: 400 }, // early release
+      { atMs: 10200, leave: true },
     ],
   },
 };

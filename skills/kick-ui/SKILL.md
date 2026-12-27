@@ -85,6 +85,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 - `embedded-wallet` — A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.
 - `order-book` — A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.
 - `route-tracker` — A React route tracker for multi-hop swaps and bridges, with token and chain details, step states, and an optional explorer link.
+- `secret-phrase-card` — A React card that keeps a wallet's secret recovery or seed phrase behind a press-and-hold check, then shows the words with auto-hide and copy.
 - `snap-swap` — A React token swap card with a puzzle-block layout, market and limit modes, slippage controls, and an optional live quote callback.
 - `swap-panel` — A React token swap panel with market and limit modes, token selection, quote details, slippage controls, and an async swap handler.
 - `timeframe-tabs` — A React timeframe selector for trading charts with controlled selection, a scrollable pill row, and space for trailing actions.

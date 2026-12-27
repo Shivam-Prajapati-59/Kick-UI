@@ -5,6 +5,14 @@ This file is also the [changelog page](https://www.kickui.xyz/changelog). Each
 release starts with `## YYYY-MM-DD: Title`, and each entry with a bold label.
 The page skips "Internal" sections.
 
+## 2026-12-27: Secret Phrase Card
+
+A card that hides wallet recovery words behind a press and hold until your app checks the password or passkey.
+
+### New components
+
+- **Secret Phrase Card:** a press-and-hold card that reveals recovery words after your async check, with a 3D lock whose dots light up as you hold and turn green or red with the result, a `lockColor` setting for any colour, auto-hide, a copy button and reduced-motion fades.
+
 ## 2026-12-25: Connect Wallet
 
 A Connect Wallet button and pop-up for apps that already have a wallet provider.
