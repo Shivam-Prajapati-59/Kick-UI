@@ -112,7 +112,22 @@ light edge and deeper inset shadow.
   under 900px, and only shorter windows scroll inside. Keep the page intro to one
   line there. Below `xl` the preview shrinks and sticks
   under the navbar, so every change is seen while it is made. Install commands
-  and the generated code sit below both.
+  and the generated code sit below both, and below `xl` the two copy buttons
+  stick to the bottom of the panel. A Parts switch moves the preview to the screen
+  it changes (`screenForPart`), so no switch looks dead. A still, made-up page
+  sits behind the pop-up, so dimming and blur can be judged. Undo steps back one
+  settled change at a time (one slider drag is one step).
+  The setting groups are text tabs with an underline, not a segmented control:
+  there are seven, and the provider row above already uses that shape. The Looks
+  tab comes first. Its cards draw the real theme (`themeStyle`) on a small
+  pop-up, two per row in the side panel and four from `sm` to `xl`. Networks are
+  chips you can turn on and off, always in the same order.
+- **Wallet Kit looks:** a look (`src/lib/wallet-kit-looks.ts`) sets colors and
+  theme settings, never the provider, networks or text. Links store only its
+  name (`look=vault`), so a published look must not change; add a new one.
+- **Wallet Kit address:** the page, `/wallet-kit.md` (for agents) and
+  `/r/wallet-kit.json` (for the shadcn CLI, `setup=1` adds the provider) read the
+  same query through `parseKitQuery`, so a new setting works in all three.
 - **Preview frame height**: each component's frame height comes from
   `src/components/docs/preview-sizes.ts` (desktop, tablet, mobile). On screens
   under `sm` the default (desktop) view uses the mobile height via CSS
@@ -225,6 +240,9 @@ light edge and deeper inset shadow.
   draws itself in 350ms. Don't hand-build a Copy/Check swap.
 - **Guide pages** (`/docs/<slug>`) carry the same Copy page split button in the
   title row. Their menu has no v0 row, because a guide has nothing to install.
+- **Wallet Kit** has it too (`AiActions`): every item carries the current
+  design. No Copy prompt or source rows, because the page already has both.
+  Below `sm` it sits under the description.
 - **Sponsor card** (`SponsorCard`): one right rail on every browse page
   (components, guides, templates), from 1400px (written
   `min-[87.5rem]`, because Tailwind can't sort px next to rem). Its top edge lines

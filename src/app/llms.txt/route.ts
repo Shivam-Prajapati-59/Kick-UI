@@ -25,7 +25,7 @@ export function GET() {
     `- [Component catalog](${SITE_CONFIG.url}/components): Browse components and live previews.`,
   );
   lines.push(
-    `- [Wallet Kit](${SITE_CONFIG.url}/wallet-kit): Pick a wallet provider, restyle the Connect Wallet pop-up and copy the code.`,
+    `- [Wallet Kit](${SITE_CONFIG.url}/wallet-kit.md): Add a Connect Wallet button for RainbowKit, ConnectKit, Reown, Solana or Privy. Settings go in the address, and the same query on ${SITE_CONFIG.url}/r/wallet-kit.json installs that look with the shadcn CLI.`,
   );
   for (const section of guideSections) {
     for (const page of section.pages) {

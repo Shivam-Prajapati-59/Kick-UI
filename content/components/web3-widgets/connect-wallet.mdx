@@ -1,7 +1,7 @@
 ---
 title: Connect Wallet
 seoTitle: React Connect Wallet Button and Modal for Wagmi and Solana
-description: A React connect wallet button and pop-up for your existing wagmi or Solana provider, with wallet lists, optional email or social logins, networks, and transactions.
+description: A React connect wallet button and pop-up for your existing wagmi, Solana or Privy provider, with wallet lists, optional email or social logins, networks, and transactions.
 category: web3-widgets
 added: 2026-12-25
 usage: |
@@ -26,6 +26,29 @@ moreExamples:
 
       export function WalletButton() {
         return <ConnectWallet wallet={useSolanaWallet()} />;
+      }
+  - description: Connect Wallet with an existing Privy provider, email and Google login, and a created wallet.
+    code: |
+      "use client";
+
+      import { base, mainnet } from "viem/chains";
+      import { ConnectWallet } from "@/components/ui/connect-wallet";
+      // npx shadcn@latest add @kick-ui/connect-wallet-privy
+      import { usePrivyWallet } from "@/components/ui/connect-wallet-privy";
+
+      const chains = [mainnet, base] as const;
+
+      export function WalletButton() {
+        return (
+          <ConnectWallet
+            wallet={usePrivyWallet({
+              chains,
+              // Turn on the same logins in the Privy dashboard.
+              logins: ["email", "google"],
+              createWallet: true,
+            })}
+          />
+        );
       }
   - description: Sending an ETH transaction with wagmi and following its receipt.
     code: |
@@ -113,7 +136,7 @@ moreExamples:
 props:
   - name: wallet
     type: WalletConnection
-    description: "State and actions from a provider connector. `useWagmiWallet` and `useSolanaWallet` return it. Required fields are `status`, `wallets`, `connect`, `disconnect` and `reset`. Optional fields are `wallet`, `address`, `displayName`, `avatar`, `balance`, `network`, `networkName`, `explorerUrl`, `error`, `sign`, `networks`, `networkId`, `switchNetwork`, `canSwitchWallet`, `qr`, `newWalletUrl`, `email` and `logins`."
+    description: "State and actions from a provider connector. `useWagmiWallet` and `useSolanaWallet` return it. Required fields are `status`, `wallets`, `connect`, `disconnect` and `reset`. Optional fields are `wallet`, `address`, `displayName`, `avatar`, `balance`, `network`, `networkName`, `explorerUrl`, `error`, `sign`, `networks`, `networkId`, `switchNetwork`, `canSwitchWallet`, `qr`, `newWalletUrl`, `email` and `logins`. Each login has `id`, `label`, `onSelect`, and optional `icon` and `mono`; `mono` makes a one-color icon use the text color."
   - name: transaction
     type: WalletTransaction
     description: 'The transaction your app is sending. The pop-up opens when it reaches `"confirm"` on a connected wallet. Required fields are `status`, `title` and `dismiss`. Optional fields are `detail`, `explorerUrl`, `error`, `sentAt`, `retry` and `allow`. The UI only shows it; your app sends it.'
@@ -139,9 +162,13 @@ props:
   - name: className
     type: string
     description: Additional classes for the button.
+  - name: showBalance
+    type: boolean
+    default: "false"
+    description: Show the known balance after the connected wallet name.
   - name: theme
     type: ConnectWalletTheme
-    description: "The look of the button and pop-up. Fields: `mode`, `glow`, `glowStrength`, `grain`, `primary`, `accent`, `border`, `radius`, `width`, `shadow`, `titleWeight`, `layout`, `overlay`, `blur`, `animation` and `speed`. Every field is optional, and the Your own look section lists their values."
+    description: "The look of the button and pop-up. Fields: `mode`, `glow`, `glowStrength`, `grain`, `primary`, `accent`, `border`, `radius`, `width`, `shadow`, `titleWeight`, `titleAlign`, `titleSize`, `rowHeight`, `logoRadius`, `buttonIcon`, `glass`, `layout`, `overlay`, `blur`, `animation` and `speed`. Every field is optional, and the Your own look section lists their values."
 ---
 
 Connect Wallet adds a button and pop-up to a wallet provider your app already uses. It does not hold keys or send transactions.
@@ -156,12 +183,16 @@ npx shadcn@latest add @kick-ui/connect-wallet-wagmi
 
 # Solana
 npx shadcn@latest add @kick-ui/connect-wallet-solana
+
+# Privy
+npx shadcn@latest add @kick-ui/connect-wallet-privy
 ```
 
 ## Works with
 
 - RainbowKit, ConnectKit, Reown AppKit or wagmi 2 or 3: use `connect-wallet-wagmi`.
 - Solana wallet adapter: use `connect-wallet-solana`.
+- Privy: use `connect-wallet-privy`. Turn on external wallets, email and Google under Login Methods in the Privy dashboard. Logging in with a browser wallet always asks for a signature; email and Google don't.
 - Other providers: install `connect-wallet` and pass a `wallet` object.
 
 ```tsx
@@ -196,7 +227,7 @@ Set `displayName` and `avatar` on `wallet` to show a name and picture. Without a
 
 ## Your own look
 
-Every field of `theme` is optional. The [Wallet Kit](/wallet-kit) sets them all with a live preview.
+Every field of `theme` is optional. The [Wallet Kit](/wallet-kit) sets them all with a live preview and gives you one install command for your look.
 
 - `mode`: `"light"`, `"dark"`, or `"auto"` to follow a `dark` class on `<html>`. Default: `"light"`.
 - `glow`: Three background colors: top right, left, bottom. Default: pink, orange, lime.
@@ -209,6 +240,12 @@ Every field of `theme` is optional. The [Wallet Kit](/wallet-kit) sets them all 
 - `width`: Pop-up width in pixels on larger screens. Default: `380`.
 - `shadow`: `"none"`, `"soft"` or `"deep"`. Default: `"deep"`.
 - `titleWeight`: Weight of the large titles. Default: `300`.
+- `titleAlign`: Wallet list title as "left" or "center". Default: "left".
+- `titleSize`: Wallet list title size in pixels. Default: `34`.
+- `rowHeight`: Wallet row height in pixels, at least `44` on touch. Default: `60`.
+- `logoRadius`: Wallet logo corner roundness in percent. Default: `28`.
+- `buttonIcon`: Show the wallet icon on the disconnected button. Default: `true`.
+- `glass`: Let the page show through the pop-up with blur. Default: `false`.
 - `layout`: Wallets as a `"list"` or a `"grid"`. Default: `"list"`.
 - `overlay`: How dark the page behind gets, 0 to 1. Default: `0.4`, or `0.6` under a `.dark` class.
 - `blur`: Blur of the page behind, in pixels. Default: `0`.

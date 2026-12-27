@@ -7,20 +7,30 @@ import {
   kitThemeName,
   type KitColors,
 } from "./wallet-kit-colors";
+import {
+  applyLook,
+  KIT_LOOKS,
+  kitLookName,
+  type KitLookName,
+} from "./wallet-kit-looks";
 
 export const KIT_PROVIDERS = {
   rainbowkit: "RainbowKit",
   connectkit: "ConnectKit",
   reown: "Reown",
   solana: "Solana",
+  privy: "Privy",
 } as const;
 
 export type KitProvider = keyof typeof KIT_PROVIDERS;
 
-export type KitTab = "theme" | "layout" | "button" | "motion" | "parts";
+export type KitTab =
+  "looks" | "theme" | "layout" | "text" | "button" | "motion" | "parts";
 export const KIT_TABS: Record<KitTab, string> = {
-  theme: "Theme",
+  looks: "Looks",
+  theme: "Colors",
   layout: "Layout",
+  text: "Text",
   button: "Button",
   motion: "Motion",
   parts: "Parts",
@@ -28,8 +38,8 @@ export const KIT_TABS: Record<KitTab, string> = {
 
 type Base = {
   label: string;
-  tab: KitTab;
-  /** Only for wagmi providers. */ evm?: true;
+  tab: KitTab | "setup";
+  for?: readonly KitProvider[];
 };
 export type KitOption = Base &
   (
@@ -44,6 +54,7 @@ export type KitOption = Base &
     | { type: "choice"; options: Record<string, string>; value: string }
     | { type: "switch"; value: boolean }
     | { type: "text"; max: number; value: string }
+    | { type: "multi"; options: Record<string, string>; value: string }
   );
 
 /** Every setting. The controls, address, prompt and code all come from here. */
@@ -120,23 +131,23 @@ export const KIT_OPTIONS = {
     value: "deep",
   },
   title: {
-    tab: "layout",
+    tab: "text",
     type: "text",
     label: "Title",
     max: 40,
     value: "Connect a wallet",
   },
   weight: {
-    tab: "layout",
+    tab: "text",
     type: "choice",
     label: "Title weight",
     options: { 300: "Light", 400: "Regular", 500: "Medium", 700: "Bold" },
     value: "300",
   },
   label: {
-    tab: "button",
+    tab: "text",
     type: "text",
-    label: "Text",
+    label: "Button text",
     max: 24,
     value: "Connect Wallet",
   },
@@ -198,10 +209,25 @@ export const KIT_OPTIONS = {
     unit: "px",
     value: 0,
   },
+  email: {
+    tab: "parts",
+    type: "switch",
+    label: "Email login",
+    for: ["privy"],
+    value: true,
+  },
+  google: {
+    tab: "parts",
+    type: "switch",
+    label: "Google login",
+    for: ["privy"],
+    value: true,
+  },
   signature: {
     tab: "parts",
     type: "switch",
     label: "Ask for a signature",
+    for: ["rainbowkit", "connectkit", "reown", "solana"],
     value: false,
   },
   transactions: {
@@ -214,8 +240,8 @@ export const KIT_OPTIONS = {
   qr: {
     tab: "parts",
     type: "switch",
-    label: "Phone wallet QR code",
-    evm: true,
+    label: "QR code on desktop",
+    for: ["rainbowkit", "connectkit", "reown"],
     value: true,
   },
   newWallet: {
@@ -228,7 +254,7 @@ export const KIT_OPTIONS = {
     tab: "parts",
     type: "switch",
     label: "Name and picture",
-    evm: true,
+    for: ["rainbowkit", "connectkit", "reown"],
     value: true,
   },
   balance: { tab: "parts", type: "switch", label: "Balance", value: true },
@@ -236,13 +262,14 @@ export const KIT_OPTIONS = {
     tab: "parts",
     type: "switch",
     label: "Network picker",
-    evm: true,
+    for: ["rainbowkit", "connectkit", "reown", "privy"],
     value: true,
   },
   switchWallet: {
     tab: "parts",
     type: "switch",
     label: "Switch wallet",
+    for: ["rainbowkit", "connectkit", "reown", "solana"],
     value: true,
   },
   explorer: {
@@ -250,6 +277,84 @@ export const KIT_OPTIONS = {
     type: "switch",
     label: "Explorer link",
     value: true,
+  },
+  glass: { tab: "theme", type: "switch", label: "Glass", value: false },
+  titleAlign: {
+    tab: "text",
+    type: "choice",
+    label: "Align",
+    options: { left: "Left", center: "Center" },
+    value: "left",
+  },
+  titleSize: {
+    tab: "text",
+    type: "slider",
+    label: "Title size",
+    min: 22,
+    max: 40,
+    step: 1,
+    unit: "px",
+    value: 34,
+  },
+  rowHeight: {
+    tab: "layout",
+    type: "slider",
+    label: "Row height",
+    min: 48,
+    max: 68,
+    step: 2,
+    unit: "px",
+    value: 60,
+  },
+  logoRadius: {
+    tab: "layout",
+    type: "slider",
+    label: "Logo corners",
+    min: 0,
+    max: 50,
+    step: 2,
+    unit: "%",
+    value: 28,
+  },
+  buttonIcon: {
+    tab: "button",
+    type: "switch",
+    label: "Wallet icon",
+    value: true,
+  },
+  buttonBalance: {
+    tab: "button",
+    type: "switch",
+    label: "Show balance",
+    value: false,
+  },
+  buttonWide: {
+    tab: "button",
+    type: "switch",
+    label: "Full width",
+    value: false,
+  },
+  chains: {
+    tab: "setup",
+    type: "multi",
+    label: "Networks",
+    options: {
+      ethereum: "Ethereum",
+      base: "Base",
+      arbitrum: "Arbitrum",
+      optimism: "OP Mainnet",
+      polygon: "Polygon",
+    },
+    value: "ethereum,base",
+    for: ["rainbowkit", "connectkit", "reown", "privy"],
+  },
+  app: {
+    tab: "setup",
+    type: "text",
+    label: "App name",
+    max: 40,
+    value: "My App",
+    for: ["rainbowkit", "connectkit"],
   },
 } as const satisfies Record<string, KitOption>;
 
@@ -261,7 +366,9 @@ type KitValue<O> = O extends { type: "choice"; options: infer Choices }
     ? number
     : O extends { type: "switch" }
       ? boolean
-      : string;
+      : O extends { type: "multi" }
+        ? string
+        : string;
 
 export type KitSettings = {
   provider: KitProvider;
@@ -270,15 +377,36 @@ export type KitSettings = {
 
 export const KIT_KEYS = Object.keys(KIT_OPTIONS) as KitKey[];
 
+/** The settings a look decides. Words, counts, parts and setup stay the visitor's. */
+export const LOOK_KEYS = KIT_KEYS.filter(
+  (key) =>
+    !["setup", "parts"].includes(KIT_OPTIONS[key].tab) &&
+    !["title", "label", "max"].includes(key),
+);
+
 export const KIT_DEFAULTS = {
   provider: "rainbowkit",
   colors: KIT_THEMES.sunrise,
   ...Object.fromEntries(KIT_KEYS.map((key) => [key, KIT_OPTIONS[key].value])),
 } as KitSettings;
 
-/** Whether the chosen provider has anything to show for this setting. */
-export const kitUses = (settings: KitSettings, key: KitKey) =>
-  settings.provider !== "solana" || !("evm" in KIT_OPTIONS[key]);
+/** Whether this setting changes anything with the provider and parts chosen. */
+export const kitUses = (settings: KitSettings, key: KitKey) => {
+  if (key === "buttonBalance") return settings.balance;
+  const providers = (KIT_OPTIONS[key] as KitOption).for;
+  return !providers || providers.includes(settings.provider);
+};
+
+/** Settings for code and previews, with unsupported parts reset to their defaults. */
+export const kitActive = (settings: KitSettings): KitSettings =>
+  Object.fromEntries([
+    ["provider", settings.provider],
+    ["colors", settings.colors],
+    ...KIT_KEYS.map((key) => [
+      key,
+      kitUses(settings, key) ? settings[key] : KIT_DEFAULTS[key],
+    ]),
+  ]) as KitSettings;
 
 const changedKeys = (settings: KitSettings) =>
   KIT_KEYS.filter(
@@ -295,13 +423,18 @@ export const kitChanges = (settings: KitSettings) =>
       value:
         option.type === "choice"
           ? option.options[String(value)]
-          : option.type === "switch"
-            ? value
-              ? "on"
-              : "off"
-            : option.type === "slider"
-              ? `${value}${option.unit ?? ""}`
-              : JSON.stringify(value),
+          : option.type === "multi"
+            ? String(value)
+                .split(",")
+                .map((id) => option.options[id])
+                .join(", ")
+            : option.type === "switch"
+              ? value
+                ? "on"
+                : "off"
+              : option.type === "slider"
+                ? `${value}${option.unit ?? ""}`
+                : JSON.stringify(value),
     };
   });
 
@@ -317,6 +450,7 @@ export function kitTheme(
   ) => (settings[key] === KIT_DEFAULTS[key] ? undefined : turn(settings[key]));
   const theme: ConnectWalletTheme = {
     mode: pick("mode", (value) => value),
+    glass: pick("glass", (value) => value),
     glow: colors.glow.join() === base.glow.join() ? undefined : colors.glow,
     glowStrength: pick("strength", (value) => value / 100),
     grain: pick("grain", (value) => value / 100),
@@ -332,6 +466,11 @@ export function kitTheme(
     blur: pick("blur", (value) => value),
     animation: pick("animation", (value) => value),
     speed: pick("speed", (value) => value),
+    titleAlign: pick("titleAlign", (value) => value),
+    titleSize: pick("titleSize", (value) => value),
+    rowHeight: pick("rowHeight", (value) => value),
+    logoRadius: pick("logoRadius", (value) => value),
+    buttonIcon: pick("buttonIcon", (value) => value),
   };
   const set = Object.entries(theme).filter(([, value]) => value !== undefined);
   return set.length ? Object.fromEntries(set) : undefined;
@@ -357,6 +496,7 @@ export const kitButtonClass = (settings: KitSettings) =>
     BUTTON.buttonSize[settings.buttonSize],
     BUTTON.buttonShape[settings.buttonShape],
     BUTTON.buttonStyle[settings.buttonStyle],
+    ...(settings.buttonWide ? ["w-full"] : []),
   ]
     .filter(Boolean)
     .join(" ") || undefined;
@@ -382,8 +522,11 @@ export function kitQuery(settings: KitSettings): string {
   const parts: string[] = [];
   if (settings.provider !== KIT_DEFAULTS.provider)
     parts.push(`provider=${settings.provider}`);
+  const look = kitLookName(settings);
   const theme = kitThemeName(settings.colors);
-  if (!theme)
+  if (look) {
+    if (look !== "sunrise") parts.push(`look=${look}`);
+  } else if (!theme)
     parts.push(
       `colors=${colorList(settings.colors)
         .map((color) => color.slice(1))
@@ -391,9 +534,20 @@ export function kitQuery(settings: KitSettings): string {
     );
   else if (theme !== "sunrise") parts.push(`theme=${theme}`);
   for (const key of changedKeys(settings)) {
+    if (look && LOOK_KEYS.includes(key)) continue;
     const value = settings[key];
     parts.push(
-      `${key}=${typeof value === "boolean" ? Number(value) : encodeURIComponent(value)}`,
+      `${key}=${
+        typeof value === "boolean"
+          ? Number(value)
+          : encodeURIComponent(value)
+              .replaceAll("%2C", ",")
+              .replace(
+                /[!'()*]/g,
+                (character) =>
+                  `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+              )
+      }`,
     );
   }
   return parts.join("&");
@@ -421,6 +575,19 @@ function parseValue(option: KitOption, raw: string) {
         .join("")
         .trim() || undefined
     );
+  if (option.type === "multi") {
+    const values = raw.split(",");
+    if (
+      !values.length ||
+      values.some((value) => !Object.hasOwn(option.options, value))
+    )
+      return undefined;
+    return (
+      Object.keys(option.options)
+        .filter((value) => values.includes(value))
+        .join(",") || undefined
+    );
+  }
   return raw && Number.isFinite(Number(raw))
     ? snap(option, Number(raw))
     : undefined;
@@ -441,21 +608,63 @@ export function parseKitQuery(search: string): KitSettings {
   const query = new URLSearchParams(search);
   const provider = query.get("provider") ?? "";
   const theme = query.get("theme") ?? "";
+  const look = query.get("look") ?? "";
   const values = KIT_KEYS.flatMap((key) => {
     const raw = query.get(key);
     const value = raw === null ? undefined : parseValue(KIT_OPTIONS[key], raw);
     return value === undefined ? [] : [[key, value]];
   });
+  const start = Object.hasOwn(KIT_LOOKS, look)
+    ? applyLook(KIT_DEFAULTS, look as KitLookName)
+    : KIT_DEFAULTS;
   return {
-    ...KIT_DEFAULTS,
+    ...start,
     ...Object.fromEntries(values),
     ...(Object.hasOwn(KIT_PROVIDERS, provider) && { provider }),
     colors:
       parseColors(query.get("colors")) ??
       (Object.hasOwn(KIT_THEMES, theme)
         ? KIT_THEMES[theme as keyof typeof KIT_THEMES]
-        : KIT_DEFAULTS.colors),
+        : start.colors),
   } as KitSettings;
+}
+
+/** Invalid, unknown, or unsupported query choices for an agent to report. */
+export function kitIgnored(search: string): string[] {
+  const query = new URLSearchParams(search);
+  const settings = parseKitQuery(search);
+  const entries: string[] = [];
+  for (const [key, raw] of query) {
+    if (["look", "theme", "colors", "provider", "setup"].includes(key)) {
+      if (key === "provider" && !Object.hasOwn(KIT_PROVIDERS, raw))
+        entries.push(`${key}=${raw} (unknown)`);
+      if (key === "theme" && !Object.hasOwn(KIT_THEMES, raw))
+        entries.push(`${key}=${raw} (unknown)`);
+      if (key === "look" && !Object.hasOwn(KIT_LOOKS, raw))
+        entries.push(`${key}=${raw} (unknown)`);
+      if (key === "colors" && raw && !parseColors(raw))
+        entries.push(`${key}=${raw} (invalid colors)`);
+      continue;
+    }
+    if (!Object.hasOwn(KIT_OPTIONS, key)) {
+      entries.push(`${key} (unknown)`);
+      continue;
+    }
+    const option = KIT_OPTIONS[key as KitKey] as KitOption;
+    if (parseValue(option, raw) === undefined)
+      entries.push(
+        `${key}=${raw} (${option.type === "slider" ? "not a number" : "invalid"})`,
+      );
+    else if (!kitUses(settings, key as KitKey))
+      entries.push(
+        key === "buttonBalance"
+          ? `${key} (needs balance=1)`
+          : `${key} (not for ${KIT_PROVIDERS[settings.provider]})`,
+      );
+  }
+  return entries
+    .slice(0, 10)
+    .map((entry) => entry.replace(/[\p{Cc}`]/gu, "").slice(0, 40));
 }
 
 /** A new random look. Provider, texts and parts stay as they are. */

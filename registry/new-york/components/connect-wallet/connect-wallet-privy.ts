@@ -22,9 +22,9 @@ import type {
   WalletConnection,
   WalletEmail,
   WalletOption,
-} from "@registry/new-york/components/connect-wallet/connect-wallet";
-import { withPhoneApps } from "@registry/new-york/components/connect-wallet/connect-wallet-apps";
-import { toNetwork } from "@registry/new-york/components/connect-wallet/connect-wallet-networks";
+} from "./connect-wallet";
+import { withPhoneApps } from "./connect-wallet-apps";
+import { toNetwork } from "./connect-wallet-networks";
 import { SOCIALS, WALLET_ICON } from "./connect-wallet-socials";
 
 export type UsePrivyWalletOptions = {
@@ -86,11 +86,16 @@ export function usePrivyWallet({
   const [email, setEmail] = useState<Omit<WalletEmail, "send" | "verify">>({
     step: "idle",
   });
-  const [walletFailed, setWalletFailed] = useState(false);
+  const [walletFailure, setWalletFailure] = useState<{
+    userId: string;
+    error: WalletConnection["error"];
+  }>();
   const [balance, setBalance] = useState<{ key: string; text: string }>();
   // Raised to ignore answers to a request the visitor walked away from.
   const attempt = useRef(0);
-  const creating = useRef(false);
+  const mail = useRef(0);
+  // Who a wallet is being made for.
+  const creating = useRef<string>(undefined);
 
   // One person can own several wallets: prefer one that works in this browser,
   // then the one used last.
@@ -110,17 +115,24 @@ export function usePrivyWallet({
   const chain = chains.find(({ id }) => live?.chainId === `eip155:${id}`);
 
   const missing = ready && authenticated && createWallet && !account;
+  const userId = user?.id;
+  const failed =
+    missing && walletFailure?.userId === userId ? walletFailure : undefined;
   // Privy only makes wallets by itself after logins in its own pop-up.
   useEffect(() => {
-    if (!missing || creating.current) return;
-    creating.current = true;
-    create()
-      .catch((cause) => {
-        setWalletFailed(true);
-        setPending({ step: "error", error: describe(cause) });
-      })
-      .finally(() => (creating.current = false));
-  }, [missing, create]);
+    if (!missing || !userId) {
+      creating.current = undefined;
+      return;
+    }
+    if (failed || creating.current === userId) return;
+    creating.current = userId;
+    create().catch((cause) => {
+      // They logged out while it was being made.
+      if (creating.current !== userId) return;
+      creating.current = undefined;
+      setWalletFailure({ userId, error: describe(cause) });
+    });
+  }, [missing, userId, failed, create]);
 
   const balanceKey = `${live?.address}:${chain?.id}`;
   useEffect(() => {
@@ -167,6 +179,15 @@ export function usePrivyWallet({
     }
   }
 
+  /** Shows an email step. Its answer counts only if nothing newer started. */
+  function startMail(step: typeof email) {
+    const id = ++mail.current;
+    setEmail(step);
+    return (next: typeof email) => {
+      if (id === mail.current) setEmail(next);
+    };
+  }
+
   const wallets = installed.map(({ info }) => ({
     id: info.uuid,
     name: info.name,
@@ -178,9 +199,18 @@ export function usePrivyWallet({
 
   function reset() {
     attempt.current += 1;
+    mail.current += 1;
     setPending(undefined);
     setSeenSocial(social);
     setEmail({ step: "idle" });
+  }
+
+  function leave() {
+    reset();
+    if (authenticated)
+      void logout()
+        .then(() => setWalletFailure(undefined))
+        .catch(() => {});
   }
 
   const socialError =
@@ -190,13 +220,10 @@ export function usePrivyWallet({
   let status: WalletConnection["status"] = "disconnected";
   if (!ready) status = "checking";
   else if (pending) status = pending.step;
+  else if (failed) status = "error";
+  else if (missing) status = "connecting";
   else if (authenticated)
-    status =
-      missing && !walletFailed
-        ? "connecting"
-        : live && !chain
-          ? "wrong-network"
-          : "connected";
+    status = live && !chain ? "wrong-network" : "connected";
   else if (returning) status = "connecting";
   else if (socialError) status = "error";
 
@@ -239,31 +266,35 @@ export function usePrivyWallet({
       chain?.blockExplorers &&
       `${chain.blockExplorers.default.url}/address/${account.address}`,
     newWalletUrl: "https://ethereum.org/wallets/find-wallet/",
-    error: pending?.error ?? socialError,
+    error: pending?.error ?? failed?.error ?? socialError,
     connect: (id) => {
       const wallet = wallets.find((wallet) => wallet.id === id);
       const provider = providerOf(id);
       // Privy only lets people in once they sign, so that comes next.
       if (wallet && provider)
-        void ask({ step: "connecting", wallet }, async () => {
+        void ask({ step: "connecting", wallet }, async (stillHere) => {
+          // A wallet that remembers this site connects without asking, so ask
+          // for the account first. Wallets that can't do that go straight on.
+          await provider
+            .request({
+              method: "wallet_requestPermissions",
+              params: [{ eth_accounts: {} }],
+            })
+            .catch((cause: { code?: number }) => {
+              if (cause.code === 4001 || cause.code === -32002) throw cause;
+            });
+          if (!stillHere()) return undefined;
           const [address] = await provider.request({
             method: "eth_requestAccounts",
           });
           return { step: "needs-signature", wallet, address };
         });
       // Making the Privy wallet failed, and the visitor wants another go.
-      else if (missing)
-        void ask({ step: "connecting" }, async () => {
-          await create();
-          return undefined;
-        });
+      else if (failed) setWalletFailure(undefined);
     },
-    disconnect: () => {
-      reset();
-      setWalletFailed(false);
-      if (authenticated) void logout().catch(() => {});
-    },
-    reset,
+    disconnect: leave,
+    // Without the wallet your app needs, leaving means starting over.
+    reset: failed ? leave : reset,
     sign: () => {
       const provider = providerOf(pending?.wallet?.id);
       const address = pending?.address;
@@ -275,6 +306,7 @@ export function usePrivyWallet({
             address: getAddress(address),
             chainId: `eip155:${chains[0].id}`,
           });
+          if (!stillHere()) return undefined;
           const signature = await provider.request({
             method: "personal_sign",
             params: [stringToHex(message), address],
@@ -300,19 +332,22 @@ export function usePrivyWallet({
       ? {
           ...email,
           send: (address) => {
-            setEmail({ step: "sending", address });
+            const settle = startMail({ step: "sending", address });
             sendCode({ email: address }).then(
-              () => setEmail({ step: "code", address }),
+              () => settle({ step: "code", address }),
               (cause) =>
-                setEmail({ step: "idle", error: describe(cause)?.message }),
+                settle({ step: "idle", error: describe(cause)?.message }),
             );
           },
           verify: (code) => {
-            setEmail({ step: "checking", address: email.address });
+            const settle = startMail({
+              step: "checking",
+              address: email.address,
+            });
             loginWithCode({ code }).then(
-              () => setEmail({ step: "idle" }),
+              () => settle({ step: "idle" }),
               () =>
-                setEmail({
+                settle({
                   step: "code",
                   address: email.address,
                   error: "That code didn’t work. Try again.",
@@ -336,6 +371,7 @@ export function usePrivyWallet({
         id: "more",
         label: "Other wallets",
         icon: WALLET_ICON,
+        mono: true,
         // Phone wallets are only available through Privy's own pop-up.
         onSelect: () => login({ loginMethods: ["wallet"] }),
       },

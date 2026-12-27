@@ -30,6 +30,8 @@ export type WalletLogin = {
   label: string;
   /** Image URL or data URI. */
   icon?: string;
+  /** A one-color logo. It takes the text color. */
+  mono?: boolean;
   /** Opens the provider's own login. */
   onSelect: () => void;
 };
@@ -199,7 +201,7 @@ export function WalletLogo({
     <span
       aria-hidden="true"
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-[28%] font-semibold",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-[var(--cw-logo-radius,28%)] font-semibold",
         // One even hairline, so a white tile keeps its shape on white.
         "after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-(--cw-ink)/10",
         // Nothing behind a finished tile: it would show through at the corners.

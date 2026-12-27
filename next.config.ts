@@ -11,6 +11,13 @@ const DOC_FILES = [
 const OG_COMPONENT_IMAGES = ["./public/og/components/**/*"];
 
 const MARKDOWN_SECTIONS = ["components", "templates", "docs"];
+const ASKS_FOR_MARKDOWN = [
+  {
+    type: "header" as const,
+    key: "accept",
+    value: "(.*)text/markdown(.*)",
+  },
+];
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -53,6 +60,10 @@ const nextConfig: NextConfig = {
         source: "/docs/:slug\\.md",
         destination: "/md/docs/:slug",
       },
+      {
+        source: "/wallet-kit\\.md",
+        destination: "/md/wallet-kit",
+      },
       // PostHog through our own domain (src/instrumentation-client.ts), so ad
       // blockers keep it. The static and array routes must precede the catch-all.
       {
@@ -71,17 +82,18 @@ const nextConfig: NextConfig = {
 
     return {
       // Agents that ask for markdown get it at the page's own URL.
-      beforeFiles: MARKDOWN_SECTIONS.map((section) => ({
-        source: `/${section}/:slug([a-z0-9-]+)`,
-        has: [
-          {
-            type: "header" as const,
-            key: "accept",
-            value: "(.*)text/markdown(.*)",
-          },
-        ],
-        destination: `/md/${section}/:slug`,
-      })),
+      beforeFiles: [
+        ...MARKDOWN_SECTIONS.map((section) => ({
+          source: `/${section}/:slug([a-z0-9-]+)`,
+          has: ASKS_FOR_MARKDOWN,
+          destination: `/md/${section}/:slug`,
+        })),
+        {
+          source: "/wallet-kit",
+          has: ASKS_FOR_MARKDOWN,
+          destination: "/md/wallet-kit",
+        },
+      ],
       afterFiles,
     };
   },
@@ -123,6 +135,10 @@ const nextConfig: NextConfig = {
         source: `/${section}/:slug([a-z0-9-]+)`,
         headers: [{ key: "Vary", value: "Accept" }],
       })),
+      {
+        source: "/wallet-kit",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
       {
         source: "/previews/:path*",
         headers: [

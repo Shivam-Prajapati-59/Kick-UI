@@ -28,16 +28,23 @@ export function Segments<T extends string>({
   options,
   value,
   onChange,
+  spread = false,
 }: {
   name: string;
   options: Record<T, string>;
   value: T;
   onChange: (value: T) => void;
+  spread?: boolean;
 }) {
   return (
-    <div className="kick-well grid auto-cols-fr grid-flow-col rounded-(--kick-radius) p-[3px]">
+    <div
+      className={`kick-well grid rounded-(--kick-radius) p-[3px] ${spread ? "grid-flow-col" : "auto-cols-fr grid-flow-col"}`}
+    >
       {(Object.entries(options) as [T, string][]).map(([key, label]) => (
-        <label key={key} className="relative">
+        <label
+          key={key}
+          className={`relative ${spread ? "min-w-0 flex-1" : ""}`}
+        >
           <input
             type="radio"
             name={name}
@@ -45,7 +52,9 @@ export function Segments<T extends string>({
             checked={value === key}
             onChange={() => onChange(key)}
           />
-          <span className="text-muted-foreground peer-checked:kick-key peer-checked:text-foreground peer-focus-visible:ring-ring flex h-8 cursor-pointer items-center justify-center rounded-[calc(var(--kick-radius)-4px)] px-2 text-center text-xs whitespace-nowrap peer-focus-visible:ring-2 pointer-coarse:h-10">
+          <span
+            className={`text-muted-foreground peer-checked:kick-key peer-checked:text-foreground peer-focus-visible:ring-ring flex h-8 cursor-pointer items-center justify-center rounded-[calc(var(--kick-radius)-4px)] text-center text-xs whitespace-nowrap peer-focus-visible:ring-2 pointer-coarse:h-10 ${spread ? "px-1.5" : "px-2"}`}
+          >
             {label}
           </span>
         </label>
@@ -170,6 +179,42 @@ export function KitControl({
     );
   if (option.type === "text")
     return <TextField option={option} value={String(value)} onChange={set} />;
+  if (option.type === "multi") {
+    const selected = String(value).split(",");
+    return (
+      <fieldset>
+        <legend className={`${rowLabel} mb-1`}>{option.label}</legend>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(option.options).map(([key, label]) => {
+            const checked = selected.includes(key);
+            return (
+              <label key={key} className="relative">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={checked && selected.length === 1}
+                  onChange={() =>
+                    // In the order of the options, not of the clicks.
+                    set(
+                      Object.keys(option.options)
+                        .filter((item) =>
+                          item === key ? !checked : selected.includes(item),
+                        )
+                        .join(","),
+                    )
+                  }
+                  className="peer sr-only"
+                />
+                <span className="border-border peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-ring flex h-9 cursor-pointer items-center rounded-lg border px-3 text-[13px] peer-focus-visible:ring-2 pointer-coarse:h-11">
+                  {label}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+    );
+  }
   return (
     <fieldset>
       <legend className="sr-only">{option.label}</legend>

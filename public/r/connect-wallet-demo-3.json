@@ -2,20 +2,19 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "connect-wallet-demo-3",
   "title": "Connect Wallet example",
-  "description": "Sending an ETH transaction with wagmi and following its receipt.",
+  "description": "Connect Wallet with an existing Privy provider, email and Google login, and a created wallet.",
   "dependencies": [
-    "wagmi",
     "viem"
   ],
   "registryDependencies": [
-    "https://www.kickui.xyz/r/connect-wallet-wagmi.json",
+    "https://www.kickui.xyz/r/connect-wallet-privy.json",
     "https://www.kickui.xyz/r/connect-wallet.json"
   ],
   "files": [
     {
       "path": "registry/new-york/examples/connect-wallet-demo-3.tsx",
       "type": "registry:example",
-      "content": "\"use client\";\n\nimport { mainnet } from \"wagmi/chains\";\nimport { parseEther } from \"viem\";\nimport { useAccount, useConfig } from \"wagmi\";\nimport { getPublicClient, sendTransaction } from \"wagmi/actions\";\nimport { ConnectWallet, openConnectWallet, useWalletTransactions } from \"@/components/ui/connect-wallet\";\nimport { useWagmiWallet } from \"@/components/ui/connect-wallet-wagmi\";\n\nexport function SendEthButton({ to, amount }: { to: `0x${string}`; amount: string }) {\n  const config = useConfig();\n  const { address } = useAccount();\n  const wallet = useWagmiWallet();\n  const { transaction, activity, start } = useWalletTransactions<{\n    hash: `0x${string}`;\n    explorerUrl: string;\n  }>({\n    account: address,\n    watch: async ({ hash }, replace) => {\n      let swapped = false;\n      const client = getPublicClient(config, { chainId: mainnet.id });\n      if (!client) throw new Error(\"No mainnet RPC client.\");\n      const receipt = await client.waitForTransactionReceipt({\n        hash,\n        timeout: 0,\n        onReplaced: ({ reason, transaction: next }) => {\n          // Speeding up keeps the payment the same. Anything else is not this one.\n          swapped = reason !== \"repriced\";\n          replace({ hash: next.hash, explorerUrl: `${mainnet.blockExplorers.default.url}/tx/${next.hash}` });\n        },\n      });\n      if (swapped) return \"It was cancelled or replaced in your wallet.\";\n      if (receipt.status !== \"success\") return \"The transaction reverted.\";\n    },\n  });\n\n  function send() {\n    if (wallet.status !== \"connected\") return;\n    start({\n      title: `Send ${amount} ETH`,\n      detail: `to ${to}`,\n      send: async () => {\n        const hash = await sendTransaction(config, {\n          to,\n          value: parseEther(amount),\n          chainId: mainnet.id,\n        });\n        return { hash, explorerUrl: `${mainnet.blockExplorers.default.url}/tx/${hash}` };\n      },\n    });\n  }\n\n  return (\n    <>\n      <ConnectWallet wallet={wallet} transaction={transaction} activity={activity} />\n      <button type=\"button\" onClick={wallet.status === \"connected\" ? send : openConnectWallet}>\n        {wallet.status === \"connected\" ? `Send ${amount} ETH` : \"Connect to send\"}\n      </button>\n    </>\n  );\n}\n"
+      "content": "\"use client\";\n\nimport { base, mainnet } from \"viem/chains\";\nimport { ConnectWallet } from \"@/components/ui/connect-wallet\";\n// npx shadcn@latest add @kick-ui/connect-wallet-privy\nimport { usePrivyWallet } from \"@/components/ui/connect-wallet-privy\";\n\nconst chains = [mainnet, base] as const;\n\nexport function WalletButton() {\n  return (\n    <ConnectWallet\n      wallet={usePrivyWallet({\n        chains,\n        // Turn on the same logins in the Privy dashboard.\n        logins: [\"email\", \"google\"],\n        createWallet: true,\n      })}\n    />\n  );\n}\n"
     }
   ],
   "type": "registry:example"

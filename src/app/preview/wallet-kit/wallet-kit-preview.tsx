@@ -7,6 +7,7 @@ import {
   type WalletConnection,
   type WalletOption,
 } from "@registry/new-york/components/connect-wallet/connect-wallet";
+import { WALLET_ICON } from "@registry/new-york/components/connect-wallet/connect-wallet-socials";
 import {
   FAKE_SENDS,
   FakeSendButton,
@@ -15,6 +16,7 @@ import {
 } from "@/demos/shared/fake-wallet";
 import {
   KIT_DEFAULTS,
+  kitActive,
   kitButtonClass,
   kitHidden,
   kitTheme,
@@ -69,6 +71,7 @@ export default function WalletKitPreview() {
   const [sent, setSent] = useState<{
     settings: KitSettings;
     screen: KitScreen;
+    lookMotion: number;
   }>();
 
   useEffect(() => {
@@ -79,6 +82,7 @@ export default function WalletKitPreview() {
         type?: unknown;
         settings?: KitSettings;
         screen?: string;
+        lookMotion?: number;
       } | null;
       if (
         event.origin !== location.origin ||
@@ -93,17 +97,20 @@ export default function WalletKitPreview() {
           data.screen && Object.hasOwn(KIT_SCREENS, data.screen)
             ? (data.screen as KitScreen)
             : "wallets",
+        lookMotion: data.lookMotion ?? 0,
       });
     };
     addEventListener("message", receive);
     return () => removeEventListener("message", receive);
   }, []);
 
-  const settings = sent?.settings ?? KIT_DEFAULTS;
+  const settings = kitActive(sent?.settings ?? KIT_DEFAULTS);
   const screen = sent?.screen ?? "wallets";
   const chain = settings.provider === "solana" ? "solana" : "evm";
   // A new way of opening is replayed once the slider rests.
-  const motion = useSettled(`${settings.animation}-${settings.speed}`);
+  const motion = useSettled(
+    `${settings.animation}-${settings.speed}-${sent?.lookMotion ?? 0}`,
+  );
 
   if (screen === "button")
     return (
@@ -118,7 +125,13 @@ export default function WalletKitPreview() {
     );
   return (
     <KitWallet
-      key={[chain, settings.signature, screen, motion].join()}
+      key={[
+        settings.provider,
+        chain,
+        settings.signature,
+        screen,
+        motion,
+      ].join()}
       settings={settings}
       chain={chain}
       start={START[screen]}
@@ -152,7 +165,11 @@ function KitWallet({
 }) {
   const live = useFakeWallet({
     chain,
-    signature: settings.signature || start === "needs-signature",
+    signature:
+      settings.provider === "privy" ||
+      settings.signature ||
+      start === "needs-signature",
+    socialConnect: settings.provider === "privy",
     start,
   });
   const pay = useFakeSend(live, FAKE_SENDS[chain]);
@@ -161,8 +178,7 @@ function KitWallet({
   // Only what the copied code gives: the connectors have no email or Google
   // login, and Solana has no phone code.
   const hidden = [
-    "email",
-    "logins",
+    ...(settings.provider === "privy" ? [] : ["email", "logins"]),
     ...(chain === "solana" ? ["qr"] : []),
     ...kitHidden(settings),
   ];
@@ -173,6 +189,27 @@ function KitWallet({
       if (start !== "error" || Date.now() - since > 500) live.connect(id);
     },
     ...Object.fromEntries(hidden.map((field) => [field, undefined])),
+    ...(settings.provider === "privy"
+      ? {
+          email: settings.email ? live.email : undefined,
+          logins: [
+            ...(settings.google
+              ? (live.logins ?? []).filter((login) => login.id === "google")
+              : []),
+            {
+              id: "more",
+              label: "Other wallets",
+              icon: WALLET_ICON,
+              mono: true,
+              onSelect: () => live.connect(live.wallets[0].id),
+            },
+          ],
+          qr: undefined,
+          displayName: undefined,
+          avatar: undefined,
+          canSwitchWallet: undefined,
+        }
+      : {}),
     wallets:
       settings.max === KIT_DEFAULTS.max && settings.layout === "list"
         ? live.wallets
@@ -188,7 +225,7 @@ function KitWallet({
   }, [opens]);
 
   return (
-    <div className="flex w-full flex-wrap items-center justify-center gap-3">
+    <div className="relative flex w-full flex-wrap items-center justify-center gap-3">
       <ConnectWallet
         wallet={wallet}
         label={settings.label || undefined}
@@ -200,6 +237,7 @@ function KitWallet({
         maxWallets={settings.max}
         className={kitButtonClass(settings)}
         theme={kitTheme(settings)}
+        showBalance={settings.buttonBalance}
         terms={
           settings.terms ? (
             <>
