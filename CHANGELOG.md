@@ -5,6 +5,18 @@ This file is also the [changelog page](https://www.kickui.xyz/changelog). Each
 release starts with `## YYYY-MM-DD: Title`, and each entry with a bold label.
 The page skips "Internal" sections.
 
+## 2026-12-28: A new homepage
+
+The homepage now opens with a small machine you can play with.
+
+### Changed
+
+- **New homepage hero:** a projector plays Kick UI components on a floating screen, with a control board and a speaker wired to it.
+- **Working controls:** the four keys jump to Swap, Chart, Wallet or Code, the switch turns the projector off, and the speaker turns the sound on.
+- **Falling comets:** in dark mode, comets fall behind the hero.
+- **Facts up front:** the component and template counts, and that it is free and open source, sit right under the headline.
+- **Wider component gallery:** the curved gallery is as wide as the rest of the homepage, and Connect Wallet is in it.
+
 ## 2026-12-26: Wallet Kit in one command
 
 Your Wallet Kit design is now one link that people, coding agents and the shadcn CLI can all use.

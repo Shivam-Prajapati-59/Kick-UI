@@ -1,0 +1,179 @@
+.root {
+  position: relative;
+  width: 100%;
+}
+
+/* No position here: the button, art and tag are all placed against .root. */
+.control {
+  display: contents;
+}
+
+.hit {
+  position: absolute;
+  z-index: 1;
+  left: var(--hit-left);
+  top: var(--hit-top);
+  width: var(--hit-width);
+  height: var(--hit-height);
+  clip-path: var(--hit-clip, none);
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cap {
+  --down: 0, 4px;
+  --pressed: 0, 6px;
+  transition: transform 160ms var(--ease);
+}
+
+.cap[data-down="true"] {
+  transform: translate(var(--down));
+}
+
+.hit:active ~ .art .cap {
+  transform: translate(var(--pressed));
+  transition-duration: 100ms;
+}
+
+/* The highlight changes color together with the key. */
+.cap path {
+  transition: stroke 160ms var(--ease);
+}
+
+/* The lime version sits on top of the idle one and fades in. */
+.lit {
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+}
+
+.lit[data-on="true"] {
+  opacity: 1;
+}
+
+.ring {
+  fill: none;
+  /* The drawn parts keep their colors in dark mode, so the ring does too. */
+  stroke: #7a3fd6;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.hit:focus-visible ~ .art .ring {
+  opacity: 1;
+}
+
+.tag {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--hit-left) + var(--hit-width) / 2);
+  top: var(--tag-top, var(--hit-top));
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #0d0818;
+  color: #faf8ff;
+  box-shadow: 0 0 0 1px #7d74a0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 3px));
+  transition:
+    opacity 80ms var(--ease),
+    transform 80ms var(--ease);
+}
+
+/* Keyboard focus shows the tag at once, the mouse gets a short fade. */
+.hit:focus-visible ~ .tag {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 6px));
+  transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root:has(.hit:hover) .tag {
+    opacity: 0;
+  }
+
+  .root .hit:hover ~ .tag {
+    z-index: 3;
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 6px));
+    transition-duration: 125ms;
+  }
+}
+
+@media (pointer: coarse) {
+  .hit {
+    left: var(--touch-left);
+    top: var(--touch-top);
+    width: var(--touch-width);
+    height: var(--touch-height);
+    clip-path: none;
+  }
+}
+
+/* No hover on touch: a tap shows the name at once, then it fades. */
+@media (hover: none) {
+  .tag {
+    transform: translate(-50%, calc(-100% - 6px));
+    transition: opacity 150ms var(--ease) 700ms;
+  }
+
+  .root:has(.hit:active) .tag {
+    opacity: 0;
+    transition: none;
+  }
+
+  .root .hit:active ~ .tag {
+    opacity: 1;
+  }
+}
+
+.bars rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  /* Paused, not removed, so the bars hold their height when the sound stops. */
+  animation: level 600ms ease-in-out infinite alternate paused;
+}
+
+.bars[data-live="true"] rect {
+  animation-play-state: running;
+}
+
+@keyframes level {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(var(--low));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cap,
+  .tag {
+    transition: none;
+  }
+
+  .hit:active ~ .art .cap:not([data-down="true"]) {
+    transform: none;
+  }
+
+  .bars rect {
+    animation: none;
+  }
+}

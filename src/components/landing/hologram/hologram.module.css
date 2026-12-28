@@ -1,0 +1,372 @@
+.stage {
+  --sh: #0d0818;
+  --cable: #3b3158;
+  --edge: #0d0818;
+  --glow: 122 63 214;
+  --rim: 160 112 248;
+  --signal: #d6ff3d;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--p-aspect);
+  isolation: isolate;
+  --lens-x: var(--p-lens-x);
+  --lens-y: var(--p-lens-y);
+  --glass-x: var(--p-glass-x);
+  --glass-y: var(--p-glass-y);
+  --apex-x: var(--p-apex-x);
+  --apex-y: var(--p-apex-y);
+  --far-x: var(--p-far-x);
+  --far-y: var(--p-far-y);
+  --near: var(--p-near);
+  --bl-x: var(--p-bl-x);
+  --bl-y: var(--p-bl-y);
+  --br-x: var(--p-br-x);
+  --br-y: var(--p-br-y);
+  --edge-l: var(--p-edge-l);
+  --edge-r: var(--p-edge-r);
+  --from: var(--p-from);
+  --span: var(--p-span);
+  pointer-events: none;
+}
+
+:global(.dark) .stage {
+  --sh: #000;
+  --cable: #cfc9e2;
+  --edge: #0d0818;
+  --glow: 150 100 255;
+  --rim: 200 174 255;
+}
+
+:global(.dark) .stage .camera,
+:global(.dark) .stage :global(.holo-outline),
+:global(.dark) .stage [data-holo-base] {
+  filter: drop-shadow(1px 0 0 #7d74a0) drop-shadow(-1px 0 0 #7d74a0)
+    drop-shadow(0 1px 0 #7d74a0) drop-shadow(0 -1px 0 #7d74a0);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.onlyT,
+.onlyD {
+  display: none;
+}
+
+.stage [data-signal] {
+  opacity: 0;
+}
+
+.camera {
+  position: absolute;
+  left: var(--p-camera-left);
+  top: var(--p-camera-top);
+  width: var(--p-camera-width);
+  height: auto;
+  pointer-events: none;
+}
+
+.board,
+.speaker {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.board {
+  left: var(--p-board-left);
+  top: var(--p-board-top);
+  width: var(--p-board-width);
+}
+
+.speaker {
+  left: var(--p-speaker-left);
+  top: var(--p-speaker-top);
+  width: var(--p-speaker-width);
+}
+
+.film {
+  position: absolute;
+  left: var(--p-film-left);
+  top: var(--p-film-top);
+  width: var(--p-film-width);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  pointer-events: none;
+  animation: float 5s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.stage[data-idle="true"] .film {
+  animation-play-state: running;
+}
+
+.tilt {
+  position: absolute;
+  inset: 0;
+  transform: perspective(240cqi) rotateX(-18deg) rotateY(-26deg);
+}
+
+.unfold {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform: scaleY(0.02);
+  transition:
+    opacity 180ms var(--ease),
+    transform 180ms var(--ease);
+}
+
+.stage[data-power="on"] .unfold {
+  opacity: 1;
+  transform: scaleY(1);
+  transition:
+    opacity 420ms var(--ease) 120ms,
+    transform 420ms var(--ease) 120ms;
+}
+
+@starting-style {
+  .stage[data-power="on"] .unfold {
+    opacity: 0;
+    transform: scaleY(0.02);
+  }
+}
+
+.contents {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+
+/* Glow behind the screen, strongest along the lower edge where the light lands.
+   It is the only outline: a border there reads as a line between film and beam. */
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.2cqi;
+  box-shadow:
+    0 0 0.5cqi rgb(var(--rim) / 0.8),
+    0 0 1.4cqi rgb(var(--glow) / 0.8),
+    0 0 4cqi rgb(var(--glow) / 0.42),
+    0 0 11cqi rgb(var(--glow) / 0.26);
+}
+
+.halo::after {
+  content: "";
+  position: absolute;
+  inset: auto 1% -5cqi;
+  height: 10cqi;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--rim) / 0.7),
+    rgb(var(--rim) / 0.26) 50%,
+    rgb(var(--rim) / 0)
+  );
+}
+
+/* On black the beam is deep violet, so it turns pale as it reaches the screen.
+   Without this a white film ends at a hard step. */
+:global(.dark) .halo::after {
+  inset: auto 0 -12cqi;
+  height: 14cqi;
+  background: linear-gradient(
+    to top,
+    rgb(214 192 255 / 0),
+    rgb(214 192 255 / 0.1) 30%,
+    rgb(218 198 255 / 0.34) 60%,
+    rgb(228 212 255 / 0.76) 86%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 1%,
+    #000 25%,
+    #000 75%,
+    transparent 99%
+  );
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2.2cqi;
+  background: #0d0818;
+}
+
+/* On top of the film: a soft sheen from above. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.2cqi;
+  background: radial-gradient(
+    ellipse 80% 90% at 0 0,
+    rgb(236 226 255 / 0.13),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(1%);
+  }
+  to {
+    transform: translateY(-1.6%);
+  }
+}
+
+@media (min-width: 48rem) {
+  .stage {
+    aspect-ratio: var(--t-aspect);
+    --lens-x: var(--t-lens-x);
+    --lens-y: var(--t-lens-y);
+    --glass-x: var(--t-glass-x);
+    --glass-y: var(--t-glass-y);
+    --apex-x: var(--t-apex-x);
+    --apex-y: var(--t-apex-y);
+    --far-x: var(--t-far-x);
+    --far-y: var(--t-far-y);
+    --near: var(--t-near);
+    --bl-x: var(--t-bl-x);
+    --bl-y: var(--t-bl-y);
+    --br-x: var(--t-br-x);
+    --br-y: var(--t-br-y);
+    --edge-l: var(--t-edge-l);
+    --edge-r: var(--t-edge-r);
+    --from: var(--t-from);
+    --span: var(--t-span);
+  }
+
+  .onlyP,
+  .onlyD {
+    display: none;
+  }
+
+  .onlyT {
+    display: block;
+  }
+
+  .camera {
+    left: var(--t-camera-left);
+    top: var(--t-camera-top);
+    width: var(--t-camera-width);
+  }
+
+  .board {
+    left: var(--t-board-left);
+    top: var(--t-board-top);
+    width: var(--t-board-width);
+  }
+
+  .speaker {
+    left: var(--t-speaker-left);
+    top: var(--t-speaker-top);
+    width: var(--t-speaker-width);
+  }
+
+  .film {
+    left: var(--t-film-left);
+    top: var(--t-film-top);
+    width: var(--t-film-width);
+  }
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    aspect-ratio: var(--d-aspect);
+    --lens-x: var(--d-lens-x);
+    --lens-y: var(--d-lens-y);
+    --glass-x: var(--d-glass-x);
+    --glass-y: var(--d-glass-y);
+    --apex-x: var(--d-apex-x);
+    --apex-y: var(--d-apex-y);
+    --far-x: var(--d-far-x);
+    --far-y: var(--d-far-y);
+    --near: var(--d-near);
+    --bl-x: var(--d-bl-x);
+    --bl-y: var(--d-bl-y);
+    --br-x: var(--d-br-x);
+    --br-y: var(--d-br-y);
+    --edge-l: var(--d-edge-l);
+    --edge-r: var(--d-edge-r);
+    --from: var(--d-from);
+    --span: var(--d-span);
+  }
+
+  .onlyP,
+  .onlyT {
+    display: none;
+  }
+
+  .onlyD {
+    display: block;
+  }
+
+  .camera {
+    left: var(--d-camera-left);
+    top: var(--d-camera-top);
+    width: var(--d-camera-width);
+  }
+
+  .board {
+    left: var(--d-board-left);
+    top: var(--d-board-top);
+    width: var(--d-board-width);
+  }
+
+  .speaker {
+    left: var(--d-speaker-left);
+    top: var(--d-speaker-top);
+    width: var(--d-speaker-width);
+  }
+
+  .film {
+    left: var(--d-film-left);
+    top: var(--d-film-top);
+    width: var(--d-film-width);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film {
+    animation: none;
+  }
+
+  .unfold,
+  .stage[data-power="on"] .unfold {
+    transform: none;
+    transition: opacity 120ms var(--ease);
+  }
+
+  @starting-style {
+    .stage[data-power="on"] .unfold {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}

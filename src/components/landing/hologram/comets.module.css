@@ -1,0 +1,119 @@
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 55%, transparent 96%);
+}
+
+:global(.dark) .sky {
+  display: block;
+}
+
+/* Text covers the sky, so a comet never cuts through a word. */
+:global(.dark) .clear {
+  background: var(--background);
+  box-shadow: 0 0 10px 10px var(--background);
+}
+
+/* A streak with its bright head at the right end, turned to fall down and left. */
+.comet {
+  --go: 760px;
+  position: absolute;
+  top: -4%;
+  left: 96%;
+  width: 150px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgb(168 128 255 / 0.5) 55%,
+    #fff
+  );
+  opacity: 0;
+  transform-origin: 100% 50%;
+  animation: fall 8s linear infinite;
+  animation-delay: 1s;
+  animation-play-state: paused;
+}
+
+.comet::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgb(178 140 255 / 0.8);
+}
+
+.comet:nth-of-type(2) {
+  left: 38%;
+  top: -6%;
+  width: 110px;
+  --go: 560px;
+  animation-duration: 9.5s;
+  animation-delay: 3s;
+}
+
+.comet:nth-of-type(3) {
+  left: 104%;
+  top: 34%;
+  width: 90px;
+  --go: 520px;
+  animation-duration: 11s;
+  animation-delay: 5s;
+}
+
+.comet:nth-of-type(4) {
+  left: 68%;
+  top: -6%;
+  width: 130px;
+  --go: 680px;
+  animation-duration: 10s;
+  animation-delay: 6.5s;
+}
+
+.comet:nth-of-type(5) {
+  left: 102%;
+  top: 60%;
+  width: 100px;
+  --go: 500px;
+  animation-duration: 12.5s;
+  animation-delay: 8s;
+}
+
+/* Moves only while the hero is on screen, projector on or off. */
+:has(> * [data-in-view="true"]) > .sky .comet {
+  animation-play-state: running;
+}
+
+/* Falls in the first seventh of the loop, then waits. */
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: rotate(146deg) translateX(0);
+  }
+  3% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 1;
+  }
+  14%,
+  100% {
+    opacity: 0;
+    transform: rotate(146deg) translateX(var(--go));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comet {
+    animation: none;
+  }
+}

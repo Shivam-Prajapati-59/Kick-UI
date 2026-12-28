@@ -15,15 +15,16 @@ import { previewVideos } from "@/generated/preview-videos";
 import { cn } from "@/lib/utils";
 import { wallVideos } from "./wall-videos";
 
-const COLUMNS = 36;
+const COLUMNS = 54;
 const ROWS = 6;
-const LOOP_MS = 108_000;
+const LOOP_MS = 162_000;
 /** The wall opens with Folder Card in the middle. */
 const FIRST_COLUMN = 31;
 
 /**
  * Every box: slug, first column, first row, columns wide, rows tall. Together
- * they fill the ring exactly, so moving one means moving its neighbours.
+ * they fill the ring exactly, so moving one means moving its neighbours. Some
+ * come twice, far enough apart that both are never on screen.
  */
 const BOXES: [string, number, number, number, number][] = [
   ["wallet-card", 0, 0, 2, 3],
@@ -63,7 +64,29 @@ const BOXES: [string, number, number, number, number][] = [
   ["stardust-button", 30, 3, 2, 1],
   ["curved-gallery", 32, 0, 4, 3],
   ["transaction-toast", 32, 3, 4, 3],
+  ["order-book", 36, 0, 2, 3],
+  ["trading-chart", 36, 3, 4, 3],
+  ["holder-testimonials", 38, 0, 4, 3],
+  ["embedded-wallet", 40, 3, 2, 3],
+  ["stacked-carousel", 42, 0, 3, 2],
+  ["connect-wallet", 42, 2, 2, 3],
+  ["scramble-text", 42, 5, 2, 1],
+  ["route-tracker", 44, 2, 3, 2],
+  ["perspective-grid", 44, 4, 4, 2],
+  ["glass-crack-button", 45, 0, 2, 1],
+  ["mag-dock", 45, 1, 2, 1],
+  ["pixel-image", 47, 0, 3, 4],
+  ["pixel-button", 48, 4, 2, 1],
+  ["wave-carousel", 48, 5, 4, 1],
+  ["swap-panel", 50, 0, 2, 3],
+  ["vault-carousel", 50, 3, 4, 2],
+  ["feature-showcase", 52, 0, 2, 3],
+  ["stardust-button", 52, 5, 2, 1],
 ];
+
+/** The second box of a component: screen readers and Tab skip it. */
+const isRepeat = (index: number) =>
+  BOXES.findIndex(([slug]) => slug === BOXES[index][0]) < index;
 
 const angleOf = (column: number) => (column / COLUMNS) * 360;
 
@@ -203,7 +226,7 @@ export default function ComponentWallStage({
       onBlur={() => setFocused(false)}
       // Boxes melt away before they turn side-on. The size follows the screen's
       // height, so the title, the wall and the button fit in one view.
-      className="group/wall relative mx-auto my-3 w-[min(100%,calc(var(--wall-unit)*1.9))] overflow-x-clip mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.18)_6%,rgb(0_0_0/0.6)_14%,rgb(0_0_0/0.88)_20%,rgb(0_0_0/0.97)_25%,black_31%,black_69%,rgb(0_0_0/0.97)_75%,rgb(0_0_0/0.88)_80%,rgb(0_0_0/0.6)_86%,rgb(0_0_0/0.18)_94%,transparent)] py-6 [--wall-unit-max:440px] [--wall-unit:clamp(320px,(100svh-18rem)*1.07,var(--wall-unit-max))] md:[--wall-unit-max:620px] lg:[--wall-unit-max:800px] 2xl:[--wall-unit-max:1200px]"
+      className="group/wall relative mx-auto my-3 w-[min(100%,calc(var(--wall-unit)*2.65))] overflow-x-clip mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.22)_4%,rgb(0_0_0/0.68)_10%,rgb(0_0_0/0.92)_16%,black_23%,black_77%,rgb(0_0_0/0.92)_84%,rgb(0_0_0/0.68)_90%,rgb(0_0_0/0.22)_96%,transparent)] py-6 [--wall-unit-max:440px] [--wall-unit:clamp(320px,(100svh-18rem)*1.07,var(--wall-unit-max))] md:[--wall-unit-max:620px] lg:[--wall-unit-max:800px] 2xl:[--wall-unit-max:1200px]"
     >
       <div style={{ height: size(ROWS * ROW - GAP), perspective: size(5.5) }}>
         <div
@@ -215,15 +238,18 @@ export default function ComponentWallStage({
             className="relative left-1/2 h-full w-0 will-change-transform transform-3d"
             style={{ transform: `rotateY(${-angleOf(FIRST_COLUMN)}deg)` }}
           >
-            {BOXES.map(([slug, column, row, columns, rows]) => {
+            {BOXES.map(([slug, column, row, columns, rows], index) => {
+              const repeat = isRepeat(index);
               const turned = Math.abs(column + columns / 2 - front);
               const away = Math.min(turned, COLUMNS - turned);
               return (
                 <Link
-                  key={slug}
+                  key={column + slug}
                   href={`/components/${slug}`}
                   prefetch={false}
                   aria-label={titles[slug]}
+                  aria-hidden={repeat || undefined}
+                  tabIndex={repeat ? -1 : undefined}
                   draggable={false}
                   data-tile
                   onFocus={(event) => {

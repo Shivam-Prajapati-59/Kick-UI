@@ -1,0 +1,437 @@
+/* The room the projector lights: a wide glow around the screen with fine dots in
+   it, and a pool on the floor. It ends before the text and goes out with the lamp. */
+.room {
+  --air: 138 84 250;
+  --air-a: 0.26;
+  --floor-a: 0.2;
+  --dot: rgb(112 60 214 / 0.34);
+  --room-rx: 78%;
+  --room-ry: 46%;
+  --room-x: calc((var(--bl-x) + var(--br-x)) / 2);
+  --room-y: calc((var(--bl-y) + var(--br-y)) / 2);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+/* On black a wide glow goes muddy, so dark keeps only the dots. */
+:global(.dark) .room {
+  --dot: rgb(172 132 255 / 0.75);
+}
+
+:global(.dark) .air {
+  background: none;
+}
+
+:global(.dark) .floor {
+  display: none;
+}
+
+[data-power="on"] > .room {
+  opacity: 1;
+  transition: opacity 420ms var(--ease) 120ms;
+}
+
+@starting-style {
+  [data-power="on"] > .room {
+    opacity: 0;
+  }
+}
+
+.air,
+.floor {
+  position: absolute;
+}
+
+.air {
+  left: calc(var(--room-x) - var(--room-rx));
+  top: calc(var(--room-y) - var(--room-ry));
+  width: calc(var(--room-rx) * 2);
+  height: calc(var(--room-ry) * 2);
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--air) / var(--air-a)),
+    rgb(var(--air) / calc(var(--air-a) * 0.78)) 30%,
+    rgb(var(--air) / calc(var(--air-a) * 0.42)) 58%,
+    rgb(var(--air) / calc(var(--air-a) * 0.12)) 82%,
+    rgb(var(--air) / 0)
+  );
+}
+
+/* This box is 20% bigger than the stage on each side, so a stage position p is
+   (p + 20%) / 1.4 here. The dots stop where the beam shines: over them it looks
+   grainy. Past the screen's corners they come back. */
+.dots {
+  --x: calc((var(--apex-x) + 20%) / 1.4);
+  --y: calc((var(--apex-y) + 20%) / 1.4);
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) 0 0 /
+    14px 14px;
+  mask-image:
+    radial-gradient(
+      ellipse calc(var(--room-rx) / 1.4) calc(var(--room-ry) / 1.4) at
+        calc((var(--room-x) + 20%) / 1.4) calc((var(--room-y) + 20%) / 1.4),
+      #000 35%,
+      rgb(0 0 0 / 0.45) 62%,
+      transparent 88%
+    ),
+    conic-gradient(
+      from calc(var(--from) - 16deg) at var(--x) var(--y),
+      #000 0deg,
+      transparent 14deg,
+      transparent calc(var(--span) + 18deg),
+      #000 calc(var(--span) + 32deg)
+    ),
+    radial-gradient(
+      ellipse calc(var(--far-x) / 1.4) calc(var(--far-y) / 1.4) at var(--x)
+        var(--y),
+      transparent 100%,
+      #000 122%
+    );
+  mask-composite: intersect, add, add;
+}
+
+.floor {
+  left: calc(var(--lens-x) - 44%);
+  top: 84%;
+  width: 100%;
+  height: 25%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--air) / var(--floor-a)),
+    rgb(var(--air) / calc(var(--floor-a) * 0.45)) 45%,
+    rgb(var(--air) / 0)
+  );
+}
+
+@media (min-width: 48rem) {
+  .room {
+    --room-rx: 56%;
+    --room-ry: 50%;
+  }
+}
+
+.light {
+  --body: 142 88 250;
+  --ray: 255 255 255;
+  --mid: 0.56;
+  --end: 0.42;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleY(0.2);
+  transform-origin: var(--lens-x) var(--lens-y);
+  /* Cut along the screen's lower edge, a little behind it. */
+  clip-path: polygon(
+    -20% var(--edge-l),
+    120% var(--edge-r),
+    120% 130%,
+    -20% 130%
+  );
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+
+:global(.dark) .light {
+  --body: 146 96 255;
+  --ray: 208 180 255;
+  --mid: 0.62;
+  --end: 0.68;
+}
+
+[data-power="on"] > .light {
+  opacity: 1;
+  transform: none;
+  transition-duration: 260ms;
+}
+
+@starting-style {
+  [data-power="on"] > .light {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+
+.light span {
+  position: absolute;
+  inset: 0;
+}
+
+/* The shape of the beam: it fades with distance, has soft sides, and only
+   exists above the glass or inside its oval. The rays turn behind this shape. */
+.cone {
+  position: absolute;
+  inset: 0;
+  mask-image:
+    radial-gradient(
+      ellipse var(--far-x) var(--far-y) at var(--apex-x) var(--apex-y),
+      #000 var(--near),
+      rgb(0 0 0 / 0.8) calc(var(--near) + (100% - var(--near)) * 0.22),
+      rgb(0 0 0 / var(--mid)) calc(var(--near) + (100% - var(--near)) * 0.55),
+      rgb(0 0 0 / var(--end)) 92%,
+      transparent 108%
+    ),
+    conic-gradient(
+      from var(--from) at var(--apex-x) var(--apex-y),
+      transparent 0deg,
+      rgb(0 0 0 / 0.45) calc(var(--span) * 0.025),
+      rgb(0 0 0 / 0.8) calc(var(--span) * 0.07),
+      #000 calc(var(--span) * 0.3),
+      #000 calc(var(--span) * 0.7),
+      rgb(0 0 0 / 0.8) calc(var(--span) * 0.93),
+      rgb(0 0 0 / 0.45) calc(var(--span) * 0.975),
+      transparent var(--span)
+    ),
+    radial-gradient(
+      ellipse var(--glass-x) var(--glass-y) at var(--lens-x) var(--lens-y),
+      #000 88%,
+      transparent
+    ),
+    linear-gradient(
+      to top,
+      transparent calc(100% - var(--lens-y)),
+      #000 calc(100% - var(--lens-y))
+    );
+  mask-composite: intersect, intersect, add, add;
+}
+
+.body {
+  background: rgb(var(--body));
+}
+
+/* Two wheels of rays turn in opposite directions around the lens. Where they
+   cross, the light brightens and dims by itself. */
+.light .rays {
+  inset: auto;
+  left: calc(var(--apex-x) - var(--far-x) * 1.1);
+  top: calc(var(--apex-y) - var(--far-y) * 1.1);
+  width: calc(var(--far-x) * 2.2);
+  height: calc(var(--far-y) * 2.2);
+  background: conic-gradient(
+    rgb(var(--ray) / 0.03) 0deg,
+    rgb(var(--ray) / 0.67) 3.6deg,
+    rgb(var(--ray) / 0.09) 6.9deg,
+    rgb(var(--ray) / 0.36) 15.4deg,
+    rgb(var(--ray) / 0.08) 25.3deg,
+    rgb(var(--ray) / 0.29) 30.1deg,
+    rgb(var(--ray) / 0.03) 35.9deg,
+    rgb(var(--ray) / 0.35) 40.4deg,
+    rgb(var(--ray) / 0.09) 45.4deg,
+    rgb(var(--ray) / 0.56) 53.7deg,
+    rgb(var(--ray) / 0.09) 61.5deg,
+    rgb(var(--ray) / 0.34) 66.4deg,
+    rgb(var(--ray) / 0.06) 75deg,
+    rgb(var(--ray) / 0.4) 80.6deg,
+    rgb(var(--ray) / 0.02) 86.1deg,
+    rgb(var(--ray) / 0.26) 96.2deg,
+    rgb(var(--ray) / 0.04) 102.4deg,
+    rgb(var(--ray) / 0.53) 109.8deg,
+    rgb(var(--ray) / 0.09) 118.8deg,
+    rgb(var(--ray) / 0.3) 125.7deg,
+    rgb(var(--ray) / 0.04) 132.5deg,
+    rgb(var(--ray) / 0.38) 139.2deg,
+    rgb(var(--ray) / 0.04) 147.9deg,
+    rgb(var(--ray) / 0.46) 154.6deg,
+    rgb(var(--ray) / 0.06) 162.8deg,
+    rgb(var(--ray) / 0.66) 170deg,
+    rgb(var(--ray) / 0.05) 180deg,
+    rgb(var(--ray) / 0.51) 186deg,
+    rgb(var(--ray) / 0.06) 189.9deg,
+    rgb(var(--ray) / 0.44) 195.7deg,
+    rgb(var(--ray) / 0.07) 201.5deg,
+    rgb(var(--ray) / 0.39) 211.5deg,
+    rgb(var(--ray) / 0.07) 217.3deg,
+    rgb(var(--ray) / 0.49) 223.9deg,
+    rgb(var(--ray) / 0.04) 232.9deg,
+    rgb(var(--ray) / 0.39) 236.3deg,
+    rgb(var(--ray) / 0.08) 240.5deg,
+    rgb(var(--ray) / 0.28) 250deg,
+    rgb(var(--ray) / 0.08) 256deg,
+    rgb(var(--ray) / 0.4) 260.7deg,
+    rgb(var(--ray) / 0.02) 268.7deg,
+    rgb(var(--ray) / 0.72) 275.6deg,
+    rgb(var(--ray) / 0.02) 287.2deg,
+    rgb(var(--ray) / 0.29) 296.4deg,
+    rgb(var(--ray) / 0.05) 304.2deg,
+    rgb(var(--ray) / 0.29) 308.7deg,
+    rgb(var(--ray) / 0.09) 312.7deg,
+    rgb(var(--ray) / 0.65) 320.9deg,
+    rgb(var(--ray) / 0.09) 326deg,
+    rgb(var(--ray) / 0.58) 337.5deg,
+    rgb(var(--ray) / 0.03) 344.5deg,
+    rgb(var(--ray) / 0.33) 350deg,
+    rgb(var(--ray) / 0.03) 360deg
+  );
+  animation: turn 110s linear infinite;
+  animation-play-state: paused;
+}
+
+.light .rays + .rays {
+  background: conic-gradient(
+    rgb(var(--ray) / 0.05) 0deg,
+    rgb(var(--ray) / 0.6) 4.8deg,
+    rgb(var(--ray) / 0.06) 11.8deg,
+    rgb(var(--ray) / 0.28) 17.6deg,
+    rgb(var(--ray) / 0.02) 22.3deg,
+    rgb(var(--ray) / 0.4) 31.4deg,
+    rgb(var(--ray) / 0.01) 44.4deg,
+    rgb(var(--ray) / 0.46) 53deg,
+    rgb(var(--ray) / 0.07) 59.2deg,
+    rgb(var(--ray) / 0.2) 71.4deg,
+    rgb(var(--ray) / 0.01) 83.6deg,
+    rgb(var(--ray) / 0.23) 95.9deg,
+    rgb(var(--ray) / 0.07) 103.3deg,
+    rgb(var(--ray) / 0.21) 117.7deg,
+    rgb(var(--ray) / 0.09) 126.7deg,
+    rgb(var(--ray) / 0.62) 135.8deg,
+    rgb(var(--ray) / 0.1) 141.6deg,
+    rgb(var(--ray) / 0.34) 157.3deg,
+    rgb(var(--ray) / 0.02) 168.7deg,
+    rgb(var(--ray) / 0.56) 177.2deg,
+    rgb(var(--ray) / 0.04) 183.6deg,
+    rgb(var(--ray) / 0.33) 190.9deg,
+    rgb(var(--ray) / 0.09) 201.1deg,
+    rgb(var(--ray) / 0.31) 215.2deg,
+    rgb(var(--ray) / 0.06) 228.4deg,
+    rgb(var(--ray) / 0.3) 235.6deg,
+    rgb(var(--ray) / 0.07) 241deg,
+    rgb(var(--ray) / 0.25) 250.4deg,
+    rgb(var(--ray) / 0.03) 260.7deg,
+    rgb(var(--ray) / 0.62) 267.5deg,
+    rgb(var(--ray) / 0.06) 271.2deg,
+    rgb(var(--ray) / 0.58) 288.1deg,
+    rgb(var(--ray) / 0.02) 298.9deg,
+    rgb(var(--ray) / 0.23) 311.1deg,
+    rgb(var(--ray) / 0.05) 321.3deg,
+    rgb(var(--ray) / 0.5) 335.7deg,
+    rgb(var(--ray) / 0.09) 349.2deg,
+    rgb(var(--ray) / 0.25) 354.5deg,
+    rgb(var(--ray) / 0.05) 360deg
+  );
+  animation-duration: 75s;
+  animation-direction: reverse;
+}
+
+/* Light spilling from the glass onto the projector and into the air. */
+.bloom {
+  background:
+    radial-gradient(
+      ellipse calc(var(--glass-x) * 1.5) calc(var(--glass-y) * 1.7) at
+        var(--lens-x) var(--lens-y),
+      rgb(255 255 255 / 0.75),
+      rgb(214 190 255 / 0.42) 38%,
+      rgb(var(--body) / 0) 100%
+    ),
+    radial-gradient(
+      ellipse calc(var(--glass-x) * 4.6) calc(var(--glass-y) * 6) at
+        var(--lens-x) calc(var(--lens-y) - var(--glass-y)),
+      rgb(var(--body) / 0.5),
+      rgb(var(--body) / 0.2) 40%,
+      rgb(var(--body) / 0) 100%
+    );
+}
+
+.glass {
+  background: radial-gradient(
+    ellipse var(--glass-x) var(--glass-y) at var(--lens-x) var(--lens-y),
+    #fff 40%,
+    #ecdfff 64%,
+    #b68eff 92%,
+    rgb(182 142 255 / 0) 100%
+  );
+}
+
+/* A lamp is never perfectly steady. */
+.bloom {
+  animation: flicker 5s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Dust rides the light: out from the lens, towards the screen. */
+.dust {
+  transform-origin: var(--lens-x) var(--lens-y);
+  animation: rise 14s linear infinite;
+  animation-play-state: paused;
+}
+
+.dust + .dust {
+  animation-delay: -7s;
+}
+
+.dust i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgb(var(--body) / 0.9);
+}
+
+[data-idle="true"] > .light :is(.rays, .bloom, .dust) {
+  animation-play-state: running;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  26% {
+    opacity: 0.98;
+  }
+  47% {
+    opacity: 0.86;
+  }
+  61% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  25%,
+  70% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  [data-power="on"] > .light {
+    transform: none;
+    transition: opacity 120ms var(--ease);
+  }
+
+  @starting-style {
+    [data-power="on"] > .light {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .light :is(.rays, .bloom, .dust) {
+    animation: none;
+  }
+}

@@ -127,8 +127,8 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
-  // Preview file names carry a content hash (public/previews/<slug>/light.<hash>.webp),
-  // so they can be cached forever. Every file under public/previews is hashed.
+  // Every file name under public/previews and public/hero carries a content hash
+  // (light.<hash>.webp), so they can be cached forever. A changed file needs a new name.
   async headers() {
     return [
       ...MARKDOWN_SECTIONS.map((section) => ({
@@ -140,7 +140,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Vary", value: "Accept" }],
       },
       {
-        source: "/previews/:path*",
+        source: "/:folder(previews|hero)/:path*",
         headers: [
           {
             key: "Cache-Control",
