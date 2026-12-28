@@ -17,6 +17,14 @@ The homepage now opens with a small machine you can play with.
 - **Facts up front:** the component and template counts, and that it is free and open source, sit right under the headline.
 - **Wider component gallery:** the curved gallery is as wide as the rest of the homepage, and Connect Wallet is in it.
 
+## 2026-12-27: Secret Phrase Card
+
+A card that hides wallet recovery words behind a press and hold until your app checks the password or passkey.
+
+### New components
+
+- **Secret Phrase Card:** a press-and-hold card that reveals recovery words after your async check, with a 3D lock whose dots light up as you hold and turn green or red with the result, a `lockColor` setting for any colour, auto-hide, a copy button and reduced-motion fades.
+
 ## 2026-12-26: Wallet Kit in one command
 
 Your Wallet Kit design is now one link that people, coding agents and the shadcn CLI can all use.
