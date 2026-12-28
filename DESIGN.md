@@ -142,11 +142,52 @@ light edge and deeper inset shadow.
   The title block starts 16px below the well. Hover (fine pointers only) lifts
   the card to `bg-muted/50` over 200ms; press scales it to 0.99 over 120ms. No
   zoom: the video playing is the hover feedback, and videos have no fade or blur.
+- **Homepage hero** (`src/components/landing/hologram/`): headline, two buttons,
+  tech row and large counts on the left; on the right a control board, a
+  projector and a speaker joined by cables. The projector throws the 16:9 film
+  (`public/hero/film.<hash>.mp4`, key times in `chapters.ts`; new file, new hash) as a hologram.
+  - The objects are flat drawings in white and lavender in both themes, with thin
+    dark outlines (about 4 units, the `INK` width). Lime marks live things only:
+    the lit key, the switch light, the board's screen and its left wire. The
+    lime and white plug is only on that wire.
+  - The switch, four keys and sound key are real buttons: each sinks on press and
+    shows its name on
+    hover, on focus, or for a moment after a tap.
+  - The light is CSS (`light.module.css`): slow rays, rising dust and a small
+    flicker. It moves only while the hero is on screen and the projector is on.
+    The film has no border and no tint: it stays clean to its edge, the beam starts
+    behind it, and only the glow (`.halo`) outlines it. On dark the beam turns pale as
+    it reaches the screen, so a white film does not end at a hard step. On a key press
+    film and beam blink together.
+    Pause loops, never remove them, so nothing jumps. Reduced motion shows a
+    still frame.
+  - Background: fine violet dots around the screen in both themes (`.room` in
+    `light.module.css`), on and off with the projector switch. They fade out where the
+    beam shines, so the light stays clean. Light adds a pale violet
+    light behind them and on the floor. Dark does not: a wide glow on black goes muddy.
+  - Dark also has comets, about one every two seconds, falling down and left behind
+    everything (`Comets`, `comets.module.css`). No stars. Text covers the sky
+    (`sky.clear`), so a comet never cuts through a word. They pause off screen, not
+    with the switch; reduced motion shows none.
+  - The headline is one big bright line, "Animated Web3 UI", over one smaller muted
+    line, "you can copy, own, and ship.". Both end at the same edge at every size
+    (one `cqi` size, the second line 0.692 of it), and on desktop they sit just
+    below the board's lime wire. The counts stay smaller than the headline, and
+    the tech row is muted.
+  - The projector switching on is the only entrance. The text, buttons and
+    counts are there at once and never count up.
+  - Phones get the whole kit in their own arrangement: board in front, projector
+    in the middle, speaker on the right, every key at least 24px wide to tap.
+    The counts go under the scene below `lg`.
+  - Counts: equal space on both sides of each divider (`3cqi` on desktop, about
+    48px), so they read as one group. Thirds of the width below `lg`.
 - **Homepage component wall** (`ComponentWall`, `ComponentWallStage`): `BOXES`
-  tiles a 36-column, 6-row ring with no gaps, so moving a box means moving its
+  tiles a 54-column, 6-row ring with no gaps, so moving a box means moving its
   neighbours. Its size follows the screen height, so title, wall and button fit in
   one view, and on desktop it is as wide as the footer line. To widen it, add
-  columns, because stretching boxes crops the recordings. It turns once in 108s
+  columns, because stretching boxes crops the recordings. Some components
+  come twice, about half a ring apart, so both are never seen at once; the second
+  is hidden from screen readers and Tab. It turns once in 162s
   and opens on Folder Card. Only boxes near
   the middle play (fewer on phones), and hover, keyboard focus and leaving
   the screen all stop it; reduced motion keeps it still. No pause button (owner's

@@ -14,7 +14,7 @@ export function StarArrow({ show }: { show: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`text-muted-foreground pointer-events-none absolute top-full right-[calc(100%-4rem)] mt-1 flex items-end gap-1 transition-opacity duration-300 ${
+      className={`text-muted-foreground pointer-events-none absolute top-full right-[calc(100%-3.8rem)] mt-1 flex items-end gap-1 transition-opacity duration-300 ${
         show ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -22,16 +22,16 @@ export function StarArrow({ show }: { show: boolean }) {
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reduced ? { duration: 0 } : { duration: 0.4, delay: 0.75 }}
-        className="mb-1 text-sm whitespace-nowrap"
+        className="text-sm whitespace-nowrap"
       >
         Star the repo
       </motion.span>
       <svg
         viewBox="0 0 140 96"
-        className="h-[72px] w-[105px] shrink-0"
+        className="h-12 w-[70px] shrink-0"
         fill="none"
         stroke="currentColor"
-        strokeWidth={2.5}
+        strokeWidth={3.25}
         strokeLinecap="round"
         strokeLinejoin="round"
       >

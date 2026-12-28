@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Container from "@/components/common/Container";
 import { JsonLd } from "@/components/common/JsonLd";
-import Hero from "@/components/landing/Hero";
+import HologramHero from "@/components/landing/hologram/HologramHero";
 import LandingFooter from "@/components/landing/LandingFooter";
 import ComponentWall from "@/components/landing/ComponentWall";
 import { componentIndex } from "@/generated/component-index";
@@ -41,12 +41,11 @@ function HomeJsonLd() {
 }
 
 export default function Home() {
-  // <Hero /> sits outside <Container>: its shader backdrop must own the full
-  // viewport width. Hero wraps its own content in <Container> internally.
+  // The hero sits outside <Container> because it brings its own.
   return (
     <>
       <HomeJsonLd />
-      <Hero />
+      <HologramHero />
       <ComponentWall />
       <Container>
         <LandingFooter />
