@@ -21,6 +21,7 @@
     "deposit-modal": 65,
     "embedded-wallet": 87,
     "secret-phrase-card": 223,
+    "crypto-checkout": 77,
     "connect-wallet": 104,
     "connect-wallet-wagmi": 8,
     "connect-wallet-solana": 4,

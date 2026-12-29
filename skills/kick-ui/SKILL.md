@@ -94,6 +94,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Web3 Widgets
 
 - `connect-wallet` — A React connect wallet button and pop-up for your existing wagmi, Solana or Privy provider, with wallet lists, optional email or social logins, networks, and transactions.
+- `crypto-checkout` — A React crypto payment checkout card with wallet connection, held prices, a receipt that prints out of the card, and slots for card, Apple Pay and PayPal.
 - `deposit-modal` — A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.
 - `embedded-wallet` — A React wallet for users who sign in with email or Google. It shows one balance across Solana and EVM chains, with fund, send and receive screens in a bottom sheet or dialog.
 - `order-book` — A React order book ladder with cumulative bid and ask depth, spread, an optional imbalance meter and clickable price levels that fill its height.

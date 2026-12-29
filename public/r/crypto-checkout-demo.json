@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "crypto-checkout-demo",
+  "title": "Crypto Checkout example",
+  "description": "Example showing a checkout whose stub wallet connects after a second and whose stub payment waits, then returns a receipt.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/crypto-checkout.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/crypto-checkout-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\n\nimport { useRef, useState } from \"react\";\nimport { CryptoCheckout } from \"@/components/ui/crypto-checkout\";\nimport type { CheckoutCoin, CheckoutWallet } from \"@/components/ui/crypto-checkout\";\n\nconst COINS: CheckoutCoin[] = [\n  { id: \"usdc-base\", symbol: \"USDC\", network: \"Base\", networkId: \"8453\", amount: \"29.00\" },\n];\n\nexport function CheckoutExample() {\n  const [status, setStatus] = useState<CheckoutWallet[\"status\"]>(\"disconnected\");\n  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);\n\n  // Stub wallet: connecting takes a second, then the wallet is connected.\n  const wallet: CheckoutWallet = {\n    status,\n    wallets: [{ id: \"demo\", name: \"Demo Wallet\", installed: true }],\n    wallet: status === \"disconnected\" ? undefined : { id: \"demo\", name: \"Demo Wallet\" },\n    networkId: \"8453\",\n    connect: () => {\n      setStatus(\"connecting\");\n      timer.current = setTimeout(() => setStatus(\"connected\"), 1000);\n    },\n    disconnect: () => setStatus(\"disconnected\"),\n    reset: () => {\n      clearTimeout(timer.current);\n      setStatus(\"disconnected\");\n    },\n  };\n\n  // Stub payment: approved after a moment, then confirmed after another.\n  async function onPay(_coin: CheckoutCoin, approved: () => void) {\n    await new Promise((resolve) => setTimeout(resolve, 1300));\n    approved();\n    await new Promise((resolve) => setTimeout(resolve, 1900));\n    return { id: \"demo-payment\" };\n  }\n\n  return (\n    <CryptoCheckout\n      item={{ name: \"Digital item\", description: \"Yours forever\" }}\n      total=\"$29.00\"\n      coins={COINS}\n      wallet={wallet}\n      onPay={onPay}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

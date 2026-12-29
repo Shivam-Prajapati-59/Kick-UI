@@ -301,6 +301,36 @@
       ]
     },
     {
+      "name": "crypto-checkout",
+      "type": "registry:ui",
+      "categories": ["wallet", "web3"],
+      "docs": "Pass `wallet` from a Connect Wallet connector such as `connect-wallet-wagmi`, or your own object.",
+      "dependencies": ["motion", "lucide-react", "qrcode"],
+      "devDependencies": ["@types/qrcode"],
+      "files": [
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-views.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-receipt.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-utils.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "connect-wallet",
       "type": "registry:ui",
       "categories": ["wallet", "web3"],

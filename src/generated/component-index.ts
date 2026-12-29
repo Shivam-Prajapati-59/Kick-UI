@@ -206,6 +206,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "added": "2026-12-25"
   },
   {
+    "slug": "crypto-checkout",
+    "title": "Crypto Checkout",
+    "description": "A React crypto payment checkout card with wallet connection, held prices, a receipt that prints out of the card, and slots for card, Apple Pay and PayPal.",
+    "category": "web3-widgets",
+    "added": "2026-12-29"
+  },
+  {
     "slug": "deposit-modal",
     "title": "Deposit Modal",
     "description": "A React deposit modal that shows token, network, address, and minimum deposit details, with copy, explorer, expiry, and refresh states.",

@@ -327,6 +327,10 @@ export function ComponentPreviewClient({
             activeTab !== "preview" && "hidden",
           )}
         >
+          <div
+            aria-hidden="true"
+            className="preview-grid pointer-events-none absolute inset-0"
+          />
           {isFullscreen && (
             <button
               type="button"
@@ -340,8 +344,12 @@ export function ComponentPreviewClient({
             </button>
           )}
           <div
-            className="bg-background relative mx-auto w-full transition-[max-width] duration-300"
-            style={{ maxWidth: selectedWidth ?? undefined }}
+            className={cn(
+              "bg-background relative mx-auto w-full transition-[max-width] duration-300",
+              selectedWidth && "border-border border-x",
+            )}
+            // The 2px is the side borders, so the iframe keeps its exact width.
+            style={{ maxWidth: selectedWidth ? selectedWidth + 2 : undefined }}
           >
             <iframe
               ref={iframeRef}
