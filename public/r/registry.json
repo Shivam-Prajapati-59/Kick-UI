@@ -817,6 +817,64 @@
       ]
     },
     {
+      "name": "crypto-checkout",
+      "type": "registry:ui",
+      "title": "Crypto Checkout",
+      "description": "A React crypto payment checkout card with wallet connection, held prices, a receipt that prints out of the card, and slots for card, Apple Pay and PayPal.",
+      "category": "web3-widgets",
+      "categories": [
+        "wallet",
+        "web3"
+      ],
+      "docs": "Pass `wallet` from a Connect Wallet connector such as `connect-wallet-wagmi`, or your own object.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "qrcode"
+      ],
+      "devDependencies": [
+        "@types/qrcode"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-views.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-receipt.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-checkout/crypto-checkout-utils.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "crypto-checkout-demo",
+      "type": "registry:example",
+      "title": "Crypto Checkout example",
+      "description": "Example showing a checkout whose stub wallet connects after a second and whose stub payment waits, then returns a receipt.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/crypto-checkout.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/crypto-checkout-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "connect-wallet",
       "type": "registry:ui",
       "title": "Connect Wallet",

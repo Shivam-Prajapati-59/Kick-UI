@@ -1,0 +1,351 @@
+---
+title: Crypto Checkout
+seoTitle: React Crypto Checkout with Wallet and Card Payments
+description: "A React crypto payment checkout card with wallet connection, held prices, a receipt that prints out of the card, and slots for card, Apple Pay and PayPal."
+category: web3-widgets
+added: 2026-12-29
+usage: |
+  "use client";
+
+  import { useRef, useState } from "react";
+  import { CryptoCheckout } from "@/components/ui/crypto-checkout";
+  import type { CheckoutCoin, CheckoutWallet } from "@/components/ui/crypto-checkout";
+
+  const COINS: CheckoutCoin[] = [
+    { id: "usdc-base", symbol: "USDC", network: "Base", networkId: "8453", amount: "29.00" },
+  ];
+
+  export function CheckoutExample() {
+    const [status, setStatus] = useState<CheckoutWallet["status"]>("disconnected");
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    // Stub wallet: connecting takes a second, then the wallet is connected.
+    const wallet: CheckoutWallet = {
+      status,
+      wallets: [{ id: "demo", name: "Demo Wallet", installed: true }],
+      wallet: status === "disconnected" ? undefined : { id: "demo", name: "Demo Wallet" },
+      networkId: "8453",
+      connect: () => {
+        setStatus("connecting");
+        timer.current = setTimeout(() => setStatus("connected"), 1000);
+      },
+      disconnect: () => setStatus("disconnected"),
+      reset: () => {
+        clearTimeout(timer.current);
+        setStatus("disconnected");
+      },
+    };
+
+    // Stub payment: approved after a moment, then confirmed after another.
+    async function onPay(_coin: CheckoutCoin, approved: () => void) {
+      await new Promise((resolve) => setTimeout(resolve, 1300));
+      approved();
+      await new Promise((resolve) => setTimeout(resolve, 1900));
+      return { id: "demo-payment" };
+    }
+
+    return (
+      <CryptoCheckout
+        item={{ name: "Digital item", description: "Yours forever" }}
+        total="$29.00"
+        coins={COINS}
+        wallet={wallet}
+        onPay={onPay}
+      />
+    );
+  }
+usageDescription: Example showing a checkout whose stub wallet connects after a second and whose stub payment waits, then returns a receipt.
+props:
+  - name: item
+    type: "{ name: string; description?: string; image?: React.ReactNode }"
+    description: The item shown at the top of the card. `image` is an optional picture. Without one, the header is text only.
+  - name: total
+    type: string
+    description: Formatted price of the item, like "$29.00".
+  - name: lines
+    type: "{ label: string; value: string }[]"
+    description: What makes up the price, like a discount or tax. Shows behind a Details button with a Total row. Without it there is no button.
+  - name: coins
+    type: CheckoutCoin[]
+    description: Crypto payment choices, in order. See Prices that change.
+  - name: wallet
+    type: CheckoutWallet
+    description: Wallet state and actions from a Connect Wallet connector, or your own object.
+  - name: onPay
+    type: "(coin: CheckoutCoin, approved: () => void) => Promise<CheckoutReceipt>"
+    description: Sends the crypto payment. Call approved once the visitor approves it in their wallet, then resolve with a receipt once it is confirmed.
+  - name: onCoinChange
+    type: "(coin: CheckoutCoin) => void"
+    description: Called when the visitor picks a coin.
+  - name: onRefreshPrice
+    type: "(coin: CheckoutCoin) => void | Promise<void>"
+    description: Called when a price has expired. Update the coins prop with the new amount and expiry.
+  - name: methods
+    type: CheckoutMethod[]
+    description: Other ways to pay, like card, Apple Pay or PayPal. Each one is a tile before the crypto tile.
+  - name: defaultMethod
+    type: string
+    default: '"crypto"'
+    description: ID of the method that starts open.
+  - name: receipt
+    type: CheckoutReceipt
+    description: A paid receipt from a payment that finished outside the card, such as a redirect. Shows the paid state.
+  - name: pending
+    type: boolean
+    description: Set while a payment from your own `content` is running. Locks the other ways to pay.
+  - name: className
+    type: string
+    description: Additional classes for the outer card element.
+---
+
+Crypto Checkout shows payment tiles for crypto, card, Apple Pay and PayPal in one card. Your app connects the wallet and moves the money. The card shows the states and prints the receipt.
+
+## Wallets
+
+Pass a `CheckoutWallet` from a Connect Wallet connector, or your own object with the same fields. With wagmi, install `connect-wallet-wagmi` and pass its hook result:
+
+```tsx
+const wallet = useWagmiWallet();
+
+<CryptoCheckout
+  wallet={wallet}
+  item={item}
+  total="$29.00"
+  coins={coins}
+  onPay={onPay}
+/>;
+```
+
+The crypto tile shows a "Choose a wallet" button until the wallet is connected. The wallet list opens as its own view. Wallets that are not installed show a "Get" link when you give them an `installUrl`.
+
+The wallet list has a "Wallet on my phone" row. It opens a QR code view, and Back returns to the list. The buyer scans the code to connect their phone wallet, then approves the payment there. Nobody types in an address. The row is hidden on touch screens, where a visitor cannot scan their own screen. Set the `qr` field on `CheckoutWallet` to show it: `start` begins the phone connection, and `uri` is the text the QR code holds. The wagmi hook sets it when the config has wagmi's `walletConnect` connector with a WalletConnect project ID. See [Connect Wallet](/components/connect-wallet) for setup. The Solana and Privy hooks do not offer this row.
+
+## Taking the payment
+
+`onPay` gets the picked coin and an `approved()` callback.
+
+1. Send the transaction and wait for the visitor to approve it.
+2. Call `approved()`. The button now says "Confirming on Base".
+3. Wait until the network confirms the payment.
+4. Return a `CheckoutReceipt`. The card then prints it.
+
+Each receipt field:
+
+- `id`: Order number or transaction hash. The barcode is drawn from it.
+- `url`: Optional. Where the ID links, like a block explorer.
+- `paidWith`: Optional. How it was paid, like "Visa ending 4242".
+- `date`: Optional. Defaults to now.
+- `lines`: Optional rows above the total. Defaults to the `lines` prop, or else the item at the full price.
+- `details`: Optional rows below the total. Defaults to how it was paid.
+
+This example sends USDC on Base with wagmi and waits for the receipt:
+
+```tsx
+"use client";
+
+import { erc20Abi, parseUnits } from "viem";
+import { useConfig, useWriteContract } from "wagmi";
+import { base } from "wagmi/chains";
+import { waitForTransactionReceipt } from "wagmi/actions";
+import {
+  CryptoCheckout,
+  type CheckoutCoin,
+} from "@/components/ui/crypto-checkout";
+import { useWagmiWallet } from "@/components/ui/connect-wallet-wagmi";
+
+const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+// Replace with your address. This does not work until you do.
+const MERCHANT = "0xYOUR_RECEIVING_ADDRESS";
+
+export function CheckoutWithUsdc({ coins }: { coins: CheckoutCoin[] }) {
+  const config = useConfig();
+  const { writeContractAsync } = useWriteContract();
+  const wallet = useWagmiWallet();
+
+  async function onPay(coin: CheckoutCoin, approved: () => void) {
+    const hash = await writeContractAsync({
+      address: USDC_BASE,
+      abi: erc20Abi,
+      functionName: "transfer",
+      args: [MERCHANT, parseUnits(coin.amount, 6)],
+      chainId: base.id,
+    });
+    approved();
+    const receipt = await waitForTransactionReceipt(config, {
+      hash,
+      chainId: base.id,
+    });
+    if (receipt.status === "reverted")
+      throw new Error("The payment reverted on Base.");
+    return { id: hash, url: `https://basescan.org/tx/${hash}` };
+  }
+
+  return (
+    <CryptoCheckout
+      item={{ name: "Pro plan" }}
+      total="$29.00"
+      coins={coins}
+      wallet={wallet}
+      onPay={onPay}
+    />
+  );
+}
+```
+
+Resolve only when the payment is confirmed. Check the payment on your server before you deliver the item.
+
+## Card, Apple Pay and PayPal
+
+`methods` adds a payment tile for each method, before crypto. Each method has:
+
+- `id`: Unique ID, used by `defaultMethod`.
+- `label`: Tile text, like "Card".
+- `icon`: Optional icon on the tile, up to 22px tall. Defaults to a card.
+- `content`: Optional. Your form, like Stripe's Payment Element, or PayPal's buttons. It stays mounted while another method is open.
+- `action`: Optional button text. Defaults to "Pay {total}".
+- `onPay`: Optional. Takes the payment and returns a `CheckoutReceipt`. Return `undefined` when nothing was charged, such as when the form is invalid. Your form then shows its own errors. Leave it out when `content` has its own button.
+
+The card form in the demo is only for show. It checks the number, the date and the code, but it sends them nowhere. Never collect card numbers in your own code. Use your provider's secure fields, so card details go straight to the provider. The example below limits Stripe's Payment Element to cards and uses a deferred payment, so the PaymentIntent is created after the visitor submits the form.
+
+Apple Pay follows the same rules, but the demo only shows its flow. Apple requires its own button on a live site, so put your provider's Apple Pay button in `content`, such as Stripe's Express Checkout Element, and leave out `onPay`. When it finishes, pass the `receipt` prop. Add the Apple Pay method only when the buyer's browser supports it.
+
+When `content` has its own button, set `pending` to true when that payment starts, and to false when it is cancelled or fails, so nobody can pay twice. Then pass the `receipt` prop when it finishes.
+
+```tsx
+"use client";
+
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  Elements,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
+import {
+  CryptoCheckout,
+  type CheckoutCoin,
+  type CheckoutMethod,
+  type CheckoutWallet,
+} from "@/components/ui/crypto-checkout";
+
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_KEY!);
+
+function useCardMethod(): CheckoutMethod {
+  const stripe = useStripe();
+  const elements = useElements();
+
+  return {
+    id: "card",
+    label: "Card",
+    content: <PaymentElement />,
+    onPay: async () => {
+      if (!stripe || !elements) return undefined;
+      const { error: submitError } = await elements.submit();
+      // The Payment Element shows this error.
+      if (submitError) return undefined;
+
+      // Your server creates a PaymentIntent for 2900 usd and returns its client_secret.
+      const response = await fetch("/api/payment-intent", { method: "POST" });
+      if (!response.ok)
+        throw new Error("Couldn’t start the payment. Try again.");
+      const { client_secret: clientSecret } = await response.json();
+
+      const { error, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        clientSecret,
+        confirmParams: {
+          return_url: `${window.location.origin}/checkout/complete`,
+        },
+        redirect: "if_required",
+      });
+      if (error) throw new Error(error.message);
+      if (paymentIntent.status !== "succeeded")
+        throw new Error("The payment didn’t go through. Try again.");
+      return { id: paymentIntent.id };
+    },
+  };
+}
+
+function Checkout({
+  coins,
+  wallet,
+}: {
+  coins: CheckoutCoin[];
+  wallet: CheckoutWallet;
+}) {
+  const card = useCardMethod();
+
+  return (
+    <CryptoCheckout
+      item={{ name: "Pro plan" }}
+      total="$29.00"
+      coins={coins}
+      wallet={wallet}
+      methods={[card]}
+      // Crypto payment: see Taking the payment.
+      onPay={payWithCrypto}
+    />
+  );
+}
+
+export function CheckoutWithCard(props: {
+  coins: CheckoutCoin[];
+  wallet: CheckoutWallet;
+}) {
+  return (
+    <Elements
+      stripe={stripePromise}
+      options={{
+        mode: "payment",
+        amount: 2900,
+        currency: "usd",
+        allowedPaymentMethodTypes: ["card"],
+        appearance: {
+          variables: { colorPrimary: "#0a0a0a", borderRadius: "10px" },
+        },
+      }}
+    >
+      <Checkout {...props} />
+    </Elements>
+  );
+}
+```
+
+For a redirect flow, such as a PayPal page that returns the visitor, pass the finished `receipt` prop when they come back.
+
+## Prices that change
+
+Each coin has:
+
+- `id`: Unique, like "usdc-base". The same coin on two networks is two entries.
+- `symbol`: Shown on the button, like "USDC".
+- `network`: Network name, like "Base".
+- `networkId`: The provider's ID for the network. Lets the card ask the wallet to switch networks.
+- `networkIcon`: Optional logo for the network, shown on the coin.
+- `amount`: Exact amount to pay, already formatted, like "29.00".
+- `fee`: Optional network fee text, like "About $0.01".
+- `rate`: Optional. Shown when there is no `expiresAt`, like "1 USDC = $1.00".
+- `expiresAt`: Optional `Date.now()` time when the amount stops being valid. Shows a countdown.
+- `balance`: Optional wallet balance, already formatted.
+- `insufficient`: Optional. Set it when the wallet cannot cover the amount.
+- `icon`: Optional image URL. Without one, the first letter shows. A round image with its own background looks best.
+
+Set `expiresAt` in `onCoinChange`, when the visitor picks the coin. When the countdown ends, the button asks for a new price. Your `onRefreshPrice` sets a new `amount` and `expiresAt` in `coins`.
+
+## When something goes wrong
+
+These messages show above the button, or on the button where noted:
+
+- "Payment cancelled. Nothing was sent." The visitor said no in their wallet.
+- "Something went wrong. Nothing was sent." Any other error before approval. If your error has a message, that shows instead.
+- "We couldn’t confirm this payment. Check your wallet before paying again." An error after `approved()`. The button now says "Pay again".
+- "Your wallet is on another network. Switch to Base to pay." The button says "Switch to Base". Without `switchNetwork`, it is disabled and says "Switch to Base in your wallet".
+- "Connection cancelled. Try again." The visitor cancelled connecting a wallet.
+- "Price expired" or "Get the new price" when the countdown ends. Without `onRefreshPrice`, the button is disabled.
+- "Not enough SOL" when `insufficient` is set. The button is disabled.
+- Card, Apple Pay and PayPal show your error message, or "The payment didn’t go through. Try again."
+  Messages clear when the visitor changes method or coin, or pays again.
+
+## Accessibility
+
+Payment tiles are native radio buttons, so arrow keys move between them. Coins, wallets and the phone QR code open as views. Focus moves to Back when a view opens, and Escape goes back. While a payment runs, the card ignores input.

@@ -5,6 +5,18 @@ This file is also the [changelog page](https://www.kickui.xyz/changelog). Each
 release starts with `## YYYY-MM-DD: Title`, and each entry with a bold label.
 The page skips "Internal" sections.
 
+## 2026-12-29: Crypto Checkout
+
+A checkout card that takes crypto payments alongside card and PayPal, and prints the receipt.
+
+### New components
+
+- **Crypto Checkout:** a checkout card with payment tiles for card, Apple Pay, PayPal and crypto, a wallet panel, prices held for a countdown, order details, a receipt that prints out of the card, and paying with a phone wallet by QR code.
+
+### Changed
+
+- **Component previews:** tablet and mobile previews sit on a faint grid with a thin edge around the screen.
+
 ## 2026-12-28: A new homepage
 
 The homepage now opens with a small machine you can play with.

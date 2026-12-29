@@ -136,6 +136,9 @@ light edge and deeper inset shadow.
   (Bridge Hero) fill whatever height they get. Aim for 640px or less on desktop,
   so the whole preview shows without scrolling the page on a 1080p screen.
   Full-width sections set `fullPreview: true` so they reach the frame's edges.
+- **Preview grid**: tablet and mobile previews sit on a faint 24px grid that
+  fades toward the edges (`.preview-grid`), with a 1px line either side of the
+  screen. The iframe keeps its exact 768 or 390 width.
 - **Catalog cards** (`ComponentCatalogCard`): the preview sits in an inset media
   well, 8px from the 28px card's top and sides, `rounded-[20px]`, `p-3`, no ring,
   `bg-background` (the same fill as `/preview/*`, so captured videos blend in).
