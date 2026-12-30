@@ -1,7 +1,7 @@
 /**
  * Web3 widgets catalog preview captures. Entry shape: see ./trial.mjs.
  * Slugs: route-tracker, snap-swap, swap-panel, timeframe-tabs, trading-chart,
- * deposit-modal, embedded-wallet, connect-wallet, secret-phrase-card.
+ * deposit-modal, embedded-wallet, connect-wallet, secret-phrase-card, crypto-checkout.
  * Removed: transaction-toast, venue-selector (portal/overlay forces a
  * full-viewport clip, widget too small; they keep stills).
  *
@@ -427,6 +427,88 @@ const captures = {
       },
       { atMs: 8400, fx: 0.5, fy: 0.84, type: "click", holdMs: 400 }, // early release
       { atMs: 10200, leave: true },
+    ],
+  },
+  "crypto-checkout": {
+    // Feature tour: Card, PayPal, back to Crypto, pick MetaMask (connects
+    // after 1600ms), pay (1300ms + 1900ms), then the receipt prints. speed 1.2
+    // shortens those waits. The card is pinned near the top, so it does not
+    // jump when the demo box changes height. It is zoomed 1.25x until the
+    // receipt mounts, then eases back so the whole receipt fits. clipPadding
+    // 10 records the full viewport, so fx/fy are viewport fractions of the
+    // zoomed card.
+    durationMs: 13000,
+    posterAtMs: 6800,
+    speed: 1.2,
+    viewport: { width: 720, height: 540 },
+    clipPadding: 10,
+    measureSelector: '[class~="min-h-[496px]"]',
+    css:
+      'html{scrollbar-gutter:auto!important}div[class~="h-11"][class~="w-full"][class~="justify-center"]{display:none!important}' +
+      '[class~="min-h-[496px]"]{position:fixed;top:17px;left:170px;width:380px;transform-origin:50% 0;scale:1.25;transition:scale .4s cubic-bezier(.32,.72,0,1)}[class~="min-h-[496px]"]:has([class~="font-mono"]){scale:1}',
+    actions: [
+      {
+        atMs: 150,
+        durationMs: 500,
+        path: [
+          [0.45, 0.6],
+          [0.256, 0.305],
+        ],
+      },
+      { atMs: 800, fx: 0.256, fy: 0.305, type: "click" }, // Card
+      {
+        atMs: 1500,
+        durationMs: 350,
+        path: [
+          [0.256, 0.305],
+          [0.578, 0.305],
+        ],
+      },
+      { atMs: 2000, fx: 0.578, fy: 0.305, type: "click" }, // PayPal
+      {
+        atMs: 2650,
+        durationMs: 250,
+        path: [
+          [0.578, 0.305],
+          [0.729, 0.305],
+        ],
+      },
+      { atMs: 3000, fx: 0.729, fy: 0.305, type: "click" }, // Crypto
+      {
+        atMs: 3400,
+        durationMs: 400,
+        path: [
+          [0.729, 0.305],
+          [0.5, 0.729],
+        ],
+      },
+      { atMs: 3950, fx: 0.5, fy: 0.729, type: "click" }, // Choose a wallet
+      {
+        atMs: 4300,
+        durationMs: 400,
+        path: [
+          [0.5, 0.729],
+          [0.5, 0.269],
+        ],
+      },
+      { atMs: 4850, fx: 0.5, fy: 0.269, type: "click" }, // MetaMask
+      {
+        atMs: 6400,
+        durationMs: 400,
+        path: [
+          [0.5, 0.269],
+          [0.5, 0.8725],
+        ],
+      },
+      { atMs: 7000, fx: 0.5, fy: 0.8725, type: "click" }, // Pay 29.00 USDC
+      {
+        atMs: 7300,
+        durationMs: 500,
+        path: [
+          [0.5, 0.8725],
+          [0.93, 0.95],
+        ],
+      },
     ],
   },
 };

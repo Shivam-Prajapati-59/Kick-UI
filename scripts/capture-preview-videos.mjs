@@ -74,7 +74,10 @@ const HIDE_CSS =
   '[aria-label="Preview state"],nextjs-portal{display:none!important}' +
   "html,body{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}" +
   // A blinking caret reads as flicker in a looping clip.
-  "input,textarea,[contenteditable]{caret-color:transparent!important}";
+  "input,textarea,[contenteditable]{caret-color:transparent!important}" +
+  // Keep catalog recordings on the original background across site themes.
+  "html:root{--background:oklch(0.9831 0.0029 308.4282)}" +
+  "html:root.dark{--background:oklch(0.1311 0.0259 308.2244)}";
 // Card-stack fans out ~600ms after mount; measure after it settles.
 const MEASURE_WAIT_MS = 1500;
 

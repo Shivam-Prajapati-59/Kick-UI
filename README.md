@@ -1,7 +1,7 @@
 <div align="center">
 
 <h1 align="center">
-  <img src="./public/logo12.png" alt=KickUI" width="20%" height="20%" align="middle" />
+  <img src="./public/logo12.png" alt="Kick UI" width="20%" height="20%" align="middle" />
 </h1>
 
 **Animated Web3 UI you can copy, own, and ship.**
@@ -12,7 +12,7 @@ Kick UI is a shadcn-compatible registry of animated React components for onchain
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8)](https://tailwindcss.com)
 
-[Website](https://www.kickui.xyz) · [Documentation](https://www.kickui.xyz/docs) · [Component Catalog](https://www.kickui.xyz/components) · [Report Bug](https://github.com/Shivam-Prajapati-59/Kick-UI/issues)
+[Website](https://www.kickui.xyz) · [Documentation](https://www.kickui.xyz/docs) · [Component Catalog](https://www.kickui.xyz/components) · [Report Bug](https://github.com/Shivam-Prajapati-59/Kick-UI/issues/new?template=bug_report.yml) · [Contribute](./CONTRIBUTING.md)
 
 </div>
 
@@ -39,16 +39,23 @@ Dependencies (npm packages and shadcn primitives) are resolved and installed aut
 
 ## Components
 
-| Category                  | Components                                                                  |
-| ------------------------- | --------------------------------------------------------------------------- |
-| **Web3 Widgets**          | Deposit Modal, Route Tracker, Timeframe Tabs, Trading Chart, Venue Selector |
-| **Carousels**             | NFT Carousel, Stacked Carousel, Vault Carousel, Wave Carousel               |
-| **Cards**                 | Card Stack, Glyph Card, Holder Testimonials, Pill Card, Wallet Card         |
-| **Buttons**               | Pill Button, Slide Text Button                                              |
-| **Text Animations**       | Scramble Text, Text Focus                                                   |
-| **Backgrounds & Effects** | Cursor Web Fluid, Perspective Grid, Pixel Image                             |
-| **Navigation & Lists**    | Animated List, MagDock                                                      |
-| **Sections**              | Feature Showcase, Scroll Card                                               |
+<!-- prettier-ignore-start -->
+<!-- components:start -->
+
+| Category | Components |
+| --- | --- |
+| **Web3** | [Connect Wallet](https://www.kickui.xyz/components/connect-wallet), [Crypto Checkout](https://www.kickui.xyz/components/crypto-checkout), [Deposit Modal](https://www.kickui.xyz/components/deposit-modal), [Embedded Wallet](https://www.kickui.xyz/components/embedded-wallet), [Order Book](https://www.kickui.xyz/components/order-book), [Route Tracker](https://www.kickui.xyz/components/route-tracker), [Secret Phrase Card](https://www.kickui.xyz/components/secret-phrase-card), [Snap Swap](https://www.kickui.xyz/components/snap-swap), [Swap Panel](https://www.kickui.xyz/components/swap-panel), [Timeframe Tabs](https://www.kickui.xyz/components/timeframe-tabs), [Trading Chart](https://www.kickui.xyz/components/trading-chart), [Transaction Toast](https://www.kickui.xyz/components/transaction-toast), [Venue Selector](https://www.kickui.xyz/components/venue-selector) |
+| **Carousels** | [Curved Gallery](https://www.kickui.xyz/components/curved-gallery), [NFT Carousel](https://www.kickui.xyz/components/nft-carousel), [Stacked Carousel](https://www.kickui.xyz/components/stacked-carousel), [Vault Carousel](https://www.kickui.xyz/components/vault-carousel), [Wave Carousel](https://www.kickui.xyz/components/wave-carousel) |
+| **Cards** | [Card Stack](https://www.kickui.xyz/components/card-stack), [Folder Card](https://www.kickui.xyz/components/folder-card), [Glyph Card](https://www.kickui.xyz/components/glyph-card), [Holder Testimonials](https://www.kickui.xyz/components/holder-testimonials), [Pill Card](https://www.kickui.xyz/components/pill-card), [Wallet Card](https://www.kickui.xyz/components/wallet-card) |
+| **Buttons** | [Gel Button](https://www.kickui.xyz/components/gel-button), [Glass Crack Button](https://www.kickui.xyz/components/glass-crack-button), [Pill Button](https://www.kickui.xyz/components/pill-button), [Pixel Button](https://www.kickui.xyz/components/pixel-button), [Slide Text Button](https://www.kickui.xyz/components/slide-text-button), [Stardust Button](https://www.kickui.xyz/components/stardust-button) |
+| **Text Animations** | [Scramble Text](https://www.kickui.xyz/components/scramble-text), [Text Focus](https://www.kickui.xyz/components/text-focus) |
+| **Backgrounds & Effects** | [Cursor Web Fluid](https://www.kickui.xyz/components/cursor-web-fluid), [Perspective Grid](https://www.kickui.xyz/components/perspective-grid), [Pixel Image](https://www.kickui.xyz/components/pixel-image) |
+| **Navigation & Lists** | [Animated List](https://www.kickui.xyz/components/animated-list), [MagDock](https://www.kickui.xyz/components/mag-dock) |
+| **Sections** | [Bridge Hero](https://www.kickui.xyz/components/bridge-hero), [Feature Showcase](https://www.kickui.xyz/components/feature-showcase), [Scroll Card](https://www.kickui.xyz/components/scroll-card) |
+| **Templates** | [Perps Landing](https://www.kickui.xyz/templates/perps-landing), [Perps Terminal](https://www.kickui.xyz/templates/perps-terminal), [Trading Terminal](https://www.kickui.xyz/templates/trading-terminal) |
+
+<!-- components:end -->
+<!-- prettier-ignore-end -->
 
 Browse live previews and copy-paste install commands at
 [kickui.xyz/components](https://www.kickui.xyz/components).
@@ -118,9 +125,12 @@ bun run test:unit       # pipeline unit tests (bun test)
 bun registry:build && bun docs:build
 ```
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) to add a component. Identity is
-the filename: the registry name, doc filename, and demo filename must all
-match, and the build pipeline validates everything else.
+## Contributing
+
+Bug reports, typo fixes and new ideas are all welcome, and you do not need to be
+a Web3 expert. Start with the [contributing guide](./CONTRIBUTING.md),
+[report a bug](https://github.com/Shivam-Prajapati-59/Kick-UI/issues/new?template=bug_report.yml)
+or [suggest a component](https://github.com/Shivam-Prajapati-59/Kick-UI/issues/new?template=component_idea.yml).
 
 ## License
 

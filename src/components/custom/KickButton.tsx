@@ -13,7 +13,7 @@ const kickButtonVariants = cva(
     variants: {
       variant: {
         primary:
-          "kick-primary rounded-(--kick-radius) text-white hover:brightness-[1.07]",
+          "kick-primary rounded-(--kick-radius) text-primary-foreground hover:brightness-[1.07]",
         soft: "kick-soft text-foreground rounded-(--kick-radius) hover:brightness-[1.03] dark:hover:brightness-[1.18]",
       },
       size: {

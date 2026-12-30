@@ -47,23 +47,32 @@ rule below changes or a new pattern is added.
   `CategorySection`, so the two never drift. Rows and group headings are 44px
   tall on touch (`pointer-coarse:min-h-11`).
 - New/Updated badges (`NavBadge`) are flat 18px chips with 5px
-  corners, since raised means pressable: brand tint for New, neutral with a
+  corners, since raised means pressable: primary tint for New, neutral with a
   dashed border for Updated. The fill is opaque so it reads over preview videos. They come from the `added` and
   `updated` doc dates (21 and 14 days, newest 8), so set the date when a
   component ships or changes in a way users notice.
 - `/preview/*` renders components in the host font (`.component-preview`).
 
+## Color
+
+- The theme is obsidian: near-black with a faint violet tint (hue 295), never pure black or plain grey. The shadcn tokens in `globals.css` hold it, so the site and every preview share it.
+- In light mode the page and previews are near-white and cards sit a clear step darker (0.985 against 0.935). The fill separates them, never a stronger border, ring or shadow.
+- `--primary` leads: it is the darkest thing on a light page (obsidian) and the brightest on a dark one (near-white silver), always with `--primary-foreground` text. `--foreground` stays one step softer than `--primary` in both modes, so a headline never outshines the main button. Text keeps at least 13:1 on the page background, without the glare of pure white on black.
+- `--secondary` and the `kick-soft` faces stay close to the page background: enough to read as pressable, never enough to compete with the primary.
+- Purple is kept for the brand: the logo, the footer wordmark, the homepage projector and code highlighting. Never use it for buttons, links or selected states.
+- Links inside text are always underlined, since they have no color of their own.
+
 ## Surfaces (Kick utilities, `src/app/globals.css`)
 
 Light and dark only swap the tokens (`--kick-*`); the utilities never change.
 
-| Utility        | Looks like                                              | Use for                                                                               |
-| -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `kick-primary` | Purple gradient with a 2px ring                         | The one main call to action                                                           |
-| `kick-soft`    | Raised soft face                                        | Secondary buttons and pills                                                           |
-| `kick-bezel`   | Soft face seated in a 3px recessed ring, no layout cost | Toolbar buttons, navbar GitHub pill, theme toggle (`KickButton variant="soft" bezel`) |
-| `kick-well`    | Sunken field with inset shadow                          | Inputs, search, install command line, segmented-control tracks                        |
-| `kick-key`     | Small raised keycap                                     | Keys inside a well, the active segment of a segmented control                         |
+| Utility        | Looks like                                                   | Use for                                                                               |
+| -------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `kick-primary` | Obsidian gradient with a 2px ring; near-white silver in dark | The one main call to action                                                           |
+| `kick-soft`    | Raised soft face                                             | Secondary buttons and pills                                                           |
+| `kick-bezel`   | Soft face seated in a 3px recessed ring, no layout cost      | Toolbar buttons, navbar GitHub pill, theme toggle (`KickButton variant="soft" bezel`) |
+| `kick-well`    | Sunken field with inset shadow                               | Inputs, search, install command line, segmented-control tracks                        |
+| `kick-key`     | Small raised keycap                                          | Keys inside a well, the active segment of a segmented control                         |
 
 Rule of thumb: raised things are pressable, sunken things hold things.
 A raised item sits on a sunken track, never the other way round (a sunken

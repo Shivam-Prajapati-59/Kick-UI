@@ -1,209 +1,93 @@
 # Contributing to Kick UI
 
-Thanks for your interest in contributing! This guide covers everything you
-need to add a component or fix a bug.
+Thanks for being here! Kick UI is free and open source, and every bug report,
+typo fix and new idea helps. You do not need to be a Web3 expert: the demos use
+fake data, so you never need a wallet or real money to work on them.
 
-## Prerequisites
+## Ways to help
 
-- Node.js 20+ (Node 24 recommended)
-- [Bun](https://bun.sh) 1.3+ (CI pins `bun@1.3.14`)
+| I want to...                             | Do this                                                                                                                           |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Report a bug                             | [Open a bug report](https://github.com/Shivam-Prajapati-59/Kick-UI/issues/new?template=bug_report.yml)                            |
+| Suggest a component                      | [Share your idea](https://github.com/Shivam-Prajapati-59/Kick-UI/issues/new?template=component_idea.yml)                          |
+| Fix a bug, a typo or docs                | Open a pull request. Small fixes need no permission                                                                               |
+| Add a prop or change how something works | [Open an issue](https://github.com/Shivam-Prajapati-59/Kick-UI/issues/new/choose) first, so we can agree on it                    |
+| Build a new component                    | Share the idea first and wait for a yes, so your work is not wasted                                                               |
+| Find something to do                     | Look for [good first issues](https://github.com/Shivam-Prajapati-59/Kick-UI/labels/good%20first%20issue) and comment to claim one |
+
+## Set up the project
+
+You need [Node.js](https://nodejs.org) 20 or newer and [Bun](https://bun.sh) 1.3 or newer.
+
+1. [Fork the repo](https://github.com/Shivam-Prajapati-59/Kick-UI/fork) on GitHub.
+2. Clone your fork, make a branch and start the site:
 
 ```bash
-git clone <your-fork>
-cd kick-ui
+git clone https://github.com/<your-username>/Kick-UI.git
+cd Kick-UI
+git checkout -b my-change
 bun install
 bun dev
 ```
 
-## Adding a component
+3. Open [localhost:3000](http://localhost:3000). There are no keys or `.env` files to set up.
 
-The registry folder is the **single source of truth** — components are never
-copied into `src/components/ui`.
+## Where things are
 
-1. **Create the source file**
-   `registry/new-york/components/<name>/<name>.tsx`
+One component is four files that share one name. For `wallet-card`:
 
-   Requirements:
-   - `"use client"` if the component uses hooks, motion, or browser APIs.
-   - Accept `className?: string`, forward it with `cn()` from `@/lib/utils`.
-   - Spread remaining props onto the root element where sensible.
-   - Use design tokens (`bg-card`, `text-muted-foreground`, `var(--primary)`)
-     — never hardcode palette hexes.
+| File                                                       | What it is                          |
+| ---------------------------------------------------------- | ----------------------------------- |
+| `registry/new-york/components/wallet-card/wallet-card.tsx` | The component people install        |
+| `src/demos/wallet-card.tsx`                                | The live demo, with fake data       |
+| `content/components/cards/wallet-card.mdx`                 | The docs page                       |
+| `registry.json`                                            | The entry that makes it installable |
 
-- Respect `prefers-reduced-motion` via `useReducedMotion()` for any
-  autoplaying or infinite animation (see `scramble-text.tsx` for the
-  reference implementation).
-- Keep demo data in the demo module (`src/demos/<name>.tsx`), not in
-  the distributable source.
+Files in `public/r/` and `src/generated/` are made by scripts, so never edit them by hand.
 
-2. **Create the demo module** at `src/demos/<name>.tsx` with a default
-   export rendering a representative example. The filename must match the
-   registry name exactly — `docs:build` generates the preview map from
-   this directory, so there is no map to edit by hand.
+## Change an existing component
 
-3. **Write the docs page** at
-   `content/components/<category>/<name>.mdx` with frontmatter:
-   `title`, `description`, `category`, `usage`, `props`.
-   No `demo` field: the preview is derived from the filename. The build
-   validates all of it, and `registry:check` verifies the
-   registry/doc/demo identity in both directions.
+1. Edit the component, then check it at `localhost:3000/components/<name>`.
+2. Try it in light and dark mode, and at phone and desktop width.
+3. If you changed a prop, update the props table in its `.mdx` file.
+4. Rebuild the generated files and run the checks:
 
-4. **Register the item** in `registry.json`: name, type
-   `registry:ui` (installs into `components/ui`, matching the docs imports),
-   files path, and any extra `dependencies`
-   (npm deps are otherwise auto-detected from imports by the build).
+```bash
+bun registry:build
+bun docs:build
+bun run test
+```
 
-5. **Verify**: `bun run registry:check && bun run size:check && bun docs:build &&
-bun registry:build && bun lint && bun typecheck && bun run test:unit`.
-   Generated outputs under `public/r/` and `src/generated/` must be
-   committed.
+Commit the rebuilt files with your change.
 
-## Agent-ready checklist
+## Add a new component
 
-Coding agents (the shadcn MCP, the shadcn CLI, `llms.txt`, and the agent
-skill) find, install and use components through the registry. Work
-through this list in order before opening a PR. Each box says why it
-matters. The full list applies to `registry:ui` components.
-Templates (`registry:block`) only need the two boxes marked (template),
-because they have no usage example.
+1. [Share the idea](https://github.com/Shivam-Prajapati-59/Kick-UI/issues/new?template=component_idea.yml) and wait for a yes.
+2. Create the four files above. Copying a similar component is the easiest start.
+3. Work through the [new component checklist](./docs/adding-a-component.md).
+4. Run the same commands as above.
 
-### Before you build
+## Open a pull request
 
-- [ ] Propose a new component in a GitHub Discussion before opening a
-      PR, so nobody builds something the maintainer does not want.
+- Send it to the `main` branch, and keep it to one change.
+- Use a title that says what changed, like "Fix wallet card overflow on small phones".
+- Add a screenshot or a short video if anything looks different.
+- There is no automatic CI yet, so please run `bun run test` yourself first.
 
-### 1. registry.json entry
+Not finished, or not sure? Open a draft pull request and ask. If a review goes
+quiet, leave a comment.
 
-- [ ] Add the item with `name`, `type` (`registry:ui`), `files` paths and
-      `categories`, so the shadcn CLI can install it and the docs site can
-      file it under the right category.
-- [ ] Add-ons use `type: "registry:hook"` with `title`, `description` and
-      `meta.requires` in `registry.json`, need no doc, demo or example, and
-      list only hand-declared `dependencies`.
-- [ ] When setup is needed, add the install-time `docs` note on the item,
-      for example the `images.remotePatterns` host for `next/image` logos
-      (template: required), so agents tell users what to configure after
-      install.
+## Using AI tools
 
-### 2. Component source and JSDoc
+AI coding tools are welcome. Point them at [CONTEXT.md](./CONTEXT.md) first.
+Please read and try the result yourself before you send it: you are responsible
+for the code in your pull request.
 
-- [ ] Export the public props type (`FooProps`) and give each member a
-      one-line JSDoc comment, including `@default` for optional members that
-      have a default value, so agents can pass props without reading the
-      whole file.
-- [ ] Export and document the data types users build themselves (token,
-      item, quote shapes), so agents can construct valid data for props like
-      `tokens` or `items`.
-- [ ] Never set fonts, so the component inherits the host app's font.
-- [ ] Use design tokens (`bg-card`, `var(--primary)`), never palette
-      hexes, so the component follows the host app's theme.
-- [ ] Honour `prefers-reduced-motion` for autoplaying or infinite
-      motion, so users who ask for less motion get it.
+## Need help?
 
-### 3. MDX page (`content/components/<category>/<name>.mdx`)
-
-- [ ] `title` and `description`: the description runs 80 to 200
-      characters, says what the component is and its main abilities, and
-      uses words people search for (template: required), so agents and
-      search engines know when to offer it.
-- [ ] The props table matches the code: same names, types, defaults and
-      behaviour, so agents never follow a stale row.
-- [ ] The `usage:` snippet is copy-paste safe: full `https://` image URLs
-      (never root-relative paths like `"/x.png"` or `/assets/...`), imports
-      only from `@/components/ui/...`, any placeholder call (wallet,
-      backend, handler) defined as a small stub, obviously fake data, and it
-      exports a component (`export function` or `export default`), because
-      it ships as the `<name>-demo` registry example the shadcn MCP serves.
-- [ ] `usageDescription` states in one sentence what the example shows,
-      written like "Example showing a swap panel with SOL and USDC, live
-      price and a swap handler.", because it becomes the `<name>-demo`
-      registry item description (without it the build falls back to "Usage
-      example for <Title>.").
-- [ ] Complex widgets may add `moreExamples`, a list of
-      `{ description, code }` entries; each becomes `<name>-demo-2`,
-      `<name>-demo-3`, ... under the same rules as the `usage:` snippet
-      (controlled, loading state and custom theme are good variants).
-      Nobody has to add them now.
-
-### 4. Rebuild
-
-- [ ] Run `bun registry:build` then `bun docs:build` after any source or
-      MDX edit and commit the generated outputs, so `public/r/*.json` and
-      `src/generated/*` match the source.
-
-### 5. Checks
-
-- [ ] `bun run registry:check` passes. It hard-errors on: usage snippets
-      with root-relative asset paths (full https URLs only);
-      `@/components/ui/<x>` imports in a usage snippet that are not a file
-      of that registry item, another Kick UI registry item, or a known
-      shadcn primitive; usage snippets that do not export a component; item
-      descriptions outside 80 to 200 characters.
-- [ ] The `registry:check` JSDoc warning is understood: an exported
-      `*Props` member in a component's entry file without a JSDoc comment
-      is printed but does not fail the check (members are resolved with the
-      TypeScript compiler API, so props that come from built-in types like
-      `ButtonHTMLAttributes` are not reported).
-- [ ] `bun registry:agent-check` passes. It serves `public/r` locally,
-      then for every component uses the real shadcn CLI
-      (`node_modules/.bin/shadcn`) the way the shadcn MCP does:
-      `search @kick-ui -q <name>-demo` finds the example, and
-      `view @kick-ui/<name>` and `view @kick-ui/<name>-demo` return files
-      with content. It fails with a clear per-item message and runs inside
-      `test:registry`.
-- [ ] `bun run test` passes. It is the PR gate (there is no GitHub CI)
-      and runs `test:registry` (lint, typecheck, docs:check, registry:check,
-      size:check, registry:agent-check) then `test:unit`.
-
-## Using AI coding agents
-
-- Read `CONTEXT.md` first, then the Agent-ready checklist above for any
-  component, prop, MDX or usage-snippet change.
-- The filename is the identity: the `registry.json` item,
-  `content/components/<cat>/<name>.mdx`, `src/demos/<name>.tsx`, and
-  `registry/new-york/components/<name>/<name>.tsx` share one name.
-- Demo data in `src/demos/` is always fake.
-- No Radix `asChild` in registry source.
-- Split files past ~800 lines into `<name>-<part>.tsx`.
-
-## Checks performed on every PR
-
-- ESLint (`bun lint`) and TypeScript strict (`bun typecheck`)
-- Pipeline consistency (`bun run registry:check`, no writes). Hard
-  errors: usage snippets with root-relative asset paths (full https
-  URLs only); `@/components/ui/<x>` imports in a usage snippet that are
-  not a file of that registry item, another Kick UI registry item, or a
-  known shadcn primitive; usage snippets that do not export a component;
-  item descriptions outside 80 to 200 characters. Warning only (prints,
-  does not fail): an exported `*Props` member in a component entry file
-  without a JSDoc comment (resolved with the TypeScript compiler API, so
-  members from built-in types like `ButtonHTMLAttributes` are not
-  reported).
-- Safari support (part of `registry:check`): fails on code that breaks in
-  Safari, such as `userSelect` without `webkitUserSelect`. It reads the source,
-  so it cannot see rendering bugs; look at new components on an iPhone or Mac.
-- JavaScript size (`bun run size:check`): fails when an item grows past its
-  limit in `scripts/size-limits.json`. New items need a limit: run it with
-  `--update`, then commit only the lines you meant to change. After a deploy,
-  `bun run size:check https://www.kickui.xyz` checks the key pages.
-- Agent installability (`bun registry:agent-check`, part of
-  `bun run test:registry`): serves `public/r` locally and uses the real
-  shadcn CLI (`node_modules/.bin/shadcn`) the way the shadcn MCP does:
-  `search @kick-ui -q <name>-demo` finds the example, and
-  `view @kick-ui/<name>` and `view @kick-ui/<name>-demo` return files
-  with content. Fails with a clear per-item message.
-- Docs index freshness (`bun docs:check`)
-- Registry output consistency (`bun registry:build` + git diff)
-- Pipeline unit tests (`bun run test:unit`)
-- `bun run test` is the PR gate: `test:registry` (lint, typecheck,
-  docs:check, registry:check, size:check, registry:agent-check) then
-  `test:unit`. There is no GitHub CI.
-- SEO regression suite against a running dev server (`bun run test:seo`
-  with `bun dev` up on localhost:3000)
-
-Before deploying registry changes, run `bun run registry:install-check` (slow: scaffolds a fresh Next.js app, then renders every component demo in headless Chrome/Edge and checks for errors; needs network).
+Comment on the issue you are working on, or message
+[@Shivamp69_ on X](https://x.com/Shivamp69_).
 
 ## License
 
-By contributing you agree your contributions are licensed under the
-MIT License found in [LICENSE](./LICENSE).
+Your contributions are released under the project's [MIT License](./LICENSE).

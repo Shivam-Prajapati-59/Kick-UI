@@ -1,0 +1,45 @@
+name: Bug report
+description: Something looks wrong or does not work.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for telling us! Please check the [open issues](https://github.com/Shivam-Prajapati-59/Kick-UI/issues) first, in case it is already reported.
+  - type: input
+    id: component
+    attributes:
+      label: Which component or page?
+      placeholder: Swap Panel
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happens, and what did you expect?
+      description: You can drag a screenshot or video in here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Safari 26 on iPhone 17
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Your code or error message
+      description: Only needed if it happens in your own project. Remove any keys or private data.
+      render: tsx

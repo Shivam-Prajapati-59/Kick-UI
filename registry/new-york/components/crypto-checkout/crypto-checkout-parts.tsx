@@ -41,15 +41,18 @@ function Leaving(props: HTMLMotionProps<"span">) {
 /** Opens to its content's height. Closed content is hidden and inert. */
 export function Fold({
   open,
+  onOpened,
   children,
 }: {
   open: boolean;
+  onOpened?: () => void;
   children: ReactNode;
 }) {
   const reduced = useReducedMotion();
   return (
     <motion.div
       inert={!open}
+      onAnimationComplete={open ? onOpened : undefined}
       initial={false}
       animate={
         open
@@ -158,6 +161,13 @@ export function AutoHeight({
     }
     if (inner.current) moveRef.current?.(inner.current.offsetHeight);
   }, [on]);
+
+  useLayoutEffect(() => {
+    const next = inner.current?.offsetHeight;
+    // Handle React-driven size changes before the observer runs.
+    if (!hasOn && next !== undefined && next !== last.current)
+      moveRef.current?.(next);
+  });
 
   return (
     <div ref={box} className={className}>
@@ -375,7 +385,7 @@ export function MethodTiles({
           <label
             key={tile.id}
             className={cn(
-              "has-[:focus-visible]:outline-ring relative flex h-[70px] min-w-0 flex-col items-start justify-between rounded-[14px] text-left text-sm font-medium transition-[scale,background-color,color] duration-150 active:scale-[0.98] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
+              "has-[:focus-visible]:outline-ring relative flex h-[70px] min-w-0 flex-col items-start justify-between rounded-[14px] text-left text-sm font-medium transition-[scale,background-color,color] duration-150 select-none active:scale-[0.98] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
               disabled ? "cursor-default" : "cursor-pointer",
               pad,
               on
@@ -546,13 +556,15 @@ export function PaidRow({
   done,
   via,
   ref,
+  onOpened,
 }: {
   done: boolean;
   via?: string;
   ref?: Ref<HTMLDivElement>;
+  onOpened?: () => void;
 }) {
   return (
-    <Fold open={done}>
+    <Fold open={done} onOpened={onOpened}>
       <div
         ref={ref}
         role="status"

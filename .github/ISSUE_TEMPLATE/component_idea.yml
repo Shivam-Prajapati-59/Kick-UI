@@ -1,0 +1,34 @@
+name: Component idea
+description: Suggest a new component, or an improvement to one.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should it do?
+      description: Describe it like you would to a friend. A sketch or screenshot helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Where would you use it?
+      placeholder: On the payment page of a crypto store
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Have you seen something similar?
+      description: Links to apps, designs or videos.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Would you like to build it?
+      options:
+        - No, just sharing the idea
+        - Yes, once it is agreed
+        - Yes, with some help
+    validations:
+      required: true

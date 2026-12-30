@@ -284,22 +284,21 @@ export function CryptoCheckout(props: CryptoCheckoutProps) {
     else if (!done)
       (landing === "pay" ? payRef.current : opener.current)?.focus();
   }, [view, landing, done]);
-  // Its controls go inert on payment and focus drops to the body; move it to the status row once it is visible.
+  // Move focus to the status row after it finishes opening, but only after a payment in this mount.
   const armed = useRef(false);
   useEffect(() => {
-    if (!done) {
-      armed.current = true;
-      return;
-    }
+    if (!done) armed.current = true;
+  }, [done]);
+  const focusPaid = () => {
     if (!armed.current) return;
     armed.current = false;
-    const frame = requestAnimationFrame(() => {
+    // With reduced motion the row completes a frame before it is visible.
+    requestAnimationFrame(() => {
       const active = document.activeElement;
       if (active === document.body || cardRef.current?.contains(active))
         paidRef.current?.focus({ preventScroll: true });
     });
-    return () => cancelAnimationFrame(frame);
-  }, [done]);
+  };
 
   /** Changes the screen. Does nothing when it is already open. `land` says where focus goes on return. */
   const swap = (next: View, land: Landing = "opener") => {
@@ -664,7 +663,12 @@ export function CryptoCheckout(props: CryptoCheckoutProps) {
                   />
                 )}
               </Fold>
-              <PaidRow ref={paidRef} done={done} via={print?.viaLabel} />
+              <PaidRow
+                ref={paidRef}
+                done={done}
+                via={print?.viaLabel}
+                onOpened={focusPaid}
+              />
             </motion.div>
             <AnimatePresence mode="popLayout" initial={false}>
               {view !== "pay" && (

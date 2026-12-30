@@ -2,7 +2,7 @@
 export const componentCategories = [
   {
     id: "web3-widgets",
-    label: "Web3 Widgets",
+    label: "Web3",
     description: "Wallet, trading and onchain flow components.",
   },
   {

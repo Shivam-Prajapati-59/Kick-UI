@@ -91,7 +91,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 <!-- components:start -->
 
-### Web3 Widgets
+### Web3
 
 - `connect-wallet` — A React connect wallet button and pop-up for your existing wagmi, Solana or Privy provider, with wallet lists, optional email or social logins, networks, and transactions.
 - `crypto-checkout` — A React crypto payment checkout card with wallet connection, held prices, a receipt that prints out of the card, and slots for card, Apple Pay and PayPal.

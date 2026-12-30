@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Read the docs
+    url: https://www.kickui.xyz/docs
+    about: Install steps, theming and guides for every component.
