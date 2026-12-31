@@ -9,17 +9,27 @@ The page skips "Internal" sections.
 
 Kick UI trades its purple theme for obsidian, a near-black with a hint of violet, so the components stand out and are easier to picture in your own app.
 
+### New components
+
+- **Crypto Pricing:** a responsive pricing section with monthly and yearly plans, a wide row for plans with custom pricing, a price line that turns through your coins, and a checkout that opens beside the chosen plan.
+
 ### Changed
 
 - **New site colors:** pages, buttons, menus and component previews now use obsidian in light mode and dark mode. The logo and the homepage projector keep their purple.
 - **Links:** links inside the docs are underlined, so they are easy to spot.
 - **Light mode:** cards are easier to tell apart from the page and their previews in light mode.
 - **Crypto Checkout:** the card on the components page now plays a video on hover.
+- **Section previews:** Crypto Pricing now fits on one screen in its preview. Use the fullscreen button to see it at full size.
+- **Bridge Hero:** a button to pause the coins, a choice of heading level, and less work for the graphics card and battery.
+- **Scroll Card:** each feature now holds still while you read it, descriptions can run to several lines, and picking a title scrolls to it.
+- **Feature Showcase:** the picture now shows on phones too, switches faster, and moves in the direction you picked. The preview fits on one screen.
 - **Categories:** the Web3 Widgets group is now called Web3.
 
 ### Fixed
 
 - **Crypto Checkout in Safari:** screen readers now move to "Payment complete" after you pay, and holding a payment tile on iPhone no longer selects its text.
+- **Bridge Hero:** the text stays readable when coins pass behind it, the coins keep their silver edges after a graphics reset, changing the coins no longer leaves a gap, and Pause also stops a ring that is being replaced.
+- **Scroll Card and Feature Showcase:** the usage examples now pass your own content, so a fresh install no longer shows broken pictures. Titles in Scroll Card no longer jump to a new line as you scroll.
 
 ### Internal
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { BatteryFull, Signal, Wifi } from "lucide-react";
+import { animate } from "motion/mini";
 import {
   useEffect,
   useRef,
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 const UI_WIDTH = 402;
 const UI_HEIGHT = 865;
-const EASE = "cubic-bezier(0.23,1,0.32,1)";
+const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 const CLIP_HIDDEN = "inset(0 0 100% 0 round 14.4cqw)";
 const CLIP_SHOWN = "inset(0 0 0 0 round 14.4cqw)";
 
@@ -88,7 +89,7 @@ export function BridgeHeroPhone({
     let started = false;
     let fallbackTimer = 0;
     let finishTimer = 0;
-    const animations: Animation[] = [];
+    const animations: ReturnType<typeof animate>[] = [];
     const body = bodyRef.current;
     const revealElement = revealRef.current;
     const outline = outlineRef.current;
@@ -134,11 +135,11 @@ export function BridgeHeroPhone({
         if (outline) outline.style.opacity = "0";
         if (body) {
           animations.push(
-            body.animate([{ opacity: 0.01 }, { opacity: 1 }], {
-              duration: 200,
-              easing: EASE,
-              fill: "both",
-            }),
+            animate(
+              body,
+              { opacity: [0.01, 1] },
+              { duration: 0.2, ease: EASE },
+            ),
           );
         }
         finishTimer = window.setTimeout(notify, 200);
@@ -147,12 +148,11 @@ export function BridgeHeroPhone({
 
       if (body) {
         animations.push(
-          body.animate([{ opacity: 0.01 }, { opacity: 1 }], {
-            duration: 700,
-            delay: 350,
-            easing: EASE,
-            fill: "both",
-          }),
+          animate(
+            body,
+            { opacity: [0.01, 1] },
+            { duration: 0.7, delay: 0.35, ease: EASE },
+          ),
         );
       }
 
@@ -161,26 +161,25 @@ export function BridgeHeroPhone({
         outlineRect.style.strokeDasharray = `${length} ${length}`;
         outlineRect.style.strokeDashoffset = `${length}`;
         animations.push(
-          outlineRect.animate(
-            [{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
-            { duration: 700, easing: EASE, fill: "both" },
+          animate(
+            outlineRect,
+            { strokeDashoffset: [length, 0] },
+            { duration: 0.7, ease: EASE },
           ),
-          outline.animate(
-            [
-              { opacity: 1, offset: 0 },
-              { opacity: 1, offset: 0.75 },
-              { opacity: 0, offset: 1 },
-            ],
-            { duration: 1200, easing: "linear", fill: "both" },
+          animate(
+            outline,
+            { opacity: [1, 1, 0] },
+            { duration: 1.2, times: [0, 0.75, 1], ease: "linear" },
           ),
         );
       }
 
       if (revealElement) {
         animations.push(
-          revealElement.animate(
-            [{ clipPath: CLIP_HIDDEN }, { clipPath: CLIP_SHOWN }],
-            { duration: 700, delay: 350, easing: EASE, fill: "both" },
+          animate(
+            revealElement,
+            { clipPath: [CLIP_HIDDEN, CLIP_SHOWN] },
+            { duration: 0.7, delay: 0.35, ease: EASE },
           ),
         );
       }
@@ -188,25 +187,21 @@ export function BridgeHeroPhone({
       if (edge && screen) {
         const height = screen.clientHeight;
         animations.push(
-          edge.animate(
-            [
-              { transform: "translateY(0px)" },
-              { transform: `translateY(${height}px)` },
-            ],
-            { duration: 700, delay: 350, easing: EASE, fill: "both" },
-          ),
-          edge.animate(
-            [
-              { opacity: 0, offset: 0 },
-              { opacity: 1, offset: 0.05 },
-              { opacity: 1, offset: 0.85 },
-              { opacity: 0, offset: 1 },
-            ],
+          animate(
+            edge,
             {
-              duration: 700,
-              delay: 350,
-              easing: "linear",
-              fill: "both",
+              transform: ["translateY(0px)", `translateY(${height}px)`],
+            },
+            { duration: 0.7, delay: 0.35, ease: EASE },
+          ),
+          animate(
+            edge,
+            { opacity: [0, 1, 1, 0] },
+            {
+              duration: 0.7,
+              delay: 0.35,
+              times: [0, 0.05, 0.85, 1],
+              ease: "linear",
             },
           ),
         );

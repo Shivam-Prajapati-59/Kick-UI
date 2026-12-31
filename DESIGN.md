@@ -140,8 +140,11 @@ light edge and deeper inset shadow.
 - **Preview frame height**: each component's frame height comes from
   `src/components/docs/preview-sizes.ts` (desktop, tablet, mobile). On screens
   under `sm` the default (desktop) view uses the mobile height via CSS
-  (`max-sm:`), so phones never get a desktop-height frame. Set heights from
-  measured content so nothing scrolls inside the frame; one-screen sections
+  (`max-sm:`), so phones never get a desktop-height frame. Whole page sections
+  are taller than a screen, so they are shown scaled down with `previewScales`
+  to fit one screen; phone view and fullscreen show them at full size. Set
+  heights from measured content so nothing scrolls inside the frame;
+  one-screen sections
   (Bridge Hero) fill whatever height they get. Aim for 640px or less on desktop,
   so the whole preview shows without scrolling the page on a 1080p screen.
   Full-width sections set `fullPreview: true` so they reach the frame's edges.

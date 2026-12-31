@@ -10,7 +10,7 @@ import * as three from "./bridge-hero-three";
 const scope = self as unknown as {
   requestAnimationFrame: (callback: FrameRequestCallback) => number;
   cancelAnimationFrame: (id: number) => void;
-  postMessage: (message: { type: "ready" | "error" }) => void;
+  postMessage: (message: { type: "ready" | "error" | "restored" }) => void;
   onmessage: (event: MessageEvent<MainMessage>) => void;
 };
 
@@ -29,6 +29,7 @@ type MainMessage =
       height: number;
       pixelRatio: number;
       reduced: boolean;
+      intro: boolean;
       coins: BridgeHeroCoin[];
     }
   | { type: "logo"; index: number; bitmap?: ImageBitmap }
@@ -67,6 +68,9 @@ scope.onmessage = (event: MessageEvent<MainMessage>) => {
         pixelRatio: message.pixelRatio,
       },
       onReady: () => scope.postMessage({ type: "ready" }),
+      intro: message.intro,
+      onRestored: () => scope.postMessage({ type: "restored" }),
+      onError: () => scope.postMessage({ type: "error" }),
       isCancelled: () => false,
     }).then(
       (created) => {

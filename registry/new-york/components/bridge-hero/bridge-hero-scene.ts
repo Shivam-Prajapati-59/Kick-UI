@@ -23,7 +23,6 @@ const COIN_THICKNESS = COIN_RADIUS * 0.22;
 const LIP_WIDTH = COIN_RADIUS * 0.055;
 const FACE_RADIUS = COIN_RADIUS - LIP_WIDTH * 1.35;
 const SEGMENTS = 96;
-const FACE_SIZE = 512;
 const REEDS = 64;
 const FIELD_OF_VIEW = 30;
 const MAX_LEAN = (6 * Math.PI) / 180;
@@ -33,6 +32,8 @@ const INTRO_FROM = 0.55; // share of the radius it starts at
 const INTRO_SWIRL = 0.9; // extra clockwise turn (radians) that unwinds
 const INTRO_STAGGER = 0.04; // seconds between coins, clockwise from the top
 const INTRO_SCALE = 0.4; // a coin's size as it first appears
+// Screens faster than 100Hz draw every second or third frame; the ring looks the same and costs half.
+const MIN_FRAME_MS = 9.5;
 
 const DEG = Math.PI / 180;
 // CSS-style cubic-bezier easing: solve x for t, return y.
@@ -160,6 +161,12 @@ export async function createCoinScene(options: {
   reduced: boolean;
   size: { width: number; height: number; pixelRatio: number };
   onReady: () => void;
+  /** Play the bloom-in. False when this ring replaces one already on screen. */
+  intro: boolean;
+  /** The browser gave the GPU context back after a reset; the scene has to be built again. */
+  onRestored: () => void;
+  /** The ring could not be drawn. */
+  onError: () => void;
   isCancelled: () => boolean;
 }): Promise<CoinScene | undefined> {
   const {
@@ -174,6 +181,8 @@ export async function createCoinScene(options: {
   } = options;
   let disposed = false;
   const cancelled = () => disposed || options.isCancelled();
+  // Small screens draw coins under 200 pixels wide, so a quarter of the texture memory is enough.
+  const faceSize = size.width < 640 ? 256 : 512;
   sliceStart = performance.now();
 
   const renderer = new three.WebGLRenderer({
@@ -190,12 +199,20 @@ export async function createCoinScene(options: {
   // Read before PMREM queues GPU work: this is a sync round-trip.
   const anisotropy = renderer.capabilities.getMaxAnisotropy();
 
+  // A restored context loses the baked reflections, which turns the rims black.
+  const canvasEvents = canvas as EventTarget;
+  const onContextRestored = () => {
+    if (!cancelled()) options.onRestored();
+  };
+  canvasEvents.addEventListener("webglcontextrestored", onContextRestored);
+
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
   const textures: THREE.Texture[] = [];
   const instancedMeshes: InstanceType<typeof three.InstancedMesh>[] = [];
   let envTarget: THREE.WebGLRenderTarget | undefined = undefined;
   const disposeAll = () => {
+    canvasEvents.removeEventListener("webglcontextrestored", onContextRestored);
     instancedMeshes.forEach((mesh) => mesh.dispose());
     geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
@@ -350,7 +367,9 @@ export async function createCoinScene(options: {
     pendingFaces -= 1;
     if (pendingFaces === 0 && !cancelled() && !revealStarted) {
       revealStarted = true;
-      void reveal();
+      reveal().catch(() => {
+        if (!cancelled()) options.onError();
+      });
     }
   };
 
@@ -417,32 +436,32 @@ export async function createCoinScene(options: {
     const pivot = new three.Group();
     anchor.add(pivot);
 
-    const faceCanvas = createCanvas(FACE_SIZE, FACE_SIZE);
+    const faceCanvas = createCanvas(faceSize, faceSize);
     const drawFace = (image?: CanvasImageSource) => {
       const context = get2d(faceCanvas);
       if (!context) return;
       context.globalCompositeOperation = "source-over";
-      context.clearRect(0, 0, FACE_SIZE, FACE_SIZE);
+      context.clearRect(0, 0, faceSize, faceSize);
       context.fillStyle = coin.face ?? coin.color;
-      context.fillRect(0, 0, FACE_SIZE, FACE_SIZE);
+      context.fillRect(0, 0, faceSize, faceSize);
       if (image) {
-        const size = FACE_SIZE * (coin.markScale ?? 1);
-        const dx = (FACE_SIZE - size) / 2;
-        const dy = (FACE_SIZE - size) / 2;
+        const size = faceSize * (coin.markScale ?? 1);
+        const dx = (faceSize - size) / 2;
+        const dy = (faceSize - size) / 2;
         let source: CanvasImageSource = image;
         if (coin.whiteMark) {
           // 2D `filter` is unreliable on OffscreenCanvas, so recolour on a
           // scratch canvas instead.
-          const scratch = createCanvas(FACE_SIZE, FACE_SIZE);
+          const scratch = createCanvas(faceSize, faceSize);
           const scratchContext = get2d(scratch);
           if (scratchContext) {
             scratchContext.imageSmoothingEnabled = true;
             scratchContext.imageSmoothingQuality = "high";
             // Full size here; markScale applies once, in the final draw.
-            scratchContext.drawImage(image, 0, 0, FACE_SIZE, FACE_SIZE);
+            scratchContext.drawImage(image, 0, 0, faceSize, faceSize);
             scratchContext.globalCompositeOperation = "source-in";
             scratchContext.fillStyle = "#ffffff";
-            scratchContext.fillRect(0, 0, FACE_SIZE, FACE_SIZE);
+            scratchContext.fillRect(0, 0, faceSize, faceSize);
             source = scratch;
           }
         }
@@ -450,35 +469,29 @@ export async function createCoinScene(options: {
         context.imageSmoothingEnabled = true;
         context.imageSmoothingQuality = "high";
         context.beginPath();
-        context.arc(
-          FACE_SIZE / 2,
-          FACE_SIZE / 2,
-          FACE_SIZE / 2,
-          0,
-          Math.PI * 2,
-        );
+        context.arc(faceSize / 2, faceSize / 2, faceSize / 2, 0, Math.PI * 2);
         context.clip();
         context.drawImage(source, dx, dy, size, size);
         context.restore();
       }
       // Baked studio gradient: hue-preserving multiply, lit top-left.
       context.globalCompositeOperation = "multiply";
-      const shade = context.createLinearGradient(0, 0, FACE_SIZE, FACE_SIZE);
+      const shade = context.createLinearGradient(0, 0, faceSize, faceSize);
       shade.addColorStop(0, "#ffffff");
       shade.addColorStop(0.5, "#dcdcdc");
       shade.addColorStop(1, "#9a9a9a");
       context.fillStyle = shade;
-      context.fillRect(0, 0, FACE_SIZE, FACE_SIZE);
+      context.fillRect(0, 0, faceSize, faceSize);
       context.globalCompositeOperation = "source-over";
       if (!image) {
         context.fillStyle = "#ffffff";
-        context.font = `700 ${FACE_SIZE * 0.46}px system-ui, sans-serif`;
+        context.font = `700 ${faceSize * 0.46}px system-ui, sans-serif`;
         context.textAlign = "center";
         context.textBaseline = "middle";
         context.fillText(
           coin.name.charAt(0).toUpperCase(),
-          FACE_SIZE / 2,
-          FACE_SIZE / 2,
+          faceSize / 2,
+          faceSize / 2,
         );
       }
     };
@@ -568,7 +581,9 @@ export async function createCoinScene(options: {
   let running = false;
   let raf = 0;
   let last = performance.now();
-  let elapsed = 0;
+  // Without the bloom-in, start at the point where every coin has arrived.
+  const startAt = options.intro ? 0 : INTRO + INTRO_STAGGER * coinList.length;
+  let elapsed = startAt;
 
   // A slow logo cannot keep the ring hidden forever; it can still replace the
   // letter face when it arrives after the reveal.
@@ -628,6 +643,7 @@ export async function createCoinScene(options: {
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
+    if (now - last < MIN_FRAME_MS) return;
     const dt = Math.min((now - last) / 1000, 0.06);
     last = now;
     update(dt);
@@ -640,7 +656,7 @@ export async function createCoinScene(options: {
     if (shouldRun && !raf) {
       if (!started) {
         started = true;
-        elapsed = 0;
+        elapsed = startAt;
         last = performance.now();
       }
       raf = requestAnimationFrame(frame);

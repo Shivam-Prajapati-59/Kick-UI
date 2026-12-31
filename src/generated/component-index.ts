@@ -157,6 +157,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "added": "2026-12-22"
   },
   {
+    "slug": "crypto-pricing",
+    "title": "Crypto Pricing",
+    "description": "A responsive React pricing section with monthly and yearly plans, live coin estimates, an accessible billing tab, and an optional embedded crypto checkout.",
+    "category": "sections",
+    "added": "2026-12-30"
+  },
+  {
     "slug": "feature-showcase",
     "title": "Feature Showcase",
     "description": "An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.",
@@ -165,7 +172,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "scroll-card",
     "title": "Scroll Card",
-    "description": "A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.",
+    "description": "A React scroll section that keeps an image and feature text in place while each picture slides over the last. Pick a title to jump to it.",
     "category": "sections"
   },
   {

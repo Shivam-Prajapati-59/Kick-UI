@@ -41,7 +41,9 @@ export function OnThisPage() {
       setActiveId((current ?? headings[0])?.id ?? "");
     };
     const read = () => {
-      headings = [...content.querySelectorAll<HTMLElement>(HEADINGS)];
+      headings = [...content.querySelectorAll<HTMLElement>(HEADINGS)].filter(
+        (heading) => !heading.closest('[aria-hidden="true"], [inert]'),
+      );
       setEntries(
         headings.map((heading) => ({
           id: heading.id,

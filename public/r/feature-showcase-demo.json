@@ -3,7 +3,9 @@
   "name": "feature-showcase-demo",
   "title": "Feature Showcase example",
   "description": "Example showing a feature showcase with selectable rows, a title and subtitle, and synchronized mockup images.",
-  "dependencies": [],
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://www.kickui.xyz/r/feature-showcase.json"
   ],
@@ -11,7 +13,7 @@
     {
       "path": "registry/new-york/examples/feature-showcase-demo.tsx",
       "type": "registry:example",
-      "content": "import FeatureShowcase from \"@/components/ui/feature-showcase\";\nimport { defaultFeatureItems } from \"@/components/ui/feature-showcase\";\n\nexport function FeatureShowcaseDemo() {\n  return (\n    <FeatureShowcase\n      items={defaultFeatureItems}\n      title={\"Easily deploy, maintain,\\nand connect wallets\"}\n      subtitle=\"Launch embedded wallets in under 7 minutes.\"\n    />\n  );\n}\n"
+      "content": "import { KeyRound, Wallet } from \"lucide-react\";\nimport FeatureShowcase, { type FeatureShowcaseItem } from \"@/components/ui/feature-showcase\";\n\nconst items: FeatureShowcaseItem[] = [\n  {\n    id: 1,\n    title: \"Authentication\",\n    description: \"Sign people in with email, a passkey or a social account.\",\n    icon: <KeyRound strokeWidth={1.5} size={24} />,\n    image: \"https://example.com/features/authentication.webp\",\n    href: \"/docs/authentication\",\n    cta: \"Learn more\",\n  },\n  {\n    id: 2,\n    title: \"Wallets\",\n    description: \"Create a wallet for every account and sign transactions.\",\n    icon: <Wallet strokeWidth={1.5} size={24} />,\n    image: \"https://example.com/features/wallets.webp\",\n  },\n];\n\nexport function FeatureShowcaseDemo() {\n  return (\n    <FeatureShowcase\n      items={items}\n      title={\"Easily deploy, maintain,\\nand connect wallets\"}\n      subtitle=\"Launch embedded wallets in under 7 minutes.\"\n    />\n  );\n}\n"
     }
   ],
   "type": "registry:example"

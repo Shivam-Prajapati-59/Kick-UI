@@ -4,13 +4,32 @@ seoTitle: Animated Feature Showcase Section for React
 description: An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.
 category: sections
 usage: |
-  import FeatureShowcase from "@/components/ui/feature-showcase";
-  import { defaultFeatureItems } from "@/components/ui/feature-showcase";
+  import { KeyRound, Wallet } from "lucide-react";
+  import FeatureShowcase, { type FeatureShowcaseItem } from "@/components/ui/feature-showcase";
+
+  const items: FeatureShowcaseItem[] = [
+    {
+      id: 1,
+      title: "Authentication",
+      description: "Sign people in with email, a passkey or a social account.",
+      icon: <KeyRound strokeWidth={1.5} size={24} />,
+      image: "https://example.com/features/authentication.webp",
+      href: "/docs/authentication",
+      cta: "Learn more",
+    },
+    {
+      id: 2,
+      title: "Wallets",
+      description: "Create a wallet for every account and sign transactions.",
+      icon: <Wallet strokeWidth={1.5} size={24} />,
+      image: "https://example.com/features/wallets.webp",
+    },
+  ];
 
   export function FeatureShowcaseDemo() {
     return (
       <FeatureShowcase
-        items={defaultFeatureItems}
+        items={items}
         title={"Easily deploy, maintain,\nand connect wallets"}
         subtitle="Launch embedded wallets in under 7 minutes."
       />
@@ -32,7 +51,7 @@ props:
     description: ID of the row active on first render. Defaults to the first item's ID.
   - name: activeColor
     type: string
-    default: '"text-blue-600"'
+    default: '"text-primary"'
     description: Tailwind class applied to the active row accent.
   - name: className
     type: string
@@ -43,20 +62,19 @@ FeatureShowcase pairs a list of features with a product image. Selecting a row o
 
 ## Your content
 
-Pass your own `items`. The defaults are sample wallet features whose images live on this site and are not installed with the component.
+Pass your own `items`:
 
 - `image`: the picture shown beside the list.
 - `overlayImage`: an optional small badge that pops in on top.
-- `cta`: the link's text. Leave it out to hide the link.
-- `href`: where the link goes. Leave it out to show the text without a link.
+- `cta` and `href`: the link's text and where it goes. The link shows when both are set.
 - `title`: use `\n` for a line break.
 
-`activeColor` takes a Tailwind text class, such as `text-primary`, and colours the active icon and link.
+`activeColor` takes Tailwind text classes, such as `text-blue-600 dark:text-blue-400`, and colours the active icon and link.
 
 ## Layout
 
-The list and image sit side by side from 1024px and stack below that. The image is hidden under 640px, so phones get the list alone. Do not put information only in the image.
+The list and image sit side by side from 1024px and stack below that. On phones the image sits under the list. Images are decorative for screen readers, so do not put information only in the image.
 
 ## Notes
 
-Images use `next/image` with `unoptimized`, so remote hosts need no config, but compress the files yourself. Rows are buttons with `aria-expanded`. With reduced motion enabled, rows open instantly and images fade without sliding.
+Images use `next/image` with `unoptimized`, so remote hosts need no config, but compress the files yourself. All of them load when the section comes into view, so switching never waits. Rows are buttons with `aria-expanded`. With reduced motion enabled, rows open instantly and images fade without sliding.

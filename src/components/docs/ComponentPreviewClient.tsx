@@ -22,7 +22,11 @@ import {
 import { CopyInstallCommand } from "./CopyInstallCommand";
 import { KickButton } from "@/components/custom/KickButton";
 import { useTheme } from "next-themes";
-import { getPreviewHeight, type PreviewViewport } from "./preview-sizes";
+import {
+  getPreviewHeight,
+  previewScales,
+  type PreviewViewport,
+} from "./preview-sizes";
 
 const tabTriggerClass =
   "text-muted-foreground hover:text-foreground data-[state=active]:text-foreground h-7 rounded-[calc(var(--kick-radius)-4px)] px-3 py-0 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 ease-out data-[state=active]:kick-key!";
@@ -93,6 +97,10 @@ export function ComponentPreviewClient({
   )?.width;
   const previewHeight = getPreviewHeight(slug, viewport, fullPreview);
   const mobilePreviewHeight = getPreviewHeight(slug, "mobile", fullPreview);
+  // Phones and fullscreen show the block at full size.
+  const scale =
+    viewport === "mobile" || isFullscreen ? undefined : previewScales[slug];
+  const frameWidth = selectedWidth && selectedWidth * (scale?.narrow ?? 1);
   const frameKey = `${slug}-${previewKey}`;
 
   const handleReload = useCallback(() => {
@@ -347,9 +355,18 @@ export function ComponentPreviewClient({
             className={cn(
               "bg-background relative mx-auto w-full transition-[max-width] duration-300",
               selectedWidth && "border-border border-x",
+              scale && "@container overflow-hidden sm:h-(--preview-h)",
             )}
             // The 2px is the side borders, so the iframe keeps its exact width.
-            style={{ maxWidth: selectedWidth ? selectedWidth + 2 : undefined }}
+            style={
+              {
+                maxWidth: frameWidth ? frameWidth + 2 : undefined,
+                "--preview-h": `${previewHeight}px`,
+                "--preview-h-mobile": `${mobilePreviewHeight}px`,
+                "--scale-wide": scale?.wide,
+                "--scale-narrow": scale?.narrow,
+              } as CSSProperties
+            }
           >
             <iframe
               ref={iframeRef}
@@ -360,20 +377,16 @@ export function ComponentPreviewClient({
                 setIsSpinning(false);
                 syncPreviewTheme();
               }}
-              style={
-                {
-                  "--preview-h": `${previewHeight}px`,
-                  "--preview-h-mobile": `${mobilePreviewHeight}px`,
-                  height: isFullscreen ? "100vh" : undefined,
-                } as CSSProperties
-              }
+              style={{ height: isFullscreen ? "100vh" : undefined }}
               // Visible from first paint: the preview HTML is server-rendered,
               // so waiting for hydration only hid a finished demo.
               className={cn(
                 "bg-background block h-(--preview-h) w-full border-0",
-                viewport === "desktop" &&
+                viewport !== "mobile" &&
                   !isFullscreen &&
                   "max-sm:h-(--preview-h-mobile)",
+                scale &&
+                  "sm:h-[calc(var(--preview-h)/var(--preview-scale))] sm:w-[calc(100%/var(--preview-scale))] sm:origin-top-left sm:scale-(--preview-scale) sm:[--preview-scale:var(--scale-narrow)] sm:@min-[800px]:[--preview-scale:var(--scale-wide)]",
               )}
             />
           </div>

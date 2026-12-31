@@ -43,6 +43,10 @@ props:
   - name: title
     type: React.ReactNode
     description: Headline content, usually two lines. The component styles the heading wrapper; style each line yourself.
+  - name: titleAs
+    type: '"h1" | "h2" | "h3"'
+    default: '"h2"'
+    description: Heading level of the title. Use "h1" when the hero holds the page's main headline.
   - name: description
     type: React.ReactNode
     description: Supporting copy rendered below the title.
@@ -65,9 +69,14 @@ props:
 
 BridgeHero draws a turning ring of coins with three.js, around your headline and a phone that builds itself in. It is one screen tall by default; resize it with `className`.
 
-- **Performance:** the ring runs in a Web Worker, or on the main thread where workers or OffscreenCanvas are unavailable.
+- **Performance:** the ring runs in a Web Worker, or on the main thread where workers or OffscreenCanvas are unavailable. It stops while the section is off screen or the tab is hidden, and draws at most 100 frames a second.
+- **Pause:** a button in the bottom corner stops and starts the ring, for visitors who find constant motion distracting.
+- **Phone animation:** the preview above passes its own `reveal` effect. Without `reveal`, the phone draws its outline and the screen wipes in from the top.
 - **No WebGL:** the ring is left out, and the copy and phone still show.
-- **Reduced motion:** the section honors `prefers-reduced-motion`.
+- **Reduced motion:** the coins hold still in a ring and the phone fades in. It follows the setting if it changes while the page is open.
+- **Changing coins:** the current ring stays until the new one is drawn.
+
+The app screen inside the phone is your content. If it is only a picture of your app, put `aria-hidden` on it so screen readers skip it.
 
 ## Coin data
 

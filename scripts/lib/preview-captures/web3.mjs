@@ -1,7 +1,8 @@
 /**
  * Web3 widgets catalog preview captures. Entry shape: see ./trial.mjs.
  * Slugs: route-tracker, snap-swap, swap-panel, timeframe-tabs, trading-chart,
- * deposit-modal, embedded-wallet, connect-wallet, secret-phrase-card, crypto-checkout.
+ * deposit-modal, embedded-wallet, connect-wallet, secret-phrase-card, crypto-checkout,
+ * crypto-pricing.
  * Removed: transaction-toast, venue-selector (portal/overlay forces a
  * full-viewport clip, widget too small; they keep stills).
  *
@@ -509,6 +510,36 @@ const captures = {
           [0.93, 0.95],
         ],
       },
+    ],
+  },
+  "crypto-pricing": {
+    // Feature tour: the coin line and glass color turn every 2000ms, Monthly
+    // and Yearly roll the digits, then Choose Growth opens the checkout. The
+    // section is laid out 840px wide and zoomed 1.62x on the featured card;
+    // once the billing switch is gone (checkout open) it eases back to full
+    // size. All plans at the end returns to the opening shot for the loop.
+    // clipPadding 10 records the full viewport, so fx/fy are viewport
+    // fractions.
+    durationMs: 13000,
+    posterAtMs: 1500,
+    // Moving gradients on the whole card: the default compression made the
+    // file bigger than any other preview.
+    crf: { webm: 36, mp4: 25 },
+    viewport: { width: 860, height: 645 },
+    clipPadding: 10,
+    css:
+      "html{scrollbar-gutter:auto!important}body{overflow:hidden}" +
+      ".component-preview{padding:0!important;align-items:flex-start!important}" +
+      ".component-preview>div{flex:none;width:840px!important;max-width:none!important;margin-top:-60px;transform-origin:50% 0;translate:0 -98px;scale:1.62;transition:scale .6s cubic-bezier(.32,.72,0,1),translate .6s cubic-bezier(.32,.72,0,1)}" +
+      '.component-preview>div:not(:has(input[value="monthly"])){scale:1;translate:0 -24px}',
+    actions: [
+      { atMs: 4300, fx: 0.363, fy: 0.094, type: "click" }, // Monthly
+      { atMs: 6500, fx: 0.637, fy: 0.094, type: "click" }, // Yearly
+      { atMs: 8400, fx: 0.5, fy: 0.863 },
+      { atMs: 8700, fx: 0.5, fy: 0.863, type: "click" }, // Choose Growth
+      { atMs: 8900, leave: true },
+      { atMs: 11700, fx: 0.5, fy: 0.079, type: "click" }, // All plans
+      { atMs: 11800, leave: true },
     ],
   },
 };

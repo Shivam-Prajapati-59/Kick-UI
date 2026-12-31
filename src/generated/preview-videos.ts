@@ -429,5 +429,19 @@ export const previewVideos: Record<string, PreviewVideo> = {
       "webm": "dark.5c1b35f0.webm",
       "mp4": "dark.7b797566.mp4"
     }
+  },
+  "crypto-pricing": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.4024a9c7.webp",
+      "webm": "light.ce2659af.webm",
+      "mp4": "light.9d9b2ef1.mp4"
+    },
+    "dark": {
+      "poster": "dark.94aafc17.webp",
+      "webm": "dark.2e694757.webm",
+      "mp4": "dark.b02450d6.mp4"
+    }
   }
 };
