@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const OVERLAP = 1;
-
+/** The numbers 0 to n - 1 in a random order; the same seed gives the same order. */
 function shuffledIndices(n: number, seed: number): number[] {
   let s = seed || 1;
   const arr = Array.from({ length: n }, (_, i) => i);
@@ -18,10 +17,12 @@ function shuffledIndices(n: number, seed: number): number[] {
 }
 
 export interface PixelImageProps {
-  /** Image shown before hover. */
+  /** Image shown at rest. */
   defaultImage: string;
-  /** Image revealed tile by tile on hover. */
+  /** Image revealed tile by tile on hover, or on a tap on touch screens. */
   hoverImage: string;
+  /** Describes the picture to screen readers. Leave it out for decoration. */
+  alt?: string;
   /** Tiles per row. Defaults to 10. */
   cols?: number;
   /** Tile rows. Defaults to 10. */
@@ -34,9 +35,14 @@ export interface PixelImageProps {
   className?: string;
 }
 
+/**
+ * Two pictures cut into the same grid of tiles. Each tile swaps its own piece
+ * of both, in a random order, so the change crosses the picture as a wave.
+ */
 export default function PixelImage({
   defaultImage,
   hoverImage,
+  alt,
   cols = 10,
   rows = 10,
   waveDuration = 0.3,
@@ -45,109 +51,97 @@ export default function PixelImage({
 }: PixelImageProps) {
   const tileCount = cols * rows;
   const [seed, setSeed] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  const [mounted, setMounted] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  const tiles = useMemo(
-    () =>
-      Array.from({ length: tileCount }, (_, i) => ({
-        id: i,
-        row: Math.floor(i / cols),
-        col: i % cols,
-      })),
-    [tileCount, cols],
+  const [revealed, setRevealed] = useState(false);
+  const reduced = useReducedMotion();
+  const order = useMemo(
+    () => shuffledIndices(tileCount, seed),
+    [tileCount, seed],
   );
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const observer = new ResizeObserver((entries) => {
-      const { width, height } = entries[0].contentRect;
-      setSize({ width, height });
-      setMounted(true);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const order = shuffledIndices(tileCount, seed);
-  const step = waveDuration / tileCount;
-
-  const handleEnter = useCallback(() => {
+  /** Shows one picture or the other, with a new tile order every time. */
+  const reveal = (next: boolean) => {
     setSeed((s) => s + 1);
-    setIsHovered(true);
-  }, []);
+    setRevealed(next);
+  };
 
-  const handleLeave = useCallback(() => {
-    setSeed((s) => s + 1);
-    setIsHovered(false);
-  }, []);
-
-  const tileWidth = size.width / cols;
-  const tileHeight = size.height / rows;
+  // A finger cannot hover, so touch toggles on tap instead.
+  const isTouch = (event: PointerEvent) => event.pointerType === "touch";
 
   return (
     <div className={cn("w-[500px] max-w-full", className)}>
       <div
-        className="relative overflow-hidden rounded-2xl p-3"
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
+        role={alt ? "img" : undefined}
+        aria-label={alt}
+        className="p-3"
+        onPointerEnter={(event) => !isTouch(event) && reveal(true)}
+        onPointerLeave={(event) => !isTouch(event) && reveal(false)}
+        onPointerUp={(event) => isTouch(event) && reveal(!revealed)}
       >
-        <div
-          className="absolute inset-3 rounded-2xl"
-          style={{
-            backgroundImage: `url(${hoverImage})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            opacity: mounted ? 1 : 0,
-            transition: "opacity 0.2s",
-          }}
-        />
-
-        <div
-          ref={containerRef}
-          className="relative aspect-square overflow-hidden rounded-2xl"
-        >
-          {tiles.map((tile, i) => {
-            const x = tile.col * tileWidth;
-            const y = tile.row * tileHeight;
-            const fx = Math.floor(x);
-            const fy = Math.floor(y);
-            const w = Math.ceil(tileWidth) + OVERLAP;
-            const h = Math.ceil(tileHeight) + OVERLAP;
+        <div className="relative aspect-square overflow-hidden rounded-2xl">
+          {order.map((turn, i) => {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            // Each tile is 2px too big, because browsers round edges and would
+            // leave hairline gaps.
+            const tile = {
+              left: `${(col / cols) * 100}%`,
+              top: `${(row / rows) * 100}%`,
+              width: `calc(${100 / cols}% + 2px)`,
+              height: `calc(${100 / rows}% + 2px)`,
+            };
+            // The whole picture, shifted so only this tile's piece is inside. The
+            // extra 2px are taken off again before multiplying.
+            const picture = {
+              left: `calc((100% - 2px) * ${-col})`,
+              top: `calc((100% - 2px) * ${-row})`,
+              width: `calc((100% - 2px) * ${cols})`,
+              height: `calc((100% - 2px) * ${rows})`,
+            };
+            // With reduced motion every tile fades at once: no wave.
+            const delay = reduced ? 0 : (turn / tileCount) * waveDuration;
+            const fade = reduced ? 0.2 : tileDuration;
 
             return (
-              <motion.div
-                key={tile.id}
-                className="absolute"
-                style={{
-                  left: fx,
-                  top: fy,
-                  width: w,
-                  height: h,
-                  backgroundImage: `url(${defaultImage})`,
-                  backgroundSize: `${size.width}px ${size.height}px`,
-                  backgroundPosition: `${-fx}px ${-fy}px`,
-                  backgroundRepeat: "no-repeat",
-                  opacity: mounted ? 1 : 0,
-                }}
-                initial={false}
-                animate={
-                  isHovered && !shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 1 }
-                }
-                transition={{
-                  duration: shouldReduceMotion ? 0 : tileDuration,
-                  delay: shouldReduceMotion ? 0 : order[i] * step,
-                  ease: [0.33, 1, 0.68, 1],
-                }}
-              />
+              <div key={i} aria-hidden className="absolute" style={tile}>
+                {/* The second picture switches on just before the first fades
+                    away above it, and off once the first is back. Left on, it
+                    would show through transparent images. */}
+                <motion.div
+                  className="absolute inset-0 overflow-hidden"
+                  initial={false}
+                  animate={{ opacity: revealed ? 1 : 0 }}
+                  transition={{
+                    duration: 0,
+                    delay: revealed ? delay : delay + fade,
+                  }}
+                >
+                  <div
+                    className="absolute bg-cover bg-center"
+                    style={{
+                      ...picture,
+                      backgroundImage: `url("${hoverImage}")`,
+                    }}
+                  />
+                </motion.div>
+                <motion.div
+                  className="absolute inset-0 overflow-hidden"
+                  initial={false}
+                  animate={{ opacity: revealed ? 0 : 1 }}
+                  transition={{
+                    duration: fade,
+                    delay,
+                    ease: [0.33, 1, 0.68, 1],
+                  }}
+                >
+                  <div
+                    className="absolute bg-cover bg-center"
+                    style={{
+                      ...picture,
+                      backgroundImage: `url("${defaultImage}")`,
+                    }}
+                  />
+                </motion.div>
+              </div>
             );
           })}
         </div>

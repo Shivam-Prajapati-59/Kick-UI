@@ -1,7 +1,7 @@
 ---
 title: Pixel Image
 seoTitle: Pixel Dissolve Image Effect for React
-description: A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.
+description: A React image effect that swaps between two images with a randomized pixel-tile wave on hover or tap and supports custom grid timing.
 category: backgrounds-effects
 usage: |
   import PixelImage from "@/components/ui/pixel-image";
@@ -11,6 +11,7 @@ usage: |
       <PixelImage
         defaultImage="https://www.kickui.xyz/assets/nfts/noun-420.svg"
         hoverImage="https://www.kickui.xyz/assets/nfts/noun-777.svg"
+        alt="Pixel art characters from the Nouns collection"
       />
     );
   }
@@ -18,10 +19,13 @@ usageDescription: Example showing a pixel image that dissolves from one Nouns SV
 props:
   - name: defaultImage
     type: string
-    description: Source shown before the pointer enters the image.
+    description: Source shown at rest.
   - name: hoverImage
     type: string
-    description: Source revealed through the pixel-tile transition on hover.
+    description: Source revealed through the pixel-tile transition on hover, or on a tap on touch screens.
+  - name: alt
+    type: string
+    description: Describes the picture to screen readers. Leave it out when the picture is decoration.
   - name: cols
     type: number
     default: "10"
@@ -43,16 +47,16 @@ props:
     description: Additional classes for the outer wrapper, merged with cn.
 ---
 
-PixelImage divides the image into tiles and fades them out in a random order to reveal a second image behind them. Every hover, in and out, uses a new order.
+PixelImage cuts two images into the same tiles and swaps them one tile at a time, in a random order. It runs on hover, and on a tap on touch screens, where a second tap swaps back. Every swap uses a new order.
 
 ## Timing and grid
 
-The default is 10 × 10 tiles. `waveDuration` sets how long the wave takes to reach every tile and `tileDuration` sets how long one tile takes to fade. Each tile is an animated element, so a 30 × 30 grid means 900 of them. Raise `cols` and `rows` with care.
+The default is 10 × 10 tiles. `waveDuration` sets how long the wave takes to reach every tile and `tileDuration` sets how long one tile takes to fade. Each tile is two animated elements, so a 30 × 30 grid means 1,800 of them. Raise `cols` and `rows` with care.
 
 ## Images
 
-The frame is square and up to 500px wide. Use square images: `defaultImage` is stretched to fill the frame, while `hoverImage` is cropped to cover it. Resize the frame with a width class in `className`.
+The frame is square and up to 500px wide. Both images are cropped to cover it, and transparent images work too. Resize the frame with a width class in `className`.
 
-Both images are CSS backgrounds, so screen readers do not announce them. If the picture carries meaning, describe it in nearby text.
+If the picture carries meaning, describe it with `alt`. Without it, screen readers skip the picture.
 
-The reveal needs a pointer that can hover. With reduced motion enabled the first image stays in place and the second is not shown, so do not put anything essential in it.
+Keyboards cannot trigger the swap, so do not put anything essential in the second image. With reduced motion enabled the images swap with a short fade instead of the wave.

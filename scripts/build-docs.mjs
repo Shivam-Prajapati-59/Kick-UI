@@ -5,6 +5,7 @@ import path from "path";
 import matter from "gray-matter";
 import { componentDocSchema } from "../src/lib/component-doc-schema.ts";
 import { componentCategories } from "../src/lib/component-categories.ts";
+import { SITE_CONFIG } from "../src/lib/site-config.ts";
 import {
   getDemoNames,
   getDocFiles as getDocFilesLib,
@@ -79,9 +80,23 @@ const demoMapOutput =
 
 // The agent skill lists every component between these markers, grouped by
 // category, so the list agents read first can never drift from the docs.
-const skillPath = path.join(root, "skills", "kick-ui", "SKILL.md");
 const SKILL_START = "<!-- components:start -->";
 const SKILL_END = "<!-- components:end -->";
+function replaceMarkedBlock(source, sourcePath, generated) {
+  const start = source.indexOf(SKILL_START);
+  const end = source.indexOf(SKILL_END);
+  if (start === -1 || end < start) {
+    throw new Error(
+      `${path.relative(root, sourcePath)} needs ${SKILL_START} and ${SKILL_END} markers.`,
+    );
+  }
+  return (
+    source.slice(0, start + SKILL_START.length) +
+    `\n\n${generated}\n\n` +
+    source.slice(end)
+  );
+}
+
 const skillList = componentCategories
   .map(({ id, label }) => {
     const items = docs
@@ -92,23 +107,34 @@ const skillList = componentCategories
   })
   .filter(Boolean)
   .join("\n\n");
+const skillPath = path.join(root, "skills", "kick-ui", "SKILL.md");
 const skillSource = fs.readFileSync(skillPath, "utf8");
-const skillStart = skillSource.indexOf(SKILL_START);
-const skillEnd = skillSource.indexOf(SKILL_END);
-if (skillStart === -1 || skillEnd < skillStart) {
-  throw new Error(
-    `${path.relative(root, skillPath)} needs ${SKILL_START} and ${SKILL_END} markers.`,
-  );
-}
-const skillOutput =
-  skillSource.slice(0, skillStart + SKILL_START.length) +
-  `\n\n${skillList}\n\n` +
-  skillSource.slice(skillEnd);
+const skillOutput = replaceMarkedBlock(skillSource, skillPath, skillList);
+
+const readmePath = path.join(root, "README.md");
+const readmeRows = componentCategories.map(({ id, label }) => {
+  const items = docs
+    .filter((doc) => doc.category === id)
+    .sort((a, b) => a.title.localeCompare(b.title))
+    .map((doc) => {
+      const section = id === "templates" ? "templates" : "components";
+      return `[${doc.title}](${SITE_CONFIG.url}/${section}/${doc.slug})`;
+    });
+  return `| **${label}** | ${items.join(", ")} |`;
+});
+const readmeTable = [
+  "| Category | Components |",
+  "| --- | --- |",
+  ...readmeRows,
+].join("\n");
+const readmeSource = fs.readFileSync(readmePath, "utf8");
+const readmeOutput = replaceMarkedBlock(readmeSource, readmePath, readmeTable);
 
 const outputs = [
   { path: outputPath, content: output, label: "component index" },
   { path: demoMapPath, content: demoMapOutput, label: "demo map" },
   { path: skillPath, content: skillOutput, label: "skills/kick-ui/SKILL.md" },
+  { path: readmePath, content: readmeOutput, label: "README.md" },
 ];
 
 if (process.argv.includes("--check")) {
@@ -133,4 +159,5 @@ if (process.argv.includes("--check")) {
   console.log(`✓ Generated component index with ${docs.length} documents`);
   console.log(`✓ Generated demo map with ${demoNames.length} demos`);
   console.log(`✓ Synced the agent skill's component list`);
+  console.log(`✓ Synced README component table`);
 }

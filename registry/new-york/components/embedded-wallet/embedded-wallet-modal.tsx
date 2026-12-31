@@ -26,6 +26,7 @@ export type EmbeddedWalletModalProps = Omit<EmbeddedWalletProps, "onClose"> & {
   onOpenChange?: (open: boolean) => void;
 };
 
+// Live answer to a CSS media query; false on the server so markup matches.
 function useMedia(query: string) {
   return useSyncExternalStore(
     (onChange) => {
@@ -41,6 +42,7 @@ function useMedia(query: string) {
 const MotionOverlay = motion.create(Dialog.Overlay);
 const MotionContent = motion.create(Dialog.Content);
 
+// The wallet in a dialog. Works on its own, or controlled with open/onOpenChange.
 export function EmbeddedWalletModal({
   trigger,
   open: openProp,
@@ -57,6 +59,7 @@ export function EmbeddedWalletModal({
   const desktop = useMedia("(min-width: 640px)");
   const reducedMotion = useMedia("(prefers-reduced-motion: reduce)");
 
+  // The wallet marks itself while a transaction is in flight.
   function isSending() {
     return !!contentRef.current?.querySelector("[data-sending]");
   }

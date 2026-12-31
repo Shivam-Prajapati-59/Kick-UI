@@ -50,9 +50,9 @@ export const SHEET_SPRING = {
 export const FOCUS =
   "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 export const CHIP =
-  "rounded-full border border-border/60 bg-background/70 px-2 py-0.5 text-[11px] font-medium text-foreground active:scale-[0.97] transition-[transform,background-color,color] duration-100 ease-out hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "rounded-full border border-border/60 bg-background/70 px-2 py-0.5 text-[11px] font-medium text-foreground active:scale-[0.97] transition-[scale,background-color,color] duration-100 ease-out hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 export const TOKEN_PILL =
-  "flex h-9 shrink-0 items-center gap-2 rounded-full border border-border/60 bg-card pr-2 pl-[5px] active:scale-[0.97] transition-[transform,background-color,color] duration-100 ease-out hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
+  "flex h-9 shrink-0 items-center gap-2 rounded-full border border-border/60 bg-card pr-2 pl-[5px] active:scale-[0.97] transition-[scale,background-color,color] duration-100 ease-out hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
 export const SLIPPAGE_PRESETS = [0.1, 0.5, 1] as const;
 export const RING_RADIUS = 7.5;
 export const RING_LENGTH = 2 * Math.PI * RING_RADIUS;

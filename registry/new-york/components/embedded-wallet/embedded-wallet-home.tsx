@@ -6,6 +6,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
+import { motion } from "motion/react";
 import {
   ArrowDownLeft,
   ArrowDownUp,
@@ -24,6 +25,7 @@ import { PixelButton } from "@/components/ui/pixel-button";
 import { cn } from "@/lib/utils";
 import {
   CopyButton,
+  DisclosureChevron,
   HeaderIconButton,
   METHOD_LABEL,
   MethodMark,
@@ -34,6 +36,7 @@ import {
 } from "./embedded-wallet-parts";
 import {
   changeTone,
+  expandSpring,
   followReveal,
   formatPercent,
   formatUsd,
@@ -54,6 +57,7 @@ import {
   type WalletToken,
 } from "./embedded-wallet-utils";
 
+// The first page: balance, action tiles, main wallet and embedded wallets.
 export function EmbeddedWalletHome({
   identity,
   mainWallet,
@@ -118,6 +122,7 @@ export function EmbeddedWalletHome({
   const disclosureId = useId();
   const embedded = embeddedWallets ?? [];
 
+  // Only the actions the host app supports get a tile.
   const tiles: {
     key: string;
     label: string;
@@ -285,31 +290,39 @@ export function EmbeddedWalletHome({
 
         <div className={cn("mt-4 grid gap-2", tileCols)}>
           {tiles.map(({ key, label, icon: Icon, onClick, disabled }) => (
-            <button
+            <motion.button
               key={key}
               type="button"
               data-tile={key}
+              // Names a state; the icon below holds the matching variant. Motion
+              // skips hover on touch, so a tap never leaves an icon stuck.
+              whileHover="hover"
               onClick={() => {
                 onTileFocus(key);
                 onClick?.();
               }}
               disabled={disabled}
-              className="group bg-background/70 hover:bg-background focus-visible:ring-ring border-border/60 flex h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border text-xs font-medium transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:border-white/[0.06] dark:bg-white/[0.05] dark:hover:bg-white/[0.08]"
+              className="group bg-background/70 hover:bg-background focus-visible:ring-ring border-border/60 flex h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border text-xs font-medium transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:border-white/[0.06] dark:bg-white/[0.05] dark:hover:bg-white/[0.08]"
             >
-              <span className="grid size-[26px] place-items-center transition-transform duration-150 ease-out group-active:scale-[0.92] motion-reduce:transition-none">
+              {/* Motion drives the hover through transform and CSS the press
+                  through scale, so the two never fight. */}
+              <motion.span
+                variants={{ hover: reducedMotion ? {} : tileHint[key] }}
+                transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+                className="grid size-[26px] place-items-center transition-[scale] duration-150 ease-out motion-safe:group-active:scale-[0.92]"
+              >
                 <Icon
                   className={cn(
-                    "size-[22px] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none motion-reduce:transition-none",
+                    "size-[22px]",
                     // Diagonal arrows fill less of their box.
                     (key === "send" || key === "receive") && "size-[26px]",
-                    tileHint[key],
                   )}
                   strokeWidth={1.75}
                   aria-hidden
                 />
-              </span>
+              </motion.span>
               {label}
-            </button>
+            </motion.button>
           ))}
         </div>
 
@@ -409,7 +422,7 @@ export function EmbeddedWalletHome({
                   <button
                     type="button"
                     onClick={onCreateEmbeddedWallets}
-                    className="bg-muted text-foreground hover:bg-muted/70 focus-visible:ring-ring mt-1 h-9 rounded-full px-4 text-sm font-medium transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10 dark:hover:bg-white/[0.14]"
+                    className="bg-muted text-foreground hover:bg-muted/70 focus-visible:ring-ring mt-1 h-9 rounded-full px-4 text-sm font-medium transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10 dark:hover:bg-white/[0.14]"
                   >
                     Create wallets
                   </button>
@@ -516,53 +529,53 @@ export function EmbeddedWalletHome({
                               <span className="text-sm font-medium tabular-nums">
                                 {formatUsd(walletTotal(wallet))}
                               </span>
-                              <ChevronDown
-                                className={cn(
-                                  // Rotating lifts it above the row button; let taps pass through.
-                                  "text-muted-foreground pointer-events-none size-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-                                  open && "rotate-180",
-                                )}
-                                aria-hidden
+                              <DisclosureChevron
+                                open={open}
+                                reducedMotion={reducedMotion}
                               />
                             </div>
                           )}
                         </div>
                         {ready ? (
-                          <div
+                          // Stays mounted so aria-controls always points at it;
+                          // inert keeps a closed list out of the tab order.
+                          <motion.div
                             id={panelId}
                             inert={!open}
-                            className={cn(
-                              "grid",
-                              reducedMotion
-                                ? "transition-opacity duration-150"
-                                : "transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+                            initial={false}
+                            animate={
                               open
-                                ? "grid-rows-[1fr] opacity-100"
-                                : "grid-rows-[0fr] opacity-0",
-                            )}
+                                ? { height: "auto", opacity: 1 }
+                                : { height: 0, opacity: 0 }
+                            }
+                            // Reduced motion resizes at once and only fades.
+                            transition={
+                              reducedMotion
+                                ? { duration: 0.15, height: { duration: 0 } }
+                                : expandSpring
+                            }
+                            className="overflow-hidden"
                           >
-                            <div className="min-h-0 overflow-hidden">
-                              <ul className="divide-border/60 divide-y pb-1 dark:divide-white/[0.06]">
-                                <li className="text-muted-foreground flex h-9 items-center gap-1 pl-12 text-xs">
-                                  <span className="font-mono">
-                                    {shortAddress(wallet.address)}
-                                  </span>
-                                  <CopyButton
-                                    address={wallet.address}
-                                    network={wallet.network.name}
-                                  />
-                                </li>
-                                {walletTokens.map((token) => (
-                                  <TokenRow
-                                    key={token.symbol}
-                                    token={token}
-                                    logoClassName="size-7"
-                                    className="h-12 pr-0 pl-12"
-                                  />
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
+                            <ul className="divide-border/60 divide-y pb-1 dark:divide-white/[0.06]">
+                              <li className="text-muted-foreground flex h-9 items-center gap-1 pl-12 text-xs">
+                                <span className="font-mono">
+                                  {shortAddress(wallet.address)}
+                                </span>
+                                <CopyButton
+                                  address={wallet.address}
+                                  network={wallet.network.name}
+                                />
+                              </li>
+                              {walletTokens.map((token) => (
+                                <TokenRow
+                                  key={token.symbol}
+                                  token={token}
+                                  logoClassName="size-7"
+                                  className="h-12 pr-0 pl-12"
+                                />
+                              ))}
+                            </ul>
+                          </motion.div>
                         ) : null}
                       </li>
                     );
@@ -576,7 +589,7 @@ export function EmbeddedWalletHome({
                 type="button"
                 onClick={onBridge}
                 className={cn(
-                  "bg-background/70 hover:bg-background focus-visible:ring-ring mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-medium transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/[0.05] dark:hover:bg-white/[0.08]",
+                  "bg-background/70 hover:bg-background focus-visible:ring-ring mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-medium transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/[0.05] dark:hover:bg-white/[0.08]",
                   surfaceBorder,
                 )}
               >

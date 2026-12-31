@@ -232,7 +232,7 @@ export function GelButton({
       className={cn(
         "group relative isolate inline-flex h-14 min-w-14 cursor-pointer touch-manipulation items-center justify-center rounded-full px-8 text-lg font-medium tracking-tight whitespace-nowrap outline-none select-none [--gel:var(--gel-button-color,var(--primary))] [-webkit-tap-highlight-color:transparent]",
         "text-[color-mix(in_oklab,var(--gel)_40%,black)] [&_svg:not([class*='size-'])]:size-[1.1em]",
-        "transition-[transform,opacity,filter] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none",
+        "transition-[scale,opacity,filter] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none",
         "disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 disabled:active:scale-100",
         className,
       )}

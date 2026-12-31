@@ -1,0 +1,223 @@
+---
+title: Crypto Pricing
+seoTitle: React Crypto Pricing Plans with Cryptocurrency Checkout
+description: "A responsive React pricing section with monthly and yearly plans, live coin estimates, an accessible billing tab, and an optional embedded crypto checkout."
+category: sections
+added: 2026-12-30
+usageDescription: Example with three plans, USDC and ETH prices, and an embedded checkout with a stub wallet and a stub payment.
+usage: |
+  "use client";
+
+  import { useRef, useState } from "react";
+  import { CryptoPricing, type PricingCoin } from "@/components/ui/crypto-pricing";
+  import { CryptoCheckout, type CheckoutCoin, type CheckoutWallet } from "@/components/ui/crypto-checkout";
+
+  const PLANS = [
+    {
+      id: "starter",
+      name: "Starter",
+      description: "For trying things out",
+      monthly: 0,
+      note: "No wallet needed",
+      action: "Start free",
+      features: ["1 project", "Community help"],
+    },
+    {
+      id: "pro",
+      name: "Pro",
+      description: "For apps going live",
+      monthly: 15,
+      yearly: 12,
+      badge: "Most popular",
+      featured: true,
+      heading: "Everything in Starter, plus:",
+      features: ["10 projects", "Help within a day"],
+    },
+    {
+      id: "team",
+      name: "Team",
+      description: "For teams that need their own servers",
+      href: "/contact",
+      action: "Contact sales",
+      features: ["Custom limits", "Named engineer"],
+    },
+  ];
+
+  const COINS: PricingCoin[] = [
+    { symbol: "USDC", rate: 1 },
+    { symbol: "ETH", rate: 3540 },
+  ];
+
+  function checkoutCoins(total: number, first: string): CheckoutCoin[] {
+    const coins: CheckoutCoin[] = [
+      { id: "usdc-base", symbol: "USDC", network: "Base", networkId: "8453", amount: total.toFixed(2) },
+      { id: "eth-base", symbol: "ETH", network: "Base", networkId: "8453", amount: (total / 3540).toFixed(4) },
+    ];
+    return coins.sort((a, b) => Number(b.symbol === first) - Number(a.symbol === first));
+  }
+
+  export function PricingExample() {
+    const [status, setStatus] = useState<CheckoutWallet["status"]>("disconnected");
+    const [busy, setBusy] = useState(false);
+    // The coin showing when a plan is chosen; the checkout opens on it.
+    const [first, setFirst] = useState("USDC");
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    // Stub wallet: connecting takes a second, then the wallet is connected.
+    const wallet: CheckoutWallet = {
+      status,
+      wallets: [{ id: "demo", name: "Demo Wallet", installed: true }],
+      wallet: status === "disconnected" ? undefined : { id: "demo", name: "Demo Wallet" },
+      networkId: "8453",
+      connect: () => {
+        setStatus("connecting");
+        timer.current = setTimeout(() => setStatus("connected"), 1000);
+      },
+      disconnect: () => setStatus("disconnected"),
+      reset: () => {
+        clearTimeout(timer.current);
+        setStatus("disconnected");
+      },
+    };
+
+    // Stub payment: approved after a moment, then confirmed after another.
+    async function onPay(_coin: CheckoutCoin, approved: () => void) {
+      setBusy(true);
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 1300));
+        approved();
+        await new Promise((resolve) => setTimeout(resolve, 1900));
+        return { id: "demo-payment" };
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    return (
+      <CryptoPricing
+        plans={PLANS}
+        coins={COINS}
+        busy={busy}
+        onSelect={({ coin }) => setFirst(coin?.symbol ?? "USDC")}
+        renderCheckout={({ plan, billing, total, setCoin }) => (
+          <CryptoCheckout
+            item={{
+              name: `${plan.name} plan`,
+              description: billing === "yearly" ? "One year of access, paid once" : "One month of access, paid once",
+            }}
+            total={`$${total.toFixed(2)}`}
+            coins={checkoutCoins(total, first)}
+            wallet={wallet}
+            onCoinChange={(coin) => setCoin(coin.symbol)}
+            onPay={onPay}
+          />
+        )}
+      />
+    );
+  }
+props:
+  - name: title
+    type: string
+    default: '"Choose your plan"'
+    description: Heading text.
+  - name: description
+    type: string
+    description: Optional line under the heading.
+  - name: plans
+    type: PricingPlan[]
+    description: Plan cards, in order. Phones keep this order.
+  - name: coins
+    type: PricingCoin[]
+    description: Optional. Coins the prices are shown in. Without them, only dollars show. With two or more, the coin line in each card turns through them.
+  - name: defaultBilling
+    type: '"monthly" | "yearly"'
+    default: '"yearly"'
+    description: Billing period at first.
+  - name: defaultCoin
+    type: string
+    description: Coin shown first. Defaults to the first coin.
+  - name: onSelect
+    type: "(selection: PricingSelection) => void"
+    description: Called on every plan button press, free plans too.
+  - name: renderCheckout
+    type: "(selection: PricingSelection) => ReactNode"
+    description: Builds the checkout for a paid plan. It opens beside the cards. Without it, only onSelect runs.
+  - name: busy
+    type: boolean
+    default: "false"
+    description: Set while a payment runs. Disables All plans so the checkout cannot close midway.
+  - name: notes
+    type: "Partial<Record<PricingBilling, string>>"
+    description: Small text under the cards on the left, for each billing period.
+  - name: footnote
+    type: string
+    description: Small text under the cards on the right.
+  - name: className
+    type: string
+    description: Extra classes for the section.
+---
+
+## Plans
+
+Each plan in `plans` has:
+
+- `id`: Stable ID. The open plan is remembered by it.
+- `name`: Plan name, like "Pro".
+- `description`: Optional line under the name.
+- `monthly`: Optional US dollars per month. `0` makes the plan free. Without it, the plan has no fixed price and shows as a wide row under the cards.
+- `yearly`: Optional US dollars per month when billed yearly. Without it, the monthly price is used. `yearly` is per month, so for $100 a year pass `100 / 12`.
+- `features`: Feature lines, in order. Long lines wrap.
+- `heading`: Optional line over the features, like "Everything in Starter, plus:".
+- `note`: Optional line under the price. Free plans use it, like "No card or wallet needed".
+- `href`: Optional link for the button, like "/contact". The checkout does not open for that plan. `onSelect` still runs.
+- `current`: Optional. Marks the plan the visitor already has. Its button becomes a "Current plan" label.
+- `action`: Optional button text. Defaults to "Choose {name}".
+- `badge`: Optional small label, like "Most popular".
+- `featured`: Optional. Gives the card the color wash and the primary button. Use one plan.
+
+Dollar prices show cents only when needed, and totals are rounded to cents. Yearly billing shows the old monthly price crossed out and a line like "$480 a year, save $120". Monthly billing shows "Billed monthly".
+
+The centered header shows the billing tab under the description, and the Yearly option shows the largest saving across the plans, such as "20% off". While a checkout is open, an All plans button takes the tab's place. Without a yearly price on any plan, the billing tab is hidden.
+
+One plan is centered, two sit side by side, four use two columns until 1024px, and any other number uses three. Phones keep the order of `plans`.
+
+## Coins and rates
+
+`coins` is optional. Without it, only dollars show.
+
+Each coin in `coins` has:
+
+- `symbol`: Ticker shown on the coin line, like "USDC".
+- `icon`: Optional logo URL. Without one, the first letter shows.
+- `rate`: US dollars for one coin. Use `1` for a dollar stablecoin. A rate that is missing, 0 or not a number shows no amount.
+- `colors`: Optional three colors for the featured card. They shine through ribbed glass on the panel, glow softly behind the header, and tint the rest of that card. They also flow through the badge text of the featured plan. Without them, the primary color is used, much fainter.
+
+With two or more coins, the coin line in each card turns to the next coin with a usable rate every 2 seconds, in all cards at once, turning by itself without end. Coins without a usable rate are skipped, and the featured card colors follow the coin shown. The line rests while the pointer is over it or it has keyboard focus. A click or tap moves to the next coin and the turning goes on. A coin chosen in the checkout stays on the cards. It does not turn off screen, while the checkout is open or when reduced motion is on. The checkout opens with the coin that is showing.
+
+Coin amounts here are estimates for display. The amount to charge must come from your server.
+
+## Checkout
+
+`renderCheckout` gets a `PricingSelection` each time the section renders:
+
+- `plan`: The plan the visitor chose.
+- `billing`: `"yearly"` when the plan is charged for a year, otherwise `"monthly"`. A plan with no yearly price is always `"monthly"`.
+- `coin`: The coin showing in the section when the plan was chosen.
+- `total`: US dollars due now. A full year when billed yearly.
+- `setCoin(symbol)`: Changes the section's coin and stops the line on it. Call it from the checkout's coin picker so the section follows.
+
+The checkout opens with the coin that is showing. It stays mounted while the section updates, so its own state survives a coin change. Set `busy` while a payment runs, so All plans cannot close the checkout midway.
+
+## Without a checkout
+
+Without `renderCheckout`, plan presses still call `onSelect` with the same selection. Paid plans do not open anything.
+
+## Notes
+
+- The billing tab is a native radio group, so arrow keys work. Focus moves to All plans when the checkout opens, and back to the plan's button when it closes. Escape does nothing.
+- The coin line is a button: press it to move to the next coin and the turning goes on. Pointing at it or focusing it with the keyboard pauses the turning.
+- The new coin color crosses the featured card's glass strip by strip over the old one, so the card never washes out between coins. With reduced motion it only fades.
+- Price status changes are announced to screen readers when the billing period changes. Coin turns are not announced, and each coin line lists the amounts in every usable coin for screen readers.
+- When the billing period changes, only the digits that change roll, and with reduced motion they change at once.
+- Motion follows the reduced-motion setting: with it on, cards and prices change by opacity only, and the coin line does not turn by itself. The badge colors stop flowing off screen and with reduced motion, and the colors stay.
+- Cards stack in one column below 672px of container width.

@@ -133,7 +133,6 @@ class FluidSimulation {
   private _lastTime = 0;
   private _fadeFrames: number;
   private _inkFrames = 0;
-  private _onResize: () => void;
   private _onMouseMove: (e: MouseEvent) => void;
   private _onTouchStart: () => void;
   private _onTouchMove: (e: TouchEvent) => void;
@@ -143,7 +142,6 @@ class FluidSimulation {
   constructor(canvas: HTMLCanvasElement, config: FluidConfig) {
     this.config = config;
     this._fadeFrames = inkFadeFrames(config.dyeDissipation);
-    this._onResize = () => {};
     this._onMouseMove = () => {};
     this._onTouchStart = () => {};
     this._onTouchMove = () => {};

@@ -42,7 +42,7 @@ export default function StarPromptCard({ onClose }: { onClose: () => void }) {
           type="button"
           aria-label="Close"
           onClick={requestClose}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring -mt-1 -mr-1 flex size-8 items-center justify-center rounded-(--kick-radius) outline-none focus-visible:ring-2 active:scale-[0.97] motion-reduce:active:scale-100 pointer-coarse:-m-1.5 pointer-coarse:size-11"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring -mt-1 -mr-1 flex size-8 items-center justify-center rounded-(--kick-radius) transition-[scale,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 active:scale-[0.97] motion-reduce:active:scale-100 pointer-coarse:-m-1.5 pointer-coarse:size-11"
         >
           <X aria-hidden="true" className="size-4" />
         </button>

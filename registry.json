@@ -557,7 +557,7 @@
       "name": "feature-showcase",
       "type": "registry:ui",
       "categories": ["card"],
-      "dependencies": ["motion", "lucide-react"],
+      "dependencies": ["motion"],
       "files": [
         {
           "path": "registry/new-york/components/feature-showcase/feature-showcase.tsx",
@@ -1080,7 +1080,7 @@
       "type": "registry:ui",
       "categories": ["hero", "web3"],
       "docs": "Renders a three.js coin ring in a Web Worker (falls back to the main thread). Coin logos must be same-origin or CORS-enabled. `three` and `@types/three` are installed with the component.",
-      "dependencies": ["three", "lucide-react"],
+      "dependencies": ["three", "motion", "lucide-react"],
       "devDependencies": ["@types/three"],
       "files": [
         {
@@ -1101,6 +1101,24 @@
         },
         {
           "path": "registry/new-york/components/bridge-hero/bridge-hero-phone.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "crypto-pricing",
+      "type": "registry:ui",
+      "categories": ["pricing", "web3"],
+      "dependencies": ["motion", "lucide-react"],
+      "registryDependencies": ["crypto-checkout"],
+      "docs": "Pass `renderCheckout` to open a `CryptoCheckout` beside the selected paid plan.",
+      "files": [
+        {
+          "path": "registry/new-york/components/crypto-pricing/crypto-pricing.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-pricing/crypto-pricing-parts.tsx",
           "type": "registry:ui"
         }
       ]

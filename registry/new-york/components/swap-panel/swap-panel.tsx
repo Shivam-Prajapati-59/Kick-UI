@@ -345,7 +345,7 @@ export default function SwapPanel({
                     setSwapState("idle");
                   }}
                   className={cn(
-                    "relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
+                    "relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
                     FOCUS,
                   )}
                 >
@@ -464,7 +464,7 @@ export default function SwapPanel({
                 transition={FLIP_SPRING}
                 whileTap={locked ? undefined : { scale: 0.92 }}
                 aria-label="Switch pay and receive tokens"
-                className="border-border bg-card hover:bg-muted grid size-9 place-items-center rounded-2xl border shadow-sm transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
+                className="border-border bg-card hover:bg-muted grid size-9 place-items-center rounded-2xl border shadow-sm transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
               >
                 <ArrowUpDown className="size-4" />
               </motion.button>

@@ -42,6 +42,7 @@ import {
 import { kitCode } from "@/lib/wallet-kit-code";
 import { kitThemeName } from "@/lib/wallet-kit-colors";
 import { kitLinkPrompt, kitPrompt } from "@/lib/wallet-kit-prompt";
+import { trackCopy } from "@/lib/analytics";
 import { copyText, fetchText } from "@/lib/copy-text";
 import { CLI_PREFIXES } from "@/lib/cli-commands";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
@@ -236,8 +237,10 @@ export default function WalletKit({
           ? "Paste it in your app’s terminal"
           : "Paste it into your coding agent",
       )
-    )
+    ) {
+      trackCopy(what === "code" ? "install" : "prompt");
       setCopied(what);
+    }
   };
 
   const openTab = (next: KitTab) => {

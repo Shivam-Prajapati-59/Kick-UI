@@ -3,7 +3,7 @@
 import Image from "next/image";
 import {
   motion,
-  MotionValue,
+  type MotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -22,8 +22,8 @@ export interface ScrollCardFeature {
 }
 
 export interface ScrollCardProps {
-  /** Features to render. @default defaultFeatures (four enterprise features) */
-  features?: ScrollCardFeature[];
+  /** Features to render, in scroll order. */
+  features: ScrollCardFeature[];
   /** Extra classes merged onto the root section. */
   className?: string;
   /** Height of the scroll container. @default "500vh" */
@@ -32,33 +32,12 @@ export interface ScrollCardProps {
   scrollContainer?: RefObject<HTMLElement | null>;
 }
 
-const defaultFeatures: ScrollCardFeature[] = [
-  {
-    title: "Secure Wallet Infrastructure",
-    description: "Embedded wallets with MPC-based key management and recovery.",
-    image: "/assets/dummy/Card1.webp",
-  },
-  {
-    title: "Passwordless Authentication",
-    description: "Sign in with email or social accounts in just one click.",
-    image: "/assets/dummy/Card2.webp",
-  },
-  {
-    title: "Developer-Friendly APIs",
-    description:
-      "Simple SDKs for wallet creation, signing, and user onboarding.",
-    image: "/assets/dummy/Card3.webp",
-  },
-  {
-    title: "Enterprise-Grade Security",
-    description:
-      "Policy-based access controls with secure distributed custody.",
-    image: "/assets/dummy/Card4.webp",
-  },
-];
+// Share of each feature's scroll spent moving to the next one. For the rest it
+// holds still, so there is time to read it.
+const TURN = 0.5;
 
 export default function ScrollCard({
-  features = defaultFeatures,
+  features,
   className,
   scrollHeight = "500vh",
   scrollContainer,
@@ -80,18 +59,37 @@ export default function ScrollCard({
   });
   const progress = prefersReducedMotion ? scrollYProgress : smoothProgress;
 
+  // Scrolls to the middle of the part where the feature holds still.
+  const goTo = (index: number) => {
+    const section = containerRef.current;
+    if (!section) return;
+    const scroller = scrollContainer?.current;
+    const viewTop = scroller?.getBoundingClientRect().top ?? 0;
+    const viewHeight = scroller?.clientHeight ?? window.innerHeight;
+    const share = (index + (1 - TURN) / 2) / features.length;
+    const rect = section.getBoundingClientRect();
+    // Rects shrink inside a scaled parent; scrolling and offsetHeight do not.
+    const scale = rect.height / section.offsetHeight || 1;
+    (scroller ?? window).scrollBy({
+      top:
+        (rect.top - viewTop) / scale +
+        share * (section.offsetHeight - viewHeight),
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  };
+
   return (
     <section
       ref={containerRef}
       className={`relative mx-auto max-w-6xl px-4 md:px-6 ${className ?? ""}`}
       style={{ height: scrollHeight }}
     >
-      <div className="sticky top-0 flex h-[var(--scroll-card-viewport-height,100vh)] items-center">
+      <div className="sticky top-0 flex h-[var(--scroll-card-viewport-height,100svh)] items-center">
         <div className="grid w-full grid-cols-1 items-center gap-6 md:grid-cols-2 md:gap-10">
-          <div className="relative h-[300px] w-full overflow-hidden rounded-xl md:mx-auto md:aspect-square md:h-auto md:max-w-[420px]">
+          <div className="relative h-[min(300px,calc(var(--scroll-card-viewport-height,100svh)*0.4))] w-full overflow-hidden rounded-xl md:mx-auto md:aspect-square md:h-auto md:max-w-[420px]">
             {features.map((feature, index) => (
               <ScrollImage
-                key={feature.title}
+                key={index}
                 feature={feature}
                 index={index}
                 total={features.length}
@@ -100,15 +98,16 @@ export default function ScrollCard({
             ))}
           </div>
 
-          {/* Text column matches the image's desktop height */}
-          <div className="relative flex h-[300px] flex-col gap-4 md:h-[420px] md:gap-6">
+          {/* The minimum height matches the image, so the column does not re-centre as descriptions open. */}
+          <div className="relative flex min-h-[240px] flex-col gap-6 md:min-h-[420px] md:gap-11">
             {features.map((feature, index) => (
               <TextItem
-                key={feature.title}
+                key={index}
                 feature={feature}
                 index={index}
                 total={features.length}
                 progress={progress}
+                onSelect={() => goTo(index)}
               />
             ))}
           </div>
@@ -125,52 +124,51 @@ interface ScrollItemProps {
   progress: MotionValue<number>;
 }
 
+/** 1 while the feature is showing, moving to and from 0 as it turns. */
 function useActiveValue(
   progress: MotionValue<number>,
   index: number,
   total: number,
 ) {
-  const sectionLength = 1 / total;
-  const start = index * sectionLength;
-  const end = (index + 1) * sectionLength;
-  const slideStart = Math.max(0, start - sectionLength);
+  const length = 1 / total;
+  const start = index * length;
+  const end = start + length;
+  const enterStart = start - length * TURN;
+  const exitStart = end - length * TURN;
   const isFirst = index === 0;
   const isLast = index === total - 1;
 
-  const inputs = isFirst
-    ? [0, start, end]
-    : isLast
-      ? [slideStart, start, 1]
-      : [slideStart, start, end];
-  const outputs = isFirst ? [1, 1, 0] : isLast ? [0, 1, 1] : [0, 1, 0];
-
-  const active = useTransform(progress, inputs, outputs);
-  return { active, start, end, slideStart, isFirst, isLast };
+  // Covers 0 to 1 in full: under reduced motion the browser runs this fade
+  // itself, and it would invent values for any part left out.
+  const enter = isFirst ? [0] : [0, enterStart, start];
+  const exit = isLast ? [1] : [exitStart, end, 1];
+  const active = useTransform(
+    progress,
+    [...enter, ...exit],
+    [...(isFirst ? [1] : [0, 0, 1]), ...(isLast ? [1] : [1, 0, 0])],
+  );
+  return { active, enterStart, start, exitStart, end, isFirst, isLast };
 }
 
 function ScrollImage({ feature, index, total, progress }: ScrollItemProps) {
   const prefersReducedMotion = useReducedMotion();
-  const { active, start, end, slideStart, isFirst, isLast } = useActiveValue(
-    progress,
-    index,
-    total,
-  );
+  const { active, enterStart, start, exitStart, end, isFirst, isLast } =
+    useActiveValue(progress, index, total);
 
   const y = useTransform(
     progress,
-    isFirst ? [0, 1] : [slideStart, start],
+    isFirst ? [0, 1] : [enterStart, start],
     isFirst || prefersReducedMotion ? ["0%", "0%"] : ["100%", "0%"],
   );
   const scale = useTransform(
     progress,
-    isLast ? [0, 1] : [start, end],
+    isLast ? [0, 1] : [exitStart, end],
     isLast || prefersReducedMotion ? [1, 1] : [1, 0.7],
   );
-  const hidePoint = Math.min(end + 0.001, 1);
   const scrollOpacity = useTransform(
     progress,
-    isLast ? [0, 1] : [start, end, hidePoint, 1],
-    isLast ? [1, 1] : [1, 0.2, 0, 0],
+    isLast ? [0, 1] : [exitStart, end, end + 0.001],
+    isLast ? [1, 1] : [1, 0.2, 0],
   );
   // Images stay in place under reduced motion, so each one must fade in
   // during its own slot instead of stacking at full opacity.
@@ -189,7 +187,7 @@ function ScrollImage({ feature, index, total, progress }: ScrollItemProps) {
     >
       <Image
         src={feature.image}
-        alt={feature.title}
+        alt=""
         fill
         className="rounded-xl object-cover"
         draggable={false}
@@ -199,7 +197,13 @@ function ScrollImage({ feature, index, total, progress }: ScrollItemProps) {
   );
 }
 
-function TextItem({ feature, index, total, progress }: ScrollItemProps) {
+function TextItem({
+  feature,
+  index,
+  total,
+  progress,
+  onSelect,
+}: ScrollItemProps & { onSelect: () => void }) {
   const prefersReducedMotion = useReducedMotion();
   const { active } = useActiveValue(progress, index, total);
   const [isActive, setIsActive] = useState(() => active.get() > 0.5);
@@ -208,10 +212,8 @@ function TextItem({ feature, index, total, progress }: ScrollItemProps) {
     setIsActive(v > 0.5);
   });
 
-  const maxDescHeight = 56;
-  const activeDescHeight = isActive ? maxDescHeight : 0;
-  const letterSpacing = useTransform(active, [0, 1], ["-0.01em", "-0.02em"]);
-  const descHeight = useTransform(active, [0, 1], [0, maxDescHeight]);
+  // A grid row from 0fr to 1fr opens to the text's own height, however long it is.
+  const rows = useTransform(active, (value) => `${value}fr`);
   const descOpacity = useTransform(active, [0, 0.6, 1], [0, 0, 1]);
   const descY = useTransform(
     active,
@@ -220,25 +222,39 @@ function TextItem({ feature, index, total, progress }: ScrollItemProps) {
   );
 
   return (
-    <div className="flex flex-col space-y-2 md:space-y-5">
-      <motion.h2
-        style={{ letterSpacing }}
-        className={`max-w-sm text-2xl leading-[1.15] font-medium tracking-tight transition-colors duration-300 md:text-3xl ${
-          isActive ? "text-foreground" : "text-muted-foreground"
-        }`}
-      >
-        {feature.title}
-      </motion.h2>
-      <motion.div
-        style={{ height: prefersReducedMotion ? activeDescHeight : descHeight }}
-        className="overflow-hidden"
-      >
-        <motion.p
-          style={{ opacity: descOpacity, y: descY }}
-          className="text-muted-foreground max-w-md text-sm leading-relaxed md:text-[16px]"
+    <div>
+      <h3 className="max-w-sm text-2xl leading-[1.15] font-medium tracking-tight text-balance md:text-3xl">
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-current={isActive ? "true" : undefined}
+          className={`focus-visible:ring-ring focus-visible:ring-offset-background cursor-pointer rounded-md text-left transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-4 ${
+            isActive
+              ? "text-foreground"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
         >
-          {feature.description}
-        </motion.p>
+          {feature.title}
+        </button>
+      </h3>
+      <motion.div
+        style={{
+          gridTemplateRows: prefersReducedMotion
+            ? isActive
+              ? "1fr"
+              : "0fr"
+            : rows,
+        }}
+        className="grid"
+      >
+        <div className="min-h-0 overflow-hidden">
+          <motion.p
+            style={{ opacity: descOpacity, y: descY }}
+            className="text-muted-foreground max-w-md pt-2 text-sm leading-relaxed md:pt-5 md:text-base"
+          >
+            {feature.description}
+          </motion.p>
+        </div>
       </motion.div>
     </div>
   );

@@ -10,6 +10,7 @@
  *    The clip is that box padded by `clipPadding` on each side, grown to 4:3
  *    and kept inside the viewport (content bigger than the viewport uses the
  *    whole viewport).
+ *    Catalog recordings use the same purple-tinted background in both themes.
  * 3. The page clock is frozen and advanced 1/60 s per frame. Timers, rAF,
  *    performance.now, Date.now and CSS/WAAPI animations all follow it, so the
  *    video is a smooth 60 fps however slow the screenshots are. Time 0 of the

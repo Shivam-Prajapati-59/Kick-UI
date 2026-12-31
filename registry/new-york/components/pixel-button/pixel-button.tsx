@@ -3,14 +3,15 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { HTMLMotionProps } from "motion/react";
-import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-/** Props for the animated pixel button. Extends native button props minus animation handlers. */
+/** Native button props, `ref` included, minus the handlers Motion types differently. */
 export type PixelButtonProps = Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
+  React.ComponentProps<"button">,
   "onAnimationStart" | "onAnimationEnd"
 >;
+
+/** One wave of dots: where it started, when, and a seed that varies the dots. */
 type Ripple = {
   x: number;
   y: number;
@@ -18,6 +19,11 @@ type Ripple = {
   seed: number;
 };
 
+/**
+ * A button that answers a press with a halftone wave from the pointer. Motion
+ * handles the squeeze; the dots are drawn on a canvas, because one wave moves
+ * dozens of them and that many elements would be slow.
+ */
 export function PixelButton({
   children,
   className,
@@ -25,7 +31,6 @@ export function PixelButton({
   ...props
 }: PixelButtonProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const buttonRef = React.useRef<HTMLButtonElement>(null);
   const ripples = React.useRef<Ripple[]>([]);
   const frame = React.useRef<number | null>(null);
   const dimensions = React.useRef({ width: 0, height: 0, dpr: 1 });
@@ -38,6 +43,10 @@ export function PixelButton({
     () => {},
   );
 
+  // A disabled button gets no key-up event, so let go of the press here.
+  if (props.disabled && pressed) setPressed(false);
+
+  /** Paints one frame of every live wave, then books the next frame. */
   const draw = React.useCallback((now: number, animate: boolean) => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
@@ -128,7 +137,7 @@ export function PixelButton({
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
-    const button = buttonRef.current;
+    const button = canvas?.closest("button");
     if (!canvas || !button) return;
     drawRef.current = draw;
     const resize = () => {
@@ -168,15 +177,17 @@ export function PixelButton({
 
   // Read the live colour each ripple so theme or class changes are picked up.
   const sampleColor = () => {
+    const button = canvasRef.current?.closest("button");
     const context = document.createElement("canvas").getContext("2d");
-    if (!context || !buttonRef.current) return;
-    context.fillStyle = getComputedStyle(buttonRef.current).backgroundColor;
+    if (!context || !button) return;
+    context.fillStyle = getComputedStyle(button).backgroundColor;
     context.fillRect(0, 0, 1, 1);
     color.current = Array.from(
       context.getImageData(0, 0, 1, 1).data.slice(0, 3),
     );
   };
 
+  /** Starts a wave at `point`, or a brief flash when motion is reduced. */
   const startRipple = (point?: { x: number; y: number }) => {
     if (reduced) {
       setFlash(true);
@@ -200,7 +211,6 @@ export function PixelButton({
   return (
     <motion.button
       {...(props as unknown as HTMLMotionProps<"button">)}
-      ref={buttonRef}
       type={props.type ?? "button"}
       onClick={(event) => {
         // Pointer clicks (detail > 0) already rippled on pointerdown; keyboard
@@ -209,8 +219,9 @@ export function PixelButton({
         onClick?.(event);
       }}
       onPointerDown={(event) => {
-        if (!reduced) setPressed(true);
-        if (event.pointerType !== "mouse" || event.button === 0) {
+        // Main button only, so a right click does not look like a press.
+        if (event.button === 0) {
+          if (!reduced) setPressed(true);
           // Map the on-screen point back to layout pixels, so transforms on
           // the button or its ancestors don't shift the ripple.
           const rect = event.currentTarget.getBoundingClientRect();
@@ -244,7 +255,7 @@ export function PixelButton({
         props.onKeyDown?.(event);
       }}
       onKeyUp={(event) => {
-        setPressed(false);
+        if (event.key === " " || event.key === "Enter") setPressed(false);
         props.onKeyUp?.(event);
       }}
       onBlur={(event) => {
@@ -256,14 +267,15 @@ export function PixelButton({
         filter: flash ? "brightness(1.25)" : "brightness(1)",
       }}
       transition={{
+        // Quick down, and a spring back up that never overshoots.
         scale: pressed
           ? { duration: 0.16, ease: [0.23, 1, 0.32, 1] }
-          : { type: "spring", bounce: 0, duration: 0.4 },
+          : { type: "spring", bounce: 0, duration: 0.25 },
         filter: { duration: 0.08 },
       }}
       data-pressed={pressed || undefined}
       className={cn(
-        "text-primary-foreground relative isolate flex h-[50px] cursor-pointer touch-manipulation items-center justify-center overflow-hidden rounded-full bg-[var(--pixel-button-color)] px-8 text-[17px] font-semibold tracking-[-0.022em] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.45),inset_0_0_0_0.5px_rgba(255,255,255,0.12)] transition-[box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] select-none [--pixel-button-color:var(--primary)] [-webkit-tap-highlight-color:transparent] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/12 before:to-transparent before:to-60% after:pointer-events-none after:absolute after:inset-0 after:z-[1] after:rounded-[inherit] after:bg-black after:opacity-0 after:transition-opacity after:duration-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pixel-button-color)] data-[pressed=true]:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.3),inset_0_0_0_0.5px_rgba(255,255,255,0.08)] data-[pressed=true]:after:opacity-[0.08]",
+        "text-primary-foreground relative isolate flex h-[50px] cursor-pointer touch-manipulation items-center justify-center overflow-hidden rounded-full bg-[var(--pixel-button-color)] px-8 text-[17px] font-semibold tracking-[-0.022em] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.45),inset_0_0_0_0.5px_rgba(255,255,255,0.12)] transition-[box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] select-none [--pixel-button-color:var(--primary)] [-webkit-tap-highlight-color:transparent] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/12 before:to-transparent before:to-60% after:pointer-events-none after:absolute after:inset-0 after:z-[1] after:rounded-[inherit] after:bg-black after:opacity-0 after:transition-opacity after:duration-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pixel-button-color)] disabled:pointer-events-none disabled:opacity-50 data-[pressed=true]:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.3),inset_0_0_0_0.5px_rgba(255,255,255,0.08)] data-[pressed=true]:after:opacity-[0.08]",
         className,
       )}
     >

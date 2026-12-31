@@ -1,14 +1,20 @@
 ---
 title: Scroll Card
 seoTitle: Scroll-Animated Feature Cards for React
-description: A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.
+description: A React scroll section that keeps an image and feature text in place while each picture slides over the last. Pick a title to jump to it.
 category: sections
 fullPreview: true
 usage: |
-  import { ScrollCard } from "@/components/ui/scroll-card";
+  import { ScrollCard, type ScrollCardFeature } from "@/components/ui/scroll-card";
+
+  const features: ScrollCardFeature[] = [
+    { title: "Passwordless sign in", description: "Sign in with email or a social account in one click.", image: "https://example.com/features/sign-in.webp" },
+    { title: "Wallet recovery", description: "Get back into your wallet from any device.", image: "https://example.com/features/recovery.webp" },
+    { title: "Spending limits", description: "Choose how much an app can spend, and for how long.", image: "https://example.com/features/limits.webp" },
+  ];
 
   export function ScrollCardDemo() {
-    return <ScrollCard />;
+    return <ScrollCard features={features} scrollHeight="400vh" />;
   }
 usageDescription: Example showing a scroll card that pins content while images and feature descriptions fade and reveal on scroll.
 props:
@@ -19,18 +25,24 @@ props:
     type: string
     default: '"500vh"'
     description: Height of the scroll container that drives the transitions.
+  - name: scrollContainer
+    type: "RefObject<HTMLElement | null>"
+    description: Scrollable element that drives the section. Leave it out to follow the page.
+  - name: className
+    type: string
+    description: Additional classes merged onto the root element.
 ---
 
-ScrollCard pins its content to the viewport while the reader scrolls. Scroll progress slides each new image over the last one and opens the matching description.
+ScrollCard pins its content to the viewport while the reader scrolls. Scroll progress slides each new image over the last one and opens the matching description. Each feature holds still for half of its scroll, so there is time to read it. Picking a title scrolls to its feature.
 
 ## Your content
 
-Pass `features` with a `title`, `description` and `image`. Titles must be unique. The default images live on this site and are not installed with the component. Images use `next/image`, so add remote hosts to `images.remotePatterns`.
+Pass `features` with a `title`, `description` and `image`. Descriptions can run to several lines, as long as all the titles and the open description fit on one screen. Images are decorative for screen readers, so say anything important in the text. They use `next/image`, so add remote hosts to `images.remotePatterns`.
 
 ## Scroll length
 
-`scrollHeight` sets how much scrolling the section takes. The default `500vh` suits four features. Use a smaller value for fewer, or the section feels slow.
+`scrollHeight` sets how much scrolling the section takes. Use about `100vh` for each feature, plus `100vh`: the default `500vh` suits four.
 
-The pinning relies on `position: sticky`, which stops working if a parent has `overflow: hidden`. To run it inside a scrollable box instead of the page, pass that element's ref as `scrollContainer` and set the pinned height with `className="[--scroll-card-viewport-height:28rem]"`.
+The pinning relies on `position: sticky`, which stops working if a parent has `overflow: hidden`. To run it inside a scrollable box instead of the page, give that element `position: relative`, pass its ref as `scrollContainer`, and set the pinned height to its height, for example `className="[--scroll-card-viewport-height:30rem]"`.
 
 With reduced motion enabled, images fade in place instead of sliding and shrinking.

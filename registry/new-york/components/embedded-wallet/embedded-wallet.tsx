@@ -46,6 +46,8 @@ export type {
   WalletToken,
 } from "./embedded-wallet-utils";
 
+// Holds all the state and decides which page shows; the pages only draw it.
+// Your app does the real work through callbacks such as onSend and estimateFee.
 export function EmbeddedWallet({
   identity,
   mainWallet,
@@ -218,6 +220,7 @@ export function EmbeddedWallet({
       ? feeLabelFor(estimate.value ?? "\u2014")
       : pending?.fee;
 
+  // A sponsored fee shows crossed out beside "Free".
   function feeLabelFor(feeValue: string) {
     return feeSponsor && feeValue !== "\u2026" ? (
       <span className="flex items-center gap-1.5">
@@ -233,6 +236,7 @@ export function EmbeddedWallet({
     );
   }
 
+  // Back to an empty send form.
   function resetSend() {
     setSendStep("form");
     setFromId(mainWallet.id);
@@ -256,6 +260,7 @@ export function EmbeddedWallet({
     setView("home");
   }
 
+  // Ask for a fee 350ms after typing stops; an answer for an old draft is ignored.
   useEffect(() => {
     if (!feeEligible || !estimateFee || !token || feeKey === null) return;
     let cancelled = false;
@@ -321,11 +326,13 @@ export function EmbeddedWallet({
     );
     const target =
       pageKey === "home"
-        ? page?.querySelector<HTMLElement>(
-            `[data-tile="${returnFocus.current}"]`,
-          )
+        ? // Sending everything disables the Send tile, and a disabled button
+          // cannot take focus, so fall back to the next tile that can.
+          (page?.querySelector<HTMLElement>(
+            `[data-tile="${returnFocus.current}"]:enabled`,
+          ) ?? page?.querySelector<HTMLElement>("[data-tile]:enabled"))
         : page?.querySelector<HTMLElement>("[data-autofocus]");
-    (target ?? page?.querySelector<HTMLElement>("button"))?.focus({
+    (target ?? page?.querySelector<HTMLElement>("button:enabled"))?.focus({
       preventScroll: true,
     });
   }, [pageKey]);
@@ -402,6 +409,7 @@ export function EmbeddedWallet({
     onFundOptionChange?.(option);
   }
 
+  // One step back; a send in flight cannot be left this way.
   function back() {
     setOpenMenu(null);
     if (sendStep === "sending") return;
@@ -414,6 +422,7 @@ export function EmbeddedWallet({
     goHome();
   }
 
+  // Another wallet holds other tokens, so the draft starts over.
   function selectFrom(id: string) {
     draftIdRef.current += 1;
     setFromId(id);
@@ -425,6 +434,7 @@ export function EmbeddedWallet({
     setOpenMenu(null);
   }
 
+  // The most that can be sent, after keeping back the network fee.
   function fillMax() {
     if (!token) return;
     setAmountText(
@@ -434,6 +444,7 @@ export function EmbeddedWallet({
     );
   }
 
+  // Switch between typing tokens and typing dollars, converting what is there.
   function toggleMode() {
     if (!token) return;
     if (inputMode === "token") {
@@ -458,6 +469,8 @@ export function EmbeddedWallet({
     }
   }
 
+  // Send exactly once: re-check the draft, lock, call the app, then show the
+  // receipt or go back to Review with the error.
   async function confirmSend() {
     if (!onSend || submitting.current || sendStep !== "review") return;
     // The reviewed wallet must still be there; never send from a fallback.

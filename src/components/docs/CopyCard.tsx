@@ -15,6 +15,7 @@ import { toast } from "@/components/feedback/Toaster";
 import type { GuideCommand, GuideLink, GuideRow } from "@/config/docs";
 import { useCodeOptions } from "@/hooks/useCodeOptions";
 import { CLI_PREFIXES } from "@/lib/cli-commands";
+import { trackCopy } from "@/lib/analytics";
 import { copyText, fetchText } from "@/lib/copy-text";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { playErrorCue, unlockSound, useCopyChime } from "@/lib/sound";
@@ -71,9 +72,11 @@ function Row({
 
 function CopyButton({
   label,
+  what,
   text,
 }: {
   label: string;
+  what: Parameters<typeof trackCopy>[0];
   text: () => string | Promise<string>;
 }) {
   const [copied, setCopied] = useState(false);
@@ -90,6 +93,7 @@ function CopyButton({
       toast("Couldn’t copy. Try again.");
       return;
     }
+    trackCopy(what);
     setCopied(true);
     chime.chime();
     clearTimeout(timer.current);
@@ -150,6 +154,7 @@ export function CopyRows({ rows }: { rows: GuideRow[] }) {
             ? "Copy prompt"
             : `Copy ${label ?? "install"} command`
         }
+        what={icon === "prompt" ? "prompt" : "command"}
         text={() => text}
       />
     </Row>
@@ -232,7 +237,11 @@ export function FileCard({
       {filename && (
         <Row icon="file">
           <span className="min-w-0 flex-1 text-sm font-medium">{filename}</span>
-          <CopyButton label={`Copy ${filename} code`} text={() => code} />
+          <CopyButton
+            label={`Copy ${filename} code`}
+            what="code"
+            text={() => code}
+          />
         </Row>
       )}
       <pre
@@ -264,7 +273,11 @@ export function SkillCard({ command }: { command: string }) {
             <span className="sr-only">(opens GitHub)</span>
           </a>
         </div>
-        <CopyButton label="Copy SKILL.md" text={() => fetchText(SKILL_FILE)} />
+        <CopyButton
+          label="Copy SKILL.md"
+          what="code"
+          text={() => fetchText(SKILL_FILE)}
+        />
         <a
           href={SKILL_FILE}
           download="SKILL.md"

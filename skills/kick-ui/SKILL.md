@@ -62,6 +62,7 @@ Kick UI components are props-driven and wallet-library agnostic: pass data in an
 - **Swap screen:** `snap-swap` or `swap-panel` for the order, plus `route-tracker` to show the route while it executes. Snap Swap's optional `getQuote` accepts any quote source; it installs with `jupiter-feed.ts`, a ready Jupiter adapter.
 - **Trading view:** `trading-chart` (it has its own timeframe tabs) with `venue-selector` to pick where orders route. Use `timeframe-tabs` on its own for other charts.
 - **Deposit flow:** `glyph-card` (its add-funds button) or `wallet-card` for the balance, opening `deposit-modal` for the deposit itself.
+- **Pricing and checkout:** `crypto-pricing` for the plans, with `crypto-checkout` passed through its `renderCheckout` prop so it opens beside the cards. The amount to charge must come from the server.
 - **Marketing page:** start from a template (below) instead of assembling sections one by one.
 
 Use the real component's props from its `/components/<slug>.md` page rather than guessing.
@@ -91,7 +92,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 <!-- components:start -->
 
-### Web3 Widgets
+### Web3
 
 - `connect-wallet` — A React connect wallet button and pop-up for your existing wagmi, Solana or Privy provider, with wallet lists, optional email or social logins, networks, and transactions.
 - `crypto-checkout` — A React crypto payment checkout card with wallet connection, held prices, a receipt that prints out of the card, and slots for card, Apple Pay and PayPal.
@@ -142,18 +143,19 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 - `cursor-web-fluid` — A React cursor fluid effect that turns pointer movement into a GPU-rendered trail with theme colors, blend modes, and tunable dissipation.
 - `perspective-grid` — A React perspective grid for blockchain networks that animates chain cards into view and accepts custom logos, symbols, headings, and subtitles.
-- `pixel-image` — A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.
+- `pixel-image` — A React image effect that swaps between two images with a randomized pixel-tile wave on hover or tap and supports custom grid timing.
 
 ### Navigation & Lists
 
 - `animated-list` — An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.
 - `mag-dock` — A React dock menu with spring magnification, icon tooltips, and item callbacks for compact app navigation.
 
-### Sections
+### Blocks
 
 - `bridge-hero` — A hero section with a 3D ring of chain coins around the headline and a phone that builds itself in.
+- `crypto-pricing` — A responsive React pricing section with monthly and yearly plans, live coin estimates, an accessible billing tab, and an optional embedded crypto checkout.
 - `feature-showcase` — An animated React feature section with selectable rows, descriptions, links, and synchronized mockup images or overlay images.
-- `scroll-card` — A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.
+- `scroll-card` — A React scroll section that keeps an image and feature text in place while each picture slides over the last. Pick a title to jump to it.
 
 ### Templates
 

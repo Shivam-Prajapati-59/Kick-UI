@@ -47,23 +47,32 @@ rule below changes or a new pattern is added.
   `CategorySection`, so the two never drift. Rows and group headings are 44px
   tall on touch (`pointer-coarse:min-h-11`).
 - New/Updated badges (`NavBadge`) are flat 18px chips with 5px
-  corners, since raised means pressable: brand tint for New, neutral with a
+  corners, since raised means pressable: primary tint for New, neutral with a
   dashed border for Updated. The fill is opaque so it reads over preview videos. They come from the `added` and
   `updated` doc dates (21 and 14 days, newest 8), so set the date when a
   component ships or changes in a way users notice.
 - `/preview/*` renders components in the host font (`.component-preview`).
 
+## Color
+
+- The theme is obsidian: near-black with a faint violet tint (hue 295), never pure black or plain grey. The shadcn tokens in `globals.css` hold it, so the site and every preview share it.
+- In light mode the page and previews are near-white and cards sit a clear step darker (0.985 against 0.935). The fill separates them, never a stronger border, ring or shadow.
+- `--primary` leads: it is the darkest thing on a light page (obsidian) and the brightest on a dark one (near-white silver), always with `--primary-foreground` text. `--foreground` stays one step softer than `--primary` in both modes, so a headline never outshines the main button. Text keeps at least 13:1 on the page background, without the glare of pure white on black.
+- `--secondary` and the `kick-soft` faces stay close to the page background: enough to read as pressable, never enough to compete with the primary.
+- Purple is kept for the brand: the logo, the footer wordmark, the homepage projector and code highlighting. Never use it for buttons, links or selected states.
+- Links inside text are always underlined, since they have no color of their own.
+
 ## Surfaces (Kick utilities, `src/app/globals.css`)
 
 Light and dark only swap the tokens (`--kick-*`); the utilities never change.
 
-| Utility        | Looks like                                              | Use for                                                                               |
-| -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `kick-primary` | Purple gradient with a 2px ring                         | The one main call to action                                                           |
-| `kick-soft`    | Raised soft face                                        | Secondary buttons and pills                                                           |
-| `kick-bezel`   | Soft face seated in a 3px recessed ring, no layout cost | Toolbar buttons, navbar GitHub pill, theme toggle (`KickButton variant="soft" bezel`) |
-| `kick-well`    | Sunken field with inset shadow                          | Inputs, search, install command line, segmented-control tracks                        |
-| `kick-key`     | Small raised keycap                                     | Keys inside a well, the active segment of a segmented control                         |
+| Utility        | Looks like                                                                                                             | Use for                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `kick-primary` | Obsidian gradient, faint inner line, 2px ring inside the box that follows the gradient one step darker; silver in dark | The one main call to action                                                           |
+| `kick-soft`    | Raised soft face                                                                                                       | Secondary buttons and pills                                                           |
+| `kick-bezel`   | Soft face seated in a 3px recessed ring, no layout cost                                                                | Toolbar buttons, navbar GitHub pill, theme toggle (`KickButton variant="soft" bezel`) |
+| `kick-well`    | Sunken field with inset shadow                                                                                         | Inputs, search, install command line, segmented-control tracks                        |
+| `kick-key`     | Small raised keycap                                                                                                    | Keys inside a well, the active segment of a segmented control                         |
 
 Rule of thumb: raised things are pressable, sunken things hold things.
 A raised item sits on a sunken track, never the other way round (a sunken
@@ -131,8 +140,11 @@ light edge and deeper inset shadow.
 - **Preview frame height**: each component's frame height comes from
   `src/components/docs/preview-sizes.ts` (desktop, tablet, mobile). On screens
   under `sm` the default (desktop) view uses the mobile height via CSS
-  (`max-sm:`), so phones never get a desktop-height frame. Set heights from
-  measured content so nothing scrolls inside the frame; one-screen sections
+  (`max-sm:`), so phones never get a desktop-height frame. Whole page sections
+  are taller than a screen, so they are shown scaled down with `previewScales`
+  to fit one screen; phone view and fullscreen show them at full size. Set
+  heights from measured content so nothing scrolls inside the frame;
+  one-screen sections
   (Bridge Hero) fill whatever height they get. Aim for 640px or less on desktop,
   so the whole preview shows without scrolling the page on a 1080p screen.
   Full-width sections set `fullPreview: true` so they reach the frame's edges.
@@ -145,7 +157,8 @@ light edge and deeper inset shadow.
   The title block starts 16px below the well. Hover (fine pointers only) lifts
   the card to `bg-muted/50` over 200ms; press scales it to 0.99 over 120ms. No
   zoom: the video playing is the hover feedback, and videos have no fade or blur.
-- **Homepage hero** (`src/components/landing/hologram/`): headline, two buttons,
+- **Homepage hero** (`src/components/landing/hologram/`): headline, two buttons
+  (primary with an arrow that moves 2px on hover, and plain soft, no bezel),
   tech row and large counts on the left; on the right a control board, a
   projector and a speaker joined by cables. The projector throws the 16:9 film
   (`public/hero/film.<hash>.mp4`, key times in `chapters.ts`; new file, new hash) as a hologram.
@@ -327,7 +340,8 @@ Built on Emil Kowalski's rules (`.claude/skills/emil-design-eng`).
   the iOS drawer curve `cubic-bezier(0.32, 0.72, 0, 1)`, set by className on
   `SheetContent`; reduced motion shows them instantly.
 - Sidebar groups open in 240ms and close in 200ms on `ease`, chevron in step, and only when clicked: arriving on a page opens its group at once. The active mark is the hover mark kept on, so it never slides across the list.
-- Every pressable thing: `active:scale-[0.97]`.
+- Every pressable thing: `active:scale-[0.97]` with `transition-[scale,...]`.
+  Tailwind v4 sets the `scale` property, so a list that names `transform` jumps.
 - Icon swaps crossfade: opacity, scale 0.5 → 1, blur 2px → 0. Copy icons are
   the exception: they use `CopyIcon` (scale 0.8).
 - Name the transitioned properties; never `transition-all`.

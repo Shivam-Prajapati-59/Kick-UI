@@ -11,7 +11,7 @@
     {
       "path": "registry/new-york/examples/scroll-card-demo.tsx",
       "type": "registry:example",
-      "content": "import { ScrollCard } from \"@/components/ui/scroll-card\";\n\nexport function ScrollCardDemo() {\n  return <ScrollCard />;\n}\n"
+      "content": "import { ScrollCard, type ScrollCardFeature } from \"@/components/ui/scroll-card\";\n\nconst features: ScrollCardFeature[] = [\n  { title: \"Passwordless sign in\", description: \"Sign in with email or a social account in one click.\", image: \"https://example.com/features/sign-in.webp\" },\n  { title: \"Wallet recovery\", description: \"Get back into your wallet from any device.\", image: \"https://example.com/features/recovery.webp\" },\n  { title: \"Spending limits\", description: \"Choose how much an app can spend, and for how long.\", image: \"https://example.com/features/limits.webp\" },\n];\n\nexport function ScrollCardDemo() {\n  return <ScrollCard features={features} scrollHeight=\"400vh\" />;\n}\n"
     }
   ],
   "type": "registry:example"

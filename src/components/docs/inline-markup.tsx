@@ -43,7 +43,7 @@ export function parseGuideInline(text: string): ReactNode[] {
           <Link
             key={key}
             href={href}
-            className="text-primary font-medium hover:underline"
+            className="text-primary decoration-foreground/30 hover:decoration-foreground font-medium underline underline-offset-4 transition-colors"
           >
             {label}
           </Link>
@@ -53,7 +53,7 @@ export function parseGuideInline(text: string): ReactNode[] {
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="text-primary font-medium hover:underline"
+            className="text-primary decoration-foreground/30 hover:decoration-foreground font-medium underline underline-offset-4 transition-colors"
           >
             {label}
           </a>

@@ -1,7 +1,8 @@
 /**
  * Web3 widgets catalog preview captures. Entry shape: see ./trial.mjs.
  * Slugs: route-tracker, snap-swap, swap-panel, timeframe-tabs, trading-chart,
- * deposit-modal, embedded-wallet, connect-wallet, secret-phrase-card.
+ * deposit-modal, embedded-wallet, connect-wallet, secret-phrase-card, crypto-checkout,
+ * crypto-pricing.
  * Removed: transaction-toast, venue-selector (portal/overlay forces a
  * full-viewport clip, widget too small; they keep stills).
  *
@@ -427,6 +428,118 @@ const captures = {
       },
       { atMs: 8400, fx: 0.5, fy: 0.84, type: "click", holdMs: 400 }, // early release
       { atMs: 10200, leave: true },
+    ],
+  },
+  "crypto-checkout": {
+    // Feature tour: Card, PayPal, back to Crypto, pick MetaMask (connects
+    // after 1600ms), pay (1300ms + 1900ms), then the receipt prints. speed 1.2
+    // shortens those waits. The card is pinned near the top, so it does not
+    // jump when the demo box changes height. It is zoomed 1.25x until the
+    // receipt mounts, then eases back so the whole receipt fits. clipPadding
+    // 10 records the full viewport, so fx/fy are viewport fractions of the
+    // zoomed card.
+    durationMs: 13000,
+    posterAtMs: 6800,
+    speed: 1.2,
+    viewport: { width: 720, height: 540 },
+    clipPadding: 10,
+    measureSelector: '[class~="min-h-[496px]"]',
+    css:
+      'html{scrollbar-gutter:auto!important}div[class~="h-11"][class~="w-full"][class~="justify-center"]{display:none!important}' +
+      '[class~="min-h-[496px]"]{position:fixed;top:17px;left:170px;width:380px;transform-origin:50% 0;scale:1.25;transition:scale .4s cubic-bezier(.32,.72,0,1)}[class~="min-h-[496px]"]:has([class~="font-mono"]){scale:1}',
+    actions: [
+      {
+        atMs: 150,
+        durationMs: 500,
+        path: [
+          [0.45, 0.6],
+          [0.256, 0.305],
+        ],
+      },
+      { atMs: 800, fx: 0.256, fy: 0.305, type: "click" }, // Card
+      {
+        atMs: 1500,
+        durationMs: 350,
+        path: [
+          [0.256, 0.305],
+          [0.578, 0.305],
+        ],
+      },
+      { atMs: 2000, fx: 0.578, fy: 0.305, type: "click" }, // PayPal
+      {
+        atMs: 2650,
+        durationMs: 250,
+        path: [
+          [0.578, 0.305],
+          [0.729, 0.305],
+        ],
+      },
+      { atMs: 3000, fx: 0.729, fy: 0.305, type: "click" }, // Crypto
+      {
+        atMs: 3400,
+        durationMs: 400,
+        path: [
+          [0.729, 0.305],
+          [0.5, 0.729],
+        ],
+      },
+      { atMs: 3950, fx: 0.5, fy: 0.729, type: "click" }, // Choose a wallet
+      {
+        atMs: 4300,
+        durationMs: 400,
+        path: [
+          [0.5, 0.729],
+          [0.5, 0.269],
+        ],
+      },
+      { atMs: 4850, fx: 0.5, fy: 0.269, type: "click" }, // MetaMask
+      {
+        atMs: 6400,
+        durationMs: 400,
+        path: [
+          [0.5, 0.269],
+          [0.5, 0.8725],
+        ],
+      },
+      { atMs: 7000, fx: 0.5, fy: 0.8725, type: "click" }, // Pay 29.00 USDC
+      {
+        atMs: 7300,
+        durationMs: 500,
+        path: [
+          [0.5, 0.8725],
+          [0.93, 0.95],
+        ],
+      },
+    ],
+  },
+  "crypto-pricing": {
+    // Feature tour: the coin line and glass color turn every 2000ms, Monthly
+    // and Yearly roll the digits, then Choose Growth opens the checkout. The
+    // section is laid out 840px wide and zoomed 1.62x on the featured card;
+    // once the billing switch is gone (checkout open) it eases back to full
+    // size. All plans at the end returns to the opening shot for the loop.
+    // clipPadding 10 records the full viewport, so fx/fy are viewport
+    // fractions.
+    durationMs: 13000,
+    posterAtMs: 1500,
+    // Moving gradients on the whole card: the default compression made the
+    // file bigger than any other preview.
+    crf: { webm: 36, mp4: 25 },
+    viewport: { width: 860, height: 645 },
+    clipPadding: 10,
+    css:
+      "html{scrollbar-gutter:auto!important}body{overflow:hidden}" +
+      ".component-preview{padding:0!important;align-items:flex-start!important}" +
+      ".component-preview>div{flex:none;width:840px!important;max-width:none!important;margin-top:-60px;transform-origin:50% 0;translate:0 -98px;scale:1.62;transition:scale .6s cubic-bezier(.32,.72,0,1),translate .6s cubic-bezier(.32,.72,0,1)}" +
+      '.component-preview>div:not(:has(input[value="monthly"])){scale:1;translate:0 -24px}',
+    actions: [
+      { atMs: 4300, fx: 0.363, fy: 0.094, type: "click" }, // Monthly
+      { atMs: 6500, fx: 0.637, fy: 0.094, type: "click" }, // Yearly
+      { atMs: 8400, fx: 0.5, fy: 0.863 },
+      { atMs: 8700, fx: 0.5, fy: 0.863, type: "click" }, // Choose Growth
+      { atMs: 8900, leave: true },
+      { atMs: 11700, fx: 0.5, fy: 0.079, type: "click" }, // All plans
+      { atMs: 11800, leave: true },
     ],
   },
 };

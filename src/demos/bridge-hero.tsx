@@ -295,16 +295,16 @@ export default function BridgeHeroDemo() {
       onPhoneReady={handlePhoneReady}
       reveal={revealPhone}
     >
-      <div ref={screenRef} className="flex flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center justify-between px-6">
+      <div ref={screenRef} aria-hidden className="flex flex-1 flex-col">
+        <div className="flex h-12 shrink-0 items-center justify-between px-6">
           <span className="text-[28px] leading-none font-bold tracking-[-0.02em]">
             Swap
           </span>
           <span className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">
             <Settings2 className="size-[18px]" />
           </span>
-        </header>
-        <main className="flex flex-col gap-1 px-4 pt-4">
+        </div>
+        <div className="flex flex-col gap-1 px-4 pt-4">
           <div className="bg-muted/60 border-border/60 rounded-[26px] border p-5">
             <div className="text-muted-foreground flex justify-between text-[13px] font-medium">
               <span>You pay</span>
@@ -428,7 +428,7 @@ export default function BridgeHeroDemo() {
               {label}
             </motion.span>
           </div>
-        </main>
+        </div>
       </div>
     </BridgeHero>
   );

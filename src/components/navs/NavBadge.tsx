@@ -17,7 +17,7 @@ export function NavBadge({
       className={cn(
         "ml-2 inline-flex h-[18px] items-center rounded-[5px] border px-1.5 align-middle text-[11px] leading-none font-medium tracking-normal whitespace-nowrap",
         badge === "new"
-          ? "border-primary/30 text-primary bg-[color-mix(in_oklch,var(--primary)_10%,var(--background))]"
+          ? "border-primary/30 text-primary bg-[color-mix(in_oklab,var(--primary)_10%,var(--background))]"
           : "border-foreground/30 bg-background text-muted-foreground border-dashed",
         className,
       )}

@@ -67,7 +67,8 @@ review exposes fuzziness.
 
 ## Load-bearing conventions
 
-- Components must pass the "Agent-ready checklist" in `CONTRIBUTING.md`
+- Components must pass the "New component checklist" in
+  `docs/adding-a-component.md`
   before a PR, so agents can find, install and use them correctly.
 - Filename is truth: `<name>` must match across `registry.json`, the doc
   filename, and `src/demos/<name>.tsx`. `registry:check` enforces every

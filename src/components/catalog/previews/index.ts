@@ -8,6 +8,7 @@ export const compactPreviewComponents: Partial<
   "gel-button": dynamic(() => import("./GelButtonPreview")),
   "secret-phrase-card": dynamic(() => import("./SecretPhraseCardPreview")),
   "crypto-checkout": dynamic(() => import("./CryptoCheckoutPreview")),
+  "crypto-pricing": dynamic(() => import("./CryptoPricingPreview")),
   "glass-crack-button": dynamic(() => import("./GlassCrackButtonPreview")),
   "stardust-button": dynamic(() => import("./StardustButtonPreview")),
   "pill-button": dynamic(() => import("./PillButtonPreview")),

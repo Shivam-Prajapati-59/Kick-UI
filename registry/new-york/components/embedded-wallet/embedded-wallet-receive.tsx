@@ -10,6 +10,7 @@ import {
 } from "./embedded-wallet-parts";
 import { surfaceBorder, type WalletAccount } from "./embedded-wallet-utils";
 
+// Pick a wallet, then show its address as a QR code to be paid.
 export function EmbeddedWalletReceive({
   receiveWallet,
   receivable,

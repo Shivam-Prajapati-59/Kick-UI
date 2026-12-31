@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useCallback, useRef } from "react";
 import { ChevronDown } from "lucide-react";
+import { trackCopy } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { CopyIcon } from "@/components/custom/CopyIcon";
 import { useTheme } from "next-themes";
@@ -89,6 +90,7 @@ export default function CliInstallation({
     void unlockSound();
     try {
       await navigator.clipboard.writeText(currentCommand);
+      trackCopy(mode === "cli" ? "install" : "dependencies");
       setCopied(true);
       copyChime.chime();
       toast("Copied to clipboard");
@@ -100,7 +102,7 @@ export default function CliInstallation({
     } catch {
       // clipboard unavailable
     }
-  }, [currentCommand, copyChime]);
+  }, [currentCommand, copyChime, mode]);
 
   return (
     <div className={cn("my-6", className)}>

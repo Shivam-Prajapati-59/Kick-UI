@@ -1,7 +1,6 @@
 "use client";
 
-import { ShieldCheck, Wallet, FileText, MousePointer } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -18,15 +17,15 @@ import { cn } from "@/lib/utils";
 export interface FeatureShowcaseItem {
   /** Unique numeric identifier for the item. */
   id: number;
-  /** Title shown in the row and mockup alt text. */
+  /** Title shown in the row. */
   title: string;
   /** Description shown when the row is expanded. */
   description: string;
   /** A React node rendered as the row icon, e.g. `<ShieldCheck size={24} />`. */
   icon: ReactNode;
-  /** Optional link for the CTA. Renders as an anchor when set. */
+  /** Where the CTA goes. */
   href?: string;
-  /** CTA text shown when the row is expanded. The CTA is hidden when omitted. */
+  /** CTA text shown when the row is expanded. Needs `href`. */
   cta?: string;
   /** Path or URL to the main mockup image for this item. */
   image: string;
@@ -35,96 +34,43 @@ export interface FeatureShowcaseItem {
 }
 
 export interface FeatureShowcaseProps {
-  /** Items to display. @default defaultFeatureItems (Authentication, Wallets, Policy, Sessions) */
-  items?: FeatureShowcaseItem[];
-  /** Main headline, supports "\n" for line breaks. @default "Easily deploy, maintain,\nand connect wallets\nacross your product stack" */
-  title?: string;
-  /** Sub-headline under the title. @default "Launch embedded wallets in under 7 minutes." */
+  /** Items to display. */
+  items: FeatureShowcaseItem[];
+  /** Main headline, supports "\n" for line breaks. */
+  title: string;
+  /** Sub-headline under the title. */
   subtitle?: string;
   /** The initially active item id. @default items[0].id */
   defaultActiveId?: number;
-  /** Tailwind color class for the active accent. @default "text-blue-600" */
+  /** Tailwind color class for the active accent. @default "text-primary" */
   activeColor?: string;
   /** Extra classes merged onto the root element. */
   className?: string;
 }
 
 /* ------------------------------------------------------------------ */
-/*  Default data                                                       */
-/* ------------------------------------------------------------------ */
-
-// Relative paths resolve against the deployed domain automatically and need
-// no remotePatterns entry, so they survive a domain change untouched.
-const defaultImages: Record<number, string> = {
-  1: "/assets/images/feature-showcase/iphone_authentication.webp",
-  2: "/assets/images/feature-showcase/iphone_wallets.webp",
-  3: "/assets/images/feature-showcase/iphone_policy.webp",
-  4: "/assets/images/feature-showcase/iphone_sessions.webp",
-};
-
-export const defaultFeatureItems: FeatureShowcaseItem[] = [
-  {
-    id: 1,
-    title: "Authentication",
-    description:
-      "Onboard users faster with familiar login and authentication methods, like OAuth, passkeys (biometrics, PINs, etc), email, and more.",
-    icon: <ShieldCheck strokeWidth={1.5} size={24} />,
-    href: "#",
-    cta: "Learn more",
-    image: defaultImages[1],
-    overlayImage: "/assets/images/feature-showcase/smile.webp",
-  },
-  {
-    id: 2,
-    title: "Wallets & Signing",
-    description:
-      "Manage crypto wallets, transactions, signatures, and wallet connections.",
-    icon: <Wallet strokeWidth={1.5} size={24} />,
-    href: "#",
-    cta: "Learn more",
-    image: defaultImages[2],
-  },
-  {
-    id: 3,
-    title: "Policy Engine",
-    description:
-      "Create and manage security policies, permissions, and access controls.",
-    icon: <FileText strokeWidth={1.5} size={24} />,
-    href: "#",
-    cta: "Learn more",
-    image: defaultImages[3],
-  },
-  {
-    id: 4,
-    title: "Sessions",
-    description: "Monitor user sessions, devices, and authentication activity.",
-    icon: <MousePointer strokeWidth={1.5} size={24} />,
-    href: "#",
-    cta: "Learn more",
-    image: defaultImages[4],
-  },
-];
-
-/* ------------------------------------------------------------------ */
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
+const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
+
 const FeatureShowcase = ({
-  items = defaultFeatureItems,
-  title = "Easily deploy, maintain,\nand connect wallets\nacross your product stack",
-  subtitle = "Launch embedded wallets in under 7 minutes.",
+  items,
+  title,
+  subtitle,
   defaultActiveId,
-  activeColor = "text-blue-600",
+  activeColor = "text-primary",
   className,
 }: FeatureShowcaseProps) => {
-  const [activeId, setActiveId] = useState(
-    defaultActiveId ?? (items.length > 0 ? items[0].id : 1),
-  );
+  const id = useId();
+  const [activeId, setActiveId] = useState(defaultActiveId ?? items[0]?.id);
   const prefersReducedMotion = useReducedMotion();
 
   // Falls back to the first item when activeId is missing from items.
-  const activeItem = items.find((item) => item.id === activeId) ?? items[0];
-  const activeKey = activeItem?.id;
+  const activeIndex = Math.max(
+    items.findIndex((item) => item.id === activeId),
+    0,
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -135,7 +81,7 @@ const FeatureShowcase = ({
         )}
       >
         {/* Left: Content */}
-        <div className="z-10 flex w-full flex-col justify-start py-2 lg:w-1/2 lg:py-4">
+        <div className="z-10 flex w-full flex-col py-2 lg:w-1/2 lg:pt-14 lg:pb-4">
           <div className="mb-8 max-w-xl lg:mb-10">
             <h2 className="text-[28px] leading-[1.1] font-medium tracking-tight whitespace-pre-line sm:text-[36px] lg:text-[42px] xl:text-[48px]">
               {title}
@@ -147,109 +93,75 @@ const FeatureShowcase = ({
             )}
           </div>
           <div className="flex flex-col gap-2">
-            {items.map((item) => {
-              const isActive = item.id === activeKey;
+            {items.map((item, index) => {
+              const isActive = index === activeIndex;
               return (
                 <div
                   key={item.id}
                   className={cn(
-                    "flex flex-col rounded-lg transition-colors",
+                    "rounded-lg transition-[background-color,box-shadow] duration-200",
                     isActive && "bg-card shadow-sm",
                   )}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setActiveId(item.id)}
-                    aria-expanded={isActive}
-                    className={cn(
-                      "group focus-visible:ring-ring focus-visible:ring-offset-background flex items-start gap-4 rounded-lg p-5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 lg:gap-5 lg:p-6 xl:p-8",
-                      isActive
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground bg-transparent",
-                    )}
-                  >
-                    <div
+                  <h3 className="text-[17px] leading-snug font-medium lg:text-[20px] xl:text-[22px]">
+                    <button
+                      type="button"
+                      onClick={() => setActiveId(item.id)}
+                      aria-expanded={isActive}
+                      aria-controls={isActive ? `${id}-${item.id}` : undefined}
+                      // One row is always open, so the open one cannot be closed.
+                      aria-disabled={isActive}
                       className={cn(
-                        "mt-0.5 shrink-0 transition-colors",
+                        "group focus-visible:ring-ring focus-visible:ring-offset-background flex w-full items-center gap-4 rounded-lg p-5 text-left transition-[color,scale] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 lg:gap-5 lg:p-6 xl:p-7",
                         isActive
-                          ? activeColor
-                          : "text-muted-foreground group-hover:text-foreground",
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground cursor-pointer active:scale-[0.98]",
                       )}
                     >
-                      {item.icon}
-                    </div>
-                    <div className="flex min-w-0 flex-col items-start justify-start">
-                      <h3 className="text-[17px] leading-snug font-medium lg:text-[20px] xl:text-[22px]">
-                        {item.title}
-                      </h3>
-                      <AnimatePresence initial={false}>
-                        {isActive && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0, marginTop: 0 }}
-                            animate={{
-                              height: "auto",
-                              opacity: 1,
-                              marginTop: 6,
-                            }}
-                            exit={{ height: 0, opacity: 0, marginTop: 0 }}
-                            transition={
-                              prefersReducedMotion
-                                ? {
-                                    height: { duration: 0 },
-                                    marginTop: { duration: 0 },
-                                    opacity: { duration: 0.2 },
-                                  }
-                                : { duration: 0.3, ease: "easeInOut" }
-                            }
-                            className="overflow-hidden"
-                          >
-                            <p className="text-muted-foreground mt-1 text-[14px] leading-relaxed lg:text-[15px] xl:text-[16px]">
-                              {item.description}
-                            </p>
-                          </motion.div>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "shrink-0 transition-colors",
+                          isActive && activeColor,
                         )}
-                      </AnimatePresence>
-                    </div>
-                  </button>
-
-                  {/* Keep the CTA inside the card but outside the row button so
-                    an href can render as a valid, independently clickable link. */}
+                      >
+                        {item.icon}
+                      </span>
+                      {item.title}
+                    </button>
+                  </h3>
                   <AnimatePresence initial={false}>
-                    {isActive && item.cta && (
+                    {isActive && (
                       <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={
-                          prefersReducedMotion
-                            ? {
-                                height: { duration: 0 },
-                                opacity: { duration: 0.2 },
-                              }
-                            : { duration: 0.25, ease: "easeInOut" }
-                        }
+                        id={`${id}-${item.id}`}
+                        initial={{ height: 0, opacity: 0, marginTop: 0 }}
+                        animate={{ height: "auto", opacity: 1, marginTop: -12 }}
+                        exit={{ height: 0, opacity: 0, marginTop: 0 }}
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.25,
+                          ease: EASE,
+                          opacity: { duration: 0.2, ease: EASE },
+                        }}
                         className="overflow-hidden"
                       >
-                        {item.href ? (
-                          <a
-                            href={item.href}
-                            className={cn(
-                              "-mt-0 ml-[60px] block w-fit pb-3 text-[14px] font-medium underline-offset-4 hover:underline lg:ml-[68px] lg:text-[15px] xl:ml-[76px]",
-                              activeColor,
-                            )}
-                          >
-                            {item.cta}
-                          </a>
-                        ) : (
-                          <span
-                            className={cn(
-                              "-mt-1 ml-[60px] block w-fit pb-3 text-[14px] font-medium lg:ml-[68px] lg:text-[15px] xl:ml-[76px]",
-                              activeColor,
-                            )}
-                          >
-                            {item.cta}
-                          </span>
-                        )}
+                        {/* Lined up with the title, past the icon. */}
+                        <div className="pr-5 pb-5 pl-[60px] lg:pr-6 lg:pb-6 lg:pl-[68px] xl:pl-[72px]">
+                          <p className="text-muted-foreground text-[14px] leading-relaxed lg:text-[15px] xl:text-[16px]">
+                            {item.description}
+                          </p>
+                          {item.cta && item.href && (
+                            <a
+                              href={item.href}
+                              className={cn(
+                                "focus-visible:ring-ring mt-3 inline-block rounded-sm text-[14px] font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 lg:text-[15px]",
+                                activeColor,
+                              )}
+                            >
+                              {item.cta}
+                              <span className="sr-only">: {item.title}</span>
+                            </a>
+                          )}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -259,60 +171,71 @@ const FeatureShowcase = ({
           </div>
         </div>
 
-        {/* Right: Phone mockup */}
-        <div className="relative hidden h-[400px] w-full overflow-hidden sm:block sm:h-[500px] md:h-[600px] lg:h-[700px] lg:w-1/2 xl:h-[800px]">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeKey}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="absolute top-8 flex h-full w-full justify-end sm:top-10 lg:top-16 xl:top-20"
-            >
-              <div className="relative h-full w-auto max-w-[85%] md:max-w-[80%] lg:max-w-[85%]">
-                {activeItem && (
+        {/* Right: Phone mockup. Every image stays mounted, so a switch never waits for a download. */}
+        <div className="relative h-[420px] w-full overflow-hidden mask-[linear-gradient(to_top,transparent_3%,rgb(0_0_0/0.2)_12%,black_24%)] sm:h-[500px] md:h-[600px] lg:h-[700px] lg:w-1/2 xl:h-[800px]">
+          {items.map((item, index) => {
+            const isActive = index === activeIndex;
+            // Leaves up, arrives from below; the other way round when going back.
+            const offset =
+              isActive || prefersReducedMotion
+                ? 0
+                : index < activeIndex
+                  ? -30
+                  : 30;
+            return (
+              <motion.div
+                key={item.id}
+                aria-hidden={!isActive}
+                initial={false}
+                animate={{
+                  opacity: isActive ? 1 : 0,
+                  // A full transform string runs on the GPU; Motion's `y` does not.
+                  transform: `translateY(${offset}px)`,
+                }}
+                transition={{ duration: isActive ? 0.35 : 0.2, ease: EASE }}
+                className="pointer-events-none absolute top-4 flex h-full w-full justify-center sm:top-10 lg:top-12"
+              >
+                <div className="relative h-full w-auto max-w-[85%] md:max-w-[80%] lg:max-w-[85%]">
                   <Image
-                    src={activeItem.image}
-                    alt={activeItem.title}
-                    priority
+                    src={item.image}
+                    alt=""
                     width={450}
                     height={900}
-                    // Unoptimized: defaults may point at a hosted URL, and
-                    // unoptimized rendering spares consumers from having to
-                    // configure images.remotePatterns for it.
+                    // Unoptimized: spares consumers from having to configure
+                    // images.remotePatterns for a hosted URL.
                     unoptimized
                     className="h-full w-full object-contain object-top drop-shadow-2xl"
                   />
-                )}
-                {activeItem?.overlayImage && (
-                  <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{
-                      delay: 0.2,
-                      type: "spring",
-                      stiffness: 200,
-                      damping: 28,
-                    }}
-                    className="absolute top-[10%] left-1/2 z-20 w-[22%] -translate-x-1/2 md:w-[25%]"
-                  >
-                    <Image
-                      src={activeItem.overlayImage}
-                      alt=""
-                      width={100}
-                      height={100}
-                      className="h-auto w-full rounded-3xl drop-shadow-2xl md:rounded-4xl"
-                      unoptimized
-                    />
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Bottom gradient: feathered shadow */}
-          <div className="from-background via-background/80 pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-32 bg-linear-to-t to-transparent md:h-40 lg:h-48" />
+                  {item.overlayImage && (
+                    <motion.div
+                      initial={false}
+                      animate={
+                        isActive
+                          ? { scale: 1, opacity: 1 }
+                          : { scale: 0.92, opacity: 0 }
+                      }
+                      transition={{
+                        delay: isActive ? 0.15 : 0,
+                        type: "spring",
+                        stiffness: 200,
+                        damping: 28,
+                      }}
+                      className="absolute top-[10%] left-1/2 z-20 w-[22%] -translate-x-1/2 md:w-[25%]"
+                    >
+                      <Image
+                        src={item.overlayImage}
+                        alt=""
+                        width={100}
+                        height={100}
+                        className="h-auto w-full rounded-3xl drop-shadow-2xl md:rounded-4xl"
+                        unoptimized
+                      />
+                    </motion.div>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </MotionConfig>

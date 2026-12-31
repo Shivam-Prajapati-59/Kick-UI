@@ -11,15 +11,15 @@ usage: |
     { id: 1, name: "Bitcoin", symbol: "BTC", logo: "https://www.kickui.xyz/assets/chains/bitcoin.png" },
     { id: 2, name: "Ethereum", symbol: "ETH", logo: "https://www.kickui.xyz/assets/chains/ethereum.png" },
     { id: 3, name: "Solana", symbol: "SOL", logo: "https://www.kickui.xyz/assets/chains/solana.png" },
-    { id: 4, name: "Base", symbol: "BASE", logo: "https://www.kickui.xyz/assets/chains/base.png" },
+    { id: 4, name: "Base", symbol: "BASE", logo: "https://www.kickui.xyz/assets/chains/base-square.png" },
   ];
 
   export function PerspectiveGridDemo() {
     return (
       <PerspectiveGrid
         chains={chains}
-        title={<>Any transaction on any chain,<br />Aside executes it.</>}
-        subtitle="Multi-chain ecosystem"
+        title={<>Any transaction on any chain,<br />all from one place.</>}
+        subtitle="Multi-chain ecosystem >"
       />
     );
   }
@@ -30,11 +30,11 @@ props:
     description: Chain records rendered as cards in the grid.
   - name: title
     type: React.ReactNode
-    default: '"Any transaction on any chain,<br />Aside executes it for you."'
+    default: '"Any transaction on any chain,<br />all from one place."'
     description: Content rendered as the heading above the grid.
   - name: subtitle
     type: React.ReactNode
-    default: '"Multi-chain ecosystem"'
+    default: '"Multi-chain ecosystem >"'
     description: Supporting content rendered above the heading.
   - name: className
     type: string
@@ -54,6 +54,6 @@ Logos are plain `<img>` elements, so any host works without `images.remotePatter
 
 ## Layout and text
 
-The grid has 4 columns on phones, then 5, 6 and 8 as the screen widens. Change that with `gridClassName`. A string `title` breaks into lines at each `<br />`, and a `>` is always added after `subtitle`.
+The grid has 4 columns on phones, then 5, 6 and 8 as the screen widens. Change that with `gridClassName`. A string `title` breaks into lines at each `<br />`.
 
-The cards are not links. With reduced motion enabled they fade in without rising or scaling.
+The cards are not links. With reduced motion enabled they fade in without rising, and hover only deepens the shadow.

@@ -1155,13 +1155,13 @@ export function SecretPhraseCard({
         .spc-card[data-state="holding"] .spc-hold{transform:scale(.97)}
         .spc-hold-hidden{opacity:0;transform:scale(.98);filter:blur(2px);pointer-events:none;transition-duration:180ms;transition-delay:60ms}
         .spc-actions{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;height:52px}
-        .spc-action{transition:transform 150ms var(--spc-ease),opacity 200ms var(--spc-ease),background-color 150ms ease}
+        .spc-action{transition:transform 150ms var(--spc-ease),opacity 200ms var(--spc-ease),background-color 150ms ease,scale 150ms var(--spc-ease)}
         .spc-actions-hidden{opacity:0;filter:blur(2px);pointer-events:none;transition:opacity 120ms var(--spc-ease),filter 120ms var(--spc-ease)}
         .spc-actions-hidden .spc-action{transform:scale(.98);transition:transform 120ms var(--spc-ease)}
         .spc-actions-enter,.spc-actions-enter .spc-action{transition:none}
         .spc-actions-enter .spc-action{opacity:0;transform:scale(.98)}
-        .spc-actions-shown .spc-action{opacity:1;transform:scale(1);transition:opacity 200ms var(--spc-ease),transform 200ms var(--spc-ease),background-color 150ms ease}
-        .spc-actions-shown .spc-action-delayed{transition-delay:40ms,40ms,0ms}
+        .spc-actions-shown .spc-action{opacity:1;transform:scale(1);transition:opacity 200ms var(--spc-ease),transform 200ms var(--spc-ease),background-color 150ms ease,scale 150ms var(--spc-ease)}
+        .spc-actions-shown .spc-action-delayed{transition-delay:40ms,40ms,0ms,0ms}
         @media (prefers-reduced-motion:reduce){
           .spc-hold,.spc-hold-hidden,.spc-card[data-state="holding"] .spc-hold,.spc-actions-hidden .spc-action,.spc-actions-enter .spc-action,.spc-actions-shown .spc-action{transform:none;transition-property:opacity}
           .spc-hold,.spc-hold-hidden,.spc-actions-hidden,.spc-label{filter:none}

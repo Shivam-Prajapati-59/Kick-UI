@@ -2,7 +2,7 @@
 export const componentCategories = [
   {
     id: "web3-widgets",
-    label: "Web3 Widgets",
+    label: "Web3",
     description: "Wallet, trading and onchain flow components.",
   },
   {
@@ -37,8 +37,8 @@ export const componentCategories = [
   },
   {
     id: "sections",
-    label: "Sections",
-    description: "Complete page sections and layouts.",
+    label: "Blocks",
+    description: "Ready-made page sections: heroes, pricing and features.",
   },
   {
     id: "templates",

@@ -3,6 +3,7 @@
 import { Terminal } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { CopyIcon } from "@/components/custom/CopyIcon";
+import { trackCopy } from "@/lib/analytics";
 import { unlockSound, useCopyChime } from "@/lib/sound";
 
 const INSTALL_TOKEN_CLASSES = [
@@ -44,6 +45,7 @@ export function CopyInstallCommand({ command }: { command: string }) {
     void unlockSound();
     try {
       await navigator.clipboard.writeText(command);
+      trackCopy("install");
       setStatus("copied");
       copyChime.chime();
     } catch {
@@ -76,7 +78,7 @@ export function CopyInstallCommand({ command }: { command: string }) {
               ? "Couldn't copy install command"
               : "Copy install command"
         }
-        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-7 shrink-0 items-center justify-center rounded-[calc(var(--kick-radius)-4px)] transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 active:scale-[0.97] motion-reduce:active:scale-100"
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-7 shrink-0 items-center justify-center rounded-[calc(var(--kick-radius)-4px)] transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 active:scale-[0.97] motion-reduce:active:scale-100"
       >
         <CopyIcon copied={copied} />
       </button>

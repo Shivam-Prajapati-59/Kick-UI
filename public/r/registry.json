@@ -448,7 +448,7 @@
       "name": "pixel-image",
       "type": "registry:ui",
       "title": "Pixel Image",
-      "description": "A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.",
+      "description": "A React image effect that swaps between two images with a randomized pixel-tile wave on hover or tap and supports custom grid timing.",
       "category": "backgrounds-effects",
       "categories": [
         "background"
@@ -518,7 +518,7 @@
       "name": "scroll-card",
       "type": "registry:ui",
       "title": "Scroll Card",
-      "description": "A React scroll section that keeps an image and feature text sticky while each item fades, scales, and reveals as progress changes.",
+      "description": "A React scroll section that keeps an image and feature text in place while each picture slides over the last. Pick a title to jump to it.",
       "category": "sections",
       "categories": [
         "card"
@@ -1315,7 +1315,6 @@
         "card"
       ],
       "dependencies": [
-        "lucide-react",
         "motion"
       ],
       "files": [
@@ -1330,7 +1329,9 @@
       "type": "registry:example",
       "title": "Feature Showcase example",
       "description": "Example showing a feature showcase with selectable rows, a title and subtitle, and synchronized mockup images.",
-      "dependencies": [],
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://www.kickui.xyz/r/feature-showcase.json"
       ],
@@ -2192,6 +2193,7 @@
       "docs": "Renders a three.js coin ring in a Web Worker (falls back to the main thread). Coin logos must be same-origin or CORS-enabled. `three` and `@types/three` are installed with the component.",
       "dependencies": [
         "lucide-react",
+        "motion",
         "three"
       ],
       "devDependencies": [
@@ -2232,6 +2234,52 @@
       "files": [
         {
           "path": "registry/new-york/examples/bridge-hero-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "crypto-pricing",
+      "type": "registry:ui",
+      "title": "Crypto Pricing",
+      "description": "A responsive React pricing section with monthly and yearly plans, live coin estimates, an accessible billing tab, and an optional embedded crypto checkout.",
+      "category": "sections",
+      "categories": [
+        "pricing",
+        "web3"
+      ],
+      "docs": "Pass `renderCheckout` to open a `CryptoCheckout` beside the selected paid plan.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/crypto-checkout.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/crypto-pricing/crypto-pricing.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/crypto-pricing/crypto-pricing-parts.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "crypto-pricing-demo",
+      "type": "registry:example",
+      "title": "Crypto Pricing example",
+      "description": "Example with three plans, USDC and ETH prices, and an embedded checkout with a stub wallet and a stub payment.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/crypto-checkout.json",
+        "https://www.kickui.xyz/r/crypto-pricing.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/crypto-pricing-demo.tsx",
           "type": "registry:example"
         }
       ]
