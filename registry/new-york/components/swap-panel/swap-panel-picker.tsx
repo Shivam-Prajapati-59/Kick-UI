@@ -98,7 +98,7 @@ export function TokenPicker({
           onClick={onClose}
           aria-label="Close token picker"
           className={cn(
-            "text-muted-foreground hover:bg-muted hover:text-foreground grid size-8 place-items-center rounded-full transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97]",
+            "text-muted-foreground hover:bg-muted hover:text-foreground grid size-8 place-items-center rounded-full transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97]",
             FOCUS,
           )}
         >
@@ -132,7 +132,7 @@ export function TokenPicker({
               key={token.symbol}
               type="button"
               onClick={() => onSelect(token)}
-              className="bg-muted hover:bg-muted/70 focus-visible:ring-ring flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 text-xs font-medium transition-[transform,background-color,color] duration-100 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]"
+              className="bg-muted hover:bg-muted/70 focus-visible:ring-ring flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 text-xs font-medium transition-[scale,background-color,color] duration-100 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]"
             >
               <TokenLogo token={token} className="size-4" />
               {token.symbol}
@@ -161,7 +161,7 @@ export function TokenPicker({
                     delay: Math.min(index, 8) * 0.025,
                   }}
                   className={cn(
-                    "hover:bg-muted/60 focus-visible:ring-ring flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left transition-[transform,background-color,color] duration-100 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]",
+                    "hover:bg-muted/60 focus-visible:ring-ring flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left transition-[scale,background-color,color] duration-100 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]",
                     selected && "bg-muted/40",
                   )}
                 >

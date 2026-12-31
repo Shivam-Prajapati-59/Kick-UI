@@ -130,6 +130,14 @@ export function GlassCrackButton({
   onClick,
   onPointerMove,
   onPointerLeave,
+  onHoverStart,
+  onHoverEnd,
+  onTapStart,
+  onTap,
+  onTapCancel,
+  onKeyDown,
+  onKeyUp,
+  onBlur,
   ...props
 }: GlassCrackButtonProps) {
   const reduced = useReducedMotion() ?? false;
@@ -174,6 +182,9 @@ export function GlassCrackButton({
     const pending = timers.current;
     return () => pending.forEach((id) => clearTimeout(id));
   }, []);
+
+  // A disabled button gets no key-up event, so let go of the press here.
+  if (disabled && pressed) setPressed(false);
 
   // Reduced motion: no lift or scale, the press is a short opacity dip. Both
   // branches animate the same keys so server and client HTML match.
@@ -422,11 +433,39 @@ export function GlassCrackButton({
       disabled={disabled}
       initial="rest"
       animate={pressed ? "tap" : hovered ? "hover" : "rest"}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      onTapStart={() => setPressed(true)}
-      onTap={() => setPressed(false)}
-      onTapCancel={() => setPressed(false)}
+      onHoverStart={(event, info) => {
+        setHovered(true);
+        onHoverStart?.(event, info);
+      }}
+      onHoverEnd={(event, info) => {
+        setHovered(false);
+        onHoverEnd?.(event, info);
+      }}
+      onTapStart={(event, info) => {
+        setPressed(true);
+        onTapStart?.(event, info);
+      }}
+      onTap={(event, info) => {
+        setPressed(false);
+        onTap?.(event, info);
+      }}
+      onTapCancel={(event, info) => {
+        setPressed(false);
+        onTapCancel?.(event, info);
+      }}
+      // Motion's tap covers pointer, touch and Enter, but not Space.
+      onKeyDown={(event) => {
+        if (event.key === " ") setPressed(true);
+        onKeyDown?.(event);
+      }}
+      onKeyUp={(event) => {
+        if (event.key === " ") setPressed(false);
+        onKeyUp?.(event);
+      }}
+      onBlur={(event) => {
+        setPressed(false);
+        onBlur?.(event);
+      }}
       onPointerMove={(event) => {
         track(event);
         onPointerMove?.(event);

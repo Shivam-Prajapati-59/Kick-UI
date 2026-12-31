@@ -268,7 +268,7 @@ export function ComponentPreviewClient({
                   setViewport(value);
                 }}
                 className={cn(
-                  "text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-7 items-center justify-center rounded-[calc(var(--kick-radius)-4px)] border border-transparent transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100",
+                  "text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-7 items-center justify-center rounded-[calc(var(--kick-radius)-4px)] border border-transparent transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100",
                   viewport === value &&
                     "text-foreground hover:text-foreground !kick-key",
                 )}

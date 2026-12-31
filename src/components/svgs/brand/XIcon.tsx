@@ -1,5 +1,3 @@
-import React from "react";
-
 /**
  * X (formerly Twitter) glyph — the official brand mark path.
  *

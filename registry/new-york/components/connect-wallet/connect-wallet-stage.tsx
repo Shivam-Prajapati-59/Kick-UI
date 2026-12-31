@@ -137,7 +137,7 @@ export function Stage({
       {/* The message to sign. The logo sits in its top left corner. */}
       <span
         className={cn(
-          "absolute flex h-[164px] w-[264px] flex-col rounded-[calc(var(--cw-radius)*0.875)] bg-(--cw-paper) p-5 shadow-[0_20px_40px_-24px_color-mix(in_oklab,var(--cw-shadow)_50%,transparent)] transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-opacity",
+          "absolute flex h-[164px] w-[264px] flex-col rounded-[calc(var(--cw-radius)*0.875)] bg-(--cw-paper) p-5 shadow-[0_20px_40px_-24px_color-mix(in_oklab,var(--cw-shadow)_50%,transparent)] transition-[scale,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-opacity",
           !card && "opacity-0 duration-200 motion-safe:scale-[0.94]",
         )}
       >

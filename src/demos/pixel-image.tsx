@@ -7,6 +7,7 @@ export default function PixelImageDemo() {
     <PixelImage
       defaultImage="/assets/nfts/noun-420.svg"
       hoverImage="/assets/nfts/noun-777.svg"
+      alt="Pixel art characters from the Nouns collection"
     />
   );
 }

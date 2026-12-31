@@ -32,7 +32,7 @@ props:
     description: Native button behavior selected for the underlying element.
 ---
 
-PillButton is a translucent glass pill. The light along its left and right edges widens on hover and focus, pressing flattens the surface, and a ripple spreads from the exact point you press.
+PillButton is a translucent glass pill. The light along its left and right edges widens on hover and keyboard focus, pressing flattens the surface, and a ripple spreads from the exact point you press.
 
 ## Content and size
 
@@ -44,4 +44,4 @@ The edge light is dark in light mode and white in dark mode. It switches on the 
 
 ## Accessibility
 
-It is a native `<button>` with `type="button"` by default, and it passes other Motion button props through. With reduced motion enabled the glow, press and ripple are turned off. With reduced transparency or higher contrast requested, the glass becomes a solid background.
+It is a native `<button>` with `type="button"` by default, and it passes other Motion button props through. Enter and Space show the same press as a pointer, and `disabled` fades the button. With reduced motion enabled the glow brightens without widening, a press dims the content, and the ripple is turned off. With reduced transparency or higher contrast requested, the glass becomes a solid background.

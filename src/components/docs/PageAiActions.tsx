@@ -31,6 +31,7 @@ import {
   getPromptLinks,
 } from "./ai-links";
 import { buildFullPrompt } from "@/lib/ai-prompt";
+import { trackCopy } from "@/lib/analytics";
 import { copyText, fetchText } from "@/lib/copy-text";
 import { SITE_CONFIG } from "@/lib/site-config";
 import {
@@ -133,6 +134,7 @@ export function AiActions({
       void unlockSound();
       try {
         await copyText(text);
+        trackCopy(action === "source" ? "code" : action);
         showStatus(action, "copied");
         copyChime.chime();
       } catch {

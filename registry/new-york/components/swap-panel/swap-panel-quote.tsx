@@ -68,7 +68,7 @@ export function QuoteSummary({
           disabled={loading}
           aria-label="Invert exchange rate"
           className={cn(
-            "text-muted-foreground hover:text-foreground flex min-w-0 items-center gap-1.5 rounded-full transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97]",
+            "text-muted-foreground hover:text-foreground flex min-w-0 items-center gap-1.5 rounded-full transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97]",
             FOCUS,
           )}
         >
@@ -125,7 +125,7 @@ export function QuoteSummary({
           aria-expanded={detailsOpen}
           aria-controls={detailsId}
           className={cn(
-            "text-muted-foreground hover:text-foreground flex w-full items-center justify-between rounded-lg py-1 text-xs font-medium transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97]",
+            "text-muted-foreground hover:text-foreground flex w-full items-center justify-between rounded-lg py-1 text-xs font-medium transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97]",
             FOCUS,
           )}
         >

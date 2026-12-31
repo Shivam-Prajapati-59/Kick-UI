@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronsUpDown } from "lucide-react";
 import { toast } from "@/components/feedback/Toaster";
 import { CopyIcon } from "@/components/custom/CopyIcon";
+import { trackCopy } from "@/lib/analytics";
 import { unlockSound, useCopyChime } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ export function DocsCodeFrame({
     } catch {
       return; // Clipboard access may be unavailable.
     }
+    trackCopy("usage");
     setCopied(true);
     copyChime.chime();
     toast("Copied to clipboard");

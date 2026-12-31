@@ -51,7 +51,7 @@ Dependencies (npm packages and shadcn primitives) are resolved and installed aut
 | **Text Animations** | [Scramble Text](https://www.kickui.xyz/components/scramble-text), [Text Focus](https://www.kickui.xyz/components/text-focus) |
 | **Backgrounds & Effects** | [Cursor Web Fluid](https://www.kickui.xyz/components/cursor-web-fluid), [Perspective Grid](https://www.kickui.xyz/components/perspective-grid), [Pixel Image](https://www.kickui.xyz/components/pixel-image) |
 | **Navigation & Lists** | [Animated List](https://www.kickui.xyz/components/animated-list), [MagDock](https://www.kickui.xyz/components/mag-dock) |
-| **Sections** | [Bridge Hero](https://www.kickui.xyz/components/bridge-hero), [Crypto Pricing](https://www.kickui.xyz/components/crypto-pricing), [Feature Showcase](https://www.kickui.xyz/components/feature-showcase), [Scroll Card](https://www.kickui.xyz/components/scroll-card) |
+| **Blocks** | [Bridge Hero](https://www.kickui.xyz/components/bridge-hero), [Crypto Pricing](https://www.kickui.xyz/components/crypto-pricing), [Feature Showcase](https://www.kickui.xyz/components/feature-showcase), [Scroll Card](https://www.kickui.xyz/components/scroll-card) |
 | **Templates** | [Perps Landing](https://www.kickui.xyz/templates/perps-landing), [Perps Terminal](https://www.kickui.xyz/templates/perps-terminal), [Trading Terminal](https://www.kickui.xyz/templates/trading-terminal) |
 
 <!-- components:end -->

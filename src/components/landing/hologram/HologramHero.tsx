@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import Link from "next/link";
 import Container from "@/components/common/Container";
 import { KickButton } from "@/components/custom/KickButton";
@@ -49,13 +49,19 @@ export default function HologramHero() {
               <KickButton
                 size="lg"
                 asChild
-                className="max-lg:h-11 max-md:px-3 md:px-5"
+                className="group/cta max-lg:h-11 max-md:px-3 md:px-5"
               >
-                <Link href={cta.primary.href}>{cta.primary.label}</Link>
+                <Link href={cta.primary.href}>
+                  {cta.primary.label}
+                  {/* No room for it beside the label on phones. */}
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/cta:translate-x-0.5 max-md:hidden"
+                  />
+                </Link>
               </KickButton>
               <KickButton
                 variant="soft"
-                bezel
                 size="lg"
                 asChild
                 className="max-lg:h-11 max-md:px-3 md:px-5"

@@ -2,14 +2,10 @@
 
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  Check,
-  ChevronDown,
-  Loader2,
-  QrCode as QrCodeIcon,
-} from "lucide-react";
+import { Check, Loader2, QrCode as QrCodeIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+  DisclosureChevron,
   MenuPanel,
   NetworkLogo,
   PageHeader,
@@ -17,8 +13,13 @@ import {
   QrCard,
   TokenLogo,
 } from "./embedded-wallet-parts";
-import { menuItem, type FundOption } from "./embedded-wallet-utils";
+import {
+  expandSpring,
+  menuItem,
+  type FundOption,
+} from "./embedded-wallet-utils";
 
+// Deposit page: pick what arrives and on which chain, then copy or scan the address.
 export function EmbeddedWalletFund({
   fundOption,
   fundOptions,
@@ -62,7 +63,7 @@ export function EmbeddedWalletFund({
               menuTriggerRef.current = event.currentTarget;
               setFundMenuOpen((open) => !open);
             }}
-            className="bg-card focus-visible:ring-ring flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-medium shadow-sm transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10"
+            className="bg-card focus-visible:ring-ring flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-medium shadow-sm transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10"
           >
             <TokenLogo
               symbol={fundOption.token.symbol}
@@ -71,12 +72,10 @@ export function EmbeddedWalletFund({
             />
             <span className="min-w-0 truncate">{fundOption.token.symbol}</span>
             {fundOptionCount > 1 ? (
-              <ChevronDown
-                className={cn(
-                  "text-muted-foreground ml-auto size-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-                  fundMenuOpen && "rotate-180",
-                )}
-                aria-hidden
+              <DisclosureChevron
+                open={fundMenuOpen}
+                reducedMotion={reducedMotion}
+                className="ml-auto"
               />
             ) : null}
           </button>
@@ -87,17 +86,15 @@ export function EmbeddedWalletFund({
               menuTriggerRef.current = event.currentTarget;
               setFundMenuOpen((open) => !open);
             }}
-            className="bg-card focus-visible:ring-ring flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-medium shadow-sm transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10"
+            className="bg-card focus-visible:ring-ring flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-medium shadow-sm transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10"
           >
             <NetworkLogo network={fundOption.network} className="size-6" />
             <span className="min-w-0 truncate">{fundOption.network.name}</span>
             {fundOptionCount > 1 ? (
-              <ChevronDown
-                className={cn(
-                  "text-muted-foreground ml-auto size-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-                  fundMenuOpen && "rotate-180",
-                )}
-                aria-hidden
+              <DisclosureChevron
+                open={fundMenuOpen}
+                reducedMotion={reducedMotion}
+                className="ml-auto"
               />
             ) : null}
           </button>
@@ -181,7 +178,7 @@ export function EmbeddedWalletFund({
             aria-label={showFundQr ? "Hide QR code" : "Show QR code"}
             title={showFundQr ? "Hide QR code" : "Show QR code"}
             onClick={() => setShowFundQr((shown) => !shown)}
-            className="bg-card focus-visible:ring-ring grid size-10 shrink-0 place-items-center rounded-xl shadow-sm transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10"
+            className="bg-card focus-visible:ring-ring grid size-10 shrink-0 place-items-center rounded-xl shadow-sm transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:bg-white/10"
           >
             <QrCodeIcon className="size-4" aria-hidden />
           </button>
@@ -205,11 +202,7 @@ export function EmbeddedWalletFund({
                       transition: { type: "spring", bounce: 0, duration: 0.24 },
                     }
               }
-              transition={
-                reducedMotion
-                  ? { duration: 0.15 }
-                  : { type: "spring", bounce: 0, duration: 0.32 }
-              }
+              transition={reducedMotion ? { duration: 0.15 } : expandSpring}
               className="overflow-hidden"
             >
               <div className="mt-4 flex flex-col items-center">

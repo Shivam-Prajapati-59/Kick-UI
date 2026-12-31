@@ -1,7 +1,9 @@
+import {
+  POSTHOG_KEY,
+  connectAnalytics,
+  trackSelectedCode,
+} from "@/lib/analytics";
 import { SITE_CONFIG } from "@/lib/site-config";
-
-// Project keys are public by design: they ship in every page anyway.
-const POSTHOG_KEY = "phc_rrKDHJE6thvZ7hsAZtbx2G38p6Mc4enpzPdwbeeiyAC3";
 
 // Only real visits: the production host, never localhost or Vercel previews,
 // and never the /preview/* iframes that every component page embeds.
@@ -11,7 +13,7 @@ const isEmbedded =
 
 if (isLiveSite && !isEmbedded) {
   // Loaded on demand so previews and local dev never download it.
-  void import("posthog-js").then(({ default: posthog }) =>
+  const loading = import("posthog-js").then(({ default: posthog }) =>
     posthog.init(POSTHOG_KEY, {
       // Same-origin route (next.config.ts rewrites) so ad blockers don't drop it.
       api_host: "/kxp",
@@ -24,4 +26,6 @@ if (isLiveSite && !isEmbedded) {
       persistence: "memory",
     }),
   );
+  connectAnalytics(loading);
+  document.addEventListener("copy", trackSelectedCode);
 }

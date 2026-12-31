@@ -38,14 +38,14 @@ export const wallVideos: Record<string, PreviewVideo> = {
     width: 1000,
     height: 396,
     light: {
-      poster: "perspective-grid-light.bbf594fe.webp",
-      webm: "perspective-grid-light.79e3c0f7.webm",
-      mp4: "perspective-grid-light.4ec9eee8.mp4",
+      poster: "perspective-grid-light.514e0861.webp",
+      webm: "perspective-grid-light.fcd34f31.webm",
+      mp4: "perspective-grid-light.b9413a6d.mp4",
     },
     dark: {
-      poster: "perspective-grid-dark.bc353aa7.webp",
-      webm: "perspective-grid-dark.cfa009e2.webm",
-      mp4: "perspective-grid-dark.c48809ed.mp4",
+      poster: "perspective-grid-dark.b977e804.webp",
+      webm: "perspective-grid-dark.3b4c620a.webm",
+      mp4: "perspective-grid-dark.a54d3583.mp4",
     },
   },
   "vault-carousel": {

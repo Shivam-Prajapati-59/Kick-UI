@@ -37,8 +37,8 @@ export const componentCategories = [
   },
   {
     id: "sections",
-    label: "Sections",
-    description: "Complete page sections and layouts.",
+    label: "Blocks",
+    description: "Ready-made page sections: heroes, pricing and features.",
   },
   {
     id: "templates",

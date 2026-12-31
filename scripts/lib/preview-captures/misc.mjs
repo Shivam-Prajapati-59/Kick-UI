@@ -30,24 +30,29 @@ const captures = {
     ],
   },
   "perspective-grid": {
-    // No autoplay: the chain cards stagger in (whileInView, staggerChildren
-    // 0.04s with a spring), then a hover sweep lifts cards along the middle
-    // row (whileHover y -7, scale 1.02).
-    durationMs: 4500,
-    // Start before mount so the staggered entrance is in the clip.
-    waitMs: 300,
-    posterAtMs: 1600,
+    // No autoplay: the cards have landed before recording starts, so the
+    // pointer moves at once. It glides right along the third row and back
+    // along the front row, and each card lifts as it passes.
+    durationMs: 4400,
+    posterAtMs: 1300,
+    // The tilt leaves space below the cards; this centres the picture.
+    css: ".component-preview>*{translate:0 34px}",
     actions: [
-      // Hover sweep across the tilted grid's middle row.
-      { atMs: 1900, fx: 0.12, fy: 0.5 },
-      { atMs: 2080, fx: 0.24, fy: 0.5 },
-      { atMs: 2260, fx: 0.36, fy: 0.5 },
-      { atMs: 2440, fx: 0.48, fy: 0.5 },
-      { atMs: 2620, fx: 0.6, fy: 0.5 },
-      { atMs: 2800, fx: 0.72, fy: 0.5 },
-      { atMs: 2980, fx: 0.84, fy: 0.5 },
+      {
+        atMs: 250,
+        durationMs: 3300,
+        path: [
+          [0.08, 0.63],
+          [0.5, 0.63],
+          [0.86, 0.63],
+          [0.93, 0.7],
+          [0.88, 0.78],
+          [0.5, 0.78],
+          [0.08, 0.78],
+        ],
+      },
       // End hover so the cards settle before the loop restarts.
-      { atMs: 3400, leave: true },
+      { atMs: 3650, leave: true },
     ],
   },
   "pixel-image": {
@@ -56,6 +61,8 @@ const captures = {
     // clip starts and ends on the default image, so it loops cleanly.
     durationMs: 3600,
     posterAtMs: 1800,
+    // Makes the clip 800px wide, so it records at exactly 2x with no tile seams.
+    clipPadding: 0.1,
     actions: [
       // Enter the image centre: default -> hover image.
       { atMs: 700, fx: 0.5, fy: 0.5 },

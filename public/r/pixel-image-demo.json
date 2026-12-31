@@ -11,7 +11,7 @@
     {
       "path": "registry/new-york/examples/pixel-image-demo.tsx",
       "type": "registry:example",
-      "content": "import PixelImage from \"@/components/ui/pixel-image\";\n\nexport function PixelImageDemo() {\n  return (\n    <PixelImage\n      defaultImage=\"https://www.kickui.xyz/assets/nfts/noun-420.svg\"\n      hoverImage=\"https://www.kickui.xyz/assets/nfts/noun-777.svg\"\n    />\n  );\n}\n"
+      "content": "import PixelImage from \"@/components/ui/pixel-image\";\n\nexport function PixelImageDemo() {\n  return (\n    <PixelImage\n      defaultImage=\"https://www.kickui.xyz/assets/nfts/noun-420.svg\"\n      hoverImage=\"https://www.kickui.xyz/assets/nfts/noun-777.svg\"\n      alt=\"Pixel art characters from the Nouns collection\"\n    />\n  );\n}\n"
     }
   ],
   "type": "registry:example"

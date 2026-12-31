@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, type ButtonHTMLAttributes } from "react";
+import { useEffect, useRef, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** Native button props; children is the label and className merges with the default styles. */
-export type StardustButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
+/** Native button props, `ref` included; children is the label and className merges with the default styles. */
+export type StardustButtonProps = ComponentProps<"button">;
 
 const STYLE = `
 :where(.stardust-button) {
@@ -14,7 +14,7 @@ const STYLE = `
   --stardust-button-c4: rgb(25 229 192);
   background: rgb(5 5 7);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 5px 1px rgba(255, 255, 255, 0.8);
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), filter 160ms ease;
 }
 .stardust-button:active { transform: scale(0.97); }
 .stardust-button__ring, .stardust-button__halo {
@@ -34,7 +34,7 @@ const STYLE = `
   transition: opacity 220ms ease, visibility 220ms;
 }
 @media (hover: hover) and (pointer: fine) {
-  .stardust-button:hover .stardust-button__halo { opacity: 0.6; visibility: visible; }
+  .stardust-button:enabled:hover .stardust-button__halo { opacity: 0.6; visibility: visible; }
 }
 .stardust-button:focus-visible .stardust-button__halo { opacity: 0.6; visibility: visible; }
 .stardust-button__spin {
@@ -74,9 +74,15 @@ const STYLE = `
 @keyframes stardust-button-rotate-reverse { to { transform: translate(-50%, -50%) rotate(-190deg); } }
 @media (prefers-reduced-motion: reduce) {
   .stardust-button__spin { animation: none !important; }
+  .stardust-button:active { transform: none; filter: brightness(0.8); }
 }
 `;
 
+/**
+ * A dark pill with a border that keeps turning. CSS runs the endless spin and
+ * the press, so they stay smooth while the page is busy; a canvas draws the
+ * stars, because there are hundreds of them.
+ */
 export function StardustButton({
   className,
   type = "button",
@@ -88,7 +94,7 @@ export function StardustButton({
       <button
         type={type}
         className={cn(
-          "stardust-button focus-visible:outline-ring relative isolate inline-flex h-14 items-center justify-center rounded-full px-8 text-lg font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4",
+          "stardust-button focus-visible:outline-ring relative isolate inline-flex h-14 cursor-pointer items-center justify-center rounded-full px-8 text-lg font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-50",
           className,
         )}
         {...props}
@@ -112,14 +118,15 @@ export function StardustButton({
   );
 }
 
-const GAP = 5.5;
-const SWAY = 2;
-const FADE_IN = 0.25;
-const FADE_OUT = 0.18;
-const FRAME = 1000 / 60;
+const GAP = 5.5; // px between stars
+const SWAY = 2; // px a star drifts
+const FADE_IN = 0.25; // seconds
+const FADE_OUT = 0.18; // seconds
+const FRAME = 1000 / 60; // draw at 60fps, even on faster screens
 const TAU = Math.PI * 2;
-const SPIN = 4000;
+const SPIN = 4000; // ms per border turn, same as the CSS animation
 
+/** The star grid. Faint at rest; brightens and sways on hover or key focus. */
 function StardustDots() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -134,7 +141,8 @@ function StardustDots() {
     const forwardSpin = button.querySelector(
       ".stardust-button__ring .stardust-button__spin--forward",
     );
-    const spinAnimation = forwardSpin?.getAnimations()[0];
+    // The border's own animation, so the star colours turn with it.
+    let spinAnimation = forwardSpin?.getAnimations()[0];
     let w = 0;
     let h = 0;
     let colorContext: CanvasRenderingContext2D | null = null;
@@ -148,9 +156,10 @@ function StardustDots() {
     let hovered = false;
     let focused = false;
 
+    /** Paints every star once. `on` runs from 0 (rest) to 1 (lit). */
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      const e = 1 - (1 - on) ** 3;
+      const e = 1 - (1 - on) ** 3; // ease-out
       const reduce = reducedMotion.matches;
       const sway = reduce ? 0 : SWAY * e;
       const arm = 0.4 + 0.6 * e;
@@ -174,6 +183,7 @@ function StardustDots() {
       }
     };
 
+    /** One frame: move `on` towards `target`, draw, and stop once at rest. */
     const tick = (now: number) => {
       if (document.hidden) {
         raf = 0;
@@ -204,6 +214,7 @@ function StardustDots() {
         raf = requestAnimationFrame(tick);
     };
 
+    /** Rebuilds the grid for the current size, screen density and colours. */
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
       w = canvas.clientWidth;
@@ -233,6 +244,7 @@ function StardustDots() {
             3,
           );
         });
+        // 48 steps around the border colours, each mixed halfway to white.
         tints = Array.from({ length: 48 }, (_, i) => {
           const f = (i / 48) * values.length;
           const from = colors[Math.floor(f)];
@@ -250,6 +262,7 @@ function StardustDots() {
             angle: (Math.atan2(y - h / 2, x - w / 2) / TAU + 1) % 1,
           });
       points.sort((a, b) => a.angle - b.angle);
+      // Five numbers per star: x, y, angle, and two offsets for its sway.
       dots = new Float32Array(points.length * 5);
       points.forEach(({ x, y, angle }, i) =>
         dots.set([x, y, angle, x / 110 + y / 160, x / 70 - y / 120], i * 5),
@@ -286,6 +299,8 @@ function StardustDots() {
       } else if (on > 0 || target > 0) animate();
     };
     const motionChange = () => {
+      // Reduced motion removes the spin; turning it off starts a new one.
+      spinAnimation = forwardSpin?.getAnimations()[0];
       draw();
       if (on > 0 || target > 0) animate();
     };

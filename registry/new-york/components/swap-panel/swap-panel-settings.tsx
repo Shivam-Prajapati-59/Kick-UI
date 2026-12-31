@@ -79,7 +79,7 @@ export function SlippageSettings({
         aria-haspopup="dialog"
         aria-expanded={open}
         className={cn(
-          "text-muted-foreground hover:bg-muted hover:text-foreground grid size-9 place-items-center rounded-full transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
+          "text-muted-foreground hover:bg-muted hover:text-foreground grid size-9 place-items-center rounded-full transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
           FOCUS,
         )}
       >
@@ -137,7 +137,7 @@ export function SlippageSettings({
                       setSlippageInput("");
                     }}
                     className={cn(
-                      "relative flex-1 rounded-full px-2 py-1 text-xs font-medium transition-[transform,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
+                      "relative flex-1 rounded-full px-2 py-1 text-xs font-medium transition-[scale,background-color,color] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
                       FOCUS,
                     )}
                   >

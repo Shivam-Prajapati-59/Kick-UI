@@ -143,14 +143,14 @@ The list below is generated from the docs on every build. If a slug is missing, 
 
 - `cursor-web-fluid` — A React cursor fluid effect that turns pointer movement into a GPU-rendered trail with theme colors, blend modes, and tunable dissipation.
 - `perspective-grid` — A React perspective grid for blockchain networks that animates chain cards into view and accepts custom logos, symbols, headings, and subtitles.
-- `pixel-image` — A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.
+- `pixel-image` — A React image effect that swaps between two images with a randomized pixel-tile wave on hover or tap and supports custom grid timing.
 
 ### Navigation & Lists
 
 - `animated-list` — An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.
 - `mag-dock` — A React dock menu with spring magnification, icon tooltips, and item callbacks for compact app navigation.
 
-### Sections
+### Blocks
 
 - `bridge-hero` — A hero section with a 3D ring of chain coins around the headline and a phone that builds itself in.
 - `crypto-pricing` — A responsive React pricing section with monthly and yearly plans, live coin estimates, an accessible billing tab, and an optional embedded crypto checkout.

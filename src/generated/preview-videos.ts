@@ -280,28 +280,28 @@ export const previewVideos: Record<string, PreviewVideo> = {
     "width": 800,
     "height": 600,
     "light": {
-      "poster": "light.6d547050.webp",
-      "webm": "light.4d1b4525.webm",
-      "mp4": "light.63562678.mp4"
+      "poster": "light.60b89a48.webp",
+      "webm": "light.6fb6a040.webm",
+      "mp4": "light.32d8f545.mp4"
     },
     "dark": {
-      "poster": "dark.a781e4af.webp",
-      "webm": "dark.487f255c.webm",
-      "mp4": "dark.2762eb2f.mp4"
+      "poster": "dark.1a006b8d.webp",
+      "webm": "dark.cad6f22c.webm",
+      "mp4": "dark.5359599a.mp4"
     }
   },
   "pixel-image": {
     "width": 800,
     "height": 600,
     "light": {
-      "poster": "light.3beef015.webp",
-      "webm": "light.6d11beb0.webm",
-      "mp4": "light.4fa31cfb.mp4"
+      "poster": "light.93298e38.webp",
+      "webm": "light.928a9e54.webm",
+      "mp4": "light.37de85b2.mp4"
     },
     "dark": {
-      "poster": "dark.5b1e6844.webp",
-      "webm": "dark.f65a7314.webm",
-      "mp4": "dark.8c82eea9.mp4"
+      "poster": "dark.77cf55ed.webp",
+      "webm": "dark.69b7c9ac.webm",
+      "mp4": "dark.869f56a6.mp4"
     }
   },
   "mag-dock": {

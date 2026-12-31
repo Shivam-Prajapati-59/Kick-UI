@@ -197,17 +197,19 @@
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
-/* Kick UI controls (KickButton, navbar search): a gradient-ring primary, a
+/* Kick UI controls (KickButton, navbar search): a gradient primary in a tone-on-tone ring, a
    soft raised secondary that can sit in a recessed bezel, and a search well
    with keycaps. Plain CSS so light and dark only swap the tokens. */
 :root {
   /* Corner radius for every Kick control; keys inside take it minus their inset. */
   --kick-radius: 0.625rem;
-  --kick-fill-1: oklch(0.18 0.034 295);
-  --kick-fill-2: oklch(0.27 0.034 295);
-  --kick-stroke-1: oklch(0.48 0.034 295);
-  --kick-stroke-2: oklch(0.33 0.034 295);
-  --kick-ring: oklch(0.14 0.024 295);
+  --kick-fill-1: oklch(0.29 0.045 295);
+  --kick-fill-2: oklch(0.38 0.05 295);
+  --kick-ring-1: oklch(0.245 0.042 295);
+  --kick-ring-2: oklch(0.31 0.048 295);
+  --kick-line: rgb(255 255 255 / 0.07);
+  --kick-line-top: rgb(255 255 255 / 0.12);
+  --kick-text-drop: 0 2px 4px oklch(0.2 0.045 295 / 0.5);
   --kick-soft-1: oklch(0.99 0.004 295);
   --kick-soft-2: oklch(0.955 0.004 295);
   --kick-soft-hi: rgb(255 255 255 / 0.95);
@@ -224,11 +226,13 @@
   --kick-well-inset: inset 0 1px 2px rgb(30 10 45 / 0.08);
 }
 .dark {
-  --kick-fill-1: oklch(0.995 0.006 295);
-  --kick-fill-2: oklch(0.92 0.006 295);
-  --kick-stroke-1: oklch(1 0 0);
-  --kick-stroke-2: oklch(0.86 0.012 295);
-  --kick-ring: oklch(0.46 0.026 295);
+  --kick-fill-1: oklch(0.915 0.012 295);
+  --kick-fill-2: oklch(0.98 0.006 295);
+  --kick-ring-1: oklch(0.865 0.016 295);
+  --kick-ring-2: oklch(0.915 0.012 295);
+  --kick-line: rgb(255 255 255 / 0.5);
+  --kick-line-top: rgb(255 255 255 / 0.7);
+  --kick-text-drop: none;
   --kick-soft-1: oklch(0.25 0.02 295);
   --kick-soft-2: oklch(0.21 0.02 295);
   --kick-soft-hi: rgb(255 255 255 / 0.06);
@@ -243,16 +247,19 @@
   --kick-well-inset: inset 0 1px 2px rgb(0 0 0 / 0.7);
 }
 
+/* The ring sits inside the box so the button is as tall as a soft one beside it,
+   and follows the face's gradient one step darker so it never reads as a border. */
 @utility kick-primary {
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   background:
     linear-gradient(180deg, var(--kick-fill-1), var(--kick-fill-2)) padding-box,
-    linear-gradient(180deg, var(--kick-stroke-1), var(--kick-stroke-2))
-      border-box;
+    linear-gradient(180deg, var(--kick-ring-1), var(--kick-ring-2)) border-box;
   box-shadow:
-    0 0 0 2px var(--kick-ring),
-    0 4px 4px rgb(0 10 31 / 0.2),
-    0 2px 4px color-mix(in oklab, var(--kick-ring), transparent 50%);
+    inset 0 0 0 1px var(--kick-line),
+    inset 0 1px 0 var(--kick-line-top),
+    0 1px 2px rgb(0 10 31 / 0.2),
+    0 4px 8px -2px rgb(0 10 31 / 0.24);
+  text-shadow: var(--kick-text-drop);
 }
 
 @utility kick-soft {
@@ -268,8 +275,7 @@
 }
 
 /* The soft face seated in a recessed ring, drawn with outer shadows so it
-   takes no layout space and follows the face's radius. 3px total matches the
-   primary's 2px ring in visual weight. */
+   takes no layout space and follows the face's radius. 3px total. */
 @utility kick-bezel {
   box-shadow:
     inset 0 1px 0 var(--kick-soft-hi),

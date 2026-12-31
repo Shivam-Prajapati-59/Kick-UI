@@ -13,7 +13,7 @@ const kickButtonVariants = cva(
     variants: {
       variant: {
         primary:
-          "kick-primary rounded-(--kick-radius) text-primary-foreground hover:brightness-[1.07]",
+          "kick-primary rounded-(--kick-radius) text-primary-foreground hover:brightness-125 dark:hover:brightness-95",
         soft: "kick-soft text-foreground rounded-(--kick-radius) hover:brightness-[1.03] dark:hover:brightness-[1.18]",
       },
       size: {
@@ -85,7 +85,7 @@ function KickButtonGroupItem({
     <Comp
       data-slot="kick-button-group-item"
       className={cn(
-        "text-foreground hover:bg-foreground/5 focus-visible:outline-ring inline-flex items-center gap-1.5 px-3 text-sm font-medium transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none first:rounded-l-[calc(var(--kick-radius)-1px)] last:rounded-r-[calc(var(--kick-radius)-1px)] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100",
+        "text-foreground hover:bg-foreground/5 focus-visible:outline-ring inline-flex items-center gap-1.5 px-3 text-sm font-medium transition-[scale,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none first:rounded-l-[calc(var(--kick-radius)-1px)] last:rounded-r-[calc(var(--kick-radius)-1px)] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100",
         className,
       )}
       {...props}

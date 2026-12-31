@@ -26,7 +26,7 @@ export const componentIndex: ComponentIndexItem[] = [
   {
     "slug": "pixel-image",
     "title": "Pixel Image",
-    "description": "A React image effect that swaps between two images with a randomized pixel-tile wave on hover and supports custom grid timing.",
+    "description": "A React image effect that swaps between two images with a randomized pixel-tile wave on hover or tap and supports custom grid timing.",
     "category": "backgrounds-effects"
   },
   {

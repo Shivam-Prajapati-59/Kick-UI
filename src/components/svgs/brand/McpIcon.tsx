@@ -1,5 +1,3 @@
-import React from "react";
-
 /**
  * Model Context Protocol mark. Uses `currentColor` so it inherits the link's
  * text color and shows in both themes, like the other sidebar icons.

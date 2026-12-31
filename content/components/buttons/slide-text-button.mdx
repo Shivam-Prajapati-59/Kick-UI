@@ -13,13 +13,15 @@ usageDescription: Example showing a slide text button that slides from Start to 
 props:
   - name: initialText
     type: React.ReactNode
+    default: Built-in icon
     description: Content shown in the resting state.
   - name: hoverText
     type: React.ReactNode
-    description: Content shown after hover or keyboard focus.
+    default: Built-in icon
+    description: Content shown on hover, keyboard focus or while pressed.
 ---
 
-SlideTextButton swaps between two React nodes in a vertical slide while a circle grows to fill the background. It runs on hover and on keyboard focus.
+SlideTextButton swaps between two React nodes in a vertical slide while a circle grows to fill the background. It runs on hover, on keyboard focus and while a finger holds the button. Pressing also squeezes the button slightly.
 
 ## Content
 
@@ -27,6 +29,6 @@ SlideTextButton swaps between two React nodes in a vertical slide while a circle
 
 ## Accessibility
 
-Set your own `aria-label`. The default is "Slide text button", which tells a screen reader nothing about what the button does. Describe the action, for example `aria-label="Open portfolio"`.
+Screen readers read `initialText` as the button's name and skip `hoverText`. If you pass only icons, set an `aria-label` that describes the action, for example `aria-label="Open portfolio"`.
 
-Other Motion button props, such as `onClick` and `disabled`, pass through to the button. With reduced motion enabled the content swaps without sliding.
+Other Motion button props, such as `onClick` and `disabled`, pass through to the button. A disabled button fades to half opacity. With reduced motion enabled the content swaps without sliding, and a press darkens the button instead of squeezing it.

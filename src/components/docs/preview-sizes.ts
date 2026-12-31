@@ -15,7 +15,7 @@ const previewHeights: Record<
   "stardust-button": { desktop: 260, tablet: 260, mobile: 260 },
   "pixel-button": { desktop: 260, tablet: 260, mobile: 260 },
   "pixel-image": { desktop: 600, tablet: 600, mobile: 420 },
-  "perspective-grid": { desktop: 780, tablet: 780, mobile: 760 },
+  "perspective-grid": { desktop: 600, tablet: 600, mobile: 630 },
   "trading-chart": { desktop: 600, tablet: 650, mobile: 680 },
   "order-book": { desktop: 580, tablet: 580, mobile: 580 },
   "deposit-modal": { desktop: 500, tablet: 500, mobile: 520 },
@@ -44,6 +44,7 @@ const previewHeights: Record<
 export const previewScales: Record<string, { wide: number; narrow: number }> = {
   "crypto-pricing": { wide: 0.68, narrow: 0.6 },
   "feature-showcase": { wide: 0.78, narrow: 0.63 },
+  "perspective-grid": { wide: 0.82, narrow: 0.82 },
 };
 
 import { componentIndex } from "@/generated/component-index";

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronsUpDown } from "lucide-react";
+import { trackCopy } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { CopyIcon } from "@/components/custom/CopyIcon";
 import { useTheme } from "next-themes";
@@ -110,6 +111,7 @@ export default function CodeHighlighter({
     void unlockSound();
     try {
       await navigator.clipboard.writeText(codeString);
+      trackCopy("code");
       setCopied(true);
       copyChime.chime();
       toast("Copied to clipboard");

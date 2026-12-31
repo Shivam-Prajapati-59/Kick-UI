@@ -1006,7 +1006,7 @@ export default function NftCarousel({
             style={{
               transition: reduced
                 ? "none"
-                : "transform 100ms cubic-bezier(0.23,1,0.32,1), background-color 160ms cubic-bezier(0.23,1,0.32,1), color 160ms cubic-bezier(0.23,1,0.32,1)",
+                : "scale 100ms cubic-bezier(0.23,1,0.32,1), background-color 160ms cubic-bezier(0.23,1,0.32,1), color 160ms cubic-bezier(0.23,1,0.32,1)",
             }}
           >
             {userPaused ? (

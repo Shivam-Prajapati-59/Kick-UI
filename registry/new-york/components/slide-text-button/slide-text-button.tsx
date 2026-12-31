@@ -4,9 +4,26 @@ import React from "react";
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
+// The button switches between three states, "rest", "hover" and "tap", and
+// Motion passes the name down, so every part below moves together.
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+// No "hover" here: hover outranks the press, so naming it would cancel the
+// squeeze. With reduced motion the press only changes brightness.
+const buttonVariants = (reduced: boolean) => ({
+  rest: { scale: 1, filter: "brightness(1)" },
+  tap: reduced
+    ? { scale: 1, filter: "brightness(0.85)" }
+    : { scale: 0.97, filter: "brightness(1)" },
+});
+
+const pressTransition = { duration: 0.16, ease: EASE_OUT };
+
+// Tap matches hover, so a finger held on the button sees the second label too.
 const circleVariants = {
   rest: { scale: 0, opacity: 0 },
   hover: { scale: 1, opacity: 1 },
+  tap: { scale: 1, opacity: 1 },
 };
 
 const circleTransition = {
@@ -18,6 +35,7 @@ const circleTransition = {
 const slideVariants = {
   rest: { y: "0%" },
   hover: { y: "-50%" },
+  tap: { y: "-50%" },
 };
 
 const slideTransition = {
@@ -47,42 +65,90 @@ const DefaultIcon = () => (
  * labels it slides between.
  */
 export interface SlideTextButtonProps extends Omit<
-  React.ComponentPropsWithoutRef<typeof motion.button>,
-  "children" | "initial" | "whileHover" | "whileTap" | "variants"
+  React.ComponentProps<typeof motion.button>,
+  | "children"
+  | "initial"
+  | "animate"
+  | "whileHover"
+  | "whileFocus"
+  | "whileTap"
+  | "variants"
 > {
   /** Content shown at rest. @default built-in icon */
   initialText?: React.ReactNode;
-  /** Content shown after hover or keyboard focus. @default built-in icon */
+  /** Content shown on hover, keyboard focus or while pressed. @default built-in icon */
   hoverText?: React.ReactNode;
 }
 
+/**
+ * A button that slides from one label to another while a circle grows behind
+ * them. Both labels sit in a strip twice the button's height, and the strip
+ * moves up by half.
+ */
 export default function SlideTextButton({
-  initialText = <DefaultIcon />,
+  initialText,
   hoverText = <DefaultIcon />,
   className,
-  "aria-label": ariaLabel = "Slide text button",
+  "aria-label": ariaLabel,
   ...props
 }: SlideTextButtonProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const reduced = useReducedMotion() ?? false;
+  const [pressed, setPressed] = React.useState(false);
+
+  // A disabled button gets no key-up event, so let go of the press here.
+  // That is also why this is state and not Motion's `whileTap`.
+  if (props.disabled && pressed) setPressed(false);
 
   return (
     <MotionConfig reducedMotion="user">
       <motion.button
         initial="rest"
+        animate={pressed ? "tap" : "rest"}
         whileHover="hover"
         whileFocus="hover"
+        variants={buttonVariants(reduced)}
+        transition={pressTransition}
         type="button"
-        aria-label={ariaLabel}
+        // Your own text names the button; only the bare icon needs a fallback.
+        aria-label={
+          ariaLabel ?? (initialText == null ? "Slide text button" : undefined)
+        }
         className={cn(
-          "bg-secondary focus-visible:ring-ring focus-visible:ring-offset-background relative h-[66px] w-[70px] overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+          "bg-secondary focus-visible:ring-ring focus-visible:ring-offset-background relative h-[66px] w-[70px] cursor-pointer touch-manipulation overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
           className,
         )}
         {...props}
+        onTapStart={(event, info) => {
+          setPressed(true);
+          props.onTapStart?.(event, info);
+        }}
+        onTap={(event, info) => {
+          setPressed(false);
+          props.onTap?.(event, info);
+        }}
+        onTapCancel={(event, info) => {
+          setPressed(false);
+          props.onTapCancel?.(event, info);
+        }}
+        // Motion's tap covers pointer, touch and Enter, but not Space.
+        onKeyDown={(event) => {
+          if (event.key === " ") setPressed(true);
+          props.onKeyDown?.(event);
+        }}
+        onKeyUp={(event) => {
+          if (event.key === " ") setPressed(false);
+          props.onKeyUp?.(event);
+        }}
+        onBlur={(event) => {
+          setPressed(false);
+          props.onBlur?.(event);
+        }}
       >
         <motion.div
           variants={circleVariants}
-          transition={prefersReducedMotion ? { duration: 0 } : circleTransition}
-          style={{ willChange: "transform, opacity" }}
+          // Reduced motion swaps circle and label at once, so the light label
+          // is never left on the light background.
+          transition={reduced ? { duration: 0 } : circleTransition}
           className="bg-secondary-foreground absolute top-1/2 left-1/2 h-[90px] w-[90px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         />
 
@@ -93,9 +159,13 @@ export default function SlideTextButton({
             className="h-[200%]"
           >
             <div className="text-secondary-foreground flex h-1/2 items-center justify-center text-2xl font-semibold">
-              {initialText}
+              {initialText ?? <DefaultIcon />}
             </div>
-            <div className="text-primary-foreground flex h-1/2 items-center justify-center text-2xl font-semibold">
+            {/* Hidden from screen readers, or the name would be both labels. */}
+            <div
+              aria-hidden
+              className="text-secondary flex h-1/2 items-center justify-center text-2xl font-semibold"
+            >
               {hoverText}
             </div>
           </motion.div>

@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowDown,
   ArrowDownUp,
-  ChevronDown,
   ExternalLink,
   Loader2,
   Trash2,
@@ -15,6 +14,7 @@ import { PixelButton } from "@/components/ui/pixel-button";
 import { cn } from "@/lib/utils";
 import {
   AddressAvatar,
+  DisclosureChevron,
   MenuPanel,
   NetworkLogo,
   PageHeader,
@@ -36,6 +36,7 @@ import {
   type WalletToken,
 } from "./embedded-wallet-utils";
 
+// The send steps: fill in the form, review it, then wait while it sends.
 export function EmbeddedWalletSend({
   sendStep,
   token,
@@ -144,7 +145,7 @@ export function EmbeddedWalletSend({
           setOpenMenu(openMenu === "from" ? null : "from");
         }}
         aria-expanded={openMenu === "from"}
-        className="bg-background/70 hover:bg-background focus-visible:ring-ring border-border/60 flex h-11 w-full items-center gap-2 rounded-2xl border px-3 text-sm transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:border-white/[0.06] dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
+        className="bg-background/70 hover:bg-background focus-visible:ring-ring border-border/60 flex h-11 w-full items-center gap-2 rounded-2xl border px-3 text-sm transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:border-white/[0.06] dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
       >
         <span className="text-muted-foreground shrink-0 text-xs">From</span>
         <NetworkLogo network={fromWallet.network} className="size-5" />
@@ -155,12 +156,9 @@ export function EmbeddedWalletSend({
         <span className="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums">
           {formatUsd(walletTotal(fromWallet))}
         </span>
-        <ChevronDown
-          className={cn(
-            "text-muted-foreground size-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-            openMenu === "from" && "rotate-180",
-          )}
-          aria-hidden
+        <DisclosureChevron
+          open={openMenu === "from"}
+          reducedMotion={reducedMotion}
         />
       </button>
       <AnimatePresence>
@@ -236,7 +234,7 @@ export function EmbeddedWalletSend({
             }}
             aria-expanded={openMenu === "token"}
             aria-label={`Token, ${token.symbol}`}
-            className="border-border/60 bg-card hover:bg-background focus-visible:ring-ring flex h-9 items-center gap-2 rounded-full border pr-2 pl-[5px] transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:border-white/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/10"
+            className="border-border/60 bg-card hover:bg-background focus-visible:ring-ring flex h-9 items-center gap-2 rounded-full border pr-2 pl-[5px] transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:border-white/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/10"
           >
             <TokenLogo
               symbol={token.symbol}
@@ -244,12 +242,9 @@ export function EmbeddedWalletSend({
               className="size-6"
             />
             <span className="text-sm font-semibold">{token.symbol}</span>
-            <ChevronDown
-              className={cn(
-                "text-muted-foreground size-4 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-                openMenu === "token" && "rotate-180",
-              )}
-              aria-hidden
+            <DisclosureChevron
+              open={openMenu === "token"}
+              reducedMotion={reducedMotion}
             />
           </button>
           <AnimatePresence>
@@ -581,6 +576,7 @@ export function EmbeddedWalletSend({
   );
 }
 
+// The receipt after a send, with the tick drawing itself in.
 export function EmbeddedWalletSendDone({
   sent,
   reducedMotion,

@@ -52,7 +52,7 @@ export function ComponentCatalogCard({
   return (
     <article
       onClick={handleCardClick}
-      className="group border-border/60 bg-card focus-within:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 flex h-full min-h-[300px] cursor-pointer flex-col overflow-hidden rounded-[28px] border [transition:background-color_200ms_cubic-bezier(0.23,1,0.32,1),border-color_200ms_cubic-bezier(0.23,1,0.32,1),transform_120ms_cubic-bezier(0.23,1,0.32,1)] focus-within:ring-2 motion-safe:active:scale-[0.99]"
+      className="group border-border/60 bg-card focus-within:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 flex h-full min-h-[300px] cursor-pointer flex-col overflow-hidden rounded-[28px] border [transition:background-color_200ms_cubic-bezier(0.23,1,0.32,1),border-color_200ms_cubic-bezier(0.23,1,0.32,1),scale_120ms_cubic-bezier(0.23,1,0.32,1)] focus-within:ring-2 motion-safe:active:scale-[0.99]"
     >
       <div className="p-2 pb-0">
         <div className="bg-background relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[20px] p-3">

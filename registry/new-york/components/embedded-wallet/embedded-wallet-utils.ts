@@ -162,16 +162,27 @@ export const sectionTotal =
 
 // Small pill actions inside cards (Max, Paste), as in Swap Panel.
 export const chip =
-  "border-border/60 bg-card hover:bg-background focus-visible:ring-ring shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:border-white/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/10";
+  "border-border/60 bg-card hover:bg-background focus-visible:ring-ring shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] dark:border-white/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/10";
 
-// Each action hints at where it goes on hover: funds come in, sends leave
-// up and out, receives arrive down and in, swaps flip.
-export const tileHint: Record<string, string> = {
-  fund: "group-hover:rotate-90",
-  send: "group-hover:translate-x-[2px] group-hover:-translate-y-[2px]",
-  receive: "group-hover:-translate-x-[2px] group-hover:translate-y-[2px]",
-  swap: "group-hover:rotate-180",
+// Where each home tile's icon moves on hover, as Motion targets: funds come in,
+// sends leave up and out, receives arrive down and in, swaps flip.
+export const tileHint: Record<
+  string,
+  { x?: number; y?: number; rotate?: number }
+> = {
+  fund: { rotate: 90 },
+  send: { x: 2, y: -2 },
+  receive: { x: -2, y: 2 },
+  swap: { rotate: 180 },
 };
+
+// Shared by everything that expands (token lists, the QR code) and the arrows
+// that turn with them, so they read as one motion. No bounce: this holds money.
+export const expandSpring = {
+  type: "spring",
+  bounce: 0,
+  duration: 0.32,
+} as const;
 
 export const boxLabel =
   "text-muted-foreground text-[11px] font-medium tracking-[0.14em] uppercase";
@@ -181,18 +192,22 @@ export const surfaceBorder = "border-border/60 border dark:border-white/[0.06]";
 // Native coin kept back on Max so the send can still pay its network fee.
 export const FEE_RESERVE = { solana: 0.001, evm: 0.0001 } as const;
 
+// 1234.5 -> "$1,234.50".
 export function formatUsd(value: number) {
   return usdFormatter.format(value);
 }
 
+// Token amounts: grouped, with up to six decimals and no padding zeros.
 export function formatAmount(value: number) {
   return value.toLocaleString("en-US", { maximumFractionDigits: 6 });
 }
 
+// Size only; signFor adds the plus or minus.
 export function formatPercent(value: number) {
   return `${Math.abs(value).toFixed(2)}%`;
 }
 
+// First and last four characters, keeping an EVM address's 0x.
 export function shortAddress(address: string) {
   const prefix = address.startsWith("0x") ? "0x" : "";
   const body = prefix ? address.slice(2) : address;
@@ -225,8 +240,8 @@ export function followReveal(element: HTMLElement, reducedMotion: boolean) {
         ? distance
         : Math.max(1, distance * 0.3);
     const elapsed = performance.now() - start;
-    // Run through the 300ms panel transition, then until settled (cap 700ms).
-    if (elapsed < 320 || (distance > 0.5 && elapsed < 700))
+    // Run through the panel's spring, then until settled (cap 700ms).
+    if (elapsed < 400 || (distance > 0.5 && elapsed < 700))
       requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -234,6 +249,7 @@ export function followReveal(element: HTMLElement, reducedMotion: boolean) {
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
+// Re-renders when the visitor changes the system setting while the page is open.
 function subscribeReducedMotion(onChange: () => void) {
   const query = window.matchMedia(reducedMotionQuery);
   query.addEventListener("change", onChange);
@@ -249,10 +265,12 @@ export function usePrefersReducedMotion() {
   );
 }
 
+// USD value of everything in one wallet.
 export function walletTotal(wallet: WalletAccount) {
   return wallet.tokens.reduce((sum, token) => sum + token.usdValue, 0);
 }
 
+// USD price of one token, worked out from the holding when none is given.
 export function tokenPrice(token: WalletToken) {
   if (token.price != null) return token.price;
   return token.balance > 0 ? token.usdValue / token.balance : 0;
@@ -270,10 +288,12 @@ export function floorAmount(value: number) {
   return String(floorUnits(value) / 1e6);
 }
 
+// Six decimals at most, without trailing zeros, ready for the input.
 export function trimNumber(value: number) {
   return String(Number(value.toFixed(6)));
 }
 
+// Compares in whole millionths, so float noise never blocks a full balance.
 export function amountFitsLimit(value: number, limit: number) {
   return Math.round(value * 1e6) <= floorUnits(limit);
 }
@@ -288,6 +308,7 @@ export function sanitizeAmount(value: string) {
   return null;
 }
 
+// The typed amount as a number, or null when it is not a plain decimal.
 export function parseAmount(value: string) {
   const cleaned = value.replace(/\s/g, "");
   if (
@@ -333,6 +354,7 @@ export function isValidAddress(address: string, kind?: "evm" | "solana") {
   return /^0x[0-9a-fA-F]{40}$/.test(address);
 }
 
+// Two colors hashed from the address: the same address always looks the same.
 export function addressGradient(address: string) {
   let hash = 0;
   for (let i = 0; i < address.length; i += 1) {
@@ -341,6 +363,7 @@ export function addressGradient(address: string) {
   return `linear-gradient(135deg, oklch(0.75 0.14 ${hash % 360}), oklch(0.6 0.16 ${(hash * 7 + 120) % 360}))`;
 }
 
+// Text color for a gain, a loss or no change.
 export function changeTone(value: number) {
   if (value === 0) return "text-muted-foreground";
   return value < 0
@@ -348,6 +371,7 @@ export function changeTone(value: number) {
     : "text-emerald-600 dark:text-emerald-400";
 }
 
+// The sign shown before a change; zero gets none.
 export function signFor(value: number) {
   if (value === 0) return "";
   return value < 0 ? "\u2212" : "+";

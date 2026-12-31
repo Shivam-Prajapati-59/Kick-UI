@@ -5,6 +5,7 @@ import { ScanEye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { CopyIcon } from "@/components/custom/CopyIcon";
+import { trackCopy } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { KickButton } from "@/components/custom/KickButton";
 import {
@@ -32,7 +33,13 @@ function sectionLabel(id: string) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function CopyInstallButton({ command }: { command: string }) {
+function CopyInstallButton({
+  slug,
+  command,
+}: {
+  slug: string;
+  command: string;
+}) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
 
@@ -44,6 +51,7 @@ function CopyInstallButton({ command }: { command: string }) {
     } catch {
       return;
     }
+    trackCopy("install", { item: slug });
     setCopied(true);
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setCopied(false), 1500);
@@ -124,6 +132,7 @@ export function TemplateShowcaseRow({
             <Link href={`/templates/${slug}`}>Get template</Link>
           </KickButton>
           <CopyInstallButton
+            slug={slug}
             command={
               generateInstallCommands({ name: slug, dependencies: [] }).shadcn
                 .npm

@@ -7,13 +7,23 @@ import {
   useIsPresent,
   type HTMLMotionProps,
 } from "motion/react";
-import { ArrowLeft, AtSign, Check, Copy, Mail, Wallet, X } from "lucide-react";
+import {
+  ArrowLeft,
+  AtSign,
+  Check,
+  ChevronDown,
+  Copy,
+  Mail,
+  Wallet,
+  X,
+} from "lucide-react";
 import { create as createQrCode } from "qrcode";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { cn } from "@/lib/utils";
 import {
   addressGradient,
   changeTone,
+  expandSpring,
   formatAmount,
   formatPercent,
   formatUsd,
@@ -25,6 +35,7 @@ import {
   type WalletToken,
 } from "./embedded-wallet-utils";
 
+// A token's logo, falling back to its first letter when it is missing or broken.
 export function TokenLogo({
   symbol,
   logo,
@@ -125,6 +136,7 @@ export function TokenRow({
   );
 }
 
+// A chain's logo, with the same fallback as a token.
 export function NetworkLogo({
   network,
   className,
@@ -141,6 +153,8 @@ export function NetworkLogo({
   );
 }
 
+// The address as a QR code. Error correction is on High because the chain logo
+// covers the middle.
 export function QrCard({
   value,
   size,
@@ -186,6 +200,7 @@ export function QrCard({
   );
 }
 
+// A colored dot standing in for an address.
 export function AddressAvatar({
   address,
   className,
@@ -202,6 +217,7 @@ export function AddressAvatar({
   );
 }
 
+// Copies the address, then reports "copied" or "failed" for 1.5 seconds.
 function useCopied(address: string) {
   // Keyed to the copied address, so switching address drops the tick.
   const [copiedFor, setCopiedFor] = useState<string | null>(null);
@@ -249,13 +265,14 @@ function CopyIcon({
     "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none";
   return (
     <span aria-hidden className="grid place-items-center">
-      <Copy className={cn(icon, className, copied && hidden)} />
+      <Copy className={cn(icon, className, (copied || failed) && hidden)} />
       <Check className={cn(icon, className, !copied && hidden)} />
       <X className={cn(icon, className, !failed && hidden)} />
     </span>
   );
 }
 
+// Small icon button beside an address.
 export function CopyButton({
   address,
   network,
@@ -314,6 +331,7 @@ export function SwapLabel({
   );
 }
 
+// Full-width copy button at the bottom of Fund and Receive.
 export function PrimaryCopyButton({
   address,
   reducedMotion,
@@ -349,6 +367,7 @@ export const METHOD_LABEL: Record<AccountIdentity["method"], string> = {
   wallet: "wallet",
 };
 
+// How the visitor signed in: Google, email, wallet or a social handle.
 export function MethodMark({ method }: { method: AccountIdentity["method"] }) {
   if (method === "google") {
     return (
@@ -389,6 +408,7 @@ export function Page(props: HTMLMotionProps<"div">) {
   return <motion.div {...props} inert={!isPresent} />;
 }
 
+// Round icon button in a page header (Back, Activity, Settings, Close).
 export function HeaderIconButton({
   label,
   onClick,
@@ -407,13 +427,42 @@ export function HeaderIconButton({
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="text-foreground/70 hover:text-foreground hover:bg-background focus-visible:ring-ring grid size-9 place-items-center rounded-full transition-[transform,background-color,color] duration-100 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.92] disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.08]"
+      className="text-foreground/70 hover:text-foreground hover:bg-background focus-visible:ring-ring grid size-9 place-items-center rounded-full transition-[scale,background-color,color] duration-100 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.92] disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.08]"
     >
       {children}
     </button>
   );
 }
 
+// The arrow on anything that opens. Reduced motion turns it over at once: the
+// direction still says "open", only the spin is gone.
+export function DisclosureChevron({
+  open,
+  reducedMotion,
+  className,
+}: {
+  open: boolean;
+  reducedMotion: boolean;
+  className?: string;
+}) {
+  return (
+    <motion.span
+      aria-hidden
+      initial={false}
+      animate={{ rotate: open ? 180 : 0 }}
+      transition={reducedMotion ? { duration: 0 } : expandSpring}
+      // Rotating lifts it above a row's button; let taps pass through.
+      className={cn(
+        "text-muted-foreground pointer-events-none size-4 shrink-0",
+        className,
+      )}
+    >
+      <ChevronDown className="size-full" />
+    </motion.span>
+  );
+}
+
+// The dropdown surface used by every picker in the wallet.
 export function MenuPanel({
   reducedMotion,
   className,
@@ -453,6 +502,8 @@ export function MenuPanel({
   );
 }
 
+// Rolls only the characters that changed, so a new balance reads as an update.
+// With reduced motion it is plain text.
 export function RollingNumber({
   value,
   reducedMotion,

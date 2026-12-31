@@ -256,7 +256,7 @@ function AccountButton({
     <button
       type="button"
       {...props}
-      className="border-border/60 bg-card hover:bg-muted focus-visible:ring-ring flex h-11 items-center gap-2 rounded-full border pr-3 pl-1 text-sm font-medium transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]"
+      className="border-border/60 bg-card hover:bg-muted focus-visible:ring-ring flex h-11 items-center gap-2 rounded-full border pr-3 pl-1 text-sm font-medium transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]"
     >
       {identity.avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -380,7 +380,7 @@ function DemoItem({
 }
 
 const buttonClass =
-  "border-border/60 bg-card hover:bg-muted focus-visible:ring-ring flex h-11 items-center gap-2 rounded-full border text-sm font-medium transition-[transform,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none";
+  "border-border/60 bg-card hover:bg-muted focus-visible:ring-ring flex h-11 items-center gap-2 rounded-full border text-sm font-medium transition-[scale,background-color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none";
 
 export default function EmbeddedWalletDemo() {
   const later = useLater();
