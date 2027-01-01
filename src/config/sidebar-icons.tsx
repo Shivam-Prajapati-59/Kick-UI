@@ -8,6 +8,7 @@ import {
   HistoryIcon,
   InstallIcon,
   LayoutIcon,
+  MarketIcon,
   MenuIcon,
   PaintIcon,
   RocketIcon,
@@ -41,6 +42,7 @@ import type { ComponentCategory } from "@/lib/component-categories";
 /** Per-category icon. Total by design: every category must have one. */
 export const categoryIcons: Record<ComponentCategory, KickIcon> = {
   "web3-widgets": WalletIcon,
+  charts: MarketIcon,
   carousels: CarouselIcon,
   cards: CardsIcon,
   buttons: ButtonIcon,

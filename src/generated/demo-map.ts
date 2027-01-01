@@ -4,6 +4,7 @@ import { lazy } from "react";
 export const demos = {
   "animated-list": lazy(() => import("@/demos/animated-list")),
   "bridge-hero": lazy(() => import("@/demos/bridge-hero")),
+  "candlestick-chart": lazy(() => import("@/demos/candlestick-chart")),
   "card-stack": lazy(() => import("@/demos/card-stack")),
   "connect-wallet": lazy(() => import("@/demos/connect-wallet")),
   "crypto-checkout": lazy(() => import("@/demos/crypto-checkout")),

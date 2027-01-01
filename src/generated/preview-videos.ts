@@ -443,5 +443,19 @@ export const previewVideos: Record<string, PreviewVideo> = {
       "webm": "dark.2e694757.webm",
       "mp4": "dark.b02450d6.mp4"
     }
+  },
+  "candlestick-chart": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.531f46fb.webp",
+      "webm": "light.df7bde11.webm",
+      "mp4": "light.60308abf.mp4"
+    },
+    "dark": {
+      "poster": "dark.198dbd82.webp",
+      "webm": "dark.f88a1c52.webm",
+      "mp4": "dark.be5f6eca.mp4"
+    }
   }
 };

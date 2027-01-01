@@ -216,13 +216,16 @@ export default function Page() {
     { recursive: true },
   );
 
-  // Demos import this site helper, which the generated app doesn't have.
-  const docsDir = path.join(appDir, "src", "components", "docs");
-  fs.mkdirSync(docsDir, { recursive: true });
-  fs.copyFileSync(
-    path.join(root, "src", "components", "docs", "DemoHint.tsx"),
-    path.join(docsDir, "DemoHint.tsx"),
-  );
+  // Demos import these site helpers, which the generated app doesn't have.
+  for (const file of [
+    "docs/DemoHint.tsx",
+    "custom/ColorPicker.tsx",
+    "custom/CopyIcon.tsx",
+  ]) {
+    const target = path.join(appDir, "src", "components", file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(root, "src", "components", file), target);
+  }
 
   // Add the image hosts to the generated config rather than replacing it: it
   // is what wires Tailwind into Turbopack (@tailwindcss/turbopack loader).

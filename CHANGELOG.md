@@ -5,6 +5,20 @@ This file is also the [changelog page](https://www.kickui.xyz/changelog). Each
 release starts with `## YYYY-MM-DD: Title`, and each entry with a bold label.
 The page skips "Internal" sections.
 
+## 2027-01-01: Charts
+
+A light animated candlestick chart with live OHLCV data, in a new Charts group.
+
+### New components
+
+- **Candlestick Chart:** live candles that reshape when you change timeframe, with a live price line that moves to the candle you hover. Choose one of seven colour palettes or pass your own up and down colours. The timeframes turn into a dropdown on phones, and there is room for your own buttons. Turn on volume bars, set how many candles to show and the price format, pick solid or hollow candles, or add your own Recharts lines. It works with touch and keyboard, and the live data hook is included.
+
+### Internal
+
+- Next.js 16.5.3, which includes the 16.5.2 security fixes, and React 19.3.1.
+- Updated packages within their current major versions and refreshed `bun.lock`, which cuts `bun audit` from 46 problems to 14.
+- Preview captures accept a `script` option, used to slow a live price feed to the recording clock.
+
 ## 2026-12-30: The obsidian theme
 
 Kick UI trades its purple theme for obsidian, a near-black with a hint of violet, so the components stand out and are easier to picture in your own app.

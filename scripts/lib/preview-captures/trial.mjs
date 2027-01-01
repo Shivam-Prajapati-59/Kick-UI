@@ -49,6 +49,8 @@
  *   output (video) time.
  * @property {string} [css] Extra CSS injected into the page for this slug only
  *   (real and debug runs), e.g. to hide demo siblings around the framed one.
+ * @property {string} [script] JavaScript run before the page's own scripts
+ *   (real and debug runs), e.g. to slow a live feed to the page clock.
  * @property {PreviewAction[]} [actions] Pointer and keyboard input in
  *   recording time.
  * @property {PreviewSetupStep[]} [setup] Real-time clicks after `waitMs`,

@@ -1,0 +1,225 @@
+---
+title: Candlestick Chart
+description: A React candlestick chart with live crypto OHLCV data, timeframe tabs, a live price line, optional volume and animation, built on Recharts.
+category: charts
+added: 2027-01-01
+seoTitle: React Candlestick Chart with Live Crypto Data
+usage: |
+  "use client";
+  import { CandlestickChart } from "@/components/ui/candlestick-chart";
+  import { useLiveCandles } from "@/components/ui/candlestick-chart-feed";
+
+  export function BtcCandles() {
+    const btc = useLiveCandles({ symbol: "BTCUSDT" });
+
+    return <CandlestickChart symbol="BTC" {...btc} />;
+  }
+usageDescription: A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Retry.
+props:
+  - name: candles
+    type: Candle[]
+    description: Candles to render, oldest first. Each entry is time (open time in unix seconds), open, high, low, close and an optional volume. Use upsertCandle to append one or replace the last.
+  - name: symbol
+    type: string
+    description: Base asset label in the header.
+  - name: quote
+    type: string
+    default: '"USD"'
+    description: Quote asset label in the header.
+  - name: icon
+    type: React.ReactNode
+    description: Logo shown next to the symbol. Omitted, the header shows the symbol alone.
+  - name: status
+    type: '"ready" | "loading" | "reconnecting" | "failed"'
+    default: '"ready"'
+    description: Data state of your feed. Loading draws a skeleton plot, reconnecting keeps the candles on screen with a dot, failed shows a short message and a Retry button over a muted chart.
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Retry button in the failed state and is called when it is clicked.
+  - name: live
+    type: boolean
+    default: "false"
+    description: Show the live dot and the dashed price line on the latest close.
+  - name: timeframes
+    type: string[]
+    description: Timeframes in the header, shown as pills on a wide chart and as a dropdown on a narrow one. Leave it out to hide them.
+  - name: timeframe
+    type: string
+    description: Controlled active timeframe.
+  - name: onTimeframeChange
+    type: "(timeframe: string) => void"
+    description: Called with the timeframe when the user picks one.
+  - name: actions
+    type: React.ReactNode
+    description: Your own buttons, placed under the timeframes.
+  - name: showVolume
+    type: boolean
+    default: "false"
+    description: Show the volume bars under the price plot.
+  - name: height
+    type: number
+    default: "320"
+    description: Plot height in px.
+  - name: visibleCandles
+    type: number
+    default: "all candles"
+    description: Newest N candles to show. Under 480px wide at most 40 are shown.
+  - name: priceFormatter
+    type: "(value: number) => string"
+    description: Formats every price in the chart (header, card, axis, price tag). Default is the built-in format.
+  - name: candleStyle
+    type: '"solid" | "hollow"'
+    default: '"solid"'
+    description: Hollow draws up candles as outlines and keeps down candles filled.
+  - name: palette
+    type: '"neon" | "pastel" | "cyber" | "mono" | "ocean" | "sunset" | "gold"'
+    default: '"neon"'
+    description: Ready-made candle colours, each with a light and a dark version.
+  - name: upColor
+    type: string
+    description: Your own colour for up candles. Any CSS colour, including a variable such as var(--success). It wins over the palette.
+  - name: downColor
+    type: string
+    description: Your own colour for down candles. Any CSS colour, including a variable. It wins over the palette.
+  - name: onCandleChange
+    type: "(candle: Candle | null) => void"
+    description: Called with the candle under the crosshair as it moves, and with null when it leaves the plot.
+  - name: children
+    type: React.ReactNode
+    description: Recharts elements drawn in the plot, such as Line, Area, ReferenceLine or ReferenceArea.
+  - name: className
+    type: string
+    description: Additional classes for the root element.
+---
+
+A light, animated candlestick chart built on Recharts and Motion. You pass in the candles and it draws the price plot, the timeframes and the live price line, with volume bars if you want them.
+
+## Reading a candle
+
+Hover, drag on touch or use the arrow keys. The dashed price line moves from the live price to the close of the candle you are on, a dot marks that close, and a small card shows the date and the exact price while the later candles fade. Screen readers also hear the open, high, low and volume, and `onCandleChange` gives you the whole candle if you want to show those yourself.
+
+The big price and the change stay live while you hover. The change is the move of the current candle, so it always belongs to the selected timeframe.
+
+The price axis is on the left and always shows at least four prices, shortened to "97.5k" for large ones. The dot colour comes from the `--cc-pointer` CSS variable, so set it on the chart to change it. Under 480px wide the chart shows at most 40 candles.
+
+## Header buttons
+
+`actions` is a place for your own buttons under the timeframes. The demo above uses it for two toggles, volume and hollow candles:
+
+```tsx
+const [volume, setVolume] = useState(false);
+
+<CandlestickChart
+  symbol="BTC"
+  candles={candles}
+  showVolume={volume}
+  actions={
+    <button aria-pressed={volume} onClick={() => setVolume(!volume)}>
+      Volume
+    </button>
+  }
+/>;
+```
+
+## Your own data
+
+Skip the feed and pass your own `candles` array: `{ time, open, high, low, close, volume? }`, with `time` as the open time in unix seconds. Keep `live` off, leave `status` at its default, and use `onCandleChange` if you want the candle under the crosshair. The `candlestick-chart-utils` file ships the helpers the chart itself uses: `upsertCandle` to append or update the last candle, `priceDomain` and `priceTicks` for the price axis, and `formatPrice`, `formatCompact`, `formatTime` for labels.
+
+## Live data
+
+`useLiveCandles` reads Binance public market data: REST for the first history and a websocket for the ticks, with reconnect while the socket is down. It needs no API key, but it is a public service that may be unavailable in some countries or networks. When it cannot be reached the chart shows its failed state with a Retry button. Timeframes you have already opened come back at once, because the hook keeps each timeframe's candles while fresh ones load.
+
+Spread the result onto the chart and it is live. Pass `symbol` for another pair, `defaultTimeframe` for the one shown first, `timeframes` to offer fewer of them, and `limit` for how many candles to load:
+
+```tsx
+const eth = useLiveCandles({
+  symbol: "ETHUSDT",
+  defaultTimeframe: "15m",
+  timeframes: ["15m", "1h", "4h"],
+});
+
+<CandlestickChart symbol="ETH" {...eth} />;
+```
+
+## Keyboard
+
+With the plot focused, Left and Right move one candle, Home and End jump to the first and the last candle, and Escape clears the selected candle. The timeframe tabs come from Timeframe Tabs: reach each tab with Tab and press it with Enter or Space. On a narrow chart they become one dropdown menu, which opens with Enter and moves with the arrow keys.
+
+## Reduced motion
+
+When your system asks for reduced motion, nothing slides or reshapes: candles, the price line and the digits change in place, and only short fades remain.
+
+## Colours
+
+Pick a ready palette by name. Each one has its own light and dark version, and the candles, the change badge and the live dot all follow it:
+
+```tsx
+<CandlestickChart symbol="BTC" candles={candles} palette="ocean" />
+```
+
+`neon` is the default and the safest choice for showing direction. `mono`, `ocean` and `gold` are for looks: up and down differ by brightness, not by the usual green and red, so add `candleStyle="hollow"` when people need to read direction quickly.
+
+For your own colours pass `upColor` and `downColor`. They apply in both modes, so use CSS variables if light and dark should differ:
+
+```tsx
+<CandlestickChart
+  symbol="BTC"
+  candles={candles}
+  upColor="var(--success)"
+  downColor="var(--destructive)"
+/>
+```
+
+To add a palette of your own, copy a line in the `candlestick-chart-palettes` file.
+
+## Customize
+
+`visibleCandles` sets how many of the newest candles you see, `candleStyle="hollow"` draws up candles as outlines, and `priceFormatter` formats every price in the chart. Create the formatter once, outside the component, so it is not rebuilt on each render:
+
+```tsx
+"use client";
+import {
+  CandlestickChart,
+  type Candle,
+} from "@/components/ui/candlestick-chart";
+
+// Created once, outside the component.
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+export function BtcChart({ candles }: { candles: Candle[] }) {
+  return (
+    <CandlestickChart
+      candles={candles}
+      symbol="BTC"
+      visibleCandles={40}
+      candleStyle="hollow"
+      priceFormatter={(value) => usd.format(value)}
+    />
+  );
+}
+```
+
+## Add Recharts elements
+
+Anything you put inside the chart is drawn by Recharts on the same axes, so averages, price lines, zones and a `CartesianGrid` need no extra setup. The time axis uses each candle's `time`:
+
+```tsx
+import { Line, ReferenceLine } from "recharts";
+
+<CandlestickChart symbol="BTC" candles={candles}>
+  <ReferenceLine y={48500} stroke="var(--color-primary)" />
+  <Line
+    dataKey="close"
+    dot={false}
+    stroke="var(--color-muted-foreground)"
+    isAnimationActive={false}
+  />
+</CandlestickChart>;
+```
+
+## When to pick Trading Chart
+
+Candlestick Chart is the light option for a live price view: candles, timeframes, optional volume. Pick **Trading Chart** instead when you need drawing tools (trend lines, fibonacci, brush), indicators (MA, EMA, Bollinger Bands, RSI, MACD), a chart-type menu or a long history. That one is built on lightweight-charts and is a full terminal.

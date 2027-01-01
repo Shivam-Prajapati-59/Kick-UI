@@ -1353,7 +1353,6 @@
         "trading"
       ],
       "dependencies": [
-        "lightweight-charts",
         "lightweight-charts@^5.3.0",
         "lucide-react",
         "motion"
@@ -1422,6 +1421,72 @@
       "files": [
         {
           "path": "registry/new-york/examples/trading-chart-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "candlestick-chart",
+      "type": "registry:ui",
+      "title": "Candlestick Chart",
+      "description": "A React candlestick chart with live crypto OHLCV data, timeframe tabs, a live price line, optional volume and animation, built on Recharts.",
+      "category": "charts",
+      "categories": [
+        "chart",
+        "trading"
+      ],
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "recharts@^3"
+      ],
+      "registryDependencies": [
+        "dropdown-menu",
+        "https://www.kickui.xyz/r/timeframe-tabs.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/candlestick-chart/candlestick-chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/candlestick-chart/candlestick-chart-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/candlestick-chart/candlestick-chart-plot.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/candlestick-chart/candlestick-chart-pointer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/candlestick-chart/candlestick-chart-utils.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/candlestick-chart/candlestick-chart-palettes.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/candlestick-chart/candlestick-chart-feed.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "candlestick-chart-demo",
+      "type": "registry:example",
+      "title": "Candlestick Chart example",
+      "description": "A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Retry.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/candlestick-chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/candlestick-chart-demo.tsx",
           "type": "registry:example"
         }
       ]
@@ -1977,7 +2042,6 @@
       ],
       "docs": "Writes a page at `app/trade/page.tsx` plus its sections under `components/trading-terminal/`, and installs `trading-chart` and `deposit-modal`. Add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts` so the deposit modal's token icons load.",
       "dependencies": [
-        "lightweight-charts",
         "lightweight-charts@^5.3.0",
         "lucide-react",
         "motion"
@@ -2077,7 +2141,6 @@
       ],
       "docs": "Writes a page at `app/perps/trade/page.tsx` plus its sections under `components/perps-terminal/`, and installs `trading-chart`, `order-book` and `deposit-modal`. Add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts` so the deposit modal's token icons load.",
       "dependencies": [
-        "lightweight-charts",
         "lightweight-charts@^5.3.0",
         "lucide-react",
         "motion"
