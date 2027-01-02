@@ -12,7 +12,7 @@ Two animated charts in a new Charts group: candles with live OHLCV data, and a s
 ### New components
 
 - **Candlestick Chart:** live candles that reshape when you change timeframe, with a live price line that moves to the candle you hover. Choose one of seven colour palettes or pass your own up and down colours. The timeframes turn into a dropdown on phones, and there is room for your own buttons. Turn on volume bars, set how many candles to show and the price format, pick solid or hollow candles, or add your own Recharts lines. It works with touch and keyboard, and the live data hook is included.
-- **Price Chart:** a token card with one clean price line. Price, change and your holdings all follow the pointer, and the line reshapes when you change timeframe or token. Use the orange default, one of seven more palettes or your own colours, and leave holdings out for a plain token page.
+- **Price Chart:** a token card with one clean price line. Price, change and your holdings all follow the pointer, and the line reshapes when you change timeframe or token. Use the orange default, one of seven more palettes or your own colours, and leave holdings out for a plain token page. The demo shows live prices for Bitcoin, Ethereum, Solana and BNB.
 
 ### Changed
 
