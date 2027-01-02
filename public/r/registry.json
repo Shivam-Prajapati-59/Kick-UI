@@ -1426,6 +1426,59 @@
       ]
     },
     {
+      "name": "price-chart",
+      "type": "registry:ui",
+      "title": "Price Chart",
+      "description": "A React crypto price chart with one animated line, timeframes, a price tag, period low and high, and optional holdings, built on Recharts.",
+      "category": "charts",
+      "categories": [
+        "chart",
+        "trading"
+      ],
+      "dependencies": [
+        "motion",
+        "recharts@^3"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/components/price-chart/price-chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-plot.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-pointer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-utils.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-palettes.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "price-chart-demo",
+      "type": "registry:example",
+      "title": "Price Chart example",
+      "description": "Pass the prices, oldest first. Leave holdings out on a plain token page.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://www.kickui.xyz/r/price-chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/examples/price-chart-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "candlestick-chart",
       "type": "registry:ui",
       "title": "Candlestick Chart",
@@ -1479,7 +1532,7 @@
       "name": "candlestick-chart-demo",
       "type": "registry:example",
       "title": "Candlestick Chart example",
-      "description": "A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Retry.",
+      "description": "A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Try again.",
       "dependencies": [],
       "registryDependencies": [
         "https://www.kickui.xyz/r/candlestick-chart.json"

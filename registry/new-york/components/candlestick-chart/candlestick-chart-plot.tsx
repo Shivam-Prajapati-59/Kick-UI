@@ -266,8 +266,8 @@ function PriceTick({ y, text }: { y: number; text: string }) {
 
 function TimeTick({ x, y, text }: { x: number; y: number; text: string }) {
   const { muted } = usePlotState();
-  return muted ? null : (
-    <g>
+  return (
+    <g className={FADE} opacity={muted ? 0 : 1}>
       <circle cx={x} cy={y + 6} r={1.25} fill={AXIS_TEXT.fill} />
       <text x={x} y={y + 24} textAnchor="middle" style={AXIS_TEXT}>
         {text}

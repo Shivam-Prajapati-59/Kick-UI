@@ -8,7 +8,7 @@ export const componentCategories = [
   {
     id: "charts",
     label: "Charts",
-    description: "Candlestick and market charts with live data.",
+    description: "Price and candlestick charts for tokens.",
   },
   {
     id: "carousels",

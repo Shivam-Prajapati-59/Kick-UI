@@ -619,6 +619,34 @@
       ]
     },
     {
+      "name": "price-chart",
+      "type": "registry:ui",
+      "categories": ["chart", "trading"],
+      "dependencies": ["motion", "recharts@^3"],
+      "files": [
+        {
+          "path": "registry/new-york/components/price-chart/price-chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-plot.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-pointer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-utils.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/new-york/components/price-chart/price-chart-palettes.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "candlestick-chart",
       "type": "registry:ui",
       "categories": ["chart", "trading"],

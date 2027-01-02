@@ -10,6 +10,7 @@ import {
   getAllComponentDocs,
   getComponentDoc,
   isTemplate,
+  docHref,
 } from "@/lib/component-docs";
 import { componentIndex } from "@/generated/component-index";
 import { SITE_CONFIG } from "@/lib/site-config";
@@ -153,6 +154,7 @@ export default async function TemplateDocPage({
           registryUrl={component.registryUrl}
           previewPath={component.previewPath}
           title={component.title}
+          docsPath={docHref(component)}
           installCommand={
             generateInstallCommands({
               name: component.slug,
@@ -164,7 +166,7 @@ export default async function TemplateDocPage({
           <PropsTable propsData={component.props} />
           <div className="flex justify-end">
             <Link
-              href={`/preview/${component.slug}`}
+              href={`/view/${component.slug}`}
               target="_blank"
               rel="noopener"
               className="text-muted-foreground hover:text-foreground text-sm underline"

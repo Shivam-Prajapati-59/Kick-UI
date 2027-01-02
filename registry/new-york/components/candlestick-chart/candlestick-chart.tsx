@@ -7,7 +7,12 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { MotionConfig, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  MotionConfig,
+  useReducedMotion,
+} from "motion/react";
 import { cn } from "@/lib/utils";
 import {
   candlePalettes,
@@ -44,7 +49,9 @@ export type { Candle, CandlePalette };
 
 const NARROW_LIMIT = 40;
 
-const SKELETON = "bg-muted animate-pulse rounded motion-reduce:animate-none";
+const SKELETON =
+  "bg-muted-foreground/15 animate-pulse rounded-lg motion-reduce:animate-none";
+const FADE = { duration: 0.2, ease: [0.23, 1, 0.32, 1] } as const;
 
 export interface CandlestickChartProps extends Omit<
   React.ComponentPropsWithoutRef<"div">,
@@ -60,7 +67,7 @@ export interface CandlestickChartProps extends Omit<
   icon?: ReactNode;
   /** Chart data state. @default "ready" */
   status?: "ready" | "loading" | "reconnecting" | "failed";
-  /** Called by the Retry button in the failed state. */
+  /** Called by the Try again button in the failed state. */
   onRetry?: () => void;
   /** Show the live dot and the moving price tag. @default false */
   live?: boolean;
@@ -134,6 +141,16 @@ export function CandlestickChart({
   const loading = status === "loading";
   const failed = status === "failed";
   const placeholderMode = candles.length === 0 && (loading || failed);
+  // Old candles under a new timeframe are dimmed until theirs arrive.
+  const dim = cn(
+    "transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+    candles.length > 0 && (loading || failed) && "opacity-40",
+    loading && "delay-200",
+  );
+  // A price that replaces the skeleton fades in; one there from the start
+  // does not.
+  const [wasEmpty, setWasEmpty] = useState(candles.length === 0);
+  if (candles.length === 0 && !wasEmpty) setWasEmpty(true);
   const reduced = useReducedMotion() ?? false;
   const plotRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -222,10 +239,17 @@ export function CandlestickChart({
   const announcement = selected
     ? `${symbol} ${formatTime(selected.time, step, "full")}, open ${showPrice(selected.open)}, high ${showPrice(selected.high)}, low ${showPrice(selected.low)}, close ${showPrice(selected.close)}${selected.volume != null ? `, volume ${formatCompact(selected.volume)}` : ""}`
     : "";
+  const statusText = failed
+    ? "Couldn't load prices."
+    : loading
+      ? "Loading prices."
+      : status === "reconnecting"
+        ? "Reconnecting."
+        : "";
   const { change, pct } = changeOf(lastCandle);
   const sign = change >= 0 ? "+" : "-";
   const label = placeholderMode
-    ? `${symbol} / ${quote} candlestick chart. ${loading ? "Loading chart." : "Couldn't load the chart."}`
+    ? `${symbol} / ${quote} candlestick chart. ${loading ? "Loading chart." : "Couldn't load prices."}`
     : lastCandle
       ? `${symbol} / ${quote} candlestick chart. Last price ${showPrice(lastCandle.close)}, change ${sign}${showPrice(Math.abs(change))} (${sign}${Math.abs(pct).toFixed(2)}%) in the current ${period} candle. Use arrow keys to inspect candles.`
       : `${symbol} / ${quote} candlestick chart. No candles yet.`;
@@ -269,23 +293,31 @@ export function CandlestickChart({
                 </h3>
                 <LiveDot live={live} status={status} />
               </div>
-              <div className="mt-2 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1.5 @xl:min-h-12">
-                {placeholderMode ? (
+              <div className="mt-2 flex min-h-15 items-center @xs:min-h-9 @xl:min-h-12">
+                {placeholderMode && loading ? (
                   <span
                     aria-hidden="true"
                     className={cn(SKELETON, "h-8 w-44 @xl:h-10 @xl:w-60")}
                   />
-                ) : lastCandle ? (
-                  <>
+                ) : lastCandle && !placeholderMode ? (
+                  <motion.div
+                    key="price"
+                    initial={wasEmpty ? { opacity: 0 } : false}
+                    animate={{ opacity: 1 }}
+                    transition={FADE}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
+                  >
                     <RollingDigits
                       value={lastCandle.close}
                       formatter={showPrice}
                       className="text-3xl font-semibold tracking-tighter @xl:text-5xl"
                     />
-                    <ChangeBadge pct={pct} />
-                  </>
+                    <span className={cn("inline-flex", dim)}>
+                      <ChangeBadge pct={pct} />
+                    </span>
+                  </motion.div>
                 ) : (
-                  <span className="text-muted-foreground text-3xl font-semibold @xl:text-5xl">
+                  <span className="text-muted-foreground text-3xl leading-none font-semibold @xl:text-5xl">
                     —
                   </span>
                 )}
@@ -319,28 +351,35 @@ export function CandlestickChart({
             <div
               aria-hidden="true"
               className={cn(
-                "pointer-events-none transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-                loading &&
-                  (placeholderMode
-                    ? "animate-pulse motion-reduce:animate-none"
-                    : "opacity-60 delay-200"),
+                "pointer-events-none",
+                dim,
+                placeholderMode && "opacity-40",
+                failed && "opacity-25 blur-[3px]",
               )}
             >
-              <PlotContext.Provider value={plotState}>
-                <CandlePlot
-                  candles={display}
-                  width={width}
-                  height={height}
-                  gutter={gutter}
-                  step={step}
-                  scale={scale}
-                  showVolume={showVolume}
-                  slide={seen.slide}
-                  priceFormatter={priceFormatter}
-                >
-                  {placeholderMode ? null : children}
-                </CandlePlot>
-              </PlotContext.Provider>
+              <div
+                className={cn(
+                  placeholderMode &&
+                    loading &&
+                    "animate-pulse motion-reduce:animate-none",
+                )}
+              >
+                <PlotContext.Provider value={plotState}>
+                  <CandlePlot
+                    candles={display}
+                    width={width}
+                    height={height}
+                    gutter={gutter}
+                    step={step}
+                    scale={scale}
+                    showVolume={showVolume}
+                    slide={seen.slide}
+                    priceFormatter={priceFormatter}
+                  >
+                    {placeholderMode ? null : children}
+                  </CandlePlot>
+                </PlotContext.Provider>
+              </div>
             </div>
           ) : null}
           {width > 0 ? (
@@ -365,28 +404,45 @@ export function CandlestickChart({
               />
             </>
           ) : null}
-          {failed ? (
-            <div className="bg-card/85 absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg text-center">
-              <p className="text-muted-foreground text-sm">
-                Couldn&apos;t load the chart.
-              </p>
-              <button
-                type="button"
-                onClick={() => onRetry?.()}
-                disabled={!onRetry}
-                className="border-border bg-background hover:bg-muted focus-visible:outline-ring h-7 rounded-md border px-3 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-solid active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none"
+          <AnimatePresence initial={false}>
+            {failed ? (
+              <motion.div
+                key="failed"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                transition={FADE}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center"
               >
-                Retry
-              </button>
-            </div>
-          ) : null}
+                <p className="text-[15px] font-medium">
+                  Couldn&apos;t load prices
+                </p>
+                {onRetry ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // The button is about to go; keep the keyboard here.
+                      plotRef.current?.focus({ preventScroll: true });
+                      onRetry();
+                    }}
+                    className="bg-foreground text-background focus-visible:outline-ring relative h-8 cursor-pointer rounded-full px-4 text-[13px] font-medium transition-[scale] duration-150 outline-none before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    Try again
+                  </button>
+                ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
           {empty ? (
-            <p className="text-muted-foreground pointer-events-none absolute inset-0 flex items-center justify-center text-sm">
-              No candles yet
+            <p className="text-muted-foreground pointer-events-none absolute inset-0 flex items-center justify-center text-[15px]">
+              No prices yet
             </p>
           ) : null}
         </div>
         <span role="status" aria-live="polite" className="sr-only">
+          {statusText}
+        </span>
+        <span aria-live="polite" className="sr-only">
           {announcement}
         </span>
       </div>

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "price-chart-demo",
+  "title": "Price Chart example",
+  "description": "Pass the prices, oldest first. Leave holdings out on a plain token page.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/price-chart.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/price-chart-demo.tsx",
+      "type": "registry:example",
+      "content": "import { PriceChart } from \"@/components/ui/price-chart\";\n\nconst prices = [\n  { time: 1798761600, price: 49650.2 },\n  { time: 1798776000, price: 50120.8 },\n  { time: 1798790400, price: 49980.4 },\n  { time: 1798804800, price: 51267.1 },\n];\n\nexport function BitcoinPrice() {\n  return (\n    <PriceChart\n      name=\"Bitcoin\"\n      symbol=\"BTC\"\n      data={prices}\n      holdings={2.61627}\n    />\n  );\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

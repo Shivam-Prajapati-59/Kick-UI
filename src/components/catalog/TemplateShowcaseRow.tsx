@@ -120,7 +120,7 @@ export function TemplateShowcaseRow({
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
           <KickButton variant="soft" bezel asChild className="w-full sm:w-auto">
             <Link
-              href={`/preview/${slug}`}
+              href={`/view/${slug}`}
               target="_blank"
               rel="noopener noreferrer"
             >

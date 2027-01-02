@@ -320,8 +320,9 @@
   html {
     scrollbar-gutter: stable;
   }
-  /* A reserved gutter would shrink the fullscreen element's width. */
-  html:has(:fullscreen) {
+  /* The preview covers the page, so the page behind must not scroll. */
+  html.full-view:has([aria-label="Component view"]) {
+    overflow: hidden;
     scrollbar-gutter: auto;
   }
   body {
@@ -453,49 +454,16 @@
   }
 }
 
-/* Faint grid behind tablet and mobile previews. Lines sit 12px either side of
-   centre, so both sides mirror. Two linear masks, intersected, fade the grid
-   toward the left, right, top and bottom edges. */
-.preview-grid {
-  --preview-grid-ink: color-mix(in oklab, var(--foreground) 10%, transparent);
-  background-image:
-    linear-gradient(to right, var(--preview-grid-ink) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--preview-grid-ink) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-position: calc(50% - 12px) 0;
-  -webkit-mask-image:
-    linear-gradient(
-      to right,
-      transparent 0,
-      black 14%,
-      black 86%,
-      transparent 100%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 0,
-      black 16%,
-      black 84%,
-      transparent 100%
-    );
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(
-      to right,
-      transparent 0,
-      black 14%,
-      black 86%,
-      transparent 100%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 0,
-      black 16%,
-      black 84%,
-      transparent 100%
-    );
-  mask-composite: intersect;
+/* The docs preview growing to full page: the box glides, its content keeps its
+   size and stays centred instead of stretching. */
+::view-transition-group(preview) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  overflow: clip;
 }
-.dark .preview-grid {
-  --preview-grid-ink: color-mix(in oklab, var(--foreground) 12%, transparent);
+::view-transition-old(preview),
+::view-transition-new(preview) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
 }

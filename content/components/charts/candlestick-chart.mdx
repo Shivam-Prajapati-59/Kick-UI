@@ -14,7 +14,7 @@ usage: |
 
     return <CandlestickChart symbol="BTC" {...btc} />;
   }
-usageDescription: A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Retry.
+usageDescription: A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Try again.
 props:
   - name: candles
     type: Candle[]
@@ -32,10 +32,10 @@ props:
   - name: status
     type: '"ready" | "loading" | "reconnecting" | "failed"'
     default: '"ready"'
-    description: Data state of your feed. Loading draws a skeleton plot, reconnecting keeps the candles on screen with a dot, failed shows a short message and a Retry button over a muted chart.
+    description: Data state of your feed. Loading shows a skeleton the first time and dims the old candles after that, reconnecting keeps the candles on screen with a dot, failed shows a short message over a blurred chart.
   - name: onRetry
     type: "() => void"
-    description: Shows a Retry button in the failed state and is called when it is clicked.
+    description: Shows a Try again button in the failed state and is called when it is clicked.
   - name: live
     type: boolean
     default: "false"
@@ -127,7 +127,7 @@ Skip the feed and pass your own `candles` array: `{ time, open, high, low, close
 
 ## Live data
 
-`useLiveCandles` reads Binance public market data: REST for the first history and a websocket for the ticks, with reconnect while the socket is down. It needs no API key, but it is a public service that may be unavailable in some countries or networks. When it cannot be reached the chart shows its failed state with a Retry button. Timeframes you have already opened come back at once, because the hook keeps each timeframe's candles while fresh ones load.
+`useLiveCandles` reads Binance public market data: REST for the first history and a websocket for the ticks, with reconnect while the socket is down. It needs no API key, but it is a public service that may be unavailable in some countries or networks. When it cannot be reached the chart shows its failed state with a Try again button. Timeframes you have already opened come back at once, because the hook keeps each timeframe's candles while fresh ones load.
 
 Spread the result onto the chart and it is live. Pass `symbol` for another pair, `defaultTimeframe` for the one shown first, `timeframes` to offer fewer of them, and `limit` for how many candles to load:
 

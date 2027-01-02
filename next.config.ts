@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
     "/components/\\[slug\\]/opengraph-image*": OG_COMPONENT_IMAGES,
     "/templates/\\[slug\\]/opengraph-image*": OG_COMPONENT_IMAGES,
     "/preview/\\[slug\\]": DOC_FILES,
+    "/view/\\[slug\\]": DOC_FILES,
     "/md/components/\\[slug\\]": DOC_FILES,
     "/md/templates/\\[slug\\]": DOC_FILES,
   },

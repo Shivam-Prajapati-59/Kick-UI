@@ -542,6 +542,87 @@ const captures = {
       { atMs: 11800, leave: true },
     ],
   },
+  "price-chart": {
+    durationMs: 11000,
+    posterAtMs: 50,
+    waitMs: 5000,
+    viewport: { width: 660, height: 495 },
+    css:
+      "html{scrollbar-gutter:auto!important}body{overflow:hidden}" +
+      ".component-preview{padding:0!important}.component-preview>div{gap:10px!important}" +
+      '[aria-label="Chart colours"],[aria-label="Preview state"]{display:none!important}',
+    // Tour: read the line, 1W, 1Y, Solana, read it, then back to the opening
+    // state for the loop.
+    actions: [
+      {
+        atMs: 100,
+        durationMs: 2100,
+        path: [
+          [0.288, 0.545],
+          [0.424, 0.475],
+          [0.53, 0.535],
+          [0.636, 0.455],
+          [0.742, 0.485],
+        ],
+      },
+      {
+        atMs: 2300,
+        durationMs: 400,
+        path: [
+          [0.742, 0.485],
+          [0.451, 0.756],
+        ],
+      },
+      { atMs: 2750, fx: 0.451, fy: 0.756, type: "click" }, // 1W
+      {
+        atMs: 3600,
+        durationMs: 350,
+        path: [
+          [0.451, 0.756],
+          [0.646, 0.756],
+        ],
+      },
+      { atMs: 4000, fx: 0.646, fy: 0.756, type: "click" }, // 1Y
+      {
+        atMs: 4900,
+        durationMs: 500,
+        path: [
+          [0.646, 0.756],
+          [0.567, 0.059],
+        ],
+      },
+      { atMs: 5450, fx: 0.567, fy: 0.059, type: "click" }, // SOL
+      {
+        atMs: 6100,
+        durationMs: 1700,
+        path: [
+          [0.567, 0.059],
+          [0.303, 0.485],
+          [0.5, 0.505],
+          [0.712, 0.465],
+        ],
+      },
+      {
+        atMs: 7900,
+        durationMs: 350,
+        path: [
+          [0.712, 0.465],
+          [0.354, 0.756],
+        ],
+      },
+      { atMs: 8300, fx: 0.354, fy: 0.756, type: "click" }, // 1D
+      {
+        atMs: 9000,
+        durationMs: 500,
+        path: [
+          [0.354, 0.756],
+          [0.342, 0.059],
+        ],
+      },
+      { atMs: 9550, fx: 0.342, fy: 0.059, type: "click" }, // BTC
+      { atMs: 9800, leave: true },
+    ],
+  },
   "candlestick-chart": {
     durationMs: 13300,
     posterAtMs: 1500,
@@ -550,7 +631,7 @@ const captures = {
     clipPadding: 10,
     css:
       "html{scrollbar-gutter:auto!important}body{overflow:hidden}" +
-      '[aria-label="Candle colours"]>:last-child{display:none!important}',
+      '[aria-label="Chart colours"]>:last-child,[aria-label="Preview state"]{display:none!important}',
     // Real prices, but frames take longer than 1/60 s to record, so the live
     // feed would race. Hand over only the newest message, on the page clock.
     script: `(() => {

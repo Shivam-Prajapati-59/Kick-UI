@@ -145,6 +145,13 @@ export const componentIndex: ComponentIndexItem[] = [
     "added": "2027-01-01"
   },
   {
+    "slug": "price-chart",
+    "title": "Price Chart",
+    "description": "A React crypto price chart with one animated line, timeframes, a price tag, period low and high, and optional holdings, built on Recharts.",
+    "category": "charts",
+    "added": "2027-01-01"
+  },
+  {
     "slug": "animated-list",
     "title": "Animated List",
     "description": "An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.",

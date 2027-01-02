@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "candlestick-chart-demo",
   "title": "Candlestick Chart example",
-  "description": "A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Retry.",
+  "description": "A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Try again.",
   "dependencies": [],
   "registryDependencies": [
     "https://www.kickui.xyz/r/candlestick-chart.json"

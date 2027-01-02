@@ -111,6 +111,7 @@ The list below is generated from the docs on every build. If a slug is missing, 
 ### Charts
 
 - `candlestick-chart` — A React candlestick chart with live crypto OHLCV data, timeframe tabs, a live price line, optional volume and animation, built on Recharts.
+- `price-chart` — A React crypto price chart with one animated line, timeframes, a price tag, period low and high, and optional holdings, built on Recharts.
 
 ### Carousels
 

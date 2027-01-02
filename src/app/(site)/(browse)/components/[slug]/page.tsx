@@ -11,6 +11,7 @@ import {
   getAllComponentDocs,
   getComponentDoc,
   isTemplate,
+  docHref,
 } from "@/lib/component-docs";
 import {
   getCategoryMetadata,
@@ -187,6 +188,7 @@ export default async function ComponentDocPage({
         <ComponentPreviewClient
           slug={component.slug}
           title={component.title}
+          docsPath={docHref(component)}
           installCommand={installCommand}
           fullPreview={component.fullPreview}
           dependencies={component.dependencies}

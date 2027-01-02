@@ -1,0 +1,173 @@
+---
+title: Price Chart
+description: A React crypto price chart with one animated line, timeframes, a price tag, period low and high, and optional holdings, built on Recharts.
+category: charts
+added: 2027-01-01
+seoTitle: React Crypto Price Chart with Holdings
+usage: |
+  import { PriceChart } from "@/components/ui/price-chart";
+
+  const prices = [
+    { time: 1798761600, price: 49650.2 },
+    { time: 1798776000, price: 50120.8 },
+    { time: 1798790400, price: 49980.4 },
+    { time: 1798804800, price: 51267.1 },
+  ];
+
+  export function BitcoinPrice() {
+    return (
+      <PriceChart
+        name="Bitcoin"
+        symbol="BTC"
+        data={prices}
+        holdings={2.61627}
+      />
+    );
+  }
+usageDescription: Pass the prices, oldest first. Leave holdings out on a plain token page.
+props:
+  - name: data
+    type: PricePoint[]
+    description: Prices to draw, oldest first. Each point is time (unix seconds) and price.
+  - name: name
+    type: string
+    description: Token name in the header.
+  - name: symbol
+    type: string
+    description: Token symbol, shown under the name.
+  - name: icon
+    type: React.ReactNode
+    description: Token logo, about 32 to 38px, shown in a round well. Omitted, the header starts with the name.
+  - name: holdings
+    type: number
+    description: Amount of the token the user owns. Shows its value in the bottom strip.
+  - name: status
+    type: '"ready" | "loading" | "failed"'
+    default: '"ready"'
+    description: Data state. Loading shows a skeleton the first time and dims the old line after that. Failed shows a short message.
+  - name: onRetry
+    type: "() => void"
+    description: Shows a Try again button in the failed state and is called when it is clicked.
+  - name: timeframes
+    type: string[]
+    description: Timeframes under the chart, e.g. 1H, 1D, 1W. Leave it out to hide them.
+  - name: timeframe
+    type: string
+    description: Controlled active timeframe.
+  - name: onTimeframeChange
+    type: "(timeframe: string) => void"
+    description: Called with the timeframe the user picks. Pass the data for it.
+  - name: height
+    type: number
+    default: "182"
+    description: Plot height in px.
+  - name: palette
+    type: '"ember" | "neon" | "pastel" | "cyber" | "mono" | "ocean" | "sunset" | "gold"'
+    default: '"ember"'
+    description: Ready-made colours, each with a light and a dark version.
+  - name: upColor
+    type: string
+    description: Your own colour for a rise. Any CSS colour, including a variable. It wins over the palette.
+  - name: downColor
+    type: string
+    description: Your own colour for a fall. Any CSS colour, including a variable. It wins over the palette.
+  - name: lineColor
+    type: string
+    description: One colour for the line and the active timeframe, whether the price rose or fell. Any CSS colour.
+  - name: priceFormatter
+    type: "(value: number) => string"
+    description: Formats every price in the card. Default is US dollars, with more decimals for small prices.
+  - name: onPointChange
+    type: "(point: PricePoint | null) => void"
+    description: Called with the point under the pointer as it moves, and with null when it leaves.
+  - name: children
+    type: React.ReactNode
+    description: Recharts elements drawn in the plot, such as ReferenceLine or ReferenceArea.
+  - name: className
+    type: string
+    description: Additional classes for the root element.
+---
+
+One token, one line. The card shows the price, how much it moved and what the user's holdings are worth, and draws the line with Recharts and Motion.
+
+## Reading the chart
+
+Hover, drag on touch or use the arrow keys. The price, the change and the holdings all switch to that moment, the date appears under the line, and everything after it turns grey. Let go and the card returns to the latest price.
+
+The line takes its colour from the whole timeframe: the up colour when it ends higher than it started, the down colour when it ends lower. Low and high belong to the timeframe too, so 1Y shows the year's low and high.
+
+## Timeframes
+
+The chart does not fetch anything. Keep the timeframe in your own state and pass the data that belongs to it. The line reshapes from the old data to the new, even when the two have a different number of points:
+
+```tsx
+const [timeframe, setTimeframe] = useState("1D");
+
+<PriceChart
+  name="Bitcoin"
+  symbol="BTC"
+  data={pricesByTimeframe[timeframe]}
+  timeframes={["1H", "1D", "1W", "1M", "1Y", "All"]}
+  timeframe={timeframe}
+  onTimeframeChange={setTimeframe}
+/>;
+```
+
+## Real prices
+
+Most price APIs return a list of times and prices. This one reads a CoinGecko `market_chart` response, whose times are in milliseconds:
+
+```tsx
+const response = await fetch(
+  "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=1",
+);
+const { prices } = (await response.json()) as { prices: [number, number][] };
+
+const data = prices.map(([ms, price]) => ({ time: ms / 1000, price }));
+```
+
+To stream a live price, replace the last point or add a new one. A few hundred points are plenty, because the card is only a few hundred pixels wide.
+
+## Loading and errors
+
+Set `status="loading"` while you fetch. The first load shows a skeleton of the same size, so nothing jumps, and the line then grows out of it. Later loads keep the old prices on screen, dimmed until the new ones arrive. With `status="failed"` the card says so and shows dashes instead of a skeleton, because nothing is loading any more. Pass `onRetry` to add a Try again button. Empty `data` with no status shows "No prices yet".
+
+## Colours
+
+Pick a palette by name, or pass `upColor` and `downColor`. Your colours apply in both modes, so use CSS variables if light and dark should differ:
+
+```tsx
+<PriceChart
+  name="Bitcoin"
+  symbol="BTC"
+  data={prices}
+  upColor="var(--success)"
+  downColor="var(--destructive)"
+/>
+```
+
+The default palette, `ember`, keeps the line orange and shows up and down in the change, the tag and the holdings. The other seven match [Candlestick Chart](/components/candlestick-chart) and colour the line itself by direction. Pass `lineColor` to keep the line one colour of your own. To add one, copy a line in the `price-chart-palettes` file.
+
+## Add Recharts elements
+
+Anything you put inside the chart is drawn by Recharts on the same axes, for example the price someone paid:
+
+```tsx
+import { ReferenceLine } from "recharts";
+
+<PriceChart name="Bitcoin" symbol="BTC" data={prices}>
+  <ReferenceLine y={50200} stroke="var(--color-muted-foreground)" />
+</PriceChart>;
+```
+
+## Keyboard
+
+With the chart focused, Left and Right move one point, Home and End jump to the first and the last, and Escape returns to the latest price. Screen readers hear the date and the price of each point.
+
+## Reduced motion
+
+When your system asks for reduced motion, the line, the dot and the timeframe highlight change in place, and only short fades remain.
+
+## When to pick another chart
+
+Use Price Chart for a wallet or a token page, where people ask "how much, and is it up?". Pick [Candlestick Chart](/components/candlestick-chart) when they need open, high, low and close, and [Trading Chart](/components/trading-chart) for drawing tools and indicators.

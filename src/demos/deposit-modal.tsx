@@ -83,8 +83,8 @@ export default function DepositModalDemo() {
         status={status}
         onRetry={() => setStatus("ready")}
       />
-      {/* Above the z-50 overlay; on top on phones, where the sheet takes the bottom. */}
-      <div className="bg-background fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 rounded-lg max-sm:top-4 max-sm:bottom-auto">
+      {/* Above the z-50 overlay; on top, because the phone sheet takes the bottom. */}
+      <div className="bg-background fixed top-4 left-1/2 z-[60] -translate-x-1/2 rounded-lg">
         <DemoStateSwitcher
           value={status}
           onChange={setStatus}
