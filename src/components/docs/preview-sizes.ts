@@ -17,6 +17,8 @@ const previewHeights: Record<
   "pixel-image": { desktop: 600, tablet: 600, mobile: 420 },
   "perspective-grid": { desktop: 600, tablet: 600, mobile: 630 },
   "trading-chart": { desktop: 600, tablet: 650, mobile: 680 },
+  "candlestick-chart": { desktop: 592, tablet: 592, mobile: 664 },
+  "price-chart": { desktop: 680, tablet: 680, mobile: 700 },
   "order-book": { desktop: 580, tablet: 580, mobile: 580 },
   "deposit-modal": { desktop: 500, tablet: 500, mobile: 520 },
   "embedded-wallet": { desktop: 720, tablet: 720, mobile: 760 },

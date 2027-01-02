@@ -542,6 +542,223 @@ const captures = {
       { atMs: 11800, leave: true },
     ],
   },
+  "price-chart": {
+    durationMs: 11000,
+    posterAtMs: 50,
+    waitMs: 5000,
+    viewport: { width: 660, height: 495 },
+    css:
+      "html{scrollbar-gutter:auto!important}body{overflow:hidden}" +
+      ".component-preview{padding:0!important}.component-preview>div{gap:10px!important}" +
+      '[aria-label="Chart colours"],[aria-label="Preview state"]{display:none!important}',
+    // Tour: read the line, 1W, 1Y, Solana, read it, then back to the opening
+    // state for the loop.
+    actions: [
+      {
+        atMs: 100,
+        durationMs: 2100,
+        path: [
+          [0.288, 0.545],
+          [0.424, 0.475],
+          [0.53, 0.535],
+          [0.636, 0.455],
+          [0.742, 0.485],
+        ],
+      },
+      {
+        atMs: 2300,
+        durationMs: 400,
+        path: [
+          [0.742, 0.485],
+          [0.451, 0.756],
+        ],
+      },
+      { atMs: 2750, fx: 0.451, fy: 0.756, type: "click" }, // 1W
+      {
+        atMs: 3600,
+        durationMs: 350,
+        path: [
+          [0.451, 0.756],
+          [0.646, 0.756],
+        ],
+      },
+      { atMs: 4000, fx: 0.646, fy: 0.756, type: "click" }, // 1Y
+      {
+        atMs: 4900,
+        durationMs: 500,
+        path: [
+          [0.646, 0.756],
+          [0.567, 0.059],
+        ],
+      },
+      { atMs: 5450, fx: 0.567, fy: 0.059, type: "click" }, // SOL
+      {
+        atMs: 6100,
+        durationMs: 1700,
+        path: [
+          [0.567, 0.059],
+          [0.303, 0.485],
+          [0.5, 0.505],
+          [0.712, 0.465],
+        ],
+      },
+      {
+        atMs: 7900,
+        durationMs: 350,
+        path: [
+          [0.712, 0.465],
+          [0.354, 0.756],
+        ],
+      },
+      { atMs: 8300, fx: 0.354, fy: 0.756, type: "click" }, // 1D
+      {
+        atMs: 9000,
+        durationMs: 500,
+        path: [
+          [0.354, 0.756],
+          [0.342, 0.059],
+        ],
+      },
+      { atMs: 9550, fx: 0.342, fy: 0.059, type: "click" }, // BTC
+      { atMs: 9800, leave: true },
+    ],
+  },
+  "candlestick-chart": {
+    durationMs: 13300,
+    posterAtMs: 1500,
+    waitMs: 5000,
+    viewport: { width: 704, height: 528 },
+    clipPadding: 10,
+    css:
+      "html{scrollbar-gutter:auto!important}body{overflow:hidden}" +
+      '[aria-label="Chart colours"]>:last-child,[aria-label="Preview state"]{display:none!important}',
+    // Real prices, but frames take longer than 1/60 s to record, so the live
+    // feed would race. Hand over only the newest message, on the page clock.
+    script: `(() => {
+  const Real = window.WebSocket;
+  window.WebSocket = class extends Real {
+    set onmessage(handler) {
+      if (!this.url.includes("binance")) {
+        super.onmessage = handler;
+        return;
+      }
+      let latest = null;
+      super.onmessage = (event) => (latest = event);
+      clearInterval(this.feedTimer);
+      if (!handler) return;
+      this.feedTimer = setInterval(() => {
+        if (latest) handler(latest);
+        latest = null;
+      }, 900);
+    }
+  };
+})();`,
+    // Tour: read candles, 4h, two palettes, volume, SOL, then back to the
+    // opening state for the loop. The docs-only Custom pill is hidden.
+    actions: [
+      {
+        atMs: 100,
+        durationMs: 2300,
+        path: [
+          [0.17, 0.62],
+          [0.35, 0.56],
+          [0.6, 0.66],
+          [0.8, 0.5],
+        ],
+      },
+      {
+        atMs: 2450,
+        durationMs: 400,
+        path: [
+          [0.8, 0.5],
+          [0.84, 0.216],
+        ],
+      },
+      { atMs: 2900, fx: 0.84, fy: 0.216, type: "click" }, // 4h
+      {
+        atMs: 3700,
+        durationMs: 350,
+        path: [
+          [0.84, 0.216],
+          [0.75, 0.095],
+        ],
+      },
+      { atMs: 4100, fx: 0.75, fy: 0.095, type: "click" }, // Cyber
+      {
+        atMs: 4800,
+        durationMs: 300,
+        path: [
+          [0.75, 0.095],
+          [0.886, 0.095],
+        ],
+      },
+      { atMs: 5150, fx: 0.886, fy: 0.095, type: "click" }, // Sunset
+      {
+        atMs: 5850,
+        durationMs: 350,
+        path: [
+          [0.886, 0.095],
+          [0.852, 0.288],
+        ],
+      },
+      { atMs: 6250, fx: 0.852, fy: 0.288, type: "click" }, // Volume
+      {
+        atMs: 7000,
+        durationMs: 500,
+        path: [
+          [0.852, 0.288],
+          [0.306, 0.095],
+        ],
+      },
+      { atMs: 7550, fx: 0.306, fy: 0.095, type: "click" }, // SOL
+      {
+        atMs: 8200,
+        durationMs: 1800,
+        path: [
+          [0.306, 0.095],
+          [0.25, 0.55],
+          [0.5, 0.62],
+          [0.72, 0.55],
+        ],
+      },
+      {
+        atMs: 10050,
+        durationMs: 350,
+        path: [
+          [0.72, 0.55],
+          [0.659, 0.095],
+        ],
+      },
+      { atMs: 10450, fx: 0.659, fy: 0.095, type: "click" }, // Neon
+      {
+        atMs: 10950,
+        durationMs: 300,
+        path: [
+          [0.659, 0.095],
+          [0.852, 0.288],
+        ],
+      },
+      { atMs: 11300, fx: 0.852, fy: 0.288, type: "click" }, // Volume off
+      {
+        atMs: 11500,
+        durationMs: 300,
+        path: [
+          [0.852, 0.288],
+          [0.779, 0.216],
+        ],
+      },
+      { atMs: 11850, fx: 0.779, fy: 0.216, type: "click" }, // 1h
+      {
+        atMs: 12000,
+        durationMs: 400,
+        path: [
+          [0.779, 0.216],
+          [0.095, 0.095],
+        ],
+      },
+      { atMs: 12450, fx: 0.095, fy: 0.095, type: "click" }, // BTC
+    ],
+  },
 };
 
 export default captures;

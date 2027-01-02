@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DemoRenderer } from "@/components/docs/DemoRenderer";
+import { PreviewStage } from "@/components/docs/PreviewStage";
 import { PreviewThemeSync } from "@/components/docs/PreviewThemeSync";
-import { PreviewThemeToggle } from "@/components/docs/PreviewThemeToggle";
-import {
-  getAllComponentDocs,
-  getComponentDoc,
-  isTemplate,
-} from "@/lib/component-docs";
-import { cn } from "@/lib/utils";
+import { getAllComponentDocs, getComponentDoc } from "@/lib/component-docs";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -30,25 +24,10 @@ export default async function ComponentPreviewPage({
   const component = getComponentDoc(slug);
   if (!component) notFound();
 
-  const template = isTemplate(component);
-
   return (
-    <div
-      className={cn(
-        "bg-background component-preview relative flex min-h-screen w-full",
-        template
-          ? "items-start justify-start overflow-visible"
-          : "items-center justify-center overflow-hidden",
-        component.fullPreview ? "p-0" : "p-6 sm:p-8",
-      )}
-    >
+    <>
       <PreviewThemeSync />
-      {/* The empty scrollbar gutter would show as a strip beside the demo. */}
-      {component.fullPreview && !template ? (
-        <style>{"html { scrollbar-gutter: auto; }"}</style>
-      ) : null}
-      {template ? <PreviewThemeToggle /> : null}
-      <DemoRenderer name={slug} />
-    </div>
+      <PreviewStage component={component} />
+    </>
   );
 }

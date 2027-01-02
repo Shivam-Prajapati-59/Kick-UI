@@ -142,15 +142,20 @@ light edge and deeper inset shadow.
   under `sm` the default (desktop) view uses the mobile height via CSS
   (`max-sm:`), so phones never get a desktop-height frame. Whole page sections
   are taller than a screen, so they are shown scaled down with `previewScales`
-  to fit one screen; phone view and fullscreen show them at full size. Set
+  to fit one screen; phone view and the full-page view show them at full size. Set
   heights from measured content so nothing scrolls inside the frame;
   one-screen sections
   (Bridge Hero) fill whatever height they get. Aim for 640px or less on desktop,
   so the whole preview shows without scrolling the page on a 1080p screen.
   Full-width sections set `fullPreview: true` so they reach the frame's edges.
-- **Preview grid**: tablet and mobile previews sit on a faint 24px grid that
-  fades toward the edges (`.preview-grid`), with a 1px line either side of the
-  screen. The iframe keeps its exact 768 or 390 width.
+- **Preview panel**: a `bg-background` panel (12px corners) in a `bg-card` tray
+  (18px corners), separated by fill only: no grid, border or device frame. The
+  panel stays centred and glides to 768 or 390 in 420ms
+  `cubic-bezier(0.32,0.72,0,1)`; its height moves with it. A grip on each side
+  drags it to any width from 320 up, with no transition while dragging. Arrow
+  keys work too, and double-click resets. The width label beside the device icons
+  reads the iframe, so it counts along. Below `lg` there are no grips or label. Sections in
+  `previewScales` keep the three presets only.
 - **Catalog cards** (`ComponentCatalogCard`): the preview sits in an inset media
   well, 8px from the 28px card's top and sides, `rounded-[20px]`, `p-3`, no ring,
   `bg-background` (the same fill as `/preview/*`, so captured videos blend in).
@@ -216,7 +221,17 @@ light edge and deeper inset shadow.
 - **Homepage footer** (`LandingFooter`): text, divider and wordmark share the page
   container's edges, the same as the navbar. Links are 15px, and at least 44px tall
   on touch screens. Never link `/playground`, which is an empty workspace.
-- **Toolbar buttons** (reload, fullscreen): `KickButton` soft, `bezel`,
+- **Full-page view** (`/view/<slug>`, `ViewBar`): the expand button grows the docs
+  preview over the page in 420ms, the same glide as the device widths, and changes
+  the address to `/view/<slug>`. The iframe is never reloaded, so the demo keeps its
+  state; `usePathname` decides if it is open, so browser Back and Forward work.
+  Opened or refreshed directly, the same address is a page of its own. One floating
+  bar, bottom centre: Back, name, theme toggle and Code (the docs page's Code tab,
+  also `#code`). Bottom, because templates and heroes have their own navbar;
+  `z-40`, so a demo's dialog covers it. Its buttons use `--kick-radius` and the bar
+  adds its 8px padding to that, so the corners nest; site controls are never fully
+  rounded. `/preview/<slug>` stays bare for the iframe and captures.
+- **Toolbar buttons** (reload, full page): `KickButton` soft, `bezel`,
   `size="icon"`, 36px.
 - **Demo state switcher** (`src/demos/shared/demo-state-switcher.tsx`): a small
   radio row 12px under a widget demo that flips it between data states

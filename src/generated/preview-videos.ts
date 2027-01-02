@@ -443,5 +443,33 @@ export const previewVideos: Record<string, PreviewVideo> = {
       "webm": "dark.2e694757.webm",
       "mp4": "dark.b02450d6.mp4"
     }
+  },
+  "candlestick-chart": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.531f46fb.webp",
+      "webm": "light.df7bde11.webm",
+      "mp4": "light.60308abf.mp4"
+    },
+    "dark": {
+      "poster": "dark.198dbd82.webp",
+      "webm": "dark.f88a1c52.webm",
+      "mp4": "dark.be5f6eca.mp4"
+    }
+  },
+  "price-chart": {
+    "width": 800,
+    "height": 600,
+    "light": {
+      "poster": "light.2040cf82.webp",
+      "webm": "light.467ab822.webm",
+      "mp4": "light.0c552e57.mp4"
+    },
+    "dark": {
+      "poster": "dark.ad3edfdf.webp",
+      "webm": "dark.37405ee8.webm",
+      "mp4": "dark.ae4526b3.mp4"
+    }
   }
 };

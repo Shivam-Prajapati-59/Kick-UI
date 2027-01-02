@@ -8,7 +8,6 @@
     "trading"
   ],
   "dependencies": [
-    "lightweight-charts",
     "lightweight-charts@^5.3.0",
     "lucide-react",
     "motion"

@@ -138,6 +138,20 @@ export const componentIndex: ComponentIndexItem[] = [
     "category": "carousels"
   },
   {
+    "slug": "candlestick-chart",
+    "title": "Candlestick Chart",
+    "description": "A React candlestick chart with live crypto OHLCV data, timeframe tabs, a live price line, optional volume and animation, built on Recharts.",
+    "category": "charts",
+    "added": "2027-01-01"
+  },
+  {
+    "slug": "price-chart",
+    "title": "Price Chart",
+    "description": "A React crypto price chart with one animated line, timeframes, a price tag, period low and high, and optional holdings, built on Recharts.",
+    "category": "charts",
+    "added": "2027-01-01"
+  },
+  {
     "slug": "animated-list",
     "title": "Animated List",
     "description": "An animated React list with arrow-key selection, selected-item scrolling, reduced-motion support, and a renderer for custom rows.",

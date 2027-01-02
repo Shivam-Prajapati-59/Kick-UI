@@ -108,6 +108,11 @@ The list below is generated from the docs on every build. If a slug is missing, 
 - `transaction-toast` — A React toast for multi-step crypto transactions, built on shadcn's Sonner, with a step timeline, live progress, chain badges, failure recovery and a LI.FI status adapter.
 - `venue-selector` — A React multi-select for trading venues with controlled or local selection, keyboard navigation, and a labeled selected-count display.
 
+### Charts
+
+- `candlestick-chart` — A React candlestick chart with live crypto OHLCV data, timeframe tabs, a live price line, optional volume and animation, built on Recharts.
+- `price-chart` — A React crypto price chart with one animated line, timeframes, a price tag, period low and high, and optional holdings, built on Recharts.
+
 ### Carousels
 
 - `curved-gallery` — A slowly turning 3D wall of images in mixed sizes that fit together with no gaps, for any number of images, with no animation library.

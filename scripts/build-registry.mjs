@@ -156,6 +156,11 @@ for (const item of registryConfig.items) {
         }
       }
     }
+    // A declared version ("recharts@^3") replaces the detected bare name.
+    for (const dep of declaredDeps) {
+      const at = dep.lastIndexOf("@");
+      if (at > 0) detectedDeps.delete(dep.slice(0, at));
+    }
     // Merge hand-declared + auto-detected dependencies. Add-ons stay
     // hand-declared only so provider packages are never reinstalled.
     const dependencies = (

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "candlestick-chart-demo",
+  "title": "Candlestick Chart example",
+  "description": "A live BTC chart. The hook loads the candles and handles the timeframe, the live state and Try again.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://www.kickui.xyz/r/candlestick-chart.json"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/examples/candlestick-chart-demo.tsx",
+      "type": "registry:example",
+      "content": "\"use client\";\nimport { CandlestickChart } from \"@/components/ui/candlestick-chart\";\nimport { useLiveCandles } from \"@/components/ui/candlestick-chart-feed\";\n\nexport function BtcCandles() {\n  const btc = useLiveCandles({ symbol: \"BTCUSDT\" });\n\n  return <CandlestickChart symbol=\"BTC\" {...btc} />;\n}\n"
+    }
+  ],
+  "type": "registry:example"
+}

@@ -31,6 +31,8 @@
     "transaction-toast": 75,
     "feature-showcase": 61,
     "trading-chart": 136,
+    "price-chart": 177,
+    "candlestick-chart": 203,
     "order-book": 13,
     "pill-button": 59,
     "pixel-button": 58,

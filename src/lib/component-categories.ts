@@ -6,6 +6,11 @@ export const componentCategories = [
     description: "Wallet, trading and onchain flow components.",
   },
   {
+    id: "charts",
+    label: "Charts",
+    description: "Price and candlestick charts for tokens.",
+  },
+  {
     id: "carousels",
     label: "Carousels",
     description: "Coverflow, stacked and drifting carousels.",

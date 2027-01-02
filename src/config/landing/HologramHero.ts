@@ -26,7 +26,7 @@ export const hologramHeroConfig = {
   },
   // Versions follow package.json.
   techStack: [
-    { name: "React", icon: ReactIcon, version: "v19.2" },
+    { name: "React", icon: ReactIcon, version: "v19.3" },
     { name: "Tailwind CSS", icon: TailwindCss, version: "v4" },
     { name: "Motion", icon: Motion, version: "v12.43" },
   ],

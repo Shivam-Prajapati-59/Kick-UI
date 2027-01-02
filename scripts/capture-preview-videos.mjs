@@ -1432,6 +1432,11 @@ try { localStorage.setItem("theme", ${JSON.stringify(theme)}); } catch {}
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
       source: VIRTUAL_CLOCK_SOURCE,
     });
+    if (capture.script) {
+      await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: capture.script,
+      });
+    }
 
     const url = `${baseUrl}/preview/${encodeURIComponent(slug)}?t=${theme}`;
     const navigate = async () => {

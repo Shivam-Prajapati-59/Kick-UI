@@ -10,7 +10,6 @@
   ],
   "docs": "Writes a page at `app/perps/trade/page.tsx` plus its sections under `components/perps-terminal/`, and installs `trading-chart`, `order-book` and `deposit-modal`. Add `assets.coingecko.com` to `images.remotePatterns` in `next.config.ts` so the deposit modal's token icons load.",
   "dependencies": [
-    "lightweight-charts",
     "lightweight-charts@^5.3.0",
     "lucide-react",
     "motion"

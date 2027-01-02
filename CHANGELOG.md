@@ -5,6 +5,27 @@ This file is also the [changelog page](https://www.kickui.xyz/changelog). Each
 release starts with `## YYYY-MM-DD: Title`, and each entry with a bold label.
 The page skips "Internal" sections.
 
+## 2027-01-01: Charts
+
+Two animated charts in a new Charts group: candles with live OHLCV data, and a simple price line with your holdings.
+
+### New components
+
+- **Candlestick Chart:** live candles that reshape when you change timeframe, with a live price line that moves to the candle you hover. Choose one of seven colour palettes or pass your own up and down colours. The timeframes turn into a dropdown on phones, and there is room for your own buttons. Turn on volume bars, set how many candles to show and the price format, pick solid or hollow candles, or add your own Recharts lines. It works with touch and keyboard, and the live data hook is included.
+- **Price Chart:** a token card with one clean price line. Price, change and your holdings all follow the pointer, and the line reshapes when you change timeframe or token. Use the orange default, one of seven more palettes or your own colours, and leave holdings out for a plain token page. The demo shows live prices for Bitcoin, Ethereum, Solana and BNB.
+
+### Changed
+
+- **Candlestick Chart:** clearer loading, failed and empty states. Nothing pulses after a failure, prices fade in when they arrive, and Try again keeps your place on the keyboard.
+- **Component previews:** the preview now glides between desktop, tablet and phone widths, and you can drag its sides to try any width. The grid behind it is gone.
+- **Full-page view:** the expand button grows any component or template to fill the window without reloading it, with a small floating bar to go back, switch the theme or open the code. You can share the link.
+
+### Internal
+
+- Next.js 16.5.3, which includes the 16.5.2 security fixes, and React 19.3.1.
+- Updated packages within their current major versions and refreshed `bun.lock`, which cuts `bun audit` from 46 problems to 14.
+- Preview captures accept a `script` option, used to slow a live price feed to the recording clock.
+
 ## 2026-12-30: The obsidian theme
 
 Kick UI trades its purple theme for obsidian, a near-black with a hint of violet, so the components stand out and are easier to picture in your own app.

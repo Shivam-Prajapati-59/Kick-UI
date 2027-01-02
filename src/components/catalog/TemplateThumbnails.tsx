@@ -87,7 +87,7 @@ export function TemplateThumbnails({
       {sections.map((section, index) => (
         <li key={section.id} className="w-[78%] shrink-0 snap-start sm:w-auto">
           <a
-            href={`/preview/${slug}#${section.id}`}
+            href={`/view/${slug}#${section.id}`}
             target="_blank"
             rel="noopener noreferrer"
             className="group/thumb border-border/60 bg-background hover:border-foreground/60 focus-visible:border-foreground/60 focus-visible:ring-ring block rounded-[22px] border p-2 transition-colors outline-none focus-visible:ring-2"
